@@ -9,6 +9,7 @@ import { breadcrumbSchema, contactPageSchema } from "@/lib/schema";
 import { trackEvent } from "@/lib/analytics";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { LeadForm } from "@/components/LeadForm";
+import { ClientLogoStrip } from "@/components/ClientLogoStrip";
 
 const PHONE = "01063618217";
 
@@ -144,6 +145,8 @@ export default function Contact() {
             />
           </div>
 
+          {/* Companies we've placed: reassurance before people send a brief. */}
+          <ClientLogoStrip tone="white" className="mb-10 md:mb-16" />
         </div>
       </main>
 
