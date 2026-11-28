@@ -25,7 +25,7 @@ export function ClientLogoStrip({ title, tone = "cream", className = "" }: { tit
   const { isAr, href } = useLang();
   return (
     <div className={`rounded-2xl ${tone === "white" ? "bg-white" : "bg-background"} p-7 md:p-9 ${className}`}>
-      <h2 className="text-2xl md:text-[2.1rem] font-serif font-bold leading-tight text-primary mb-6 md:mb-8">{title ?? (isAr ? "شركات ساعدناها في إيجاد مكاتبها" : "Companies we've placed")}</h2>
+      <h2 className="text-3xl md:text-[2.75rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-balance text-primary mb-8 md:mb-10">{title ?? (isAr ? "شركات ساعدناها في إيجاد مكاتبها" : "Companies we've placed")}</h2>
       <ul className="grid grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
         {CLIENT_LOGOS.map((c) => (
           <li key={c.name} className="flex h-16 md:h-24 items-center justify-center px-1.5 md:px-3">
