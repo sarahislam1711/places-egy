@@ -29,7 +29,6 @@ import {
 import { landingFaqTopics } from "@/lib/landing-related";
 import NotFound from "@/pages/not-found";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
-import { ClientLogoStrip } from "@/components/ClientLogoStrip";
 
 const SITE = "https://places-egy.com";
 const BATCH = 24;
@@ -125,7 +124,6 @@ export default function LandingPage() {
         <section className="pb-10">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
             <TenantRepCallout variant="rent" />
-            <ClientLogoStrip tone="white" className="mt-6" />
           </div>
         </section>
       )}

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
-import { ClientLogoStrip } from "@/components/ClientLogoStrip";
 import { supabase, type Listing } from "@/lib/supabase";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { DEALS, hubCopy, hubRows, landingStats, medianFigure, type DealSlug } from "@/lib/landing-pages";
@@ -190,7 +189,6 @@ export default function DealHubPage() {
         <section className="pt-4 pb-12">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
             <TenantRepCallout variant="rent" />
-            <ClientLogoStrip tone="white" className="mt-6" />
           </div>
         </section>
       )}
