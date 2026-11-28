@@ -8,7 +8,6 @@ import { CountUp } from "@/components/ui/count-up";
 import { ServicesExplorer } from "@/components/ServicesExplorer";
 import { DeveloperStrip } from "@/components/DeveloperStrip";
 import { DealAnnouncementCarousel } from "@/components/DealAnnouncementCarousel";
-import { ClientLogoStrip } from "@/components/ClientLogoStrip";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ArrowRight, Building2, ClipboardList, BarChart3, ShieldCheck, CheckCircle2, Coins } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -173,7 +172,6 @@ export default function Home() {
               Recently Closed
             </p>
             <DealAnnouncementCarousel />
-            <ClientLogoStrip tone="white" className="mt-8" />
           </div>
         </section>
       </FadeInSection>
