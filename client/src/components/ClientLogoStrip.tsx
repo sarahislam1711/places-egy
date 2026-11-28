@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useLang } from "@/lib/ui-text";
 import { ArrowRight } from "lucide-react";
 
 // Well-known client logos (static files, so they're in the crawler HTML with
@@ -20,10 +21,11 @@ const CLIENT_LOGOS: { name: string; src: string }[] = [
 
 /** "Companies we've placed": a grid of client logos with a link to the full list. */
 /** tone "white": a white box for cream pages (/rent, /contact, homepage). */
-export function ClientLogoStrip({ title = "Companies we've placed", tone = "cream", className = "" }: { title?: string; tone?: "cream" | "white"; className?: string }) {
+export function ClientLogoStrip({ title, tone = "cream", className = "" }: { title?: string; tone?: "cream" | "white"; className?: string }) {
+  const { isAr, href } = useLang();
   return (
     <div className={`rounded-2xl ${tone === "white" ? "bg-white" : "bg-background"} p-7 md:p-9 ${className}`}>
-      <h2 className="text-xl md:text-2xl font-serif font-bold text-primary mb-7">{title}</h2>
+      <h2 className="text-xl md:text-2xl font-serif font-bold text-primary mb-7">{title ?? (isAr ? "شركات ساعدناها في إيجاد مكاتبها" : "Companies we've placed")}</h2>
       <ul className="grid grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
         {CLIENT_LOGOS.map((c) => (
           <li key={c.name} className="flex h-16 md:h-24 items-center justify-center px-1.5 md:px-3">
@@ -40,11 +42,11 @@ export function ClientLogoStrip({ title = "Companies we've placed", tone = "crea
         ))}
       </ul>
       <Link
-        href="/why-places"
-        aria-label="See all clients"
+        href={href("/why-places")}
+        aria-label={isAr ? "كل عملائنا" : "See all clients"}
         className="group mt-5 inline-flex items-center text-sm text-accent font-semibold hover:underline"
       >
-        See all <ArrowRight className="ml-1 w-3.5 h-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
+        {isAr ? "عرض الكل" : "See all"} <ArrowRight className="ms-1 w-3.5 h-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
       </Link>
     </div>
   );
