@@ -314,12 +314,16 @@ function ListingFormDialog({
     return [...byFields, ...byTitle.filter((l) => !byFields.some((m) => m.id === l.id))];
   }, [form, existing, shownTitle]);
   const [differentUnit, setDifferentUnit] = useState(false);
+  // Photos just uploaded that look the same as photos of other listings
+  // (server fingerprints, 4 Dec). 2+ from one listing = the save is refused.
+  const [photoTwins, setPhotoTwins] = useState<Record<number, { title: string | null; photos: number }>>({});
   const blocking = issues.filter((i) => i.severity === "block");
 
   useEffect(() => {
     setIssuesChecked(false);
     setDifferentUnit(false);
     setAutoTitle(!listing || !listing.title?.trim() || listing.title.trim() === suggestedTitle(listing));
+    setPhotoTwins({});
     if (listing) {
       setForm(listing);
     } else {
@@ -379,11 +383,19 @@ function ListingFormDialog({
       const fd = new FormData();
       fd.append("file", file);
       try {
-        const { publicUrl } = await adminFetch("/api/admin/listings-images", {
+        const { publicUrl, alsoOn } = await adminFetch("/api/admin/listings-images", {
           method: "POST",
           body: fd,
         });
         if (publicUrl) newUrls.push(publicUrl);
+        const twins = ((alsoOn ?? []) as Array<{ id: number; title: string | null }>).filter((t) => t.id !== form.id);
+        if (twins.length) {
+          setPhotoTwins((prev) => {
+            const next = { ...prev };
+            for (const t of twins) next[t.id] = { title: t.title, photos: (next[t.id]?.photos ?? 0) + 1 };
+            return next;
+          });
+        }
       } catch (err) {
         console.error("Upload failed:", err);
         failed.push(file.name);
@@ -708,6 +720,27 @@ function ListingFormDialog({
                   onChange={(e) => e.target.files && uploadImages(e.target.files)}
                 />
               </label>
+              {Object.keys(photoTwins).length > 0 && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                  <p className="text-sm font-semibold">Some of these photos are already on other listings</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {Object.entries(photoTwins)
+                      .sort((a, b) => b[1].photos - a[1].photos)
+                      .slice(0, 5)
+                      .map(([id, t]) => (
+                        <li key={id}>
+                          <a href={`/listings/${id}`} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                            #{id} {t.title}
+                          </a>{" "}
+                          · {t.photos} photo{t.photos === 1 ? "" : "s"}
+                        </li>
+                      ))}
+                  </ul>
+                  <p className="mt-1">
+                    Fine for building photos shared by units of the same building. But if it is the same unit, edit that listing instead: a copy (2+ of the same photos, same size and deal type, not a different floor) can't be saved.
+                  </p>
+                </div>
+              )}
               {(form.images || []).length > 0 && (
                 <>
                   <p className="text-xs text-muted-foreground">

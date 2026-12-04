@@ -2,6 +2,7 @@ import { invalidateInventory } from "./seo/data";
 import { registerWpImageRoute, siteImageUrlsInJson } from "./wp-images";
 import { healthHandler } from "./health";
 import { blockingProblems, touchesCheckedFields } from "./listing-gate";
+import { copiedPhotosProblem, listingsWithPhoto, recordFingerprint, uploadFingerprint } from "./photo-fingerprint";
 import { syncListingToHotdesk, hotdeskMode, isHotdeskEligible, toHotdeskListing, hotdeskWarnings, type ListingRow } from "./hotdesk";
 import { uploadVariants } from "./image-variants";
 import { forgetListing } from "./listing-redirect";
@@ -1016,6 +1017,9 @@ export async function registerRoutes(
       if (problems.length) {
         return res.status(422).json({ message: `Listing not saved. ${problems.join(" | ")}` });
       }
+      // Same unit listed twice: 2+ photos already on another listing (server/photo-fingerprint.ts).
+      const copied = await copiedPhotosProblem(parsed.data as any, []);
+      if (copied) return res.status(409).json({ message: copied });
       const arTyped = !!(parsed.data.title_ar?.trim() || parsed.data.description_ar?.trim());
       const insertRow = arTyped
         ? { ...parsed.data, description_ar_source: "edited", description_ar_updated_at: new Date().toISOString() }
@@ -1066,6 +1070,22 @@ export async function registerRoutes(
       // Quotation marks pasted into descriptions are dropped (14 Dec).
       if (typeof parsed.data.description === "string") parsed.data.description = cleanListingDescription(parsed.data.description);
       if (typeof parsed.data.description_ar === "string") parsed.data.description_ar = cleanListingDescription(parsed.data.description_ar);
+      if (Array.isArray((parsed.data as { images?: unknown }).images)) {
+        // Only photos added in this edit count, so editing an older listing never trips it.
+        const { data: current } = await supabaseAdmin.from("listings").select("images,transaction_type,area_sqm,floor").eq("id", id).single();
+        const d = parsed.data as { transaction_type?: string; images?: string[]; area_sqm?: number | null; floor?: number | null };
+        const copied = await copiedPhotosProblem(
+          {
+            id,
+            transaction_type: d.transaction_type ?? current?.transaction_type,
+            images: d.images,
+            area_sqm: "area_sqm" in d ? d.area_sqm : current?.area_sqm,
+            floor: "floor" in d ? d.floor : current?.floor,
+          },
+          (current?.images as string[] | null) ?? [],
+        );
+        if (copied) return res.status(409).json({ message: copied });
+      }
       if (touchesCheckedFields(parsed.data)) {
         const { data: existing } = await supabaseAdmin.from("listings").select("*").eq("id", id).single();
         if (existing) {
@@ -1604,7 +1624,17 @@ export async function registerRoutes(
       const { data } = supabaseAdmin.storage
         .from(SUPABASE_BUCKET)
         .getPublicUrl(fileName);
-      res.json({ publicUrl: data.publicUrl });
+      // Fingerprint the photo and tell the form which listings already show it
+      // (server/photo-fingerprint.ts). Never fails the upload.
+      let alsoOn: Array<{ id: number; title: string | null }> = [];
+      try {
+        const dhash = await uploadFingerprint(file.buffer);
+        await recordFingerprint(data.publicUrl, dhash);
+        alsoOn = await listingsWithPhoto(dhash, data.publicUrl);
+      } catch (err) {
+        console.warn("[photo-fingerprint] upload fingerprint failed:", (err as Error)?.message ?? err);
+      }
+      res.json({ publicUrl: data.publicUrl, alsoOn });
     },
   );
 
