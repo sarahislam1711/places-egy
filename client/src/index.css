@@ -723,3 +723,34 @@
 @media (prefers-reduced-motion: reduce) {
   .concierge-nudge { animation: none; }
 }
+
+/* Arrow reveal (5 Dec), on the pop-up buttons: on hover the arrow slides out
+   the way it points and a second one slides in from behind. Arabic is mirrored
+   as a whole (the icons are not rotated), so the motion follows the reading
+   direction. Use <ArrowReveal /> inside an element with the `group` class. */
+.arrow-reveal {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+[dir="rtl"] .arrow-reveal { transform: scaleX(-1); }
+.arrow-reveal > svg {
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.arrow-reveal > svg + svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transform: translateX(-160%);
+}
+.group:hover .arrow-reveal > svg:first-child,
+.group:focus-visible .arrow-reveal > svg:first-child { transform: translateX(160%); }
+.group:hover .arrow-reveal > svg + svg,
+.group:focus-visible .arrow-reveal > svg + svg { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .arrow-reveal > svg { transition: none; }
+  .group:hover .arrow-reveal > svg:first-child,
+  .group:focus-visible .arrow-reveal > svg:first-child { transform: none; }
+  .arrow-reveal > svg + svg { display: none; }
+}

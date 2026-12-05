@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { X, FileText, ArrowRight } from "lucide-react";
+import { X, FileText } from "lucide-react";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { LeadForm } from "@/components/LeadForm";
 import { trackEvent } from "@/lib/analytics";
 import { useLocation } from "wouter";
@@ -193,7 +194,7 @@ export function BlogSlideUpMagnet() {
             </p>
             <p className="text-xs text-white/70 mt-1 inline-flex items-center gap-1 font-medium">
               {T.cta}
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+              <ArrowReveal className="w-3.5 h-3.5" />
             </p>
           </div>
 

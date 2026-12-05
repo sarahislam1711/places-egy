@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { X, FileText, ArrowRight } from "lucide-react";
+import { X, FileText } from "lucide-react";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { LeadForm } from "@/components/LeadForm";
 import { trackEvent } from "@/lib/analytics";
 import { useLocation } from "wouter";
@@ -188,7 +189,7 @@ export function CornerSlideMagnet() {
             <span className="block text-[13px] lg:text-[15px] font-semibold leading-tight">{T.title}</span>
             <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] lg:text-xs leading-tight text-primary/60">
               {T.badge}
-              <ArrowRight className="h-3 w-3 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+              <span className="text-accent inline-flex"><ArrowReveal className="h-3 w-3" /></span>
             </span>
           </span>
 

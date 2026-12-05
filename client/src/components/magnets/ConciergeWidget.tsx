@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, X, ArrowRight, Check, Loader2, ChevronDown } from "lucide-react";
+import { MessageCircle, X, Check, Loader2, ChevronDown } from "lucide-react";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { trackEvent } from "@/lib/analytics";
 import { pageLanguage } from "@/lib/detect-language";
 import { useLocation } from "wouter";
@@ -564,7 +565,7 @@ export function ConciergeWidget() {
                 type="button"
                 onClick={submit}
                 disabled={status === "sending"}
-                className="w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 text-white text-sm font-medium py-2.5 rounded-full transition-colors disabled:opacity-60"
+                className="group w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 text-white text-sm font-medium py-2.5 rounded-full transition-colors disabled:opacity-60"
               >
                 {status === "sending" ? (
                   <>
@@ -574,7 +575,7 @@ export function ConciergeWidget() {
                 ) : (
                   <>
                     {t.submit}
-                    <ArrowRight className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`} />
+                    <ArrowReveal className="w-4 h-4" />
                   </>
                 )}
               </button>
@@ -629,7 +630,7 @@ export function ConciergeWidget() {
           </span>
 
           <span className="hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+            <ArrowReveal className="h-4 w-4" />
           </span>
 
           {/* Close: a quiet × inside the pill, after the arrow (desktop).
