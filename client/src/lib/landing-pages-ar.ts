@@ -5,6 +5,9 @@
 import {
   DEALS,
   fmt,
+  monthLabel,
+  type PriceGuideCopy,
+  type PriceGuideRow,
   hubCopy,
   hubRows,
   landingStats,
@@ -142,7 +145,17 @@ export function landingCopyAr(deal: DealSlug, place: string, s: LandingStats): L
       question: `هل أستأجر مكتبًا في ${place} من المالك مباشرة أم عن طريق وسيط عقاري؟`,
       answer: `يمكنك التواصل مع المالك مباشرة، لكنك سترى عندها مبناه فقط وتتفاوض وحدك. أما الوسيط الذي يمثل الشركة المستأجرة فيقارن لك المكاتب المتاحة في مبانٍ ومشروعات كثيرة في ${place}، ويتفاوض على الإيجار وفترة السماح والزيادة السنوية، ويراجع العقد قبل التوقيع. ومع PLACES لا تدفع الشركة المستأجرة شيئًا مقابل ذلك، لأن المالك هو من يدفع أتعابنا.`,
     });
+    faqs.push({
+      question: `ما التكاليف التي أدفعها بجانب إيجار المكتب في ${place}؟`,
+      answer: `بجانب الإيجار الشهري، ضع في ميزانيتك مبلغ التأمين، ورسوم الخدمات والصيانة، والمرافق، والزيادة السنوية المكتوبة في العقد. واطلب فترة سماح من الإيجار تغطي مدة تجهيز المكتب، واسأل إن كان المالك سيساهم في تكلفة التجهيز. هذه البنود معًا تحدد التكلفة الحقيقية للمكتب طوال مدة العقد.`,
+    });
   } else {
+    if (deal === "buy") {
+      faqs.push({
+        question: `هل يمكن شراء مكتب إداري بالتقسيط في ${place}؟`,
+        answer: `في حالات كثيرة نعم. الوحدات الجديدة التي تُشترى من المطور تُعرض غالبًا بخطط تقسيط من 5 إلى 8 سنوات، بمقدم يتراوح عادةً بين 5% و20%. أما الوحدات الجاهزة وإعادة البيع فتُدفع غالبًا نقدًا أو على مدة أقصر. اسألنا عن خطة السداد لأي وحدة تهمك.`,
+      });
+    }
     faqs.push({
       question: `هل شراء مكتب إداري في ${place} استثمار مربح؟`,
       answer: `يمكن أن يكون كذلك إذا اختيرت الوحدة جيدًا. المكاتب الإدارية من الفئة A في مصر تحقق عائدًا إيجاريًا بين 7% و10% سنويًا، والعقارات التجارية عمومًا بين 8% و14%، مقابل 4% إلى 6% للعقار السكني. لكن العائد الفعلي يعتمد على الموقع وطلب المستأجرين وإدارة المبنى وسعر الشراء، لذلك قارن سعر المتر في ${place} قبل أن تقرر.`,
@@ -227,3 +240,50 @@ export const FAQ_TOPIC_LABELS_AR: Record<string, string> = {
 /** "متوسط 1,300 ج.م للمتر شهريًا", else "وحدات متاحة" (no counts, 29 Nov). */
 export const projectLineAr = (deal: DealSlug, _count: number, median: number | null) =>
   median ? medianLabelAr(deal, median) : "وحدات متاحة";
+
+// ---------- price guide (5 Dec): Arabic labels for the same live table ----------
+
+const GUIDE_LABEL_AR: Record<string, string> = {
+  "core-shell": "كور آند شل",
+  "semi-finished": "نصف تشطيب",
+  finished: "متشطب",
+  furnished: "مفروش أو مجهز بالخدمات",
+  "under-100": "أقل من 100 م²",
+  "100-300": "من 100 إلى 300 م²",
+  "300-1000": "من 300 إلى 1,000 م²",
+  "1000-plus": "1,000 م² فأكثر",
+};
+export const guideLabelAr = (r: PriceGuideRow) => GUIDE_LABEL_AR[r.key] ?? r.label;
+
+const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+/** "ديسمبر 2026" (same month as monthLabel, Cairo time). */
+export const monthLabelAr = (d = new Date()) => {
+  const [m, y] = monthLabel(d).split(" ");
+  const i = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].indexOf(m);
+  return `${MONTHS_AR[i]} ${y}`;
+};
+
+/** Table cells: "1,300 ج.م" (rent per m²) / "190,000 ج.م" / "1.2 مليون ج.م". */
+export const perSqmCellAr = (deal: DealSlug, n: number) => `${medianFigureAr(deal, n)} ج.م`;
+export const totalCellAr = (n: number) => `${fmtMoneyAr(n)} ج.م`;
+
+export function priceGuideCopyAr(deal: DealSlug, place: string): PriceGuideCopy {
+  const rent = DEALS[deal].tx === "rent";
+  return {
+    heading: rent ? `أسعار إيجار المكاتب الإدارية في ${place}` : deal === "buy" ? `أسعار المكاتب الإدارية للبيع في ${place}` : `أسعار العقارات المدرة للدخل في ${place}`,
+    lead: rent
+      ? `تكلفة مكتب أو مقر إداري للإيجار في ${place} حسب التشطيب والمساحة، من المكاتب المسعّرة بالجنيه على PLACES.`
+      : deal === "buy"
+        ? `سعر مكتب إداري للبيع في ${place} حسب التشطيب والمساحة، من الوحدات المسعّرة بالجنيه على PLACES.`
+        : `أسعار المكاتب المؤجرة المدرة للدخل في ${place} حسب التشطيب والمساحة، من الوحدات المسعّرة بالجنيه على PLACES.`,
+    finishHeading: "حسب التشطيب",
+    sizeHeading: "حسب المساحة",
+    colFinish: "التشطيب",
+    colSize: "المساحة",
+    colPerSqm: rent ? "متوسط إيجار المتر شهريًا" : "متوسط سعر المتر",
+    colRange: "النصف الأوسط",
+    colTotal: rent ? "متوسط الإيجار الشهري" : "متوسط السعر الإجمالي",
+    rangeNote: "المتوسط هنا هو الوسيط، والأرقام الأصغر تبين نطاق النصف الأوسط من الوحدات.",
+    source: `المصدر: وحدات معروضة على PLACES، ${monthLabelAr()}. لا تشمل الأسعار الوحدات المسعّرة بالدولار.`,
+  };
+}

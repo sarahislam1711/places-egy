@@ -332,6 +332,23 @@ export function landingCopy(dealSlug: DealSlug, loc: LandingLocation, s: Landing
       });
     }
   }
+  // Searches the portals win and these pages didn't answer (competitor check,
+  // 5 Dec): owner-direct, costs on top of rent, buying in installments.
+  if (rent) {
+    faqs.push({
+      question: `Should I rent an office in ${loc.name} directly from the owner or through a broker?`,
+      answer: `You can deal with an owner directly, but you'll only see that owner's building and negotiate alone. A broker who represents the tenant compares offices across many buildings and projects in ${loc.name}, negotiates the rent, rent-free period and yearly increase, and reviews the lease before you sign. With PLACES the tenant pays nothing for this; the landlord pays our fee.`,
+    });
+    faqs.push({
+      question: `What do I pay on top of the rent for an office in ${loc.name}?`,
+      answer: `Besides the monthly rent, budget for the security deposit, service (maintenance) charges, utilities and the yearly rent increase written in the lease. Ask for a rent-free period to cover your fit-out, and whether the landlord will contribute to it. Together these decide what the office really costs over the lease.`,
+    });
+  } else if (dealSlug === "buy") {
+    faqs.push({
+      question: `Can I buy an office in ${loc.name} in installments?`,
+      answer: `Often, yes. For new units bought from the developer, installment plans of 5 to 8 years are common, with a down payment of usually 5% to 20%. Ready and resale units are more often paid in cash or over a shorter plan. Ask us for the payment plan on any unit you like.`,
+    });
+  }
   faqs.push({
     question: `How do I ${rent ? "rent" : "buy"} an office in ${loc.name} through PLACES?`,
     answer: `Open any listing and choose "Book a viewing", or contact PLACES with your size, budget and move-in date and we'll send a shortlist of matching ${deal.variant(loc.name)}.`,
@@ -397,4 +414,120 @@ export function hubCopy(dealSlug: DealSlug, all: LandingListing[]): HubCopy {
     areas,
     medianLabel: (m) => medianLabel(dealSlug, m),
   };
+}
+
+// ---------- price guide: what offices cost by finishing and size (5 Dec) ----------
+// A small table the portals don't have, built from the live EGP-priced units.
+// Shown on every hub and area page (rent, buy, income; EN + AR), client and
+// server render alike. A row needs at least 3 priced units; the section needs
+// at least 2 rows in one of its tables.
+
+export const PRICE_GUIDE_MIN = 3;
+
+const FINISH_GROUPS: Array<{ key: string; en: string; values: string[] }> = [
+  { key: "core-shell", en: "Core & shell", values: ["core-shell"] },
+  { key: "semi-finished", en: "Semi-finished", values: ["semi-finished"] },
+  { key: "finished", en: "Finished", values: ["finished", "fully-finished"] },
+  { key: "furnished", en: "Furnished or serviced", values: ["furnished", "serviced"] },
+];
+const SIZE_GROUPS: Array<{ key: string; en: string; test: (a: number) => boolean }> = [
+  { key: "under-100", en: "Under 100 m²", test: (a) => a < 100 },
+  { key: "100-300", en: "100–300 m²", test: (a) => a >= 100 && a < 300 },
+  { key: "300-1000", en: "300–1,000 m²", test: (a) => a >= 300 && a < 1000 },
+  { key: "1000-plus", en: "1,000 m² and above", test: (a) => a >= 1000 },
+];
+
+export interface PriceGuideRow {
+  key: string;
+  /** English label; Arabic pages map `key` to their own label. */
+  label: string;
+  /** Per m² (monthly for rent): 25th / 50th / 75th percentile. */
+  perSqm: [number, number, number];
+  /** Median total price (monthly for rent). */
+  total: number;
+}
+export interface PriceGuide {
+  byFinish: PriceGuideRow[];
+  bySize: PriceGuideRow[];
+}
+
+function guideRow(key: string, label: string, rows: LandingListing[]): PriceGuideRow | null {
+  const priced = rows.filter((r) => (r.currency ?? "EGP") !== "USD" && Number(r.price) > 0 && Number(r.area_sqm) > 0);
+  if (priced.length < PRICE_GUIDE_MIN) return null;
+  const per = priced.map((r) => Number(r.price) / Number(r.area_sqm)).sort((a, b) => a - b);
+  const tot = priced.map((r) => Number(r.price)).sort((a, b) => a - b);
+  return { key, label, perSqm: [quantile(per, 0.25), quantile(per, 0.5), quantile(per, 0.75)], total: quantile(tot, 0.5) };
+}
+
+/** Null when there isn't enough priced stock to say anything useful. */
+export function priceGuide(rows: LandingListing[]): PriceGuide | null {
+  const byFinish = FINISH_GROUPS.map((g) => guideRow(g.key, g.en, rows.filter((r) => g.values.includes(r.furnishing ?? "")))).filter(
+    (r): r is PriceGuideRow => !!r,
+  );
+  const bySize = SIZE_GROUPS.map((g) => guideRow(g.key, g.en, rows.filter((r) => g.test(Number(r.area_sqm) || 0) && Number(r.area_sqm) > 0))).filter(
+    (r): r is PriceGuideRow => !!r,
+  );
+  if (byFinish.length < 2 && bySize.length < 2) return null;
+  return { byFinish: byFinish.length >= 2 ? byFinish : [], bySize: bySize.length >= 2 ? bySize : [] };
+}
+
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "December 2026", in Cairo time. */
+export const monthLabel = (d = new Date()) => {
+  const cairo = new Date(d.toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
+  return `${MONTHS_EN[cairo.getMonth()]} ${cairo.getFullYear()}`;
+};
+
+/** Per m² figure for a table cell: "EGP 1,300" (rent) / "EGP 190,000" (sale). */
+export const perSqmCell = (deal: DealSlug, n: number) => (DEALS[deal].tx === "rent" ? `EGP ${fmt(roundNice(n))}` : `EGP ${fmtMoney(n)}`);
+
+export interface PriceGuideCopy {
+  heading: string;
+  lead: string;
+  finishHeading: string;
+  sizeHeading: string;
+  colFinish: string;
+  colSize: string;
+  colPerSqm: string;
+  colRange: string;
+  colTotal: string;
+  /** Explains the small range under each figure. */
+  rangeNote: string;
+  source: string;
+}
+
+export function priceGuideCopy(deal: DealSlug, place: string): PriceGuideCopy {
+  const rent = DEALS[deal].tx === "rent";
+  const what = deal === "income-property" ? "income properties" : "offices";
+  return {
+    heading: rent ? `Office rent prices in ${place}` : deal === "buy" ? `Office prices in ${place}` : `Income property prices in ${place}`,
+    lead: rent
+      ? `What office space for rent in ${place} costs by finishing and size, from the EGP-priced offices on PLACES.`
+      : deal === "buy"
+        ? `What office space for sale in ${place} costs by finishing and size, from the EGP-priced units on PLACES.`
+        : `What leased, income-generating offices in ${place} cost by finishing and size, from the EGP-priced units on PLACES.`,
+    finishHeading: "By finishing",
+    sizeHeading: "By size",
+    colFinish: "Finishing",
+    colSize: "Size",
+    colPerSqm: rent ? "Typical rent per m² a month" : "Typical price per m²",
+    colRange: "Middle half",
+    colTotal: rent ? "Typical monthly rent" : "Typical total price",
+    rangeNote: "Typical is the median. The smaller figures show the range of the middle half of units.",
+    source: `Source: ${what} listed on PLACES, ${monthLabel()}. Prices exclude USD-priced units.`,
+  };
+}
+
+/** Plain HTML for the server render (crawlers and AI tools); same content as the React section. */
+export function priceGuideHtml(deal: DealSlug, g: PriceGuide, c: PriceGuideCopy, esc: (s: string) => string, labelFor: (r: PriceGuideRow) => string = (r) => r.label, cell: (n: number) => string = (n) => perSqmCell(deal, n), totalCell: (n: number) => string = (n) => `EGP ${fmtMoney(n)}`): string {
+  // The total column only on the size table: by finishing it would mix small and large units.
+  const table = (title: string, col: string, rows: PriceGuideRow[], withTotal: boolean) =>
+    rows.length
+      ? `<h3>${esc(title)}</h3><table><thead><tr><th>${esc(col)}</th><th>${esc(c.colPerSqm)}</th><th>${esc(c.colRange)}</th>${withTotal ? `<th>${esc(c.colTotal)}</th>` : ""}</tr></thead><tbody>` +
+        rows
+          .map((r) => `<tr><td>${esc(labelFor(r))}</td><td>${esc(cell(r.perSqm[1]))}</td><td>${esc(`${cell(r.perSqm[0])} – ${cell(r.perSqm[2])}`)}</td>${withTotal ? `<td>${esc(totalCell(r.total))}</td>` : ""}</tr>`)
+          .join("") +
+        `</tbody></table>`
+      : "";
+  return `<h2>${esc(c.heading)}</h2><p>${esc(c.lead)}</p>` + table(c.finishHeading, c.colFinish, g.byFinish, false) + table(c.sizeHeading, c.colSize, g.bySize, true) + `<p>${esc(c.source)}</p>`;
 }

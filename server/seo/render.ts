@@ -28,12 +28,15 @@ import {
   landingPath,
   landingRows,
   landingStats,
+  priceGuide,
+  priceGuideCopy,
+  priceGuideHtml,
   type DealSlug,
 } from "../../client/src/lib/landing-pages";
 import { landingFaqTopics, type RelatedLink } from "../../client/src/lib/landing-related";
 import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-cta";
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
-import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, hubCopyAr, medianLabelAr, projectLineAr } from "../../client/src/lib/landing-pages-ar";
+import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
 import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
 import { beforeGuidesAr } from "../../client/src/lib/guides-ar";
@@ -193,6 +196,7 @@ export async function renderLanding(dealSlug: string, locSlug: string): Promise<
       projectsHtml(deal, loc.name, rows) +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinks(rows) +
+      guideHtml(deal, rows, loc.name) +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       (siblings.length
@@ -232,6 +236,7 @@ export async function renderDealHub(dealSlug: string): Promise<string | null> {
       `<h2>${esc(`Latest ${copy.h1.toLowerCase().replace(/ in cairo$/, "")}`)}</h2>` +
       listingLinks(rows.slice(0, 48)) +
       `<p><a href="/listings">Browse all listings</a></p>` +
+      guideHtml(deal, rows, "Cairo") +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       landingNav(inventory, "Other popular searches") +
@@ -276,6 +281,7 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
       rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("") +
       `</ul>` +
       `<p><a href="${ar("/listings")}">تصفح كل المكاتب المتاحة</a></p>` +
+      guideHtmlAr(deal, rows, CAIRO_AR) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       `<h2>مكاتب أخرى في القاهرة</h2><ul>` +
@@ -338,6 +344,7 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
       `<h2>${esc(copy.listHeading)}</h2><ul>` +
       rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("") +
       `</ul>` +
+      guideHtmlAr(deal, rows, place) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       (siblings.length
@@ -349,6 +356,16 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
       `</ul>`,
     "ar",
   );
+}
+
+// "Office rent prices in New Cairo" (5 Dec): same tables as <PriceGuideSection>.
+function guideHtml(deal: DealSlug, rows: SeoListing[], place: string): string {
+  const g = priceGuide(rows);
+  return g ? priceGuideHtml(deal, g, priceGuideCopy(deal, place), esc) : "";
+}
+function guideHtmlAr(deal: DealSlug, rows: SeoListing[], place: string): string {
+  const g = priceGuide(rows);
+  return g ? priceGuideHtml(deal, g, priceGuideCopyAr(deal, place), esc, guideLabelAr, (n) => perSqmCellAr(deal, n), totalCellAr) : "";
 }
 
 // "Projects with the most offices for rent in New Cairo": live counts and medians.

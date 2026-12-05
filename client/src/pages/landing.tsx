@@ -25,8 +25,10 @@ import {
   medianLabel,
   landingRows,
   landingStats,
+  priceGuide,
   type DealSlug,
 } from "@/lib/landing-pages";
+import { PriceGuideSection } from "@/components/PriceGuide";
 import { landingFaqTopics } from "@/lib/landing-related";
 import { beforeGuidesAr } from "@/lib/guides-ar";
 import NotFound from "@/pages/not-found";
@@ -88,6 +90,7 @@ export default function LandingPage() {
   );
   const pagePath = deal && loc ? landingPath(dealSlug, loc.slug) : path;
   const projects = useMemo(() => (loc ? landingProjects(rows, loc.name) : []), [rows, loc]);
+  const guide = useMemo(() => (rows.length ? priceGuide(rows) : null), [rows]);
   const heroMedian = useMemo(() => {
     if (!loc) return null;
     const st = landingStats(rows, loc.name);
@@ -252,6 +255,9 @@ export default function LandingPage() {
           </div>
         </section>
       )}
+
+      {/* What offices cost by finishing and size (5 Dec) */}
+      <PriceGuideSection deal={dealSlug} guide={guide} place={areaName} isAr={isAr} />
 
       {/* FAQs */}
       {(isAr ? copyAr : copy) && (
