@@ -7,9 +7,10 @@ import { guideLabelAr, perSqmCellAr, priceGuideCopyAr, totalCellAr } from "@/lib
  * (5 Dec). Same content as priceGuideHtml() in the server render. Soft panels,
  * no white boxes; the range sits under each figure so it fits a phone.
  */
-export function PriceGuideSection({ deal, guide, place, isAr }: { deal: DealSlug; guide: Guide | null; place: string; isAr: boolean }) {
+export function PriceGuideSection({ deal, guide, place, at, isAr }: { deal: DealSlug; guide: Guide | null; place: string; at?: string; isAr: boolean }) {
   if (!guide) return null;
-  const c = isAr ? priceGuideCopyAr(deal, place) : priceGuideCopy(deal, place);
+  // `at`: "on 90th Street" for street pages (English); defaults to "in {place}".
+  const c = isAr ? priceGuideCopyAr(deal, place) : priceGuideCopy(deal, place, at);
   const label = (r: PriceGuideRow) => (isAr ? guideLabelAr(r) : r.label);
   const cell = (n: number) => (isAr ? perSqmCellAr(deal, n) : perSqmCell(deal, n));
   const total = (n: number) => (isAr ? totalCellAr(n) : `EGP ${fmtMoney(n)}`);

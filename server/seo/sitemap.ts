@@ -131,7 +131,7 @@ async function landingXml(): Promise<string> {
   const stories = storyPaths().map((p) => url(`${SITE}${p}`, null, "monthly", "0.7"));
   return hubs.join("\n") + "\n" + (projects.length ? projects.join("\n") + "\n" : "") + (stories.length ? stories.join("\n") + "\n" : "") + eligibleLandingPages(inventory)
     .map((p) => {
-      const rows = landingRows(inventory, p.deal, p.loc.name);
+      const rows = landingRows(inventory, p.deal, p.loc);
       const latest = rows.reduce<string | null>((m, l) => ((l.updated_at ?? "") > (m ?? "") ? l.updated_at : m), null);
       return url(`${SITE}${p.path}`, day(latest), "daily", "0.9");
     })

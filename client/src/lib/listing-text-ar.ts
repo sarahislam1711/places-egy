@@ -11,6 +11,9 @@ export const AREA_AR: Record<string, string> = {
   "downtown-cairo": "وسط البلد",
   "6th-october": "6 أكتوبر",
   sheraton: "شيراتون",
+  // Street pages (6 Dec)
+  "90th-street": "شارع التسعين",
+  "90th Street": "شارع التسعين",
   "New Cairo": "التجمع الخامس",
   "Sheikh Zayed": "الشيخ زايد",
   Maadi: "المعادي",

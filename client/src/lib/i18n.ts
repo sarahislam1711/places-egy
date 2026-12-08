@@ -36,6 +36,10 @@ export const AR_LIVE: readonly string[] = [
   "/income-property/new-cairo",
   "/rent/sheikh-zayed",
   "/rent/maadi",
+  // 6 Dec: 90th Street pages (street inside New Cairo; same template).
+  "/rent/90th-street",
+  "/buy/90th-street",
+  "/income-property/90th-street",
   // 29 Nov: tenant representation service page + contact (reviewed in the preview).
   "/services/tenant-representation",
   "/contact",

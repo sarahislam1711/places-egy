@@ -4,6 +4,7 @@
 // Shared by the server render (server/seo/render.ts) and the React page, so
 // keep this file free of "@/" imports.
 import { LOCATION_CONTENT } from "./location-content";
+import { projectOfListing } from "./project-pages";
 
 /** A page only exists while it has at least this many available units. */
 export const LANDING_MIN_UNITS = 8;
@@ -16,6 +17,8 @@ export interface Deal {
   tx: Tx;
   /** H1 / main keyword, e.g. "Offices for Rent in New Cairo" */
   heading: (loc: string) => string;
+  /** Same with the place phrase given whole: "Offices for Rent on 90th Street, New Cairo" */
+  headingAt: (at: string) => string;
   /** Variation used in subheadings, e.g. "office space for rent in New Cairo" */
   variant: (loc: string) => string;
   /** Short label for cross-links, e.g. "for rent" */
@@ -27,6 +30,7 @@ export const DEALS: Record<DealSlug, Deal> = {
     slug: "rent",
     tx: "rent",
     heading: (loc) => `Offices for Rent in ${loc}`,
+    headingAt: (at) => `Offices for Rent ${at}`,
     variant: (loc) => `office space for rent in ${loc}`,
     label: "for rent",
   },
@@ -34,6 +38,7 @@ export const DEALS: Record<DealSlug, Deal> = {
     slug: "buy",
     tx: "sale",
     heading: (loc) => `Offices for Sale in ${loc}`,
+    headingAt: (at) => `Offices for Sale ${at}`,
     variant: (loc) => `office space for sale in ${loc}`,
     label: "for sale",
   },
@@ -41,6 +46,7 @@ export const DEALS: Record<DealSlug, Deal> = {
     slug: "income-property",
     tx: "income-property",
     heading: (loc) => `Income Properties for Sale in ${loc}`,
+    headingAt: (at) => `Income Properties for Sale ${at}`,
     variant: (loc) => `leased office space for sale in ${loc}`,
     label: "as income properties",
   },
@@ -52,6 +58,13 @@ export interface LandingLocation {
   name: string;
   /** Where in the area the offices are, using the names searchers use. */
   within: string | null;
+  /** Street pages (6 Dec): the area they sit in ("new-cairo"). */
+  parent?: string;
+  /** Street pages: the place phrase in sentences ("on 90th Street") and in headings ("on 90th Street, New Cairo"). */
+  at?: string;
+  headingAt?: string;
+  /** Street pages: which listings belong (area pages match on `location`). */
+  match?: (l: LandingListing) => boolean;
 }
 
 const WITHIN: Record<string, string> = {
@@ -63,6 +76,46 @@ export const LANDING_LOCATIONS: LandingLocation[] = Object.values(LOCATION_CONTE
   name: l.displayName,
   within: WITHIN[l.slug] ?? null,
 }));
+
+// ---------- street pages (6 Dec): /rent/90th-street … ----------
+// Same template as the area pages, for the streets people search by name
+// (مكتب للإيجار شارع التسعين). A listing is on 90th Street when its project's
+// address says so ("New Cairo · South 90 Street"); listings with no known
+// project fall back to the area typed on the listing ("North 90th").
+const NINETY = /\b(north|south)?\s*90(th)?\b|التسعين|north90|south90/i;
+
+/** Where a New Cairo listing sits on 90th Street: "north", "south", "unknown" (on it, side not given) or null. */
+export function ninetySide(l: Pick<LandingListing, "project" | "location" | "location_area">): "north" | "south" | "unknown" | null {
+  if (l.location !== "New Cairo") return null;
+  const p = projectOfListing(l);
+  // A project with a street in its address decides; otherwise the listing's own area field.
+  const where = p && p.location.includes("·") ? p.location : (l.location_area ?? "");
+  if (!NINETY.test(where) && !/90 Street/.test(where)) return null;
+  if (/north|الشمالي/i.test(where)) return "north";
+  if (/south|الجنوبي/i.test(where)) return "south";
+  return "unknown";
+}
+export const on90thStreet = (l: LandingListing) => ninetySide(l) !== null;
+
+export const STREET_LANDINGS: LandingLocation[] = [
+  {
+    slug: "90th-street",
+    name: "90th Street",
+    parent: "new-cairo",
+    at: "on 90th Street",
+    headingAt: "on 90th Street, New Cairo",
+    within: "North and South, in New Cairo's Fifth Settlement",
+    match: on90thStreet,
+  },
+];
+
+/** Area pages and street pages. */
+export const ALL_LANDINGS: LandingLocation[] = [...LANDING_LOCATIONS, ...STREET_LANDINGS];
+export const findLanding = (slug: string | undefined) => ALL_LANDINGS.find((l) => l.slug === slug);
+
+/** "Offices for Rent in New Cairo" / "Offices for Rent on 90th Street, New Cairo" */
+export const landingHeading = (deal: DealSlug, loc: LandingLocation) =>
+  loc.headingAt ? DEALS[deal].headingAt(loc.headingAt) : DEALS[deal].heading(loc.name);
 
 export const landingPath = (deal: DealSlug, locSlug: string) => `/${deal}/${locSlug}`;
 
@@ -76,22 +129,22 @@ export interface LandingListing {
   project?: string | null;
   furnishing?: string | null;
   location?: string | null;
+  location_area?: string | null;
   transaction_type?: string | null;
   rental_status?: string | null;
 }
 
-export function landingRows<T extends LandingListing>(all: T[], deal: DealSlug, locName: string): T[] {
-  return all.filter(
-    (l) => l.transaction_type === DEALS[deal].tx && l.location === locName && l.rental_status !== "rented",
-  );
+export function landingRows<T extends LandingListing>(all: T[], deal: DealSlug, loc: string | LandingLocation): T[] {
+  const inPlace = typeof loc === "string" ? (l: T) => l.location === loc : loc.match ?? ((l: T) => l.location === loc.name);
+  return all.filter((l) => l.transaction_type === DEALS[deal].tx && l.rental_status !== "rented" && inPlace(l));
 }
 
 /** Pages that currently have enough stock, biggest first. */
 export function eligibleLandingPages(all: LandingListing[]): Array<{ deal: DealSlug; loc: LandingLocation; count: number; path: string }> {
   const out: Array<{ deal: DealSlug; loc: LandingLocation; count: number; path: string }> = [];
-  for (const loc of LANDING_LOCATIONS) {
+  for (const loc of ALL_LANDINGS) {
     for (const deal of DEAL_SLUGS) {
-      const count = landingRows(all, deal, loc.name).length;
+      const count = landingRows(all, deal, loc).length;
       if (count >= LANDING_MIN_UNITS) out.push({ deal, loc, count, path: landingPath(deal, loc.slug) });
     }
   }
@@ -138,6 +191,8 @@ export interface LandingStats {
   projects: string[];
   conditions: Array<[string, number]>;
   sizeBands: Array<[string, number]>;
+  /** 90th Street listings only: projects with the most units on each side. */
+  sides: { north: string[]; south: string[] };
 }
 
 export function landingStats(rows: LandingListing[], locName: string): LandingStats {
@@ -187,7 +242,21 @@ export function landingStats(rows: LandingListing[], locName: string): LandingSt
     projects,
     conditions: Array.from(condCounts).sort((a, b) => b[1] - a[1]),
     sizeBands: bands.map(([label, test]) => [label, areas.filter(test).length] as [string, number]).filter(([, n]) => n > 0),
+    sides: {
+      north: topProjects(rows.filter((r) => ninetySide(r) === "north")),
+      south: topProjects(rows.filter((r) => ninetySide(r) === "south")),
+    },
   };
+}
+
+/** Up to 3 project names with 2+ units, biggest first (for the 90th Street sides). */
+function topProjects(rows: LandingListing[]): string[] {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    const name = projectOfListing(r)?.name;
+    if (name) m.set(name, (m.get(name) ?? 0) + 1);
+  }
+  return Array.from(m).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
 }
 
 // ---------- copy ----------
@@ -211,7 +280,7 @@ function landingTitle(h1: string): string {
 }
 
 /** Meta description that fits Google's ~155-character snippet: sizes, typical price, next step (no listing counts). */
-function landingDescription(dealSlug: DealSlug, locName: string, s: LandingStats): string {
+function landingDescription(dealSlug: DealSlug, at: string, s: LandingStats): string {
   const rent = DEALS[dealSlug].tx === "rent";
   const what = dealSlug === "income-property" ? "Leased offices for sale" : rent ? "Offices for rent" : "Offices for sale";
   const sizes = s.areaMin && s.areaMax ? `, ${fmt(s.areaMin)}–${fmt(s.areaMax)} m²` : "";
@@ -222,9 +291,9 @@ function landingDescription(dealSlug: DealSlug, locName: string, s: LandingStats
     : "";
   const next = rent ? " Free tenant representation: book a viewing." : " Compare units and book a viewing.";
   const options = [
-    `${what} in ${locName}${sizes}.${price}${next}`,
-    `${what} in ${locName}${sizes}.${price}`,
-    `${what} in ${locName}.${price}`,
+    `${what} ${at}${sizes}.${price}${next}`,
+    `${what} ${at}${sizes}.${price}`,
+    `${what} ${at}.${price}`,
   ];
   return options.find((o) => o.length <= 155) ?? options[options.length - 1].slice(0, 155);
 }
@@ -274,10 +343,11 @@ export function medianLabel(dealSlug: DealSlug, median: number): string {
 
 export function landingCopy(dealSlug: DealSlug, loc: LandingLocation, s: LandingStats): LandingCopy {
   const deal = DEALS[dealSlug];
-  const h1 = deal.heading(loc.name);
+  const h1 = landingHeading(dealSlug, loc);
+  const at = loc.at ?? `in ${loc.name}`;
   const rent = deal.tx === "rent";
   const perUnit = rent ? "per m² per month" : "per m²";
-  const where = loc.within ? `, in ${loc.within}` : "";
+  const where = loc.within ? (loc.parent ? `, ${loc.within}` : `, in ${loc.within}`) : "";
   const sizes = s.areaMin && s.areaMax ? `from ${fmt(s.areaMin)} to ${fmt(s.areaMax)} m²` : "in a range of sizes";
   const kind = dealSlug === "income-property" ? "leased, income-generating offices" : "administrative offices";
 
@@ -288,16 +358,16 @@ export function landingCopy(dealSlug: DealSlug, loc: LandingLocation, s: Landing
   const intro = [
     // No counts or size ranges here (27 Nov): they change daily; the live
     // figures sit in the hero panel / promise card and the FAQs.
-    `Browse ${kind} ${deal.label === "as income properties" ? "for sale" : deal.label} in ${loc.name}${where}.`,
+    `Browse ${kind} ${deal.label === "as income properties" ? "for sale" : deal.label} ${at}${where}.`,
   ];
 
   const faqs: LandingCopy["faqs"] = [];
   if (s.perSqm) {
     const example = rent ? 200 : 150;
     faqs.push({
-      question: rent ? `How much does it cost to rent an office in ${loc.name}?` : `How much does an office cost in ${loc.name}?`,
+      question: rent ? `How much does it cost to rent an office ${at}?` : `How much does an office cost ${at}?`,
       answer:
-        `Across the EGP-priced ${rent ? "offices for rent" : "units"} in ${loc.name} listed on PLACES, the middle half are priced at EGP ` +
+        `Across the EGP-priced ${rent ? "offices for rent" : "units"} ${at} listed on PLACES, the middle half are priced at EGP ` +
         (rent
           ? `${fmt(roundNice(s.perSqm[0]))}–${fmt(roundNice(s.perSqm[2]))} ${perUnit}, so a ${example} m² office typically rents for about EGP ${fmtMoney(s.perSqm[0] * example)}–${fmtMoney(s.perSqm[2] * example)} a month.`
           : `${fmtMoney(s.perSqm[0])}–${fmtMoney(s.perSqm[2])} ${perUnit}, so a ${example} m² office typically costs about EGP ${fmtMoney(s.perSqm[0] * example)}–${fmtMoney(s.perSqm[2] * example)}.`) +
@@ -306,29 +376,36 @@ export function landingCopy(dealSlug: DealSlug, loc: LandingLocation, s: Landing
   }
   if (s.sizeBands.length) {
     faqs.push({
-      question: `What sizes of office space are available ${deal.label === "as income properties" ? "for sale" : deal.label} in ${loc.name}?`,
+      question: `What sizes of office space are available ${deal.label === "as income properties" ? "for sale" : deal.label} ${at}?`,
       answer: `Units range ${sizes}, with options ${list(s.sizeBands.map(([b]) => b))}.`,
     });
   }
   if (s.projects.length) {
     faqs.push({
-      question: `Which projects have ${rent ? "offices for rent" : "offices for sale"} in ${loc.name}?`,
+      question: `Which projects have ${rent ? "offices for rent" : "offices for sale"} ${at}?`,
       answer: `The most listings right now are in ${list(s.projects)}. Each listing page shows the project, floor, finishing and price.`,
+    });
+  }
+  if (loc.slug === "90th-street" && s.sides.north.length && s.sides.south.length) {
+    const what = rent ? "offices for rent" : dealSlug === "buy" ? "offices for sale" : "income properties";
+    faqs.push({
+      question: `Which projects have ${what} on North and South 90th Street?`,
+      answer: `On South 90th Street, the most ${what} right now are in ${list(s.sides.south)}. On North 90th Street, they are in ${list(s.sides.north)}. Each listing shows its project, floor, finishing and price.`,
     });
   }
   if (rent) {
     const small = s.sizeBands.find(([b]) => b === "under 100 m²")?.[1] ?? 0;
     if (small > 0) {
       faqs.push({
-        question: `Are there small offices for rent in ${loc.name}?`,
-        answer: `Yes. Some of the offices for rent in ${loc.name} are under 100 m², suitable for small teams.${s.areaMin ? ` The smallest is ${fmt(s.areaMin)} m².` : ""}`,
+        question: `Are there small offices for rent ${at}?`,
+        answer: `Yes. Some of the offices for rent ${at} are under 100 m², suitable for small teams.${s.areaMin ? ` The smallest is ${fmt(s.areaMin)} m².` : ""}`,
       });
     }
     const furnished = s.conditions.find(([c]) => c === "furnished")?.[1] ?? 0;
     if (furnished > 0) {
       faqs.push({
-        question: `Can I rent a furnished office in ${loc.name}?`,
-        answer: `Yes. Some of the offices for rent in ${loc.name} are offered furnished, ready to move into. Each listing shows its finishing level.`,
+        question: `Can I rent a furnished office ${at}?`,
+        answer: `Yes. Some of the offices for rent ${at} are offered furnished, ready to move into. Each listing shows its finishing level.`,
       });
     }
   }
@@ -336,27 +413,27 @@ export function landingCopy(dealSlug: DealSlug, loc: LandingLocation, s: Landing
   // 5 Dec): owner-direct, costs on top of rent, buying in installments.
   if (rent) {
     faqs.push({
-      question: `Should I rent an office in ${loc.name} directly from the owner or through a broker?`,
-      answer: `You can deal with an owner directly, but you'll only see that owner's building and negotiate alone. A broker who represents the tenant compares offices across many buildings and projects in ${loc.name}, negotiates the rent, rent-free period and yearly increase, and reviews the lease before you sign. With PLACES the tenant pays nothing for this; the landlord pays our fee.`,
+      question: `Should I rent an office ${at} directly from the owner or through a broker?`,
+      answer: `You can deal with an owner directly, but you'll only see that owner's building and negotiate alone. A broker who represents the tenant compares offices across many buildings and projects ${at}, negotiates the rent, rent-free period and yearly increase, and reviews the lease before you sign. With PLACES the tenant pays nothing for this; the landlord pays our fee.`,
     });
     faqs.push({
-      question: `What do I pay on top of the rent for an office in ${loc.name}?`,
+      question: `What do I pay on top of the rent for an office ${at}?`,
       answer: `Besides the monthly rent, budget for the security deposit, service (maintenance) charges, utilities and the yearly rent increase written in the lease. Ask for a rent-free period to cover your fit-out, and whether the landlord will contribute to it. Together these decide what the office really costs over the lease.`,
     });
   } else if (dealSlug === "buy") {
     faqs.push({
-      question: `Can I buy an office in ${loc.name} in installments?`,
+      question: `Can I buy an office ${at} in installments?`,
       answer: `Often, yes. For new units bought from the developer, installment plans of 5 to 8 years are common, with a down payment of usually 5% to 20%. Ready and resale units are more often paid in cash or over a shorter plan. Ask us for the payment plan on any unit you like.`,
     });
   }
   faqs.push({
-    question: `How do I ${rent ? "rent" : "buy"} an office in ${loc.name} through PLACES?`,
-    answer: `Open any listing and choose "Book a viewing", or contact PLACES with your size, budget and move-in date and we'll send a shortlist of matching ${deal.variant(loc.name)}.`,
+    question: `How do I ${rent ? "rent" : "buy"} an office ${at} through PLACES?`,
+    answer: `Open any listing and choose "Book a viewing", or contact PLACES with your size, budget and move-in date and we'll send a shortlist of matching ${deal.variant(loc.name).replace(`in ${loc.name}`, at)}.`,
   });
 
   return {
     title: landingTitle(h1),
-    description: landingDescription(dealSlug, loc.name, s),
+    description: landingDescription(dealSlug, loc.headingAt ?? at, s),
     h1,
     intro,
     listHeading: h1,
@@ -496,16 +573,16 @@ export interface PriceGuideCopy {
   source: string;
 }
 
-export function priceGuideCopy(deal: DealSlug, place: string): PriceGuideCopy {
+export function priceGuideCopy(deal: DealSlug, place: string, at = `in ${place}`): PriceGuideCopy {
   const rent = DEALS[deal].tx === "rent";
   const what = deal === "income-property" ? "income properties" : "offices";
   return {
-    heading: rent ? `Office rent prices in ${place}` : deal === "buy" ? `Office prices in ${place}` : `Income property prices in ${place}`,
+    heading: rent ? `Office rent prices ${at}` : deal === "buy" ? `Office prices ${at}` : `Income property prices ${at}`,
     lead: rent
-      ? `What office space for rent in ${place} costs by finishing and size, from the EGP-priced offices on PLACES.`
+      ? `What office space for rent ${at} costs by finishing and size, from the EGP-priced offices on PLACES.`
       : deal === "buy"
-        ? `What office space for sale in ${place} costs by finishing and size, from the EGP-priced units on PLACES.`
-        : `What leased, income-generating offices in ${place} cost by finishing and size, from the EGP-priced units on PLACES.`,
+        ? `What office space for sale ${at} costs by finishing and size, from the EGP-priced units on PLACES.`
+        : `What leased, income-generating offices ${at} cost by finishing and size, from the EGP-priced units on PLACES.`,
     finishHeading: "By finishing",
     sizeHeading: "By size",
     colFinish: "Finishing",

@@ -19,7 +19,9 @@ import {
   LANDING_LOCATIONS,
   LANDING_MIN_UNITS,
   eligibleLandingPages,
+  findLanding,
   landingCopy,
+  landingHeading,
   landingPath,
   landingProjects,
   medianLabel,
@@ -55,17 +57,20 @@ export default function LandingPage() {
   const { location: locSlug } = useParams<{ location: string }>();
   const dealSlug = path.split("/")[1] as DealSlug;
   const deal = DEALS[dealSlug];
-  const loc = LANDING_LOCATIONS.find((l) => l.slug === locSlug);
-  const content = loc ? LOCATION_CONTENT[loc.slug] : undefined;
+  const loc = findLanding(locSlug);
+  // Street pages (90th Street) sit inside an area: its photo, guide and data.
+  const areaSlug = loc?.parent ?? loc?.slug ?? "";
+  const areaLoc = LANDING_LOCATIONS.find((l) => l.slug === areaSlug);
+  const content = loc ? LOCATION_CONTENT[areaSlug] : undefined;
   const [shown, setShown] = useState(BATCH);
 
   // This location's listings (all deal types, for the sibling links), card
   // fields only: no descriptions, which keeps the download small on mobile.
   const { data: all = [], isLoading, isError, refetch, isFetching } = useQuery<Listing[]>({
-    queryKey: ["landing-inventory", loc?.name],
+    queryKey: ["landing-inventory", areaLoc?.name],
     // A dropped connection retries, and never turns the page into a 404.
     retry: 2,
-    enabled: !!loc,
+    enabled: !!loc && !!areaLoc,
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -73,19 +78,27 @@ export default function LandingPage() {
         .select(CARD_FIELDS)
         .eq("is_test", false)
         .eq("property_type", "admin")
-        .eq("location", loc!.name)
+        .eq("location", areaLoc!.name)
         .order("updated_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
   });
 
-  const rows = useMemo(() => (deal && loc ? landingRows(all, dealSlug, loc.name) : []), [all, deal, dealSlug, loc]);
+  const rows = useMemo(() => (deal && loc ? landingRows(all, dealSlug, loc) : []), [all, deal, dealSlug, loc]);
   const copy = useMemo(() => (deal && loc ? landingCopy(dealSlug, loc, landingStats(rows, loc.name)) : null), [deal, dealSlug, loc, rows]);
   const copyAr = useMemo(() => (isAr && deal && loc ? areaCopyAr(dealSlug, loc.slug, landingStats(rows, loc.name)) : null), [isAr, deal, dealSlug, loc, rows]);
   const areaName = loc ? (isAr ? areaAr(loc.slug) : loc.name) : "";
+  // Other deals here, then (same deal) the street pages inside this area or the area a street page sits in.
   const siblings = useMemo(
-    () => (loc ? eligibleLandingPages(all).filter((p) => p.loc.slug === loc.slug && p.deal !== dealSlug) : []),
+    () =>
+      loc
+        ? eligibleLandingPages(all).filter(
+            (p) =>
+              (p.loc.slug === loc.slug && p.deal !== dealSlug) ||
+              (p.deal === dealSlug && (p.loc.parent === loc.slug || p.loc.slug === loc.parent)),
+          )
+        : [],
     [all, loc, dealSlug],
   );
   const pagePath = deal && loc ? landingPath(dealSlug, loc.slug) : path;
@@ -110,7 +123,9 @@ export default function LandingPage() {
   const failed = isError && all.length === 0;
   if (!isLoading && !failed && rows.length < LANDING_MIN_UNITS) return <NotFound />;
 
-  const h1 = isAr ? dealHeadingAr(dealSlug, areaName) : deal.heading(loc.name);
+  const h1 = isAr ? copyAr?.h1 ?? dealHeadingAr(dealSlug, areaName) : landingHeading(dealSlug, loc);
+  const at = loc.at ?? `in ${loc.name}`;
+  const areaTitle = isAr ? areaAr(areaSlug) : areaLoc?.name ?? loc.name;
   const txWordAr = dealSlug === "rent" ? "مكاتب للإيجار" : dealSlug === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
   const T = isAr
     ? {
@@ -121,8 +136,8 @@ export default function LandingPage() {
         more: (_n: number) => "عرض المزيد",
         projects: `أكثر المشروعات بها ${txWordAr} في ${areaName}`,
         faqs: `أسئلة شائعة عن ${h1}`,
-        explore: `اكتشف المزيد في ${areaName}`,
-        guide: `دليل منطقة ${areaName}`,
+        explore: `اكتشف المزيد في ${areaTitle}`,
+        guide: `دليل منطقة ${areaTitle}`,
         guideSub: "المشروعات والمطورون وتكلفة المكاتب هنا",
         allAreas: `${dealHeadingAr(dealSlug, CAIRO_AR)}، كل المناطق`,
         before: dealSlug === "rent" ? "قبل أن توقّع عقد الإيجار" : "قبل أن تشتري",
@@ -143,23 +158,33 @@ export default function LandingPage() {
       <ServiceHero
         crumbs={
           T
-            ? [{ name: T.home, href: L("/") }, { name: dealHeadingAr(dealSlug, CAIRO_AR), href: L(`/${dealSlug}`) }, { name: areaName }]
-            : [{ name: "Home", href: "/" }, { name: deal.heading("Cairo"), href: `/${dealSlug}` }, { name: loc.name }]
+            ? [
+                { name: T.home, href: L("/") },
+                { name: dealHeadingAr(dealSlug, CAIRO_AR), href: L(`/${dealSlug}`) },
+                ...(loc.parent ? [{ name: areaTitle, href: L(landingPath(dealSlug, loc.parent)) }] : []),
+                { name: areaName },
+              ]
+            : [
+                { name: "Home", href: "/" },
+                { name: deal.heading("Cairo"), href: `/${dealSlug}` },
+                ...(loc.parent && areaLoc ? [{ name: areaLoc.name, href: landingPath(dealSlug, loc.parent) }] : []),
+                { name: loc.name },
+              ]
         }
         title={h1}
-        intro={T ? copyAr?.intro[0] ?? "" : copy ? copy.intro[0] : `Every available ${deal.label === "as income properties" ? "income property" : `office ${deal.label}`} in ${loc.name}.`}
+        intro={T ? copyAr?.intro[0] ?? "" : copy ? copy.intro[0] : `Every available ${deal.label === "as income properties" ? "income property" : `office ${deal.label}`} ${at}.`}
         primary={{
           label: T ? T.send : "Send us your requirements",
           href: L("/contact"),
-          form: { intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: deal.heading(loc.name) + (isAr ? " (AR)" : "") },
+          form: { intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: landingHeading(dealSlug, loc) + (isAr ? " (AR)" : "") },
         }}
-        image={areaPhoto(loc.slug).image}
-        imageAlt={isAr ? h1 : areaPhoto(loc.slug).alt}
+        image={areaPhoto(areaSlug).image}
+        imageAlt={isAr ? h1 : areaPhoto(areaSlug).alt}
         promise={
           T
             ? { title: rows.length ? kindAr(dealSlug) : h1, text: heroMedian ? `${heroMedian}.` : T.promiseFallback }
             : {
-                title: rows.length ? (dealSlug === "income-property" ? "Income properties" : `Offices ${deal.label}`) : deal.heading(loc.name),
+                title: rows.length ? (dealSlug === "income-property" ? "Income properties" : `Offices ${deal.label}`) : h1,
                 text: heroMedian ? `${heroMedian.charAt(0).toUpperCase()}${heroMedian.slice(1)}.` : `Prices on each listing.`,
               }
         }
@@ -188,7 +213,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-6 md:px-10 max-w-6xl">
           {/* The visible title only repeated the page's H1 (2 Dec): kept for
               screen readers so the listings still have a section heading. */}
-          <h2 className="sr-only">{isAr ? copyAr?.listHeading ?? h1 : copy?.listHeading ?? deal.heading(loc.name)}</h2>
+          <h2 className="sr-only">{isAr ? copyAr?.listHeading ?? h1 : copy?.listHeading ?? h1}</h2>
           {failed ? (
             <div className="rounded-2xl bg-surface p-8 text-center">
               <p className="text-muted-foreground mb-4">
@@ -230,7 +255,7 @@ export default function LandingPage() {
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary flex items-center gap-3 mb-6">
               <Building2 className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
               <span>
-                {T ? T.projects : <>Projects with the most {dealSlug === "rent" ? "offices for rent" : dealSlug === "buy" ? "offices for sale" : "income properties"} in {loc.name}</>}
+                {T ? T.projects : <>Projects with the most {dealSlug === "rent" ? "offices for rent" : dealSlug === "buy" ? "offices for sale" : "income properties"} {at}</>}
               </span>
             </h2>
             <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -238,7 +263,7 @@ export default function LandingPage() {
                 <li key={p.name} className="relative overflow-hidden rounded-2xl bg-surface p-5">
                   {/* Faded photo of the project (the area's photo when we have none). */}
                   <img
-                    src={getProjectImage(p.name) ?? areaPhoto(loc.slug).image}
+                    src={getProjectImage(p.name) ?? areaPhoto(areaSlug).image}
                     alt=""
                     aria-hidden
                     loading="lazy"
@@ -257,7 +282,7 @@ export default function LandingPage() {
       )}
 
       {/* What offices cost by finishing and size (5 Dec) */}
-      <PriceGuideSection deal={dealSlug} guide={guide} place={areaName} isAr={isAr} />
+      <PriceGuideSection deal={dealSlug} guide={guide} place={areaName} at={isAr ? undefined : at} isAr={isAr} />
 
       {/* FAQs */}
       {(isAr ? copyAr : copy) && (
@@ -278,15 +303,15 @@ export default function LandingPage() {
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-6 md:px-10 max-w-6xl">
           <h2 className="text-3xl md:text-[2.5rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-primary">
-            {T ? T.explore : `Keep exploring ${loc.name}`}
+            {T ? T.explore : `Keep exploring ${areaTitle}`}
           </h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             {/* The area guide, as a picture, with the other deals here under it */}
             <div className="flex flex-col gap-4">
-              <Link href={L(`/locations/${loc.slug}`)} className="group relative block overflow-hidden rounded-2xl bg-muted aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[17rem]">
+              <Link href={L(`/locations/${areaSlug}`)} className="group relative block overflow-hidden rounded-2xl bg-muted aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[17rem]">
                 <img
-                  src={areaPhoto(loc.slug).image}
-                  alt={isAr ? (T?.guide ?? "") : areaPhoto(loc.slug).alt}
+                  src={areaPhoto(areaSlug).image}
+                  alt={isAr ? (T?.guide ?? "") : areaPhoto(areaSlug).alt}
                   width={800}
                   height={600}
                   loading="lazy"
@@ -296,7 +321,7 @@ export default function LandingPage() {
                 <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent" aria-hidden />
                 <span className="absolute inset-x-5 bottom-5 md:inset-x-6 md:bottom-6">
                   <span className="flex items-center justify-between gap-3 text-xl md:text-2xl font-serif font-bold text-white">
-                    {T ? T.guide : `${loc.name} area guide`}
+                    {T ? T.guide : `${areaTitle} area guide`}
                     <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
                   </span>
                   <span className="mt-1 block text-sm md:text-base text-white/80">{T ? T.guideSub : "Projects, developers and what offices cost here"}</span>
@@ -307,7 +332,7 @@ export default function LandingPage() {
                   <li key={p.path}>
                     <Link href={L(p.path)} className="group flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
                       <span>
-                        {isAr ? dealHeadingAr(p.deal, areaName) : DEALS[p.deal].heading(loc.name)}
+                        {isAr ? dealHeadingAr(p.deal, areaAr(p.loc.slug)) : landingHeading(p.deal, p.loc)}
                       </span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
                     </Link>
@@ -338,7 +363,7 @@ export default function LandingPage() {
               </ul>
               <p className="mt-4 text-sm text-white/65">
                 {T ? T.cantFind : "Can't find the right space?"}{" "}
-                <RequirementsTrigger config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: deal.heading(loc.name) + (isAr ? " (AR)" : "") }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: landingHeading(dealSlug, loc) + (isAr ? " (AR)" : "") }} fallbackHref={L("/contact")}>
                   <span className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-accent">{T ? T.tellUs : "Tell us your size and budget"}</span>
                 </RequirementsTrigger>{" "}
                 {T ? T.shortlist : "and we'll send a shortlist."}
@@ -348,7 +373,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {loc && <CustomerStoriesBand filter={{ area: loc.slug }} />}
+      {loc && <CustomerStoriesBand filter={{ area: areaSlug }} />}
 
       <Footer />
     </div>

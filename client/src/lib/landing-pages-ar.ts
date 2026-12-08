@@ -17,7 +17,7 @@ import {
   type LandingListing,
   type LandingStats,
 } from "./landing-pages";
-import { areaAr } from "./listing-text-ar";
+import { areaAr, projectNameAr } from "./listing-text-ar";
 
 export const CAIRO_AR = "القاهرة";
 
@@ -206,6 +206,12 @@ export function hubCopyAr(deal: DealSlug, all: LandingListing[]): HubCopyAr {
 /** Where in the area the offices are, in the words Arabic searchers use. */
 const WITHIN_AR: Record<string, string> = {
   "new-cairo": "على امتداد شارع التسعين الشمالي والجنوبي",
+  "90th-street": "الشمالي والجنوبي بالتجمع الخامس",
+};
+
+/** Street pages (6 Dec): the area added to the H1 and title, "بالتجمع الخامس". */
+const STREET_AREA_AR: Record<string, string> = {
+  "90th-street": "بالتجمع الخامس",
 };
 
 /** Arabic copy for one deal type in one area (same live figures as landingCopy). */
@@ -219,8 +225,22 @@ export function areaCopyAr(deal: DealSlug, locSlug: string, s: LandingStats): La
   const intro = [
     `تصفح ${kind} ${txWord} في ${place}${within ? `، ${within}` : ""}.`,
   ];
-  const description = `${kindAr(deal)} في ${place}. قارن أسعار المتر والمساحات والتشطيب والمشروعات${rent ? "، مع وسيط عقاري مجاني للشركات المستأجرة" : ""}.`.slice(0, 160);
-  return { ...base, intro, description };
+  const area = STREET_AREA_AR[locSlug];
+  const description = `${kindAr(deal)} في ${place}${area ? ` ${area}` : ""}. قارن أسعار المتر والمساحات والتشطيب والمشروعات${rent ? "، مع وسيط عقاري مجاني للشركات المستأجرة" : ""}.`.slice(0, 160);
+  // 90th Street: which projects sit on each side (live, from the listings).
+  const faqs = [...base.faqs];
+  if (locSlug === "90th-street" && s.sides.north.length && s.sides.south.length) {
+    const what = rent ? "مكاتب للإيجار" : deal === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
+    const names = (xs: string[]) => listAr(xs.map(projectNameAr));
+    faqs.splice(Math.min(3, faqs.length), 0, {
+      question: `ما المشروعات التي بها ${what} في شارع التسعين الشمالي والجنوبي؟`,
+      answer: `في شارع التسعين الجنوبي، أكثر الوحدات المتاحة حاليًا في ${names(s.sides.south)}. وفي شارع التسعين الشمالي في ${names(s.sides.north)}. تعرض كل وحدة المشروع والدور والتشطيب والسعر.`,
+    });
+  }
+  if (!area) return { ...base, intro, description, faqs };
+  const h1 = `${base.h1} ${area}`;
+  const title = `${base.title.replace(/ \| PLACES$/, "")} ${area} | PLACES`;
+  return { ...base, h1, listHeading: h1, title: title.length <= 60 ? title : base.title, intro, description, faqs };
 }
 
 /** Arabic labels for the FAQ topics linked from the area pages. */

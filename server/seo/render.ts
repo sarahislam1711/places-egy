@@ -20,6 +20,9 @@ import {
   LANDING_LOCATIONS,
   LANDING_MIN_UNITS,
   eligibleLandingPages,
+  findLanding,
+  landingHeading,
+  type LandingLocation,
   hubCopy,
   hubRows,
   landingCopy,
@@ -153,7 +156,7 @@ function landingNav(inventory: SeoListing[], heading = "Popular searches"): stri
   if (!pages.length) return "";
   return (
     `<h2>${esc(heading)}</h2><ul>` +
-    pages.map((p) => `<li><a href="${p.path}">${esc(DEALS[p.deal].heading(p.loc.name))}</a></li>`).join("") +
+    pages.map((p) => `<li><a href="${p.path}">${esc(landingHeading(p.deal, p.loc))}</a></li>`).join("") +
     "</ul>"
   );
 }
@@ -167,42 +170,46 @@ export function landingFor(l: Pick<SeoListing, "transaction_type" | "location">,
 export async function renderLanding(dealSlug: string, locSlug: string): Promise<string | null> {
   if (!(dealSlug in DEALS)) return null;
   const deal = dealSlug as DealSlug;
-  const loc = LANDING_LOCATIONS.find((l) => l.slug === locSlug);
+  const loc = findLanding(locSlug);
   if (!loc) return null;
   const inventory = await getInventory();
-  const rows = landingRows(inventory, deal, loc.name);
+  const rows = landingRows(inventory, deal, loc);
   if (rows.length < LANDING_MIN_UNITS) return null;
 
   const copy = landingCopy(deal, loc, landingStats(rows, loc.name));
   const pagePath = landingPath(deal, loc.slug);
+  // Street pages (90th Street): the area they sit in, for the breadcrumb and guide link.
+  const area = loc.parent ? LANDING_LOCATIONS.find((l) => l.slug === loc.parent) ?? null : null;
+  const at = loc.at ?? `in ${loc.name}`;
   let html = injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` });
   html = injectJsonLd(
     html,
     breadcrumbSchema([
       { name: "Home", url: SITE },
       { name: DEALS[deal].heading("Cairo"), url: `${SITE}/${deal}` },
+      ...(area ? [{ name: landingHeading(deal, area), url: `${SITE}${landingPath(deal, area.slug)}` }] : []),
       { name: copy.h1, url: `${SITE}${pagePath}` },
     ]),
   );
   html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: pagePath, items: rows.slice(0, 48).map((l) => ({ name: listingTitle(l), url: l.path })) }));
   html = injectJsonLd(html, faqSchema(copy.faqs));
 
-  const siblings = DEALS_FOR_LOCATION(inventory, loc.name).filter((p) => p.path !== pagePath);
+  const siblings = relatedLandings(inventory, deal, loc).filter((p) => p.path !== pagePath);
   return injectBody(
     html,
     `<h1>${esc(copy.h1)}</h1>` +
       copy.intro.map((p) => `<p>${esc(p)}</p>`).join("") +
       (deal === "rent" ? tenantRepHtml("rent", esc) : "") +
-      projectsHtml(deal, loc.name, rows) +
+      projectsHtml(deal, loc.name, rows, at) +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinks(rows) +
-      guideHtml(deal, rows, loc.name) +
+      guideHtml(deal, rows, loc.name, at) +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       (siblings.length
-        ? `<h2>More offices in ${esc(loc.name)}</h2><ul>${siblings.map((p) => `<li><a href="${p.path}">${esc(DEALS[p.deal].heading(loc.name))}</a></li>`).join("")}</ul>`
+        ? `<h2>More offices in ${esc(area?.name ?? loc.name)}</h2><ul>${siblings.map((p) => `<li><a href="${p.path}">${esc(landingHeading(p.deal, p.loc))}</a></li>`).join("")}</ul>`
         : "") +
-      `<p><a href="/${deal}">${esc(DEALS[deal].heading("Cairo"))}</a> · <a href="/locations/${loc.slug}">${esc(`${loc.name} area guide: projects, developers and market overview`)}</a></p>` +
+      `<p><a href="/${deal}">${esc(DEALS[deal].heading("Cairo"))}</a> · <a href="/locations/${area?.slug ?? loc.slug}">${esc(`${area?.name ?? loc.name} area guide: projects, developers and market overview`)}</a></p>` +
       relatedList(`Questions to settle before you ${deal === "rent" ? "sign a lease" : "buy"}`, landingFaqTopics(deal)) +
       landingNav(inventory, "Other popular searches") +
       locationNav(),
@@ -299,16 +306,17 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
 export async function renderLandingAr(dealSlug: string, locSlug: string): Promise<string | null> {
   if (!(dealSlug in DEALS)) return null;
   const deal = dealSlug as DealSlug;
-  const loc = LANDING_LOCATIONS.find((l) => l.slug === locSlug);
+  const loc = findLanding(locSlug);
   if (!loc) return null;
   const inventory = await getInventory();
-  const rows = landingRows(inventory, deal, loc.name);
+  const rows = landingRows(inventory, deal, loc);
   if (rows.length < LANDING_MIN_UNITS) return null;
 
   const copy = areaCopyAr(deal, loc.slug, landingStats(rows, loc.name));
   const enPath = landingPath(deal, loc.slug);
   const path = arabicPath(enPath);
   const place = areaAr(loc.slug);
+  const areaSlug = loc.parent ?? loc.slug;
   const ar = (p: string) => localHref(p, "ar");
   const live = hasArabicTwin(enPath);
   let html = injectMeta(
@@ -322,6 +330,7 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
     breadcrumbSchema([
       { name: "الرئيسية", url: `${SITE}${ar("/")}` },
       { name: dealHeadingAr(deal, CAIRO_AR), url: `${SITE}${ar(`/${deal}`)}` },
+      ...(loc.parent ? [{ name: dealHeadingAr(deal, areaAr(loc.parent)), url: `${SITE}${ar(landingPath(deal, loc.parent))}` }] : []),
       { name: copy.h1, url: `${SITE}${path}` },
     ]),
   );
@@ -329,7 +338,7 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
   html = injectJsonLd(html, faqSchema(copy.faqs));
 
   const projects = landingProjects(rows, loc.name);
-  const siblings = DEALS_FOR_LOCATION(inventory, loc.name).filter((p) => p.path !== enPath);
+  const siblings = relatedLandings(inventory, deal, loc).filter((p) => p.path !== enPath);
   const txWord = deal === "rent" ? "مكاتب للإيجار" : deal === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
   return injectBody(
     html,
@@ -348,9 +357,9 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       (siblings.length
-        ? `<h2>${esc(`مكاتب أخرى في ${place}`)}</h2><ul>${siblings.map((p) => `<li><a href="${ar(p.path)}">${esc(dealHeadingAr(p.deal, place))}</a></li>`).join("")}</ul>`
+        ? `<h2>${esc(`مكاتب أخرى في ${areaAr(areaSlug)}`)}</h2><ul>${siblings.map((p) => `<li><a href="${ar(p.path)}">${esc(dealHeadingAr(p.deal, areaAr(p.loc.slug)))}</a></li>`).join("")}</ul>`
         : "") +
-      `<p><a href="${ar(`/${deal}`)}">${esc(dealHeadingAr(deal, CAIRO_AR))}</a> · <a href="${ar(`/locations/${loc.slug}`)}">${esc(`دليل منطقة ${place}`)}</a></p>` +
+      `<p><a href="${ar(`/${deal}`)}">${esc(dealHeadingAr(deal, CAIRO_AR))}</a> · <a href="${ar(`/locations/${areaSlug}`)}">${esc(`دليل منطقة ${areaAr(areaSlug)}`)}</a></p>` +
       `<h2>${esc(deal === "rent" ? "قبل أن توقّع عقد الإيجار" : "قبل أن تشتري")}</h2><ul>` +
       beforeGuidesAr(deal).map((t) => `<li><a href="${ar(t.path)}">${esc(t.label)}</a></li>`).join("") +
       `</ul>`,
@@ -359,9 +368,9 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
 }
 
 // "Office rent prices in New Cairo" (5 Dec): same tables as <PriceGuideSection>.
-function guideHtml(deal: DealSlug, rows: SeoListing[], place: string): string {
+function guideHtml(deal: DealSlug, rows: SeoListing[], place: string, at?: string): string {
   const g = priceGuide(rows);
-  return g ? priceGuideHtml(deal, g, priceGuideCopy(deal, place), esc) : "";
+  return g ? priceGuideHtml(deal, g, priceGuideCopy(deal, place, at), esc) : "";
 }
 function guideHtmlAr(deal: DealSlug, rows: SeoListing[], place: string): string {
   const g = priceGuide(rows);
@@ -369,12 +378,12 @@ function guideHtmlAr(deal: DealSlug, rows: SeoListing[], place: string): string 
 }
 
 // "Projects with the most offices for rent in New Cairo": live counts and medians.
-function projectsHtml(deal: DealSlug, locName: string, rows: SeoListing[]): string {
+function projectsHtml(deal: DealSlug, locName: string, rows: SeoListing[], at = `in ${locName}`): string {
   const projects = landingProjects(rows, locName);
   if (projects.length < 2) return "";
   const what = deal === "rent" ? "offices for rent" : deal === "buy" ? "offices for sale" : "income properties";
   return (
-    `<h2>${esc(`Projects with the most ${what} in ${locName}`)}</h2><ul>` +
+    `<h2>${esc(`Projects with the most ${what} ${at}`)}</h2><ul>` +
     projects.map((p) => `<li>${esc(p.name)}${p.median ? `: ${esc(medianLabel(deal, p.median))}` : ""}</li>`).join("") +
     `</ul>`
   );
@@ -387,6 +396,12 @@ function relatedList(heading: string, links: RelatedLink[]): string {
 
 const DEALS_FOR_LOCATION = (inventory: SeoListing[], locName: string) =>
   eligibleLandingPages(inventory).filter((p) => p.loc.name === locName);
+
+/** Other deals for this place, plus (same deal) its street pages or the area a street page sits in. */
+const relatedLandings = (inventory: SeoListing[], deal: DealSlug, loc: LandingLocation) =>
+  eligibleLandingPages(inventory).filter(
+    (p) => (p.loc.slug === loc.slug && p.deal !== deal) || (p.deal === deal && (p.loc.parent === loc.slug || p.loc.slug === loc.parent)),
+  );
 
 export async function renderHome(): Promise<string> {
   const inventory = await getInventory();
