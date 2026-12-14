@@ -49,6 +49,7 @@ import {
 import { handleCalendlyWebhook } from "./calendly-webhook";
 import { regenerateMarketReportHandler } from "./regenerate-report";
 import { weeklyReportHandler } from "./weekly-report";
+import { cleanListingDescription } from "../client/src/lib/listing-text";
 import { getUsdEgpRate, setManualUsdEgpRate } from "./fx";
 import { nurtureFollowupsHandler } from "./nurture";
 import { registerProjectCoordsRoutes } from "./project-coords-routes";
@@ -1007,6 +1008,9 @@ export async function registerRoutes(
       if (!parsed.success) {
         return res.status(400).json({ message: "Invalid listing payload" });
       }
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      if (typeof parsed.data.description === "string") parsed.data.description = cleanListingDescription(parsed.data.description);
+      if (typeof parsed.data.description_ar === "string") parsed.data.description_ar = cleanListingDescription(parsed.data.description_ar);
       const problems = blockingProblems(parsed.data as any);
       if (problems.length) {
         return res.status(422).json({ message: `Listing not saved. ${problems.join(" | ")}` });
@@ -1056,6 +1060,9 @@ export async function registerRoutes(
       if (!parsed.success) {
         return res.status(400).json({ message: "Invalid listing payload" });
       }
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      if (typeof parsed.data.description === "string") parsed.data.description = cleanListingDescription(parsed.data.description);
+      if (typeof parsed.data.description_ar === "string") parsed.data.description_ar = cleanListingDescription(parsed.data.description_ar);
       if (touchesCheckedFields(parsed.data)) {
         const { data: existing } = await supabaseAdmin.from("listings").select("*").eq("id", id).single();
         if (existing) {

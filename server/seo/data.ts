@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "../supabase";
 import { canonicalListingPath } from "../listing-redirect";
+import { cleanListingDescription } from "../../client/src/lib/listing-text";
 import type { ListingRow } from "../hotdesk";
 
 // Published inventory for server-rendered pages and the sitemap.
@@ -63,7 +64,9 @@ async function loadWith(select: string): Promise<SeoListing[]> {
       .range(from, from + 999);
     if (error) throw error;
     for (const r of data as unknown as ListingRow[]) {
-      rows.push({ ...(r as SeoListing), path: canonicalListingPath(r) });
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      const row = r as SeoListing;
+      rows.push({ ...row, description: cleanListingDescription(row.description), description_ar: cleanListingDescription(row.description_ar), path: canonicalListingPath(r) });
     }
     if (data.length < 1000) break;
   }

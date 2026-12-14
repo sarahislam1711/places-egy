@@ -21,7 +21,7 @@ import { useScrollDepth } from "@/lib/use-scroll-depth";
 import { ViewingRequestModal } from "@/components/ViewingRequestModal";
 import { rankSimilar } from "@/lib/similar-listings";
 import { DEALS, eligibleLandingPages } from "@/lib/landing-pages";
-import { cleanListingTitle, districtName, listingSnippet, placeName, rentedLabel } from "@/lib/listing-text";
+import { cleanListingDescription, cleanListingTitle, districtName, listingSnippet, placeName, rentedLabel } from "@/lib/listing-text";
 import { listingPageTitleFor } from "@/lib/listing-page-title";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
@@ -168,7 +168,8 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
-      return data ?? null;
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      return data ? { ...data, description: cleanListingDescription(data.description), description_ar: cleanListingDescription(data.description_ar) } : null;
     },
   });
 

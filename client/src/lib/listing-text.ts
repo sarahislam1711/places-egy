@@ -1,6 +1,17 @@
 // Shared by the listing page, the build-time listing prerender, and the admin
 // save path. Keep free of "@/" imports: scripts and the server import it directly.
 
+/**
+ * Double quotation marks pasted into descriptions ("Now offered for rent: …")
+ * are removed everywhere a description is shown or saved (14 Dec): on save
+ * (server/routes.ts), in the server render (server/seo/data.ts) and on the
+ * listing page. Straight and curly double quotes only; Markdown is untouched.
+ */
+export function cleanListingDescription<T extends string | null | undefined>(text: T): T {
+  if (typeof text !== "string") return text;
+  return text.replace(/["\u201C\u201D\u201E\u201F]/g, "").trim() as T;
+}
+
 // Titles get pasted from WhatsApp (*bold*) or Markdown (# heading).
 export function cleanListingTitle(title: string): string {
   return title
