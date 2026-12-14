@@ -144,8 +144,10 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
   const progress = useReadingProgress(contentRef);
   const url = `https://places-egy.com${guidePath(guide.slug)}`;
   // Two other guides to keep reading: the next ones in the list, wrapping round.
-  const i = GUIDES.findIndex((g) => g.slug === guide.slug);
-  const more = [1, 2].map((n) => localGuide(GUIDES[(i + n) % GUIDES.length], isAr)).filter((g) => g.slug !== guide.slug);
+  // Arabic: "keep reading" only offers guides that have an Arabic version.
+  const pool = isAr ? GUIDES.filter((g) => GUIDES_AR[g.slug]) : GUIDES;
+  const i = pool.findIndex((g) => g.slug === guide.slug);
+  const more = [1, 2].map((n) => localGuide(pool[(i + n) % pool.length], isAr)).filter((g) => g.slug !== guide.slug);
 
   useDocumentMeta({
     title: `${guide.title} | PLACES`,

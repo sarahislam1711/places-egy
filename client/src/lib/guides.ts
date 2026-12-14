@@ -121,6 +121,21 @@ export const GUIDES: Guide[] = [
     imageAlt: "An adviser and a client reviewing figures at a desk",
     learn: ["Who pays the broker in Egypt", "8 questions to ask before you hire one", "The red flags to walk away from"],
   },
+  {
+    slug: "foreign-company-office-egypt",
+    title: "Opening an Office in Egypt as a Foreign Company",
+    description:
+      "What a foreign company needs to rent an office in Egypt: the lease for GAFI registration, admin licensing, USD or EGP rent, lease terms and the timeline.",
+    excerpt:
+      "The office side of setting up in Egypt: the lease GAFI asks for, admin versus commercial units, renting in US dollars, the terms to check and how long it takes.",
+    category: "Planning",
+    readMinutes: 6,
+    publishedAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+    imageUrl: "/images/cairo-business-park.webp",
+    imageAlt: "Office buildings at Cairo Business Park, New Cairo",
+    learn: ["What GAFI asks for about your office", "Renting in US dollars or Egyptian pounds", "The timeline from search to move-in"],
+  },
 ];
 
 export function findGuide(slug: string): Guide | undefined {

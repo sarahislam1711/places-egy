@@ -395,6 +395,11 @@ export default function HowToRentOfficeCairoGuide() {
         fee once the lease is signed, so your company gets its own advisor
         negotiating on its side at no cost.
       </p>
+
+      <p>
+        Setting up in Egypt from abroad? Read{" "}
+        <Link href="/guides/foreign-company-office-egypt">opening an office in Egypt as a foreign company</Link>.
+      </p>
     </GuideLayout>
   );
 }

@@ -83,7 +83,8 @@ export default function GuidesIndexPage() {
       ? { title: A.title, description: A.description, url: "https://places-egy.com/ar/guides" }
       : STATIC_PAGE_META["/guides"],
   );
-  const guides: Guide[] = isAr ? GUIDES.map((g) => ({ ...g, ...GUIDES_AR[g.slug] })) : GUIDES;
+  // Arabic: only guides with an Arabic version (the foreign-company guide is English-only for now).
+  const guides: Guide[] = isAr ? GUIDES.filter((g) => GUIDES_AR[g.slug]).map((g) => ({ ...g, ...GUIDES_AR[g.slug] })) : GUIDES;
 
   const [filter, setFilter] = useState("all");
   const featured = guides[0];

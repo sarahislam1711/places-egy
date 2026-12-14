@@ -37,6 +37,7 @@ const GuideBuyVsRentPage = lazy(() => import("@/pages/guides/buy-vs-rent-office-
 const GuideSizePage = lazy(() => import("@/pages/guides/office-size-guide"));
 const GuideFitOutPage = lazy(() => import("@/pages/guides/office-fit-out-costs-cairo"));
 const GuideBrokerPage = lazy(() => import("@/pages/guides/how-to-choose-office-broker-egypt"));
+const GuideForeignCompanyPage = lazy(() => import("@/pages/guides/foreign-company-office-egypt"));
 // Arabic guides (29 Nov): same layout, translated bodies.
 const GuideRentalPricesPageAr = lazy(() => import("@/pages/guides/ar/office-rental-prices-cairo-2026"));
 const GuideHowToRentPageAr = lazy(() => import("@/pages/guides/ar/how-to-rent-office-cairo"));
@@ -363,6 +364,7 @@ function Router() {
       <Route path="/guides/office-size-guide" component={GuideSizePage} />
       <Route path="/guides/office-fit-out-costs-cairo" component={GuideFitOutPage} />
       <Route path="/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPage} />
+      <Route path="/guides/foreign-company-office-egypt" component={GuideForeignCompanyPage} />
       <Route path="/guides" component={GuidesIndexPage} />
       <Route path="/saved" component={SavedListingsPage} />
       <Route path="/blog">{() => <BlogIndexPage />}</Route>

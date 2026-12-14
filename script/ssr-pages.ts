@@ -22,6 +22,7 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/guides/office-size-guide": "guides/office-size-guide",
   "/guides/office-fit-out-costs-cairo": "guides/office-fit-out-costs-cairo",
   "/guides/how-to-choose-office-broker-egypt": "guides/how-to-choose-office-broker-egypt",
+  "/guides/foreign-company-office-egypt": "guides/foreign-company-office-egypt",
   "/services": "services",
   "/services/tenant-representation": "services/tenant-representation",
   "/services/primary-property": "services/primary-property",
