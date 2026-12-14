@@ -80,7 +80,12 @@ export function injectMeta(
 
   // Arabic pages: RTL and ar_EG locale from the first byte.
   if (opts.lang === "ar") {
-    html = swap(html, /<html\b[^>]*>/i, `<html lang="ar" dir="rtl">`);
+    // translate="no" + the google notranslate meta (14 Dec): Chrome set to
+    // "always translate Arabic" turned these pages into English inside a
+    // right-to-left layout, which looked broken. Every page here has an English
+    // twin one click away, so browsers shouldn't machine-translate it.
+    html = swap(html, /<html\b[^>]*>/i, `<html lang="ar" dir="rtl" translate="no">`);
+    html = swap(html, /<\/head>/i, `<meta name="google" content="notranslate" />\n</head>`);
     html = /og:locale/i.test(html)
       ? swap(html, /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i, `<meta property="og:locale" content="ar_EG" />`)
       : swap(html, /<\/head>/i, `<meta property="og:locale" content="ar_EG" />\n</head>`);

@@ -269,6 +269,21 @@ function LanguageTags() {
     const lang = langOfPath(path);
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    // Arabic pages: no browser machine translation (same as the server
+    // render, server/seo/html.ts); English pages may be translated.
+    let noTranslate = document.head.querySelector<HTMLMetaElement>('meta[name="google"][content="notranslate"]');
+    if (lang === "ar") {
+      document.documentElement.setAttribute("translate", "no");
+      if (!noTranslate) {
+        noTranslate = document.createElement("meta");
+        noTranslate.name = "google";
+        noTranslate.content = "notranslate";
+        document.head.appendChild(noTranslate);
+      }
+    } else {
+      document.documentElement.removeAttribute("translate");
+      noTranslate?.remove();
+    }
 
     // Our own tags never carry over to the next page.
     document.head.querySelectorAll('link[rel="alternate"][data-i18n]').forEach((el) => el.remove());
