@@ -158,6 +158,10 @@
 
       gtag('js', new Date());
       gtag('config', 'G-V2FVS9XZ5D', { send_page_view: false });
+      // Google Ads (14 Dec): the account's own conversion tag, through the same
+      // gtag.js (no extra file). The "Contact form submit" conversion is sent
+      // from trackEvent in client/src/lib/analytics.ts. Same consent as above.
+      gtag('config', 'AW-18434714271');
     </script>
 
     <!-- Google Tag Manager (GTM-MJLD9Z5Q), added 4 Dec 2026. Google's standard

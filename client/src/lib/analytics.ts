@@ -14,10 +14,21 @@ function getGtag(): GtagFn | undefined {
   return (window as unknown as { gtag?: GtagFn }).gtag;
 }
 
+// Google Ads "Contact form submit" conversion (14 Dec): AW-18434714271 is
+// configured in client/index.html. Sent with every contact_form_submit (the
+// contact form and the requirements form), so the forms need no extra code.
+// In Google Ads, the GA4-imported contact_form_submit action should be
+// Secondary, or each enquiry counts twice.
+const ADS_CONVERSIONS: Record<string, string> = {
+  contact_form_submit: "AW-18434714271/VfQJCJGOsskdEJ_VrdZE",
+};
+
 export function trackEvent(name: string, params: Record<string, unknown> = {}): void {
   const gtag = getGtag();
   if (typeof gtag === "function") {
     gtag("event", name, params);
+    const sendTo = ADS_CONVERSIONS[name];
+    if (sendTo) gtag("event", "conversion", { send_to: sendTo });
   }
 }
 
