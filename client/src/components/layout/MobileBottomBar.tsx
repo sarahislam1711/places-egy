@@ -70,6 +70,8 @@ export function MobileBottomBar() {
   return (
     <div
       aria-hidden={!barShown}
+      // While hidden its links must not take keyboard focus either (Lighthouse aria-hidden-focus).
+      inert={!barShown}
       className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300 ease-out ${
         barShown ? "translate-y-0" : "translate-y-full pointer-events-none"
       } bg-primary/95 backdrop-blur-lg border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.2)]`}

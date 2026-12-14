@@ -334,8 +334,8 @@ export default function Home() {
 
               <div className="mt-7 md:mt-10 text-center">
                 <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: how it works` }} fallbackHref={L("/contact")}>
-                  <span className="inline-flex items-center text-accent font-medium hover:text-white transition-colors">
-                    {T ? T.howCta : "Tell us what you need — we'll handle the rest"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
+                  <span className="inline-flex items-center font-semibold text-white underline decoration-accent-bright decoration-2 underline-offset-[6px] hover:text-accent-bright transition-colors">
+                    {T ? T.howCta : "Tell us what you need — we'll handle the rest"} <ArrowRight className="ms-2 w-4 h-4 text-accent-bright rtl:rotate-180" />
                   </span>
                 </RequirementsTrigger>
               </div>
@@ -569,7 +569,7 @@ function NewUnitsRow({ listings, isAr, T, findHref, lang }: { listings: Listing[
         >
           {listings.map((listing) => (
             <div key={listing.id} className="w-[78%] sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)] shrink-0 snap-start">
-              {intl ? <ListingCardIntl listing={listing} lang={intl.lang} /> : <HomeListingCard listing={listing} lang={isAr ? "ar" : "en"} />}
+              {intl ? <ListingCardIntl listing={listing} lang={intl.lang} titleTag="p" /> : <HomeListingCard listing={listing} lang={isAr ? "ar" : "en"} />}
             </div>
           ))}
         </div>

@@ -274,7 +274,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                 <span className="text-primary font-medium line-clamp-1">{cat(guide.category)}</span>
               </nav>
               <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{cat(guide.category)}</span>
+                <span className="rounded-full bg-surface px-3 py-1 font-semibold text-accent">{cat(guide.category)}</span>
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                   <Clock className="h-3.5 w-3.5" aria-hidden /> {A ? A.readTime(guide.readMinutes) : `${guide.readMinutes} min read`}
                 </span>

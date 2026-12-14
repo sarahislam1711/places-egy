@@ -309,9 +309,9 @@ export function ProgressStep({
       <div className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white font-serif font-bold text-sm shadow-md shadow-primary/20">
         {n}
       </div>
-      <h4 className="font-serif text-lg font-bold text-primary leading-tight mb-2">
+      <h3 className="font-serif text-lg font-bold text-primary leading-tight mb-2">
         {title}
-      </h4>
+      </h3>
       <div className="text-base text-primary/85 leading-relaxed">
         {children}
       </div>

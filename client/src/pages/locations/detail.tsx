@@ -307,6 +307,8 @@ export default function LocationDetail() {
       />
       <Navbar />
 
+      {/* Main landmark (Lighthouse 14 Dec: location pages had none). */}
+      <main className="flex-1">
       {/* Hero */}
       <section className="relative min-h-[55vh] md:min-h-[65vh] pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-end">
         <div className="absolute inset-0 z-0">
@@ -678,6 +680,7 @@ export default function LocationDetail() {
       </section>
 
       {!intl && <CustomerStoriesBand filter={{ area: content.slug }} />}
+      </main>
 
       <Footer />
     </div>

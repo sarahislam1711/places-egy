@@ -414,7 +414,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div className="min-w-0">
               <Badge
-                className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-600" : "bg-accent text-accent-foreground"} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0 mb-3`}
+                className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-700" : "bg-accent text-accent-foreground"} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0 mb-3`}
               >
                 {A ? txAr(listing.transaction_type) : formatLabel(listing.transaction_type)}
               </Badge>

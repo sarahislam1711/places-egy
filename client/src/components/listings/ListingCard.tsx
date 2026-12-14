@@ -145,10 +145,10 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             />
             <div className="absolute top-3 left-3 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
-                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' :
+                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
                   listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
                   listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                  'bg-emerald-600'}
+                  'bg-emerald-700'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
               `}>
                 {formatLabel(listing.transaction_type)}
@@ -253,7 +253,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 </>
               )}
               <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
-                <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' : 'bg-emerald-600'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
+                <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' : 'bg-emerald-700'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
                   {formatLabel(listing.transaction_type)}
                 </Badge>
                 {listing.rental_status === "rented" && (
@@ -333,7 +333,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute top-3 left-3 z-10 flex flex-wrap items-start gap-1.5 max-w-[75%]">
-          <span className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-600" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
+          <span className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-700" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
             {isRent ? "For Rent" : listing.transaction_type?.toLowerCase() === "sale" ? "For Sale" : formatLabel(listing.transaction_type)}
           </span>
           {listing.rental_status === "rented" && (
@@ -469,10 +469,10 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
           <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
             <Badge className={`
-              ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' :
+              ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
                 listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
                 listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                'bg-emerald-600'}
+                'bg-emerald-700'}
               uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
             `}>
               {formatLabel(listing.transaction_type)}
@@ -620,10 +620,10 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
             <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
-                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' :
+                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
                   listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
                   listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                  'bg-emerald-600'}
+                  'bg-emerald-700'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
               `}>
                 {formatLabel(listing.transaction_type)}

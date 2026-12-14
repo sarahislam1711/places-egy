@@ -30,7 +30,8 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070
  * page. Project and developer names stay as written (Latin). The button says
  * the details are in English (user, 14 Dec: not misleading).
  */
-export function ListingCardIntl({ listing, lang }: { listing: Listing; lang: IntlLang }) {
+export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: Listing; lang: IntlLang; titleTag?: "h3" | "p" }) {
+  const Title = titleTag;
   const L = INTL[lang].listing;
   const image = listing.images?.[0] ?? FALLBACK_IMAGE;
   const title = listingTitleIntl(lang, listing);
@@ -58,7 +59,7 @@ export function ListingCardIntl({ listing, lang }: { listing: Listing; lang: Int
         <FavoriteButton listingId={listing.id} overlay />
         <div className="absolute top-4 start-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
           <Badge
-            className={`${tx === "sale" ? "bg-emerald-600" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
+            className={`${tx === "sale" ? "bg-emerald-700" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
           >
             {txLabelIntl(lang, tx)}
           </Badge>
@@ -82,11 +83,11 @@ export function ListingCardIntl({ listing, lang }: { listing: Listing; lang: Int
             </span>
           )}
         </div>
-        <h3 className="font-serif text-base font-semibold leading-snug line-clamp-2">
+        <Title className="font-serif text-base font-semibold leading-snug line-clamp-2">
           <Link href={href} hrefLang="en" onClick={open} className="hover:text-accent transition-colors">
             {title}
           </Link>
-        </h3>
+        </Title>
         <div className="flex items-center gap-1.5 text-muted-foreground text-sm mt-0.5">
           <MapPin className="w-3.5 h-3.5 shrink-0" />
           <span className="flex min-w-0 items-center gap-1.5">

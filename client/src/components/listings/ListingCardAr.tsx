@@ -65,7 +65,7 @@ export function ListingCardAr({ listing }: { listing: Listing }) {
         <FavoriteButton listingId={listing.id} overlay />
         <div className="absolute top-4 start-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
           <Badge
-            className={`${tx === "sale" ? "bg-emerald-600" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
+            className={`${tx === "sale" ? "bg-emerald-700" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
           >
             {txAr(tx)}
           </Badge>
