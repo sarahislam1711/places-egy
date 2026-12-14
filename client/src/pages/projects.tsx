@@ -243,16 +243,21 @@ export default function ProjectsPage() {
           { name: A ? A.crumb : "Projects", url: base },
         ])}
       />
-      <SchemaMarkup
-        schema={itemListSchema({
-          name: A ? A.h1 : "All Projects",
-          url: base,
-          items: PROJECTS.slice(0, 100).map((p) => ({
-            name: p.name,
-            url: `${base}?q=${encodeURIComponent(p.name)}`,
-          })),
-        })}
-      />
+      {/* 14 Dec: items link to the real project pages. They pointed at
+          "/projects?q=Name" search addresses, which Google crawled as ~100
+          duplicates of /projects ("Alternate page with proper canonical tag"). */}
+      {withPages.size > 0 && (
+        <SchemaMarkup
+          schema={itemListSchema({
+            name: A ? A.h1 : "All Projects",
+            url: base,
+            items: PROJECTS.filter((p) => withPages.has(projectSlug(p.name))).slice(0, 100).map((p) => ({
+              name: p.name,
+              url: localHref(`/projects/${projectSlug(p.name)}`, isAr ? "ar" : "en"),
+            })),
+          })}
+        />
+      )}
       <Navbar />
 
       {/* Header (4 Dec): label, title, intro and the filters in one block,

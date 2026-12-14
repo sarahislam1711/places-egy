@@ -61,10 +61,25 @@ function attemptSelfHeal(reason: string): void {
     // Ignore — still attempt reload below.
   }
   console.warn(`[ChunkErrorBoundary] self-heal reload (${reason})`);
-  // Add a nonce so cache layers can't return the same stale HTML.
-  const url = new URL(window.location.href);
-  url.searchParams.set("_r", String(Date.now()));
-  window.location.replace(url.toString());
+  // Same address (14 Dec): HTML is served no-cache and Cloudflare doesn't cache
+  // it, so a plain reload already gets fresh HTML. The old "?_r=<time>" nonce
+  // made Google crawl ~35 duplicate addresses.
+  window.location.reload();
+}
+
+// Old "?_r=" links (bookmarks, Google's list): drop the nonce from the address
+// bar on arrival so it isn't shared or re-crawled. The canonical tag already
+// points Google at the clean address.
+if (typeof window !== "undefined") {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("_r")) {
+      url.searchParams.delete("_r");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
+  } catch {
+    // ignore
+  }
 }
 
 // Installs global window-level listeners so we catch chunk failures that
@@ -161,9 +176,7 @@ class ChunkErrorBoundaryInner extends Component<Props, State> {
                 } catch {
                   // ignore
                 }
-                const url = new URL(window.location.href);
-                url.searchParams.set("_r", String(Date.now()));
-                window.location.replace(url.toString());
+                window.location.reload();
               }}
               className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
             >
