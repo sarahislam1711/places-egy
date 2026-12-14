@@ -4,7 +4,9 @@ import ts from "typescript";
 import { arabicSkipNav, attr, esc, injectBody, injectMeta } from "../server/seo/html";
 import { AR_PAGE_META, LOCATION_META_DESCRIPTION, STATIC_PAGE_META } from "../client/src/lib/page-meta";
 import { GUIDES_AR } from "../client/src/lib/guides-ar";
-import { alternatesFor, hasArabicTwin } from "../client/src/lib/i18n";
+import { alternatesFor, hasArabicTwin, pathIn } from "../client/src/lib/i18n";
+import { INTL } from "../client/src/lib/intl";
+import { intlHeadOn } from "../server/seo/intl-head";
 import { renderDeveloperBodies } from "./ssr-developers";
 import { renderStaticPageBodies } from "./ssr-pages";
 import { TENANT_REP_FAQ_SECTIONS, tenantRepHtml } from "../client/src/lib/tenant-rep-cta";
@@ -798,6 +800,28 @@ export async function prerender() {
     await mkdir(path.dirname(outPath), { recursive: true });
     await writeFile(outPath, html, "utf8");
     indexWritten++;
+  }
+
+  // Chinese and Turkish pilot pages built at build time (14 Dec): tenant
+  // representation, the broker guide and contact. <html lang> zh-Hans / tr,
+  // their own meta, WebPage + breadcrumb schema with inLanguage, the body
+  // rendered from the same React pages. noindex and no hreflang until the
+  // page is in ZH_LIVE / TR_LIVE. (Home, /rent and /rent/new-cairo are
+  // rendered per request: server/seo/render-intl.ts.)
+  for (const lang of ["zh", "tr"] as const) {
+    const t = INTL[lang];
+    for (const enRoute of Object.keys(t.pageMeta) as Array<keyof typeof t.pageMeta>) {
+      const route = pathIn(enRoute, lang);
+      const m = t.pageMeta[enRoute];
+      const image = enRoute.startsWith("/guides/") ? guideMetaBySlug.get(enRoute.replace(/^\/guides\//, ""))?.image : undefined;
+      // Breadcrumb JSON-LD comes from the page itself (rendered body).
+      let html = intlHeadOn(shell, lang, enRoute, { ...m, ...(image ? { image } : {}) }, []);
+      html = injectBody(html, pageBodies[route] ?? simpleBody({ route, ...m, url: `${SITE}${route}` }), lang);
+      const outPath = path.join(DIST, `${route}.html`);
+      await mkdir(path.dirname(outPath), { recursive: true });
+      await writeFile(outPath, html, "utf8");
+      indexWritten++;
+    }
   }
 
   // Per-guide static HTML shells — every /guides/{slug} URL now gets its

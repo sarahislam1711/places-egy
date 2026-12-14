@@ -14,6 +14,8 @@ import { DeveloperSurveyMagnet, openDeveloperSurvey } from "@/components/magnets
 import { scrollToSection, useActiveSection, useAutoToc, useReadingProgress } from "@/lib/reading";
 import { useLang } from "@/lib/ui-text";
 import { GUIDES_AR, GUIDES_HUB_AR, GUIDE_CATEGORY_AR } from "@/lib/guides-ar";
+import { intlText } from "@/lib/intl";
+import { pathIn } from "@/lib/i18n";
 
 // Shared layout for every /guides/* page (redesigned 28 Nov). Handles:
 //   - <title>, meta description, canonical, og:* and Article + Breadcrumb JSON-LD
@@ -123,8 +125,8 @@ export function SurveyCard({ guideSlug, className = "" }: { guideSlug?: string; 
   );
 }
 
-const fmtDate = (iso: string, ar = false) =>
-  new Date(iso).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (iso: string, ar = false, locale?: string) =>
+  new Date(iso).toLocaleDateString(locale ? `${locale}-u-nu-latn` : ar ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /** A guide with its Arabic title, description, alt and points on /ar pages. */
 const localGuide = (g: Guide, ar: boolean): Guide => (ar && GUIDES_AR[g.slug] ? { ...g, ...GUIDES_AR[g.slug] } : g);
@@ -133,11 +135,18 @@ const localGuide = (g: Guide, ar: boolean): Guide => (ar && GUIDES_AR[g.slug] ? 
 // lib/guides-ar.ts. The checklist + survey PDFs are English-only, so their
 // cards and popup are left out on Arabic pages.
 export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
-  const { isAr, href: L } = useLang();
-  const A = isAr ? GUIDES_HUB_AR : null;
-  const guide = localGuide(guideEn, isAr);
-  const cat = (c: string) => (isAr ? GUIDE_CATEGORY_AR[c] ?? c : c);
-  const guidePath = (slug: string) => L(`/guides/${slug}`);
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish guides (pilot, 14 Dec: the broker guide only). Labels
+  // from lib/intl; the PDF cards and the "keep reading" list (English-only
+  // guides) are left out so the page stays in one language.
+  const intl = intlText(lang);
+  const G = intl?.guideUi;
+  const A = isAr ? GUIDES_HUB_AR : G ? { ...GUIDES_HUB_AR, ...G } : null;
+  const guide = intl ? { ...guideEn, ...intl.brokerGuide, learn: [...intl.brokerGuide.learn] } : localGuide(guideEn, isAr);
+  const cat = (c: string) => (intl ? intl.brokerGuide.category : isAr ? GUIDE_CATEGORY_AR[c] ?? c : c);
+  // Chinese/Turkish: the page's own address (L() falls back to English while
+  // the twin is not live, which would make the canonical point at English).
+  const guidePath = (slug: string) => (intl && slug === guideEn.slug ? pathIn(`/guides/${slug}`, lang) : L(`/guides/${slug}`));
   const contentRef = useRef<HTMLDivElement | null>(null);
   const toc = useAutoToc(contentRef);
   const active = useActiveSection(toc.map((t) => t.id));
@@ -222,7 +231,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
           description: guide.description,
           slug: guide.slug,
           path: guidePath(guide.slug),
-          inLanguage: isAr ? "ar" : "en",
+          inLanguage: intl ? (intl.lang === "zh" ? "zh-Hans" : "tr") : isAr ? "ar" : "en",
           datePublished: guide.publishedAt,
           dateModified: guide.updatedAt,
           imageUrl: guide.imageUrl,
@@ -233,8 +242,9 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
       />
       <SchemaMarkup
         schema={breadcrumbSchema([
-          { name: A ? A.home : "Home", url: L("/") },
-          { name: A ? A.guides : "Guides", url: L("/guides") },
+          { name: A ? A.home : "Home", url: intl ? pathIn("/", lang) : L("/") },
+          // No Chinese/Turkish guides hub yet: Home > guide.
+          ...(intl ? [] : [{ name: A ? A.guides : "Guides", url: L("/guides") }]),
           { name: guide.title, url: guidePath(guide.slug) },
         ])}
       />
@@ -269,8 +279,8 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
               </h1>
               <p className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-xl">{guide.description}</p>
               <p className="mt-4 text-sm text-muted-foreground">
-                {A ? `بقلم مستشاري PLACES · ${showUpdated ? A.updated : "نُشر في"}` : `By PLACES advisors · ${showUpdated ? "Updated" : "Published"}`}{" "}
-                <time dateTime={showUpdated ? guide.updatedAt : guide.publishedAt}>{fmtDate(showUpdated ? guide.updatedAt : guide.publishedAt, isAr)}</time>
+                {G ? `${G.byline} · ${showUpdated ? G.updated : G.published}` : A ? `بقلم مستشاري PLACES · ${showUpdated ? A.updated : "نُشر في"}` : `By PLACES advisors · ${showUpdated ? "Updated" : "Published"}`}{" "}
+                <time dateTime={showUpdated ? guide.updatedAt : guide.publishedAt}>{fmtDate(showUpdated ? guide.updatedAt : guide.publishedAt, isAr, G?.dateLocale)}</time>
               </p>
             </div>
 
@@ -317,7 +327,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                     <p className="px-3 pb-2 font-serif text-base font-bold text-primary">{A ? A.contents : "In this guide"}</p>
                     {tocList()}
                   </div>
-                  <SurveyCard guideSlug={guide.slug} />
+                  {!intl && <SurveyCard guideSlug={guide.slug} />}
                 </div>
               </aside>
             )}
@@ -332,7 +342,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                     aria-expanded={tocOpen}
                     className="flex w-full items-center justify-between gap-3 px-5 py-4 text-start font-serif font-bold text-primary"
                   >
-                    {A ? A.contents : "In this guide"} <span className="font-sans text-sm font-normal text-muted-foreground">{A ? `${toc.length} أقسام` : `${toc.length} sections`}</span>
+                    {A ? A.contents : "In this guide"} <span className="font-sans text-sm font-normal text-muted-foreground">{G ? G.sections(toc.length) : A ? `${toc.length} أقسام` : `${toc.length} sections`}</span>
                     <ChevronDown className={`ms-auto h-5 w-5 shrink-0 transition-transform ${tocOpen ? "rotate-180" : ""}`} aria-hidden />
                   </button>
                   {tocOpen && <div className="px-2 pb-3">{tocList(() => setTocOpen(false))}</div>}
@@ -345,8 +355,8 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
               >
                 {children}
               </article>
-              <ChecklistCard guideSlug={guide.slug} className="mt-12 max-w-[720px]" />
-              <SurveyCard guideSlug={guide.slug} className="lg:hidden mt-6 max-w-[720px]" />
+              {!intl && <ChecklistCard guideSlug={guide.slug} className="mt-12 max-w-[720px]" />}
+              {!intl && <SurveyCard guideSlug={guide.slug} className="lg:hidden mt-6 max-w-[720px]" />}
             </div>
           </div>
         </section>
@@ -354,13 +364,14 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
         {/* Free advisor offer */}
         <section className="pb-14">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <TenantRepCallout variant="advice" lang={isAr ? "ar" : "en"} />
+            <TenantRepCallout variant="advice" lang={lang} />
           </div>
         </section>
 
         {/* Keep reading */}
         <section className="pb-16 md:pb-24">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+            {!intl && (<>
             <div className="flex items-end justify-between gap-4 mb-6">
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary">{A ? A.next : "Keep reading"}</h2>
               <Link href={L("/guides")} className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
@@ -398,16 +409,19 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                 </li>
               ))}
             </ul>
+            </>)}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
+              {!intl && (
               <Link href={L("/guides")} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-accent transition-colors">
                 <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden /> {A ? A.allGuidesFull : "All PLACES guides"}
               </Link>
+              )}
               <button
                 type="button"
                 onClick={() => openCalendly("guide_footer", `guide_${guide.slug}`)}
                 className="text-muted-foreground hover:text-accent transition-colors underline decoration-dotted underline-offset-4"
               >
-                {A ? "تفضّل الحديث؟ احجز مكالمة لمدة 30 دقيقة" : "Prefer to talk? Book a 30-minute call"}
+                {G ? G.talk : A ? "تفضّل الحديث؟ احجز مكالمة لمدة 30 دقيقة" : "Prefer to talk? Book a 30-minute call"}
               </button>
             </div>
           </div>

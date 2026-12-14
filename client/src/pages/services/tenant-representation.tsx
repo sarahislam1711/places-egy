@@ -25,7 +25,8 @@ import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/schema";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { AR_PAGE_META, STATIC_PAGE_META } from "@/lib/page-meta";
 import { useLang } from "@/lib/ui-text";
-import { areaPageHref, arabicPath } from "@/lib/i18n";
+import { areaPageHref, arabicPath, pathIn } from "@/lib/i18n";
+import { intlText, placeName } from "@/lib/intl";
 import { areaAr } from "@/lib/listing-text-ar";
 import { TR_AR } from "@/lib/tenant-rep-ar";
 import { LOCATION_CONTENT } from "@/lib/location-content";
@@ -168,23 +169,38 @@ const FAQS = [
 // English page and its Arabic twin /ar/services/tenant-representation (29 Nov):
 // one template, Arabic text from lib/tenant-rep-ar.ts.
 export default function TenantRepresentation() {
-  const { isAr, href: L } = useLang();
-  const A = isAr ? TR_AR : null;
-  useDocumentMeta(isAr ? AR_PAGE_META[arabicPath(PATH)] : STATIC_PAGE_META[PATH]);
-  const pagePath = isAr ? arabicPath(PATH) : PATH;
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish twins (14 Dec): same template, text from lib/intl.
+  const intl = intlText(lang);
+  const A = isAr ? TR_AR : intl ? intl.tenantRep : null;
+  const pagePath = intl ? pathIn(PATH, lang) : isAr ? arabicPath(PATH) : PATH;
+  useDocumentMeta(
+    intl ? { ...intl.pageMeta[PATH], url: `https://places-egy.com${pagePath}` } : isAr ? AR_PAGE_META[arabicPath(PATH)] : STATIC_PAGE_META[PATH],
+  );
+  // Sentence stop between the two guide links.
+  const stop = intl?.lang === "zh" ? "。" : ".";
+  const local = (slug: string) => (intl ? placeName(intl.lang, slug) : areaAr(slug));
   const who: Audience[] = A ? WHO.map((w, i) => ({ ...w, ...A.who[i] })) : WHO;
   const feeFlow = A ? FEE_FLOW.map((f, i) => ({ ...f, ...A.fee[i] })) : FEE_FLOW;
   const areas = AREAS.map((a) => {
     const slug = a.href.split("/").pop() ?? "";
-    return A ? { ...a, href: areaPageHref(slug, "ar"), name: areaAr(slug), line: A.areaLine[slug] ?? a.line, imageAlt: areaAr(slug) } : a;
+    return A
+      ? { ...a, href: areaPageHref(slug, lang), name: local(slug), line: (A.areaLine as Record<string, string>)[slug] ?? a.line, imageAlt: local(slug) }
+      : a;
   });
   const faqs = A ? A.faqs : FAQS;
-  const form = { intent: "rent" as const, pageName: "Tenant representation" };
+  const form = { intent: "rent" as const, pageName: `Tenant representation${intl ? ` (${lang.toUpperCase()})` : ""}` };
   return (
     <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : undefined}>
       <SchemaMarkup
         schema={breadcrumbSchema(
-          A
+          intl && A
+            ? [
+                // No Chinese/Turkish services hub yet: Home > page.
+                { name: A.crumbs.home, url: pathIn("/", lang) },
+                { name: A.crumbs.page, url: pagePath },
+              ]
+            : A
             ? [
                 { name: A.crumbs.home, url: L("/") },
                 { name: A.crumbs.services, url: L("/services") },
@@ -200,7 +216,7 @@ export default function TenantRepresentation() {
       <SchemaMarkup
         schema={serviceSchema(
           A
-            ? { name: A.schemaName, description: A.schemaDescription, url: pagePath, serviceType: "تمثيل المستأجر" }
+            ? { name: A.schemaName, description: A.schemaDescription, url: pagePath, serviceType: intl ? intl.ui.servicesItems.tenantRep : "تمثيل المستأجر", ...(intl ? { inLanguage: intl.lang === "zh" ? "zh-Hans" : "tr" } : {}) }
             : {
                 name: "Tenant Representation",
                 description:
@@ -320,11 +336,11 @@ export default function TenantRepresentation() {
             <Link href={L("/guides/how-to-rent-office-cairo")} className="text-accent font-semibold hover:underline">
               {A ? A.guideLink : "step-by-step guide to renting an office in Cairo"}
             </Link>
-            .{A ? A.brokerGuideBefore : " Comparing brokers? Read "}
+            {stop}{A ? A.brokerGuideBefore : " Comparing brokers? Read "}
             <Link href={L("/guides/how-to-choose-office-broker-egypt")} className="text-accent font-semibold hover:underline">
               {A ? A.brokerGuideLink : "how to choose an office real estate broker in Egypt"}
             </Link>
-            .
+            {stop}
             {(!A || isAr) && (
               <>
                 {isAr ? " شركة أجنبية تؤسس في مصر؟ اقرأ " : " Setting up from abroad? Read "}

@@ -16,7 +16,9 @@ import { areaPhoto } from "@/lib/area-visuals";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
 import NotFound from "@/pages/not-found";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
-import { englishPath, langOfPath, localHref, arabicPath } from "@/lib/i18n";
+import { englishPath, langOfPath, localHref, arabicPath, builtInIntl, pathIn } from "@/lib/i18n";
+import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
+import { hubCopyIntl, intlText, medianFigure as medianFigureIntl, medianLabel as medianLabelIntl, sizeRange } from "@/lib/intl";
 import { CAIRO_AR, dealHeadingAr, hubCopyAr, kindAr, medianFigureAr, medianLabelAr } from "@/lib/landing-pages-ar";
 
 const SITE = "https://places-egy.com";
@@ -31,11 +33,14 @@ const CARD_FIELDS =
 // text from landing-pages-ar.ts. Links point to Arabic pages once they exist.
 export default function DealHubPage() {
   const [rawPath] = useLocation();
-  const isAr = langOfPath(rawPath) === "ar";
+  const lang = langOfPath(rawPath);
+  const isAr = lang === "ar";
+  // Chinese and Turkish twins (14 Dec): same template, text from lib/intl.
+  const intl = intlText(lang);
   const path = englishPath(rawPath);
   const dealSlug = path.split("/")[1] as DealSlug;
   const deal = DEALS[dealSlug];
-  const L = (enPath: string) => localHref(enPath, isAr ? "ar" : "en");
+  const L = (enPath: string) => localHref(enPath, lang);
   const [shown, setShown] = useState(BATCH);
 
   const { data: all = [], isLoading, isError, refetch, isFetching } = useQuery<Listing[]>({
@@ -59,12 +64,21 @@ export default function DealHubPage() {
   const rows = useMemo(() => (deal ? hubRows(all, dealSlug) : []), [all, deal, dealSlug]);
   const copy = useMemo(() => (deal && rows.length ? hubCopy(dealSlug, all) : null), [all, deal, dealSlug, rows.length]);
   const copyAr = useMemo(() => (isAr && deal && rows.length ? hubCopyAr(dealSlug, all) : null), [all, deal, dealSlug, rows.length, isAr]);
-  const heading = deal ? (isAr ? dealHeadingAr(dealSlug, CAIRO_AR) : deal.heading("Cairo")) : "";
+  const copyIntl = useMemo(() => (intl && deal && rows.length ? hubCopyIntl(intl.lang, dealSlug, all) : null), [all, deal, dealSlug, rows.length, intl]);
+  const D = intl?.dealPages;
+  const cairo = intl ? intl.places.cairo : isAr ? CAIRO_AR : "Cairo";
+  const heading = deal ? (intl ? intl.dealPages.heading(dealSlug, cairo) : isAr ? dealHeadingAr(dealSlug, CAIRO_AR) : deal.heading("Cairo")) : "";
   const unitWord = dealSlug === "income-property" ? "income property" : `office ${deal?.label ?? ""}`;
   const stats = useMemo(() => (rows.length ? landingStats(rows, "Cairo") : null), [rows]);
   const guide = useMemo(() => (rows.length ? priceGuide(rows) : null), [rows]);
   const rentDeal = DEALS[dealSlug]?.tx === "rent";
-  const heroStats: Array<{ label: string; value: string | null }> = isAr
+  const heroStats: Array<{ label: string; value: string | null }> = intl
+    ? [
+        { label: intl.dealPages.stats.districts, value: copy ? String(copy.areas.length) : null },
+        { label: rentDeal ? intl.dealPages.stats.medianRent : intl.dealPages.stats.medianPrice, value: stats?.perSqm ? medianFigureIntl(intl.lang, dealSlug, stats.perSqm[1]) : stats ? "—" : null },
+        { label: intl.dealPages.stats.sizes, value: stats && stats.areaMin && stats.areaMax ? sizeRange(intl.lang, stats.areaMin, stats.areaMax) : stats ? "—" : null },
+      ]
+    : isAr
     ? [
         // Arabic number agreement: 1 منطقة، 2 منطقتا، 3–10 مناطق، 11+ منطقة.
         { label: !copy ? "مناطق أعمال" : copy.areas.length === 2 ? "منطقتا أعمال" : copy.areas.length >= 3 && copy.areas.length <= 10 ? "مناطق أعمال" : "منطقة أعمال", value: copy ? String(copy.areas.length) : null },
@@ -82,11 +96,25 @@ export default function DealHubPage() {
   ];
 
   useDocumentMeta({
-    title: isAr ? copyAr?.title ?? `${heading} | PLACES` : copy?.title ?? `${heading} | PLACES`,
-    description: isAr ? copyAr?.description ?? "" : copy?.description ?? "",
-    url: `${SITE}${isAr ? arabicPath(`/${dealSlug}`) : `/${dealSlug}`}`,
+    title: intl ? copyIntl?.title ?? `${heading} | PLACES` : isAr ? copyAr?.title ?? `${heading} | PLACES` : copy?.title ?? `${heading} | PLACES`,
+    description: intl ? copyIntl?.description ?? "" : isAr ? copyAr?.description ?? "" : copy?.description ?? "",
+    url: `${SITE}${intl ? pathIn(`/${dealSlug}`, lang) : isAr ? arabicPath(`/${dealSlug}`) : `/${dealSlug}`}`,
   });
-  const T = isAr
+  const T = D
+    ? {
+        home: D.home,
+        intro: copyIntl ? copyIntl.intro[0] : "",
+        compare: D.compare,
+        send: D.send,
+        market: D.market,
+        byArea: D.byArea(heading),
+        pricesOnListing: D.pricesOnListing,
+        more: (_n: number) => D.more,
+        faqs: D.faqsTitle(heading),
+        moreOffices: D.moreOffices,
+        allListings: D.allListings,
+      }
+    : isAr
     ? {
         home: "الرئيسية",
         intro: copyAr ? copyAr.intro[0] : "",
@@ -103,6 +131,7 @@ export default function DealHubPage() {
     : null;
 
   if (!deal) return <NotFound />;
+  if (intl && !builtInIntl(path)) return <NotFound />;
   const failed = isError && all.length === 0;
   if (!isLoading && !failed && rows.length === 0) return <NotFound />;
 
@@ -170,9 +199,9 @@ export default function DealHubPage() {
             <MapPin className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
             <span>{T ? T.byArea : `${heading} by area`}</span>
           </h2>
-          {copyAr ? (
+          {copyAr || copyIntl ? (
             <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
-              {copyAr.areas.map((a) => (
+              {(copyAr ?? copyIntl)!.areas.map((a) => (
                 <li key={a.slug} className="flex">
                   <Link
                     href={L(a.path)}
@@ -188,17 +217,17 @@ export default function DealHubPage() {
                     />
                     <span className="relative flex items-start justify-between gap-2">
                       <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{a.name}</span>
-                      <ArrowRight className="mt-1 h-4 w-4 md:h-5 md:w-5 shrink-0 text-accent transition-transform rotate-180 group-hover:-translate-x-1" aria-hidden />
+                      <ArrowRight className={`mt-1 h-4 w-4 md:h-5 md:w-5 shrink-0 text-accent transition-transform ${isAr ? "rotate-180 group-hover:-translate-x-1" : "group-hover:translate-x-1"}`} aria-hidden />
                     </span>
                     <span className="relative flex flex-col gap-0.5">
-                      <span className="text-sm md:text-base font-semibold text-primary">{kindAr(dealSlug)}</span>
-                      <span className="text-xs md:text-sm text-primary/70">{a.median ? medianLabelAr(dealSlug, a.median) : T?.pricesOnListing}</span>
+                      <span className="text-sm md:text-base font-semibold text-primary">{intl ? intl.dealPages.kind(dealSlug) : kindAr(dealSlug)}</span>
+                      <span className="text-xs md:text-sm text-primary/70">{a.median ? (intl ? medianLabelIntl(intl.lang, dealSlug, a.median) : medianLabelAr(dealSlug, a.median)) : T?.pricesOnListing}</span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-          ) : !isAr && copy ? (
+          ) : !isAr && !intl && copy ? (
             <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {copy.areas.map((a) => {
                 const photo = areaPhoto(a.loc.slug);
@@ -251,7 +280,7 @@ export default function DealHubPage() {
       {dealSlug === "rent" && (
         <section className="pt-4 pb-12">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <TenantRepCallout variant="rent" lang={isAr ? "ar" : "en"} />
+            <TenantRepCallout variant="rent" lang={lang} />
           </div>
         </section>
       )}
@@ -261,14 +290,14 @@ export default function DealHubPage() {
         <div className="container mx-auto px-6 md:px-10 max-w-6xl">
           {/* The visible title only repeated the page's H1 (2 Dec): kept for
               screen readers so the listings still have a section heading. */}
-          <h2 className="sr-only">{isAr ? copyAr?.listHeading ?? heading : copy?.listHeading ?? heading}</h2>
+          <h2 className="sr-only">{intl ? copyIntl?.listHeading ?? heading : isAr ? copyAr?.listHeading ?? heading : copy?.listHeading ?? heading}</h2>
           {failed ? (
             <div className="rounded-2xl bg-surface p-8 text-center">
               <p className="text-muted-foreground mb-4">
-                {isAr ? "تعذر تحميل الوحدات. تحقق من الاتصال وحاول مرة أخرى." : "We couldn't load the offices. Check your connection and try again."}
+                {D ? D.loadError : isAr ? "تعذر تحميل الوحدات. تحقق من الاتصال وحاول مرة أخرى." : "We couldn't load the offices. Check your connection and try again."}
               </p>
               <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
-                {isAr ? "حاول مرة أخرى" : "Try again"}
+                {D ? D.tryAgain : isAr ? "حاول مرة أخرى" : "Try again"}
               </Button>
             </div>
           ) : isLoading ? (
@@ -281,7 +310,7 @@ export default function DealHubPage() {
             <>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {rows.slice(0, shown).map((listing) =>
-                  isAr ? <ListingCardAr key={listing.id} listing={listing} /> : <ListingCard key={listing.id} listing={listing} />,
+                  intl ? <ListingCardIntl key={listing.id} listing={listing} lang={intl.lang} /> : isAr ? <ListingCardAr key={listing.id} listing={listing} /> : <ListingCard key={listing.id} listing={listing} />,
                 )}
               </div>
               {shown < rows.length && (
@@ -297,17 +326,17 @@ export default function DealHubPage() {
       </section>
 
       {/* What offices cost by finishing and size (5 Dec) */}
-      <PriceGuideSection deal={dealSlug} guide={guide} place={isAr ? CAIRO_AR : "Cairo"} isAr={isAr} />
+      <PriceGuideSection deal={dealSlug} guide={guide} place={cairo} isAr={isAr} intl={intl?.lang} />
 
       {/* FAQs */}
-      {(isAr ? copyAr : copy) && (
+      {(intl ? copyIntl : isAr ? copyAr : copy) && (
         <section className="py-12">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl [&>*]:max-w-4xl">
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary flex items-center gap-3 mb-6">
               <HelpCircle className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
               <span>{T ? T.faqs : `FAQs About ${heading}`}</span>
             </h2>
-            <FaqAccordionList faqs={(isAr ? copyAr : copy)!.faqs} />
+            <FaqAccordionList faqs={(intl ? copyIntl : isAr ? copyAr : copy)!.faqs} />
           </div>
         </section>
       )}
@@ -321,7 +350,7 @@ export default function DealHubPage() {
           </h2>
           <ul className="grid gap-3 sm:grid-cols-3">
             {[
-              ...(Object.keys(DEALS) as DealSlug[]).filter((d) => d !== dealSlug).map((d) => ({ href: L(`/${d}`), label: isAr ? dealHeadingAr(d, CAIRO_AR) : DEALS[d].heading("Cairo") })),
+              ...(Object.keys(DEALS) as DealSlug[]).filter((d) => d !== dealSlug).map((d) => ({ href: L(`/${d}`), label: intl ? intl.dealPages.heading(d, cairo) : isAr ? dealHeadingAr(d, CAIRO_AR) : DEALS[d].heading("Cairo") })),
               { href: L("/listings"), label: T ? T.allListings : "All office listings" },
             ].map((l) => (
               <li key={l.href}>

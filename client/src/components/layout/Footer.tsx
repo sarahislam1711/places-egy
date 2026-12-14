@@ -61,8 +61,10 @@ function trackFooterOutbound(channel: string) {
 }
 
 export function Footer() {
-  const { t: ui, href, isAr } = useLang();
+  const { t: ui, href, isAr, lang } = useLang();
   const t = ui.footer;
+  // Chinese and Turkish pages: the blog exists in English and Arabic only.
+  const intl = lang === "zh" || lang === "tr";
   // Phones: extra bottom space so the last row clears the fixed WhatsApp /
   // Browse bar and the round help button above it
   // (MobileBottomBar sets --bottom-bar-offset).
@@ -196,7 +198,7 @@ export function Footer() {
             <SubHeading>{t.resources}</SubHeading>
             <ul className="space-y-2 text-sm text-gray-300">
               <li><Link href={isAr ? "/ar/blog" : "/blog"} className="hover:text-white transition-colors">{t.blog}</Link></li>
-              <li><Link href={isAr ? "/blog" : "/ar/blog"} lang={isAr ? "en" : "ar"} className="hover:text-white transition-colors">{t.otherBlog}</Link></li>
+              {!intl && <li><Link href={isAr ? "/blog" : "/ar/blog"} lang={isAr ? "en" : "ar"} className="hover:text-white transition-colors">{t.otherBlog}</Link></li>}
               <li><Link href={href("/guides")} className="hover:text-white transition-colors">{t.guides}</Link></li>
               {storiesLive(import.meta.env.DEV) && <li><Link href={href(STORIES_HUB)} className="hover:text-white transition-colors">{t.stories}</Link></li>}
               {!isAr && <li><Link href={href("/faqs")} className="hover:text-white transition-colors">{t.faqs}</Link></li>}

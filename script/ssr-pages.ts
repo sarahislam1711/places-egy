@@ -67,6 +67,13 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/ar/services/property-resale": "services/property-resale",
   "/ar/services/investment-consultation": "services/investment-consultation",
   "/ar/services/income-generating-property": "services/income-generating-property",
+  // Chinese and Turkish pilot (14 Dec): built in both, indexed once in ZH_LIVE / TR_LIVE.
+  "/zh/services/tenant-representation": "services/tenant-representation",
+  "/zh/contact": "contact",
+  "/zh/guides/how-to-choose-office-broker-egypt": "guides/zh/how-to-choose-office-broker-egypt",
+  "/tr/services/tenant-representation": "services/tenant-representation",
+  "/tr/contact": "contact",
+  "/tr/guides/how-to-choose-office-broker-egypt": "guides/tr/how-to-choose-office-broker-egypt",
   "/privacy-policy": "privacy-policy",
   "/terms-of-service": "terms-of-service",
 };
@@ -81,7 +88,10 @@ for (const f of existsSync(AR_DEV_DIR) ? readdirSync(AR_DEV_DIR) : []) {
 const MIN_WORDS = 80;
 
 function wordCount(html: string): number {
-  return html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  const text = html.replace(/<[^>]+>/g, " ");
+  // Chinese has no spaces between words: count about two characters as a word.
+  const cjk = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  return text.split(/\s+/).filter(Boolean).length + Math.round(cjk / 2);
 }
 
 export async function renderStaticPageBodies(

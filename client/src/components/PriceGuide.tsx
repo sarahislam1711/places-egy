@@ -1,19 +1,35 @@
 import { Banknote } from "lucide-react";
 import { fmtMoney, perSqmCell, priceGuideCopy, type DealSlug, type PriceGuide as Guide, type PriceGuideRow } from "@/lib/landing-pages";
 import { guideLabelAr, perSqmCellAr, priceGuideCopyAr, totalCellAr } from "@/lib/landing-pages-ar";
+import { guideLabelIntl, perSqmCellIntl, priceGuideCopyIntl, totalCellIntl, type IntlLang } from "@/lib/intl";
 
 /**
  * "Office rent prices in New Cairo": live price per m² by finishing and by size
  * (5 Dec). Same content as priceGuideHtml() in the server render. Soft panels,
  * no white boxes; the range sits under each figure so it fits a phone.
  */
-export function PriceGuideSection({ deal, guide, place, at, isAr }: { deal: DealSlug; guide: Guide | null; place: string; at?: string; isAr: boolean }) {
+export function PriceGuideSection({
+  deal,
+  guide,
+  place,
+  at,
+  isAr,
+  intl,
+}: {
+  deal: DealSlug;
+  guide: Guide | null;
+  place: string;
+  at?: string;
+  isAr: boolean;
+  /** Chinese or Turkish page (14 Dec): that language's labels and number format. */
+  intl?: IntlLang | null;
+}) {
   if (!guide) return null;
   // `at`: "on 90th Street" for street pages (English); defaults to "in {place}".
-  const c = isAr ? priceGuideCopyAr(deal, place) : priceGuideCopy(deal, place, at);
-  const label = (r: PriceGuideRow) => (isAr ? guideLabelAr(r) : r.label);
-  const cell = (n: number) => (isAr ? perSqmCellAr(deal, n) : perSqmCell(deal, n));
-  const total = (n: number) => (isAr ? totalCellAr(n) : `EGP ${fmtMoney(n)}`);
+  const c = intl ? priceGuideCopyIntl(intl, deal, place) : isAr ? priceGuideCopyAr(deal, place) : priceGuideCopy(deal, place, at);
+  const label = (r: PriceGuideRow) => (intl ? guideLabelIntl(intl, r) : isAr ? guideLabelAr(r) : r.label);
+  const cell = (n: number) => (intl ? perSqmCellIntl(intl, deal, n) : isAr ? perSqmCellAr(deal, n) : perSqmCell(deal, n));
+  const total = (n: number) => (intl ? totalCellIntl(intl, n) : isAr ? totalCellAr(n) : `EGP ${fmtMoney(n)}`);
 
   // The total column only on the size table: by finishing it would mix small
   // and large units. The middle-half range sits under the typical figure, so

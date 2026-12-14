@@ -18,7 +18,10 @@ import { supabase, type Listing } from "@/lib/supabase";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { faqSchema } from "@/lib/schema";
 import { useDocumentMeta } from "@/lib/use-document-meta";
-import { areaPageHref, hasArabicTwin, langOfPath, localHref } from "@/lib/i18n";
+import { areaPageHref, hasArabicTwin, langOfPath, localHref, pathIn, type Lang } from "@/lib/i18n";
+import { intlText, placeName } from "@/lib/intl";
+import type { HomeText } from "@/lib/intl/types";
+import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { HOME_AR } from "@/lib/home-ar";
 
 const HOME_FAQS = [
@@ -60,20 +63,25 @@ const SHOW_RECENT_DEALS = false;
 
 export default function Home() {
   const [rawPath] = useLocation();
-  const isAr = langOfPath(rawPath) === "ar";
-  const lang = isAr ? "ar" : "en";
+  const lang = langOfPath(rawPath);
+  const isAr = lang === "ar";
+  // Chinese and Turkish home (/zh, /tr, 14 Dec): same page, text from lib/intl.
+  const intl = intlText(lang);
   const L = (enPath: string) => localHref(enPath, lang);
-  const T = isAr ? HOME_AR : null;
+  const T: HomeText | typeof HOME_AR | null = isAr ? HOME_AR : intl ? intl.home : null;
+  // Area names on the location cards.
+  const place = (slug: string, ar: string, en: string) => (intl ? placeName(intl.lang, slug) : isAr ? ar : en);
+  const formTag = isAr ? " (AR)" : intl ? ` (${lang.toUpperCase()})` : "";
   // Arabic: "Find an office" opens the Arabic listings once they're live; the
   // Arabic rent hub until then (keeps Arabic readers on Arabic pages).
-  const findHref = isAr && !hasArabicTwin("/listings") ? L("/rent") : L("/listings");
+  const findHref = (isAr && !hasArabicTwin("/listings")) || intl ? L("/rent") : L("/listings");
   // Area cards: Arabic area guide when live, else the Arabic rent page for that
   // area, else the English guide.
   const areaHref = (slug: string) => areaPageHref(slug, lang);
 
   useDocumentMeta(
     T
-      ? { title: T.title, description: T.description, url: "https://places-egy.com/ar" }
+      ? { title: T.title, description: T.description, url: `https://places-egy.com${intl ? pathIn("/", lang) : "/ar"}` }
       : {
           title: "Office Real Estate Broker in Cairo, Egypt | PLACES",
           description:
@@ -104,7 +112,7 @@ export default function Home() {
   return (
     <div className="min-h-screen font-sans flex flex-col bg-background" lang={isAr ? "ar" : undefined}>
       {/* Arabic FAQ JSON-LD comes from the server render. */}
-      {!isAr && <SchemaMarkup schema={faqSchema(HOME_FAQS)} />}
+      {!isAr && !intl && <SchemaMarkup schema={faqSchema(HOME_FAQS)} />}
       <Navbar />
       <main className="flex-1">
 
@@ -173,7 +181,7 @@ export default function Home() {
                     {T ? T.ctaFind : "Find an office"} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
                   </Button>
                 </Link>
-                <RequirementsTrigger config={{ intent: "rent", pageName: isAr ? "Home (AR): hero" : "Home: hero" }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: hero` }} fallbackHref={L("/contact")}>
                   <span className="group inline-flex items-center gap-1.5 text-base xl:text-lg font-medium text-white/90 underline decoration-white/35 underline-offset-[6px] transition-colors hover:text-white hover:decoration-accent">
                     {T ? T.heroTalkLink : "or talk to an advisor"}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
@@ -225,7 +233,7 @@ export default function Home() {
           with the next card peeking in so it's clear you can scroll; arrows
           on desktop. */}
       <FadeInSection>
-        <NewUnitsRow listings={listings} isAr={isAr} T={T} findHref={findHref} />
+        <NewUnitsRow listings={listings} isAr={isAr} T={T} findHref={findHref} lang={lang} />
       </FadeInSection>
 
       {/* Developer Logo Strip */}
@@ -325,7 +333,7 @@ export default function Home() {
               </div>
 
               <div className="mt-7 md:mt-10 text-center">
-                <RequirementsTrigger config={{ intent: "rent", pageName: isAr ? "Home (AR): how it works" : "Home: how it works" }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: how it works` }} fallbackHref={L("/contact")}>
                   <span className="inline-flex items-center text-accent font-medium hover:text-white transition-colors">
                     {T ? T.howCta : "Tell us what you need — we'll handle the rest"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
                   </span>
@@ -354,10 +362,10 @@ export default function Home() {
 
             <div className="grid md:grid-cols-2 gap-6">
               <Link href={areaHref("new-cairo")} className="group relative h-72 md:h-105 rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 block">
-                <img src="/images/new-cairo.jpg" width={1200} height={699} alt={isAr ? "التجمع الخامس" : "New Cairo"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src="/images/new-cairo.jpg" width={1200} height={699} alt={place("new-cairo", "التجمع الخامس", "New Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 start-0 p-8">
-                  <h3 className="text-3xl font-serif text-white font-bold mb-2">{isAr ? "التجمع الخامس" : "New Cairo"}</h3>
+                  <h3 className="text-3xl font-serif text-white font-bold mb-2">{place("new-cairo", "التجمع الخامس", "New Cairo")}</h3>
                   <p className="text-gray-300 mb-4">{T ? T.newCairoBlurb : "The new heart of business with premium administrative hubs."}</p>
                   <span className="text-accent text-sm font-bold uppercase tracking-wider flex items-center gap-2">{T ? T.explore : "Explore"} <ArrowRight className="w-4 h-4 rtl:rotate-180" /></span>
                 </div>
@@ -365,17 +373,17 @@ export default function Home() {
 
               <div className="grid grid-rows-2 gap-6 md:min-h-105">
                 <Link href={areaHref("sheikh-zayed")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 block">
-                  <img src="/images/Sheikh-zayed.jpg" width={1200} height={858} alt={isAr ? "الشيخ زايد" : "Sheikh Zayed"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="/images/Sheikh-zayed.jpg" width={1200} height={858} alt={place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-0 start-0 p-6">
-                    <h3 className="text-2xl font-serif text-white font-bold">{isAr ? "الشيخ زايد" : "Sheikh Zayed"}</h3>
+                    <h3 className="text-2xl font-serif text-white font-bold">{place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")}</h3>
                   </div>
                 </Link>
                 <Link href={areaHref("downtown-cairo")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 block">
-                  <img src="/images/downtown-cairo.jpg" width={800} height={491} alt={isAr ? "وسط البلد" : "Downtown Cairo"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="/images/downtown-cairo.jpg" width={800} height={491} alt={place("downtown-cairo", "وسط البلد", "Downtown Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-0 start-0 p-6">
-                    <h3 className="text-2xl font-serif text-white font-bold">{isAr ? "وسط البلد" : "Downtown Cairo"}</h3>
+                    <h3 className="text-2xl font-serif text-white font-bold">{place("downtown-cairo", "وسط البلد", "Downtown Cairo")}</h3>
                   </div>
                 </Link>
               </div>
@@ -473,7 +481,7 @@ export default function Home() {
                   <span className="text-sm font-medium text-primary/70">{T ? T.finalTeam : "PLACES advisors"}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <RequirementsTrigger config={{ intent: "rent", pageName: isAr ? "Home (AR): final call to action" : "Home: final call to action" }} fallbackHref={L("/contact")}>
+                  <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: final call to action` }} fallbackHref={L("/contact")}>
                     <Button size="lg" className="bg-accent hover:bg-accent/90 text-white px-7 h-13 text-base font-semibold shadow-[0_14px_36px_-12px_rgba(232,64,74,0.7)] transition-transform hover:-translate-y-0.5">
                       {T ? T.finalCta : "Talk to an advisor"} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
                     </Button>
@@ -501,7 +509,8 @@ export default function Home() {
 }
 
 /** "New available units" (4 Dec): slim cards, four in the page column, arrows + a progress line. */
-function NewUnitsRow({ listings, isAr, T, findHref }: { listings: Listing[]; isAr: boolean; T: typeof HOME_AR | null; findHref: string }) {
+function NewUnitsRow({ listings, isAr, T, findHref, lang }: { listings: Listing[]; isAr: boolean; T: HomeText | typeof HOME_AR | null; findHref: string; lang: Lang }) {
+  const intl = intlText(lang);
   const rowRef = useRef<HTMLDivElement | null>(null);
   // Progress line: how much of the row is in view, and where.
   const [bar, setBar] = useState({ size: 1, offset: 0 });
@@ -541,10 +550,10 @@ function NewUnitsRow({ listings, isAr, T, findHref }: { listings: Listing[]; isA
               {T ? T.viewAll : "View all available offices"} <ArrowRight className="ms-2 w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Link>
             <div className="flex gap-2">
-              <button type="button" onClick={() => scrollBy(-1)} aria-label={isAr ? "السابق" : "Previous offices"} className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/15 bg-white text-primary transition-colors hover:border-accent hover:text-accent">
+              <button type="button" onClick={() => scrollBy(-1)} aria-label={intl ? intl.listing.prev : isAr ? "السابق" : "Previous offices"} className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/15 bg-white text-primary transition-colors hover:border-accent hover:text-accent">
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               </button>
-              <button type="button" onClick={() => scrollBy(1)} aria-label={isAr ? "التالي" : "Next offices"} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-accent">
+              <button type="button" onClick={() => scrollBy(1)} aria-label={intl ? intl.listing.next : isAr ? "التالي" : "Next offices"} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-accent">
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </button>
             </div>
@@ -560,7 +569,7 @@ function NewUnitsRow({ listings, isAr, T, findHref }: { listings: Listing[]; isA
         >
           {listings.map((listing) => (
             <div key={listing.id} className="w-[78%] sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)] shrink-0 snap-start">
-              <HomeListingCard listing={listing} lang={isAr ? "ar" : "en"} />
+              {intl ? <ListingCardIntl listing={listing} lang={intl.lang} /> : <HomeListingCard listing={listing} lang={isAr ? "ar" : "en"} />}
             </div>
           ))}
         </div>

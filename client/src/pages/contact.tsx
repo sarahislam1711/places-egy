@@ -9,7 +9,8 @@ import { trackEvent } from "@/lib/analytics";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { LeadForm } from "@/components/LeadForm";
 import { useLang } from "@/lib/ui-text";
-import { hasArabicTwin } from "@/lib/i18n";
+import { hasArabicTwin, pathIn } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
 import { AR_PAGE_META, STATIC_PAGE_META } from "@/lib/page-meta";
 
 // Arabic twin /ar/contact (29 Nov): same page, Arabic text.
@@ -60,10 +61,14 @@ const PHONE_DISPLAY = "+20 106 361 8217";
 const EMAIL = "admin@places-egy.com";
 
 export default function Contact() {
-  const { isAr, href: L } = useLang();
-  const A = isAr ? CONTACT_AR : null;
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish twins (14 Dec): same page, text from lib/intl.
+  const intl = intlText(lang);
+  const A = isAr ? CONTACT_AR : intl ? intl.contact : null;
   useDocumentMeta(
-    A
+    intl
+      ? { ...intl.pageMeta["/contact"], url: `https://places-egy.com${pathIn("/contact", lang)}` }
+      : A
       ? AR_PAGE_META["/ar/contact"]
       : STATIC_PAGE_META["/contact"],
   );
@@ -82,8 +87,8 @@ export default function Contact() {
         schema={breadcrumbSchema(
           A
             ? [
-                { name: A.home, url: L("/") },
-                { name: A.crumb, url: "/ar/contact" },
+                { name: A.home, url: intl ? pathIn("/", lang) : L("/") },
+                { name: A.crumb, url: intl ? pathIn("/contact", lang) : "/ar/contact" },
               ]
             : [
                 { name: "Home", url: "/" },
@@ -94,7 +99,12 @@ export default function Contact() {
       <SchemaMarkup
         schema={
           A
-            ? { ...contactPageSchema(), name: A.schemaName, url: "https://places-egy.com/ar/contact", inLanguage: "ar" }
+            ? {
+                ...contactPageSchema(),
+                name: A.schemaName,
+                url: `https://places-egy.com${intl ? pathIn("/contact", lang) : "/ar/contact"}`,
+                inLanguage: intl ? (intl.lang === "zh" ? "zh-Hans" : "tr") : "ar",
+              }
             : contactPageSchema()
         }
       />
@@ -184,6 +194,7 @@ export default function Contact() {
                 </h2>
                 <p className="mt-2 mb-6 text-sm text-muted-foreground leading-relaxed">
                   {A ? A.formText : "Area, size, budget and move-in date are enough to start. We reply with a shortlist of available units."}
+                  {intl && <span className="mt-1 block font-medium text-primary">{intl.replyNote}</span>}
                 </p>
                 {A ? (
                   <LeadForm
@@ -213,13 +224,15 @@ export default function Contact() {
             timeline, to break up the cream and avoid another row of boxes. */}
         <section className="bg-primary text-white py-14 md:py-20">
           <div className="container mx-auto px-4 md:px-6 max-w-6xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-accent">{A ? "خطوات العمل" : "How it works"}</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-accent">{intl ? intl.contact.howEyebrow : A ? "خطوات العمل" : "How it works"}</span>
             <h2 className="mt-3 text-2xl md:text-4xl font-serif font-bold text-white">
-              {A ? "ماذا يحدث بعد أن تتواصل معنا؟" : "What happens after you get in touch"}
+              {intl ? intl.contact.howTitle : A ? "ماذا يحدث بعد أن تتواصل معنا؟" : "What happens after you get in touch"}
             </h2>
             <ol className="relative mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
               <div aria-hidden className="hidden md:block absolute top-5 start-5 end-[calc(33%-1.25rem)] h-px bg-gradient-to-r from-accent/70 to-white/10 rtl:bg-gradient-to-l" />
-              {(A
+              {(intl
+                ? intl.contact.howSteps
+                : A
                 ? [
                     { t: "قائمة مختصرة", d: "يرد عليك أحد مستشارينا، غالبًا في اليوم نفسه، بوحدات مناسبة من السوق كله، لا من عروضنا فقط." },
                     { t: "معاينات", d: "نرتب المعاينات في المواعيد التي تناسبك، ونقارن الأسعار ورسوم الخدمات وحالة التشطيب جنبًا إلى جنب." },
@@ -277,7 +290,7 @@ export default function Contact() {
       </main>
 
       <Footer />
-      {!isAr && <CornerSlideMagnet />}
+      {!isAr && !intl && <CornerSlideMagnet />}
     </div>
   );
 }

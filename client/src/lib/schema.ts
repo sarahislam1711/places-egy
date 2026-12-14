@@ -132,10 +132,13 @@ export function serviceSchema(opts: {
   description: string;
   url: string;
   serviceType?: string;
+  /** Chinese/Turkish twins only (14 Dec); left out elsewhere so English and Arabic stay as they are. */
+  inLanguage?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    ...(opts.inLanguage ? { inLanguage: opts.inLanguage } : {}),
     name: opts.name,
     description: opts.description,
     serviceType: opts.serviceType,
@@ -422,7 +425,7 @@ export function articleSchema(opts: {
   readMinutes?: number;
   /** Page path when not /guides/{slug} (the Arabic guides live at /ar/guides/{slug}). */
   path?: string;
-  inLanguage?: "en" | "ar";
+  inLanguage?: "en" | "ar" | "zh-Hans" | "tr";
 }) {
   const url = `${BASE_URL}${opts.path ?? `/guides/${opts.slug}`}`;
   const image = opts.imageUrl

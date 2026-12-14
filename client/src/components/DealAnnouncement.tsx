@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { MapPin, X } from "lucide-react";
 import { DEAL_AR, dealValueAr } from "@/lib/home-ar";
+import { intlText, placeName } from "@/lib/intl";
+import type { Lang } from "@/lib/i18n";
 
 // Deal Announcement — a full-bleed "Done Deal" strip that deliberately breaks
 // the boxed-card rhythm of the homepage so a freshly-closed deal reads as an
@@ -26,7 +28,7 @@ export interface DealAnnouncementProps {
   /** Show a dismiss control (for a persistent strip). */
   dismissible?: boolean;
   /** "ar" on /ar pages: Arabic labels, RTL-mirrored ribbon and ghost figure. */
-  lang?: "en" | "ar";
+  lang?: Lang;
 }
 
 function formatSqm(sqm: number | string): string {
@@ -45,6 +47,9 @@ export function DealAnnouncement({
   lang = "en",
 }: DealAnnouncementProps) {
   const ar = lang === "ar";
+  // Chinese and Turkish home (14 Dec): labels from lib/intl.
+  const intl = intlText(lang);
+  const DT = ar ? DEAL_AR : intl ? intl.deal : null;
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
 
@@ -52,7 +57,7 @@ export function DealAnnouncement({
 
   return (
     <section
-      aria-label={ar ? DEAL_AR.aria(sqmLabel, clientName, location) : `Latest closed deal: ${sqmLabel} square metres leased to ${clientName} in ${location}`}
+      aria-label={DT ? DT.aria(sqmLabel, clientName, location) : `Latest closed deal: ${sqmLabel} square metres leased to ${clientName} in ${location}`}
       className="group relative overflow-hidden rounded-2xl border border-[#ECE7D8]/10 bg-[#16161A] text-[#ECE7D8] shadow-lg shadow-black/20 motion-safe:animate-[dealBreathe_3s_ease-in-out_infinite] motion-safe:will-change-transform"
     >
       {/* Animated coral hue — a soft radial wash that drifts/pulses behind the
@@ -106,7 +111,7 @@ export function DealAnnouncement({
         aria-hidden
         className={`pointer-events-none absolute ${ar ? "-left-[52px] -rotate-45 tracking-normal" : "-right-[52px] rotate-45 tracking-[0.22em]"} top-[22px] z-20 hidden w-[180px] bg-accent py-1 text-center text-[10px] font-bold uppercase text-accent-foreground shadow-md sm:block`}
       >
-        {ar ? DEAL_AR.justClosed : "Just Closed"}
+        {DT ? DT.justClosed : "Just Closed"}
       </div>
 
       {dismissible && (
@@ -131,7 +136,7 @@ export function DealAnnouncement({
               <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-75 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
-            {ar ? DEAL_AR.newDeal : "New Deal"}
+            {DT ? DT.newDeal : "New Deal"}
           </span>
           <div className="flex items-baseline gap-2">
             {/* Hero number — smaller on mobile so it doesn't overrun the
@@ -140,9 +145,9 @@ export function DealAnnouncement({
               {sqmLabel}
             </span>
             <span className="text-[9px] md:text-[10px] font-bold uppercase leading-tight tracking-[0.2em] text-[#ECE7D8]/55">
-              {ar ? DEAL_AR.sqm : "SQM"}
+              {DT ? DT.sqm : "SQM"}
               <br />
-              {ar ? DEAL_AR.leased : "Leased"}
+              {DT ? DT.leased : "Leased"}
             </span>
           </div>
         </div>
@@ -154,10 +159,10 @@ export function DealAnnouncement({
             width), Location spanning the full width below them. */}
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <DealTag category={ar ? DEAL_AR.spaceType : "Space Type"} value={ar ? dealValueAr(spaceType) : spaceType} variant="filled" className="flex-1" />
-            <DealTag category={ar ? DEAL_AR.term : "Term"} value={ar ? dealValueAr(leaseFormat) : leaseFormat} variant="outline" className="flex-1" />
+            <DealTag category={DT ? DT.spaceType : "Space Type"} value={intl ? intl.deal.values[spaceType.trim().toLowerCase()] ?? spaceType : ar ? dealValueAr(spaceType) : spaceType} variant="filled" className="flex-1" />
+            <DealTag category={DT ? DT.term : "Term"} value={intl ? intl.deal.values[leaseFormat.trim().toLowerCase()] ?? leaseFormat : ar ? dealValueAr(leaseFormat) : leaseFormat} variant="outline" className="flex-1" />
           </div>
-          <DealTag category={ar ? DEAL_AR.location : "Location"} value={location} variant="outline" icon={<MapPin className="h-3 w-3" />} className="w-full" />
+          <DealTag category={DT ? DT.location : "Location"} value={intl ? placeName(intl.lang, location) : location} variant="outline" icon={<MapPin className="h-3 w-3" />} className="w-full" />
         </div>
 
         {/* Client logo — sized to hold real visual weight against the
@@ -171,7 +176,7 @@ export function DealAnnouncement({
             <div className="flex h-12 w-36 md:h-32 md:w-80 items-center justify-center mx-auto md:mx-0">
               <img
                 src={clientLogo}
-                alt={ar ? `شعار ${clientName}` : `${clientName} logo`}
+                alt={intl ? intl.deal.logoAlt(clientName) : ar ? `شعار ${clientName}` : `${clientName} logo`}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-contain opacity-95 brightness-0 invert"

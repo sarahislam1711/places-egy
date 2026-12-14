@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { INTL } from "../client/src/lib/intl";
 
 // Outbound email via Resend HTTP API. We moved off nodemailer + Hostinger SMTP
 // because Railway's egress blocks outbound port 465/587 and doesn't have IPv6
@@ -534,6 +535,9 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
   const pageRow = lead.page_url
     ? row("Submitted from", escapeHtml(friendlyPageUrl(lead.page_url)))
     : "";
+  // Chinese / Turkish pages (14 Dec): tell the team which language to reply in.
+  const pageLang = lead.page_url?.match(/^\/(zh|tr)(?:\/|$)/)?.[1] as "zh" | "tr" | undefined;
+  const langRow = pageLang ? row("Language", escapeHtml(INTL[pageLang].leadTag)) : "";
 
   const messageBlock = lead.message
     ? `
@@ -564,6 +568,7 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
       ${listingRow}
       ${utmRow}
       ${pageRow}
+      ${langRow}
     </table>
 
     ${messageBlock}

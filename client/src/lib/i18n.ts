@@ -153,6 +153,26 @@ export function textLang(lang: Lang): "en" | "ar" {
 export const ZH_LIVE: readonly string[] = [];
 export const TR_LIVE: readonly string[] = [];
 
+/**
+ * English paths that are BUILT in Chinese and Turkish (pilot, 14 Dec): the
+ * router, the server render and the build serve /zh/… and /tr/… for these
+ * only (everything else 404s). Built is not live: a page is indexed and paired
+ * (hreflang, sitemap, links) only once it is also in ZH_LIVE / TR_LIVE, after
+ * native review. ZH_LIVE and TR_LIVE must stay subsets of this list.
+ */
+export const INTL_PAGES: readonly string[] = [
+  "/",
+  "/rent",
+  "/rent/new-cairo",
+  "/services/tenant-representation",
+  "/guides/how-to-choose-office-broker-egypt",
+  "/contact",
+];
+
+/** Whether /zh/… or /tr/… exists for this page (built, live or not). */
+export const builtInIntl = (path: string) =>
+  INTL_PAGES.includes(englishPath(path.split(/[?#]/)[0].replace(/\/+$/, "") || "/"));
+
 export const LIVE: Record<TwinLang, readonly string[]> = { ar: AR_LIVE, zh: ZH_LIVE, tr: TR_LIVE };
 
 /** "/ar/rent" → "/rent", "/zh" → "/", "/tr/contact" → "/contact"; English paths unchanged. */

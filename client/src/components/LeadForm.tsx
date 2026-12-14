@@ -15,6 +15,7 @@ import {
 import { detectPreferredLanguage } from "@/lib/detect-language";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
+import { intlText, placeName } from "@/lib/intl";
 import { areaAr } from "@/lib/listing-text-ar";
 
 // Field labels and messages; Arabic on /ar pages (29 Nov). Callers pass their
@@ -96,7 +97,7 @@ export function LeadForm({
   onSubmitSuccess,
 }: Props) {
   const { lang, isAr } = useLang();
-  const f = LF[textLang(lang)];
+  const f = intlText(lang)?.leadForm ?? LF[textLang(lang)];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -266,7 +267,7 @@ export function LeadForm({
                 }`}
                 aria-pressed={active}
               >
-                {isAr ? areaAr(slug) : label}
+                {isAr ? areaAr(slug) : intlText(lang) ? placeName(intlText(lang)!.lang, slug) : label}
               </button>
             );
           })}

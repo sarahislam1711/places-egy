@@ -1,7 +1,9 @@
 import { useLocation } from "wouter";
 import { langOfPath, localHref, textLang, twinPath, type Lang } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
 
 // Site chrome text (menu, footer, phone bottom bar) in English and Arabic.
+// Chinese and Turkish text: lib/intl/zh.ts and tr.ts (`ui`, same keys).
 // Arabic: professional Egyptian business Arabic; the brand stays "PLACES" in
 // Latin letters; Western digits.
 
@@ -146,7 +148,7 @@ export function useLang() {
   return {
     lang,
     isAr: lang === "ar",
-    t: UI[textLang(lang)],
+    t: intlText(lang)?.ui ?? UI[textLang(lang)],
     href: (enPath: string) => localHref(enPath, lang),
     twin: twinPath(path),
   };

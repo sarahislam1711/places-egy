@@ -16,6 +16,7 @@ export interface PageMeta {
 }
 
 import { LANG_INFO, localHref, type Lang } from "../../client/src/lib/i18n";
+import { INTL, type IntlLang } from "../../client/src/lib/intl";
 import { clampDescription } from "../../client/src/lib/meta-text";
 import { pageImageFor } from "../../client/src/lib/page-meta";
 
@@ -152,6 +153,33 @@ export function arabicSkipNav(html: string): string {
   return html.replace(/<nav\s+aria-label="Site navigation"[\s\S]*?<\/nav>/, () => nav);
 }
 
+/**
+ * Chinese and Turkish pages (14 Dec): the same swap as arabicSkipNav, labels
+ * from lib/intl. Links go to the English pages until their twins are live.
+ */
+export function intlSkipNav(html: string, lang: IntlLang): string {
+  const t = INTL[lang];
+  const nav =
+    `<nav aria-label="${attr(t.skipToContent)}" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">` +
+    `<h2>${esc(`PLACES ${t.home.heroEyebrow}`)}</h2><ul>` +
+    intlNavLinks(lang).map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("") +
+    `</ul></nav>`;
+  return html.replace(/<nav\s+aria-label="Site navigation"[\s\S]*?<\/nav>/, () => nav);
+}
+
+function intlNavLinks(lang: IntlLang): Array<[string, string]> {
+  const t = INTL[lang];
+  const L = (p: string) => localHref(p, lang);
+  return [
+    [L("/"), t.dealPages.home],
+    [L("/rent"), t.dealPages.heading("rent", t.places.cairo)],
+    [L("/services/tenant-representation"), t.ui.servicesItems.tenantRep],
+    [L("/guides/how-to-choose-office-broker-egypt"), t.brokerGuide.title],
+    [L("/listings"), t.ui.browseListings],
+    [L("/contact"), t.ui.contact],
+  ];
+}
+
 export function injectJsonLd(html: string, jsonLd: unknown): string {
   const encoded = JSON.stringify(jsonLd).replace(/<\/script/gi, "<\\/script");
   return swap(html, /<\/head>/i, `<script type="application/ld+json">${encoded}</script>\n</head>`);
@@ -174,10 +202,13 @@ const PRERENDER_HEAD =
   `<script>document.documentElement.classList.add("js")</script>` +
   `<style>.js #prerender{display:none}</style>`;
 
-export function injectBody(html: string, inner: string, lang: "en" | "ar" = "en"): string {
+export function injectBody(html: string, inner: string, lang: Lang = "en"): string {
   // Arabic pages link to the Arabic twin wherever one is live.
   const link = (href: string) => (lang === "ar" && !href.startsWith("/ar") ? localHref(href, "ar") : href);
-  const nav = NAV_LINKS[lang].map(([href, label]) => `<li><a href="${link(href)}">${esc(label)}</a></li>`).join("");
+  const nav =
+    lang === "zh" || lang === "tr"
+      ? intlNavLinks(lang).map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("")
+      : NAV_LINKS[lang].map(([href, label]) => `<li><a href="${link(href)}">${esc(label)}</a></li>`).join("");
   const block =
     `<div id="prerender" dir="${lang === "ar" ? "rtl" : "ltr"}" class="container mx-auto px-5 md:px-10 max-w-3xl py-16">` +
     `${inner}<nav><ul>${nav}</ul></nav></div>`;

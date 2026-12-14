@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Cookie, X } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { setCookieBannerOnScreen } from "@/lib/magnet-coord";
+import { intlText } from "@/lib/intl";
 
 const STORAGE_KEY = "cookie_consent";
 
@@ -41,7 +42,8 @@ export function CookieBanner() {
   const [hydrated, setHydrated] = useState(false);
   const [location] = useLocation();
   const isAr = location.startsWith("/ar");
-  const t = isAr ? COPY.ar : COPY.en;
+  // Chinese and Turkish pages (14 Dec): their own text from lib/intl.
+  const t = intlText(location.split("/")[1])?.cookie ?? (isAr ? COPY.ar : COPY.en);
 
   useEffect(() => {
     try {

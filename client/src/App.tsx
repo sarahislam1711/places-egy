@@ -46,6 +46,9 @@ const GuideSizePageAr = lazy(() => import("@/pages/guides/ar/office-size-guide")
 const GuideFitOutPageAr = lazy(() => import("@/pages/guides/ar/office-fit-out-costs-cairo"));
 const GuideBrokerPageAr = lazy(() => import("@/pages/guides/ar/how-to-choose-office-broker-egypt"));
 const GuideForeignCompanyPageAr = lazy(() => import("@/pages/guides/ar/foreign-company-office-egypt"));
+// Chinese and Turkish broker guides (pilot, 14 Dec).
+const GuideBrokerPageZh = lazy(() => import("@/pages/guides/zh/how-to-choose-office-broker-egypt"));
+const GuideBrokerPageTr = lazy(() => import("@/pages/guides/tr/how-to-choose-office-broker-egypt"));
 const SavedListingsPage = lazy(() => import("@/pages/saved"));
 const PrivacyPolicyAr = lazy(() => import("@/pages/privacy-policy-ar"));
 const TermsOfServiceAr = lazy(() => import("@/pages/terms-of-service-ar"));
@@ -493,6 +496,21 @@ function Router() {
       <Route path="/ar/rent/:location" component={LandingPage} />
       <Route path="/ar/buy/:location" component={LandingPage} />
       <Route path="/ar/income-property/:location" component={LandingPage} />
+      {/* Chinese and Turkish pilot (14 Dec): the pages in INTL_PAGES (i18n.ts),
+          same components and English slugs, text from lib/intl. Noindex
+          until listed in ZH_LIVE / TR_LIVE. */}
+      <Route path="/zh" component={Home} />
+      <Route path="/zh/rent" component={DealHubPage} />
+      <Route path="/zh/rent/:location" component={LandingPage} />
+      <Route path="/zh/services/tenant-representation" component={TenantRepresentationPage} />
+      <Route path="/zh/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageZh} />
+      <Route path="/zh/contact" component={Contact} />
+      <Route path="/tr" component={Home} />
+      <Route path="/tr/rent" component={DealHubPage} />
+      <Route path="/tr/rent/:location" component={LandingPage} />
+      <Route path="/tr/services/tenant-representation" component={TenantRepresentationPage} />
+      <Route path="/tr/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageTr} />
+      <Route path="/tr/contact" component={Contact} />
       <Route path="/rent/:location" component={LandingPage} />
       <Route path="/buy/:location" component={LandingPage} />
       <Route path="/income-property/:location" component={LandingPage} />

@@ -1,4 +1,5 @@
 import type { Express, Request, Response, NextFunction } from "express";
+import { renderDealHubIntl, renderHomeIntl, renderLandingIntl } from "./render-intl";
 import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
@@ -149,6 +150,26 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
   }
   // Deal hubs: every available office for rent / for sale / income property in Cairo.
   app.get(["/rent", "/buy", "/income-property"], send((req) => renderDealHub(req.path.slice(1))));
+  // Chinese and Turkish pilot (14 Dec): home, rent hub, New Cairo rent page.
+  // Only the pages in INTL_PAGES (i18n.ts) exist; anything else under /zh or
+  // /tr falls through to the SPA's 404. hreflang comes from render-intl
+  // (none until the page is live), so these skip ensureAlternates.
+  for (const lang of ["zh", "tr"] as const) {
+    const sendIntl = (render: (req: Request) => Promise<string | null>) => async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const html = await render(req);
+        res.setHeader("Cache-Control", "no-cache");
+        if (html === null) return res.status(404).type("html").send(renderNotFound("404"));
+        res.type("html").send(html);
+      } catch (err) {
+        console.warn(`[seo] render failed for ${req.path}:`, err);
+        next();
+      }
+    };
+    app.get(`/${lang}`, sendIntl(() => renderHomeIntl(lang)));
+    app.get([`/${lang}/rent`, `/${lang}/buy`, `/${lang}/income-property`], sendIntl((req) => renderDealHubIntl(lang, req.path.split("/")[2])));
+    app.get([`/${lang}/rent/:loc`, `/${lang}/buy/:loc`, `/${lang}/income-property/:loc`], sendIntl((req) => renderLandingIntl(lang, req.path.split("/")[2], String(req.params.loc))));
+  }
   // Arabic twins of the hubs (28 Nov).
   app.get(["/ar/rent", "/ar/buy", "/ar/income-property"], send((req) => renderDealHubAr(req.path.split("/")[2])));
   // Arabic twins of the area pages (29 Nov): same 404 rule as English.

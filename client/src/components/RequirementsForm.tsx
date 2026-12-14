@@ -3,6 +3,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check, CheckCircle2, Loader2, MessageCircle, X } from "lucide-react";
 import { submitLead, readUtmFromLocation, LOCATION_CHOICES, type LocationSlug } from "@/lib/leads";
 import { pageLanguage } from "@/lib/detect-language";
+import { useLang } from "@/lib/ui-text";
+import { intlText, placeName } from "@/lib/intl";
 import { trackEvent } from "@/lib/analytics";
 import { areaAr } from "@/lib/listing-text-ar";
 
@@ -107,7 +109,10 @@ const input =
 
 function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConfig; onDone: () => void }) {
   const lang = pageLanguage();
-  const t = RF[lang];
+  // Chinese and Turkish pages (14 Dec): their own text; the team's message stays English.
+  const { lang: pageLang } = useLang();
+  const intl = intlText(pageLang);
+  const t = intl ? { ...intl.requirements, area: (slug: string, _label: string) => placeName(intl.lang, slug) } : RF[lang];
   const [intent, setIntent] = useState<RequirementsIntent>(config.intent);
   const [areas, setAreas] = useState<Set<LocationSlug>>(new Set());
   const [size, setSize] = useState<string | null>(null);
@@ -142,7 +147,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
       size ? `Size: ${size}` : null,
       company.trim() ? `Company: ${company.trim()}` : null,
       notes.trim() ? `Notes: ${notes.trim()}` : null,
-      `Sent from: ${config.pageName} page${lang === "ar" ? " (Arabic page — reply in Arabic)" : ""}`,
+      `Sent from: ${config.pageName} page${intl ? ` (${intl.leadTag})` : lang === "ar" ? " (Arabic page — reply in Arabic)" : ""}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -166,7 +171,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
       setStatus("sent");
     } catch (err) {
       setStatus("idle");
-      setError(lang === "ar" ? t.errGeneric : (err as Error).message || t.errGeneric);
+      setError(lang === "ar" || intl ? t.errGeneric : (err as Error).message || t.errGeneric);
     }
   };
 
@@ -313,7 +318,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
           {status === "sending" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {status === "sending" ? t.sending : t.send}
         </button>
-        <p className="mt-2.5 text-center text-xs text-primary/65">{t.fine}</p>
+        <p className="mt-2.5 text-center text-xs text-primary/65">{t.fine}{intl ? `${intl.lang === "zh" ? "" : " "}${intl.replyNote}` : ""}</p>
       </div>
     </form>
   );

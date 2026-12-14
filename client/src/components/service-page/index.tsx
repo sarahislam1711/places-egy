@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { useLang } from "@/lib/ui-text";
 import { SERVICES_AR } from "@/lib/home-ar";
 import { localHref } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
 import { ArrowRight, Check, ChevronRight, MessageCircle, Phone, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
@@ -76,7 +77,8 @@ export function ServiceHero({
   /** Three short facts under the actions. */
   points: string[];
 }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <section className="pt-28 md:pt-36 pb-16 md:pb-24">
       <div className="container mx-auto px-6 md:px-10 max-w-6xl grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
@@ -111,7 +113,7 @@ export function ServiceHero({
               className="w-full sm:w-auto bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base transition-transform hover:-translate-y-0.5"
             >
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="w-4 h-4" /> {isAr ? "راسلنا على واتساب" : "WhatsApp us"}
+                <MessageCircle className="w-4 h-4" /> {S ? S.whatsappUs : isAr ? "راسلنا على واتساب" : "WhatsApp us"}
               </a>
             </Button>
           </div>
@@ -228,7 +230,8 @@ export function ComparisonTable({
   themLabel: string;
   rows: { label: string; us: string; them: string }[];
 }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <>
       {/* The PLACES side is the one to pick (28 Nov): red header with a
@@ -255,11 +258,11 @@ export function ComparisonTable({
         <table className="w-full text-[15px]">
           <thead>
             <tr>
-              <th className="px-5 py-4 w-[24%]" scope="col"><span className="sr-only">{isAr ? "وجه المقارنة" : "Compared on"}</span></th>
+              <th className="px-5 py-4 w-[24%]" scope="col"><span className="sr-only">{S ? S.comparedOn : isAr ? "وجه المقارنة" : "Compared on"}</span></th>
               <th className="px-5 py-4 text-start bg-accent text-white" scope="col">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-serif text-lg font-bold">{usLabel}</span>
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{isAr ? "الأفضل لك" : "Best for you"}</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{S ? S.bestForYou : isAr ? "الأفضل لك" : "Best for you"}</span>
                 </span>
               </th>
               <th className="px-5 py-4 text-start font-serif text-lg font-bold text-primary/65" scope="col">{themLabel}</th>
@@ -315,17 +318,18 @@ export function LinkGrid({ items }: { items: { href: string; title: string; desc
 
 /** Dark "question not here? talk to an advisor" card. */
 function AdvisorPanel({ className = "" }: { className?: string }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <div className={`rounded-2xl bg-primary text-white p-7 ${className}`}>
-      <p className="text-lg font-serif font-bold">{isAr ? "لديك سؤال غير موجود هنا؟" : "Have a question that isn't here?"}</p>
-      <p className="mt-2 text-sm text-white/75 leading-relaxed">{isAr ? "تحدث مع أحد مستشارينا وسنرد عليك." : "Talk to an advisor. We'll answer it, no commitment."}</p>
+      <p className="text-lg font-serif font-bold">{S ? S.questionTitle : isAr ? "لديك سؤال غير موجود هنا؟" : "Have a question that isn't here?"}</p>
+      <p className="mt-2 text-sm text-white/75 leading-relaxed">{S ? S.questionText : isAr ? "تحدث مع أحد مستشارينا وسنرد عليك." : "Talk to an advisor. We'll answer it, no commitment."}</p>
       <div className="mt-5 flex flex-col gap-2">
         <a href={`tel:${PHONE_TEL}`} className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-accent transition-colors">
           <Phone className="w-4 h-4" /> <span dir="ltr">{PHONE_DISPLAY}</span>
         </a>
         <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-accent transition-colors">
-          <MessageCircle className="w-4 h-4" /> {isAr ? "واتساب" : "WhatsApp"}
+          <MessageCircle className="w-4 h-4" /> {S ? S.whatsapp : isAr ? "واتساب" : "WhatsApp"}
         </a>
       </div>
     </div>
@@ -373,7 +377,8 @@ function PrimaryAction({ primary, children }: { primary: { href: string; form?: 
 }
 
 export function CtaBand({ title, text, primary }: { title: string; text: string; primary: { label: string; href: string; form?: RequirementsFormConfig } }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <section className="bg-primary text-white">
       <div className="container mx-auto px-6 md:px-10 max-w-6xl py-16 md:py-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
@@ -394,7 +399,7 @@ export function CtaBand({ title, text, primary }: { title: string; text: string;
             className="w-full sm:w-auto bg-transparent text-white border-white/30 hover:border-white/70 font-semibold px-7 h-13 text-base"
           >
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="w-4 h-4" /> {isAr ? "واتساب" : "WhatsApp"}
+              <MessageCircle className="w-4 h-4" /> {S ? S.whatsapp : isAr ? "واتساب" : "WhatsApp"}
             </a>
           </Button>
         </div>
@@ -419,7 +424,8 @@ export interface Audience {
  * inactive ones are only hidden), so crawlers read all of them.
  */
 export function AudienceTabs({ items, label }: { items: Audience[]; label: string }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   const [active, setActive] = useState(0);
   const base = useId();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -493,7 +499,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               role="tabpanel"
               aria-labelledby={`${base}-tab-${i}`}
               aria-roledescription="slide"
-              aria-label={isAr ? `${i + 1} من ${items.length}: ${it.title}` : `${i + 1} of ${items.length}: ${it.title}`}
+              aria-label={S ? S.ofN(i + 1, items.length, it.title) : isAr ? `${i + 1} من ${items.length}: ${it.title}` : `${i + 1} of ${items.length}: ${it.title}`}
               className={`flex w-[84%] sm:w-[60%] shrink-0 snap-start lg:w-auto lg:h-full ${i === active ? "" : "lg:hidden"}`}
             >
               <div className="flex w-full flex-col overflow-hidden rounded-2xl bg-surface lg:grid lg:grid-cols-[0.95fr_1.05fr] lg:min-h-[17rem]">
@@ -523,7 +529,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
                 key={it.title}
                 type="button"
                 onClick={() => slideTo(i)}
-                aria-label={isAr ? `عرض: ${it.title}` : `Show ${it.title}`}
+                aria-label={S ? S.show(it.title) : isAr ? `عرض: ${it.title}` : `Show ${it.title}`}
                 aria-current={i === active}
                 className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-primary" : "w-2 bg-primary/25"}`}
               />
@@ -534,7 +540,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               type="button"
               onClick={() => slideTo(active - 1)}
               disabled={active === 0}
-              aria-label={isAr ? "السابق" : "Previous"}
+              aria-label={S ? S.prev : isAr ? "السابق" : "Previous"}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-white text-primary transition-opacity disabled:opacity-35"
             >
               <ArrowRight className="w-4 h-4 rotate-180 rtl:rotate-0" aria-hidden />
@@ -543,7 +549,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               type="button"
               onClick={() => slideTo(active + 1)}
               disabled={active === items.length - 1}
-              aria-label={isAr ? "التالي" : "Next"}
+              aria-label={S ? S.next : isAr ? "التالي" : "Next"}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition-opacity disabled:opacity-35"
             >
               <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden />
@@ -566,7 +572,8 @@ export interface ServiceCardItem {
 
 /** Photo-led service cards; the first card is the featured one (wider on desktop). */
 export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {items.map((s, i) => (
@@ -592,7 +599,7 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
           </div>
           <div className="flex flex-1 flex-col p-5">
             <p className="text-[15px] text-primary/80 leading-relaxed">{s.desc}</p>
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label={isAr ? `${s.name} مناسبة لـ` : `${s.name} is best for`}>
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label={S ? S.bestFor(s.name) : isAr ? `${s.name} مناسبة لـ` : `${s.name} is best for`}>
               {s.tags.map((t) => (
                 <li key={t} className="rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary">
                   {t}
@@ -600,7 +607,7 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
               ))}
             </ul>
             <span className="mt-auto pt-4 inline-flex items-center text-accent font-semibold">
-              {isAr ? "اعرف المزيد" : "Learn more"} <ArrowRight className="ms-2 w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+              {S ? S.learnMore : isAr ? "اعرف المزيد" : "Learn more"} <ArrowRight className="ms-2 w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
             </span>
           </div>
         </Link>
@@ -752,9 +759,19 @@ const SERVICE_LINES_AR: Record<string, { line: string; imageAlt: string }> = {
 };
 
 export function RelatedServices({ current, order }: { current: string; order?: string[] }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
+  const intl = intlText(lang);
   const tiles = SERVICE_TILES.filter((t) => t.href !== current).map((t) =>
-    isAr
+    intl
+      ? {
+          ...t,
+          href: localHref(t.href, intl.lang),
+          name: intl.services.find((sv) => sv.href === t.href)?.title ?? t.name,
+          ...intl.serviceHeroes[t.href],
+          key: t.href,
+        }
+      : isAr
       ? {
           ...t,
           href: localHref(t.href, "ar"),
