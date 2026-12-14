@@ -63,12 +63,15 @@ function toFavoritedListing(
 export async function fetchRecentListingsForWelcome(
   opts: FetchOpts = {},
 ): Promise<FavoritedListing[]> {
-  if (!supabaseAdmin) return [];
+  // A local constant so the check below also holds inside runQuery (the type
+  // checker forgets checks on the imported variable inside a closure).
+  const db = supabaseAdmin;
+  if (!db) return [];
 
   // First-pass query: try to satisfy all filters (tightest match). If it
   // returns < 3 rows, we broaden to just property_type=admin.
   const runQuery = async (tight: boolean) => {
-    let q = supabaseAdmin
+    let q = db
       .from("listings")
       .select("*")
       .eq("property_type", "admin")
