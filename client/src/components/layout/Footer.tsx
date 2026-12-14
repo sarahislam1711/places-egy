@@ -37,9 +37,10 @@ function SubHeading({ children }: { children: React.ReactNode }) {
   // needs a larger size to stay readable.
   const { isAr } = useLang();
   return (
-    <h5 className={isAr ? "text-[13px] font-semibold text-white/55 mt-5 mb-2" : "text-[11px] font-bold uppercase tracking-widest text-white/50 mt-5 mb-2"}>
+    // h3 (14 Dec): h5 under the footer's h2 skipped levels (PageSpeed heading order).
+    <h3 className={isAr ? "text-[13px] font-semibold text-white/55 mt-5 mb-2" : "text-[11px] font-bold uppercase tracking-widest text-white/50 mt-5 mb-2"}>
       {children}
-    </h5>
+    </h3>
   );
 }
 

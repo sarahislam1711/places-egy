@@ -13,10 +13,10 @@
   --color-primary: #111111;
   --color-primary-foreground: #FFFFFF;
 
-  /* Accent: Red - Accentuating color. 14 Dec: #E8404A -> #C82A35 so red text
+  /* Accent: Red - Accentuating color. 14 Dec: #E8404A -> #C52934 (one step deeper than #C82A35 so it clears 4.5:1 on the soft panels too) so red text
      on the beige/panels and white text on red buttons pass 4.5:1 (were 3.5 and
      4.0). Red text on dark sections keeps the bright red (below). */
-  --color-accent: #C82A35;
+  --color-accent: #C52934;
   --color-accent-bright: #E8404A;
   --color-accent-foreground: #FFFFFF;
   /* WhatsApp buttons (14 Dec): darker than WhatsApp's #25D366 so white text

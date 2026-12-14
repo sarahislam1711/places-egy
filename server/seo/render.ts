@@ -40,6 +40,7 @@ import { landingFaqTopics, type RelatedLink } from "../../client/src/lib/landing
 import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-cta";
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
 import { areaPhoto } from "../../client/src/lib/area-visuals";
+import { supabaseImage } from "../../client/src/lib/image-url";
 import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
 import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
@@ -720,6 +721,12 @@ function withPageTitleMeta(html: string, title: string, path: string): string {
   return html.replace("</head>", `<meta name="places:page-title" content="${esc(title)}" data-path="${esc(path)}" />\n</head>`);
 }
 
+/** Listing pages (14 Dec): the gallery's first photo, same URL as the React <img>. */
+function preloadListingPhoto(html: string, l: SeoListing): string {
+  const first = (l.images ?? [])[0];
+  return first ? preloadHero(html, supabaseImage(first, "full")) : html;
+}
+
 export async function renderListing(l: SeoListing): Promise<string> {
   const all = await getInventory();
   const title = listingTitle(l);
@@ -770,7 +777,7 @@ export async function renderListing(l: SeoListing): Promise<string> {
     (similar.length ? `<h2>Check out similar units</h2>${listingLinks(similar)}` : "") +
     `<p><a href="/listings">Browse all listings</a></p>`;
 
-  return withPageTitleMeta(injectBody(injectJsonLd(injectMeta(shell(), meta), listingSchema({ ...l, title })), body), meta.title, l.path);
+  return withPageTitleMeta(injectBody(injectJsonLd(preloadListingPhoto(injectMeta(shell(), meta), l), listingSchema({ ...l, title })), body), meta.title, l.path);
 }
 
 // ── Arabic listing pages (29 Nov) ───────────────────────────────────────────
@@ -950,7 +957,7 @@ export async function renderListingAr(l: SeoListing): Promise<string> {
     ...(descriptionAr ? { description: listingSnippet(descriptionAr, 5000) } : {}),
     ...(en.image ? { image: en.image.map((i) => ({ ...i, caption: title })) } : {}),
   };
-  let html = withPageTitleMeta(arabicSkipNav(injectMeta(shell(), meta, { lang: "ar" })), meta.title, arabicListingPath(l));
+  let html = withPageTitleMeta(preloadListingPhoto(arabicSkipNav(injectMeta(shell(), meta, { lang: "ar" })), l), meta.title, arabicListingPath(l));
   html = injectJsonLd(html, schema);
   html = injectJsonLd(
     html,

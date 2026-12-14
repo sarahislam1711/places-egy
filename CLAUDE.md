@@ -17,7 +17,7 @@ Single source of truth: the `@theme` block in `client/src/index.css`. Use the to
 | `muted-foreground` | `#444444` | Secondary text (8.6:1 on beige) |
 | `border` | `#D4CFC8` | Hairlines, input borders |
 | `card` | `#FFFFFF` | Only inside forms, pop-ups and modals, never as boxes on the page |
-| `accent` | `#C82A35` | Brand red on light backgrounds: red text, links, labels, icons, red buttons with **white** text (4.8:1 on beige, 4.5:1 on `surface`, 5.5:1 white-on-red) |
+| `accent` | `#C52934` | Brand red on light backgrounds: red text, links, labels, icons, red buttons with **white** text (4.9:1 on beige, 4.6:1 on `surface`, 5.6:1 white-on-red) |
 | `accent-bright` | `#E8404A` | Original brand red. For red text on dark sections or over photos (applied automatically by the rule at the end of `index.css`), and for buttons with **black** text: navbar "Browse Listings", mobile menu and bottom-bar buttons, glossary badges (4.7:1). Never black text on `accent` (3.4:1). |
 
 Admin sidebar uses its own `sidebar-*` tokens (dark, `#E8404A` highlights).

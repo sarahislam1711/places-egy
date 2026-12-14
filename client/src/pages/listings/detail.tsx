@@ -539,14 +539,18 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 >
                   <ChevronRight className="w-5 h-5 rtl:rotate-180" />
                 </button>
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
-                  {images.map((_: string, i: number) => (
+                {/* 24px tap area around each dot (14 Dec, PageSpeed tap targets);
+                    capped at 12 dots, the arrows reach the rest. */}
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex">
+                  {images.slice(0, 12).map((_: string, i: number) => (
                     <button
                       key={i}
                       onClick={() => setImageIndex(i)}
-                      className={`h-2 rounded-full transition-all ${i === imageIndex ? "bg-white w-6" : "bg-white/50 w-2"}`}
+                      className="flex h-6 min-w-6 items-center justify-center px-0.5"
                       aria-label={A ? A.image(i + 1) : `Image ${i + 1}`}
-                    />
+                    >
+                      <span className={`block h-2 rounded-full transition-all ${i === imageIndex ? "bg-white w-6" : "bg-white/50 w-2"}`} />
+                    </button>
                   ))}
                 </div>
               </>
