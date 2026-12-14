@@ -48,9 +48,11 @@ function FlagGB({ className }: { className?: string }) {
 }
 
 // Simplified flags for the phone menu (same reason as above: no flag emoji).
-function FlagCN({ className }: { className?: string }) {
+// `round`: a square crop for the round menu flags that keeps the symbols whole
+// (a centred crop cut the Chinese stars and the Turkish crescent).
+function FlagCN({ className, round }: FlagProps) {
   return (
-    <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
+    <svg viewBox={round ? "-0.5 0 17 17" : "0 0 30 20"} preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
       <rect width="30" height="20" fill="#DE2910" />
       <path d="M5 2.2l.95 2.9h3.05L6.53 6.9l.94 2.9L5 8l-2.47 1.8.94-2.9L1 5.1h3.05z" fill="#FFDE00" />
       <circle cx="10.5" cy="2.2" r="0.7" fill="#FFDE00" />
@@ -61,9 +63,9 @@ function FlagCN({ className }: { className?: string }) {
   );
 }
 
-function FlagTR({ className }: { className?: string }) {
+function FlagTR({ className, round }: FlagProps) {
   return (
-    <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
+    <svg viewBox={round ? "4 0 20 20" : "0 0 30 20"} preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
       <rect width="30" height="20" fill="#E30A17" />
       <circle cx="11.5" cy="10" r="5" fill="#fff" />
       <circle cx="12.75" cy="10" r="4" fill="#E30A17" />
@@ -72,7 +74,9 @@ function FlagTR({ className }: { className?: string }) {
   );
 }
 
-const OPTIONS: Array<{ lang: Lang; label: string; short: string; Flag: typeof FlagEG }> = [
+type FlagProps = { className?: string; round?: boolean };
+
+const OPTIONS: Array<{ lang: Lang; label: string; short: string; Flag: (p: FlagProps) => React.JSX.Element }> = [
   { lang: "en", label: "English", short: "EN", Flag: FlagGB },
   { lang: "ar", label: "العربية", short: "ع", Flag: FlagEG },
   { lang: "zh", label: "中文", short: "中", Flag: FlagCN },
@@ -170,10 +174,10 @@ export function LanguagePicker({ className }: { className?: string }) {
 }
 
 /** A flag cropped into a circle (the item styles size direct <svg> children, so it is wrapped). */
-function RoundFlag({ Flag, className }: { Flag: typeof FlagEG; className?: string }) {
+function RoundFlag({ Flag, className }: { Flag: (p: FlagProps) => React.JSX.Element; className?: string }) {
   return (
     <span className={cn("relative inline-block shrink-0 overflow-hidden rounded-full ring-1 ring-black/10", className)}>
-      <Flag className="absolute inset-0 h-full w-full" />
+      <Flag round className="absolute inset-0 h-full w-full" />
     </span>
   );
 }
