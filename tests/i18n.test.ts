@@ -160,8 +160,8 @@ test("a page live in three languages lists three plus x-default", () => {
 });
 
 test("a page live in Chinese only (no Arabic twin) pairs en + zh-Hans", () => {
-  withLive(ZH_LIVE, ["/guides/foreign-company-office-egypt"], () => {
-    const p = "/guides/foreign-company-office-egypt";
+  withLive(ZH_LIVE, ["/faqs"], () => {
+    const p = "/faqs";
     assert.deepEqual(
       alternatesFor(p, SITE).map((a) => a.hreflang),
       ["en", "zh-Hans", "x-default"],
@@ -195,18 +195,18 @@ const META = { title: "T | PLACES", description: "D.", url: `${SITE}/x` };
 
 test("server head: Arabic output is what it was", () => {
   const html = injectMeta(SHELL, META, { lang: "ar" });
-  assert.match(html, /<html lang="ar" dir="rtl">/);
+  assert.match(html, /<html lang="ar" dir="rtl" translate="no">/);
   assert.match(html, /<meta property="og:locale" content="ar_EG" \/>/);
   assert.match(html, /fonts\.googleapis\.com/);
 });
 
 test("server head: Chinese and Turkish language tags", () => {
   const zh = injectMeta(SHELL, META, { lang: "zh" });
-  assert.match(zh, /<html lang="zh-Hans">/);
+  assert.match(zh, /<html lang="zh-Hans" translate="no">/);
   assert.match(zh, /content="zh_CN"/);
   assert.doesNotMatch(zh, /fonts\.(googleapis|gstatic)\.com/);
   const tr = injectMeta(SHELL, META, { lang: "tr" });
-  assert.match(tr, /<html lang="tr">/);
+  assert.match(tr, /<html lang="tr" translate="no">/);
   assert.match(tr, /content="tr_TR"/);
   assert.match(tr, /fonts\.googleapis\.com/);
   const en = injectMeta(SHELL, META, {});
