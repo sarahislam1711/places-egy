@@ -62,7 +62,7 @@ Type scale in use:
 - No white boxes or cards on the beige: soft `bg-surface` panels instead.
 - No decorative lines or dividers between sections.
 - A change to one page type goes to every page of that type (rent + buy + income, EN + AR).
-- Arabic is RTL: use logical classes (`ms-`, `pe-`, `start-`, `text-start`) and check both directions.
+- Arabic is RTL: use logical classes (`ms-`, `pe-`, `start-`, `text-start`) and check both directions. Radix components (dropdowns, menus, tabs) get their direction from `DirectionRoot` (`main.tsx`); don't hard-code `dir="ltr"` on them.
 - Never pick site images by filename; look at them (`office-interior.jpg` is a bathroom).
 
 ## Copy rules
