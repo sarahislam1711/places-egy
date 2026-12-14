@@ -79,7 +79,7 @@ export function MobileBottomBar() {
           <a
             href={PHONE_TEL}
             onClick={() => trackEvent("call_click", { source: "mobile_bottom_bar_detail" })}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-accent text-primary font-semibold text-sm hover:bg-accent/90 transition-colors"
+            className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-accent-bright text-primary font-semibold text-sm hover:bg-accent-bright/90 transition-colors"
           >
             <Phone className="w-4 h-4" />
             {t.bar.call}
@@ -88,7 +88,7 @@ export function MobileBottomBar() {
           <Link
             href={href("/listings")}
             onClick={() => trackEvent("browse_listings_click", { source: "mobile_bottom_bar" })}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-accent text-primary font-semibold text-sm hover:bg-accent/90 transition-colors"
+            className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-accent-bright text-primary font-semibold text-sm hover:bg-accent-bright/90 transition-colors"
           >
             <LayoutGrid className="w-4 h-4" />
             {t.bar.browse}

@@ -1,0 +1,74 @@
+# PLACES (places-egy.com)
+
+Office real estate brokerage in Cairo, English + Arabic. React/Vite + Tailwind v4 client, Express server on Railway (auto-deploys from `main`), Supabase, Cloudflare. Work on `development`; ship by cherry-picking onto `main` only when the user says "Ship it".
+
+# Brand and design system
+
+Single source of truth: the `@theme` block in `client/src/index.css`. Use the tokens (`bg-surface`, `text-accent`…), never raw hex in components.
+
+## Colours
+
+| Token | Hex | Use |
+|---|---|---|
+| `primary` / `foreground` | `#111111` | Body text, headings, dark sections, footer |
+| `background` / `secondary` | `#F5F0EA` | Page background (warm beige). Body text on it is 16.7:1. Do not switch pages to white. |
+| `surface` | `#EEE8E0` | Soft panels and cards on the beige |
+| `muted` | `#E8E3DC` | Skeletons, quiet fills |
+| `muted-foreground` | `#444444` | Secondary text (8.6:1 on beige) |
+| `border` | `#D4CFC8` | Hairlines, input borders |
+| `card` | `#FFFFFF` | Only inside forms, pop-ups and modals, never as boxes on the page |
+| `accent` | `#C82A35` | Brand red on light backgrounds: red text, links, labels, icons, red buttons with **white** text (4.8:1 on beige, 4.5:1 on `surface`, 5.5:1 white-on-red) |
+| `accent-bright` | `#E8404A` | Original brand red. For red text on dark sections or over photos (applied automatically by the rule at the end of `index.css`), and for buttons with **black** text: navbar "Browse Listings", mobile menu and bottom-bar buttons, glossary badges (4.7:1). Never black text on `accent` (3.4:1). |
+
+Admin sidebar uses its own `sidebar-*` tokens (dark, `#E8404A` highlights).
+
+## Contrast (WCAG AA: 4.5:1 normal text, 3:1 for 24px+ or 18.66px+ bold)
+
+- Lightest faded text: `text-primary/60` (4.75:1 on beige). `/50` and below only for icons, separators, decorative marks (`aria-hidden`).
+- On `#111`: `text-white/50` or more for text.
+- Check any new colour pair before using it.
+
+## Fonts (Google Fonts, loaded in `client/index.html`)
+
+| Token | Font | Use |
+|---|---|---|
+| `font-sans` | Plus Jakarta Sans (200–800), then Cairo | Body, UI, buttons |
+| `font-serif` / `font-heading` | Figtree (300–900), then Cairo | All headings (h1–h6 default), big numbers |
+| `font-serif-ar` | Cairo (300–900), Tajawal | Arabic headings and Arabic blog text |
+
+Cairo sits after each Latin font so Arabic letters render in Cairo and Latin letters keep their font. Chinese pages use system fonts.
+
+Type scale in use:
+- Homepage hero H1: `text-[2.6rem] sm:text-6xl lg:text-[5.5rem] xl:text-[6.4rem] font-bold leading-[1.02] tracking-[-0.035em]`
+- Page hero H1 (service/area/hub pages): `text-4xl md:text-[3.6rem] font-serif font-bold leading-[1.04] tracking-[-0.03em] text-balance`
+- Blog post H1: `text-[2rem] md:text-5xl lg:text-[3.5rem] leading-[1.08]`
+- Section H2: `text-2xl md:text-3xl font-serif font-bold text-primary` (big statement sections: `text-3xl md:text-[2.5rem]`)
+- Card H3: `text-lg md:text-xl font-serif font-bold`
+- Eyebrow label: `text-xs/text-sm font-bold uppercase tracking-widest` (red `text-accent` or muted)
+- Body: `text-base md:text-lg text-muted-foreground leading-relaxed`; min 16px for running text
+- Headings use `text-balance`.
+
+## Shape, layout, motion
+
+- Radii: buttons and pills `rounded-full`; panels and cards `rounded-2xl`; hero images and big media `rounded-3xl` (`rounded-2xl` on phones).
+- Containers: `container mx-auto px-6 md:px-10 max-w-6xl` (wide sections `max-w-7xl`, reading width `max-w-4xl`).
+- Section spacing: `py-10 md:py-12` standard, `py-16 md:py-24` for big sections.
+- Buttons: red primary `bg-accent text-white rounded-full`, outline `border-primary/20 rounded-full`, dark `bg-primary text-white`. Main navbar CTA: `bg-accent-bright text-primary` with a soft red glow.
+- CTA arrows: `<ArrowReveal />` (`components/ui/arrow-reveal.tsx`) inside a `group` element; mirrored for Arabic automatically.
+- Motion respects `prefers-reduced-motion`.
+
+## Design rules
+
+- No white boxes or cards on the beige: soft `bg-surface` panels instead.
+- No decorative lines or dividers between sections.
+- A change to one page type goes to every page of that type (rent + buy + income, EN + AR).
+- Arabic is RTL: use logical classes (`ms-`, `pe-`, `start-`, `text-start`) and check both directions.
+- Never pick site images by filename; look at them (`office-interior.jpg` is a bathroom).
+
+## Copy rules
+
+- "PLACES" always in Latin letters, also inside Arabic. Never بلاسز.
+- No colons in titles or H1–H3; titles 60 characters or fewer, with the office keyword.
+- No listing counts anywhere ("N offices", "(12)").
+- Formal Arabic. No ريسيل, سمسار or slang (e.g. "مش").
+- Never write "updated as units are listed…" filler.

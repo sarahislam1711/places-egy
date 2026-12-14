@@ -13,6 +13,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { NavbarFavoriteButton } from "@/components/NavbarFavoriteButton";
 import { LanguagePicker, LanguagePickerInline } from "@/components/layout/LanguagePicker";
 import { useLang } from "@/lib/ui-text";
@@ -264,8 +265,12 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
             </Button>
           </Link>
           <Link href={href("/listings")}>
-            <Button size="sm" className={cn("rounded-full px-4 h-9 text-sm bg-accent hover:bg-accent/90 text-primary shadow-lg shadow-accent/20", isAr ? "font-semibold" : "font-medium")}>
+            {/* The main CTA (14 Dec): bright brand red with black text (4.7:1;
+                the deeper red used elsewhere is only 3.4:1 with black text),
+                a soft red glow and the arrow reveal, so it stands out in the bar. */}
+            <Button size="sm" className="group rounded-full ps-5 pe-4 h-10 gap-2 text-sm font-semibold bg-accent-bright hover:bg-accent-bright/90 text-primary shadow-[0_8px_22px_-8px_rgba(232,64,74,0.75)] ring-1 ring-accent-bright/40 transition-all duration-300 hover:-translate-y-px hover:shadow-[0_10px_26px_-8px_rgba(232,64,74,0.9)]">
               {t.browseListings}
+              <ArrowReveal className="h-4 w-4" />
             </Button>
           </Link>
           <NavbarFavoriteButton />
@@ -288,7 +293,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
         <div className="lg:hidden absolute top-20 left-0 w-full bg-primary border-b border-white/10 shadow-xl py-4 px-4 flex flex-col gap-2 animate-in slide-in-from-top-5 text-white h-[calc(100vh-5rem)] overflow-y-auto pb-20">
           {/* Browse Listings — primary CTA at top */}
           <Link href={href("/listings")} onClick={closeMobile}>
-            <Button className="w-full bg-accent text-primary hover:bg-accent/90 font-semibold py-4 text-sm">
+            <Button className="w-full bg-accent-bright text-primary hover:bg-accent-bright/90 font-semibold py-4 text-sm">
               {t.browseListings}
             </Button>
           </Link>
