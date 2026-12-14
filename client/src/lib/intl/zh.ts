@@ -225,7 +225,7 @@ export const ZH: IntlText = {
     perMonth: "/ 月",
     egp: "埃及镑",
     usd: "美元",
-    details: "查看详情",
+    details: "查看详情（英文）",
     sqm: "m²",
     title: ({ tx, commercial, place, size }) =>
       z`${place}${commercial ? "商铺" : "写字楼"}${tx === "rent" ? "出租" : tx === "sale" ? "出售" : "带租约出售"}` + (size ? `，${size}` : ""),

@@ -27,7 +27,8 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070
  * The standard listing card for Chinese and Turkish pages (14 Dec), same look
  * as ListingCardAr. Listings have no Chinese or Turkish text yet, so the title
  * is built from the listing's facts and the card links to the English listing
- * page. Project and developer names stay as written (Latin).
+ * page. Project and developer names stay as written (Latin). The button says
+ * the details are in English (user, 14 Dec: not misleading).
  */
 export function ListingCardIntl({ listing, lang }: { listing: Listing; lang: IntlLang }) {
   const L = INTL[lang].listing;
@@ -82,7 +83,7 @@ export function ListingCardIntl({ listing, lang }: { listing: Listing; lang: Int
           )}
         </div>
         <h3 className="font-serif text-base font-semibold leading-snug line-clamp-2">
-          <Link href={href} onClick={open} className="hover:text-accent transition-colors">
+          <Link href={href} hrefLang="en" onClick={open} className="hover:text-accent transition-colors">
             {title}
           </Link>
         </h3>
@@ -134,6 +135,7 @@ export function ListingCardIntl({ listing, lang }: { listing: Listing; lang: Int
       <CardFooter className="px-4 pb-3 pt-0">
         <Link
           href={href}
+          hrefLang="en"
           onClick={open}
           className="flex-1 inline-flex items-center justify-center h-9 rounded-md bg-secondary hover:bg-primary hover:text-white text-secondary-foreground text-sm font-medium transition-colors"
         >

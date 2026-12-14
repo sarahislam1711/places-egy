@@ -257,7 +257,7 @@ export const TR: IntlText = {
     perMonth: "/ay",
     egp: "EGP",
     usd: "USD",
-    details: "Detayları görün",
+    details: "Detayları görün (İngilizce)",
     sqm: "m²",
     title: ({ tx, commercial, place, size }) => {
       const kind = commercial ? "ticari birim" : "ofis";

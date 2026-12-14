@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Link, useLocation } from "wouter";
-import { Globe } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 function FlagEG({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 30 20" className={className} aria-hidden>
+    <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
       <rect width="30" height="20" fill="#fff" />
       <rect width="30" height="6.67" fill="#CE1126" />
       <rect y="13.33" width="30" height="6.67" fill="#000" />
@@ -29,7 +29,7 @@ function FlagEG({ className }: { className?: string }) {
 function FlagGB({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 60 30" className={className} aria-hidden>
+    <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
       <clipPath id={`gb-s-${id}`}>
         <path d="M0,0 v30 h60 v-30 z" />
       </clipPath>
@@ -50,7 +50,7 @@ function FlagGB({ className }: { className?: string }) {
 // Simplified flags for the phone menu (same reason as above: no flag emoji).
 function FlagCN({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 30 20" className={className} aria-hidden>
+    <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
       <rect width="30" height="20" fill="#DE2910" />
       <path d="M5 2.2l.95 2.9h3.05L6.53 6.9l.94 2.9L5 8l-2.47 1.8.94-2.9L1 5.1h3.05z" fill="#FFDE00" />
       <circle cx="10.5" cy="2.2" r="0.7" fill="#FFDE00" />
@@ -63,7 +63,7 @@ function FlagCN({ className }: { className?: string }) {
 
 function FlagTR({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 30 20" className={className} aria-hidden>
+    <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
       <rect width="30" height="20" fill="#E30A17" />
       <circle cx="11.5" cy="10" r="5" fill="#fff" />
       <circle cx="12.75" cy="10" r="4" fill="#E30A17" />
@@ -129,22 +129,52 @@ export function LanguagePicker({ className }: { className?: string }) {
     );
   }
   const current = options.find((o) => o.lang === lang)!;
+  // 14 Dec (user: flags). Closed: the current language's flag, round, with a
+  // small arrow. Open: a beige panel (the page colour, it floats so it may
+  // carry a shadow), one row per language, round flag + the name in its own
+  // script, current one ticked. Names stay because a flag is a country, not a
+  // language. Row hover is a soft surface tint, not the red accent.
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(desktopClass, className)} aria-label="Language">
-        <Globe className="h-4 w-4 opacity-80" aria-hidden />
-        <span>{current.label}</span>
+      <DropdownMenuTrigger className={cn(desktopClass, "group/lang gap-1 px-2.5", className)} aria-label={`Language: ${current.label}`} title={current.label}>
+        <RoundFlag Flag={current.Flag} className="h-[18px] w-[18px]" />
+        <ChevronDown className="h-3.5 w-3.5 opacity-70 transition-transform duration-200 group-data-[state=open]/lang:rotate-180" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-36">
-        {others.map((o) => (
-          <DropdownMenuItem key={o.lang} asChild>
-            <Link href={hrefFor(o.lang)} hrefLang={LANG_INFO[o.lang].hreflang} lang={LANG_INFO[o.lang].htmlLang} onClick={() => pick(o.lang)} className="cursor-pointer">
-              {o.label}
-            </Link>
-          </DropdownMenuItem>
-        ))}
+      <DropdownMenuContent
+        align="end"
+        sideOffset={10}
+        className="w-48 rounded-2xl border-0 bg-background p-1.5 text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10"
+      >
+        {options.map((o) => {
+          const here = o.lang === lang;
+          return (
+            <DropdownMenuItem key={o.lang} asChild className="rounded-xl px-3 py-2.5 gap-3 focus:bg-surface focus:text-primary">
+              <Link
+                href={hrefFor(o.lang)}
+                hrefLang={LANG_INFO[o.lang].hreflang}
+                lang={LANG_INFO[o.lang].htmlLang}
+                aria-current={here ? "true" : undefined}
+                onClick={() => pick(o.lang)}
+                className={cn("cursor-pointer", here && "bg-surface")}
+              >
+                <RoundFlag Flag={o.Flag} className="h-6 w-6" />
+                <span className={cn("flex-1 text-[15px]", here ? "font-semibold" : "font-medium")}>{o.label}</span>
+                {here && <Check className="h-4 w-4 text-accent" aria-hidden />}
+              </Link>
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** A flag cropped into a circle (the item styles size direct <svg> children, so it is wrapped). */
+function RoundFlag({ Flag, className }: { Flag: typeof FlagEG; className?: string }) {
+  return (
+    <span className={cn("relative inline-block shrink-0 overflow-hidden rounded-full ring-1 ring-black/10", className)}>
+      <Flag className="absolute inset-0 h-full w-full" />
+    </span>
   );
 }
 
