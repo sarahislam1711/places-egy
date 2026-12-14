@@ -158,7 +158,7 @@ export default function OfficeRentalPricesGuideTr() {
         </table>
       </div>
 
-      <p style={{ fontSize: "0.85rem", color: "#64748B" }}>
+      <p className="text-sm text-muted-foreground">
         Aralıklar, idari ofis alanları (kaba inşaat veya hafif tadilatlı) için
         2026'nın üçüncü çeyreğinde talep edilen kiraları yansıtır. Hizmetli
         ofisler bu aralıkların üst sınırının %40–70 üzerinde kiralanır.

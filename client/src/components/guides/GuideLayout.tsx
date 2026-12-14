@@ -67,7 +67,7 @@ export function ChecklistCard({ guideSlug, className = "" }: { guideSlug?: strin
     <div className={`rounded-3xl bg-surface p-6 md:p-8 ${className}`}>
       <div className="flex flex-col gap-6">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+          <span className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-xs font-semibold text-accent">
             <ListChecks className="h-3.5 w-3.5" aria-hidden /> {A ? A.checklistBadge : "Free checklist · PDF"}
           </span>
           <p className="mt-3 font-serif text-2xl md:text-[1.7rem] font-bold leading-tight text-primary">
@@ -262,56 +262,38 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
       </div>
 
       <main className="flex-1">
-        {/* Header */}
-        <section className="pt-28 md:pt-36 pb-10 md:pb-14">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-center">
+        {/* Header (14 Dec redesign, user): less space above the breadcrumbs,
+            which sit on the title's edge; the category pill and read time are
+            folded into one quiet line with the byline and date; "What you'll
+            learn" is a plain list under the intro instead of a black box on
+            the photo; the photo stands alone. */}
+        <section className="pt-24 md:pt-28 pb-12 md:pb-16">
+          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 lg:items-stretch">
             <div>
-              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground mb-7">
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
                 <Link href={L("/")} className="hover:text-primary transition-colors">{A ? A.home : "Home"}</Link>
-                <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden />
+                <ChevronRight className="w-3.5 h-3.5 opacity-60 rtl:rotate-180" aria-hidden />
                 <Link href={L("/guides")} className="hover:text-primary transition-colors">{A ? A.guides : "Guides"}</Link>
-                <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden />
+                <ChevronRight className="w-3.5 h-3.5 opacity-60 rtl:rotate-180" aria-hidden />
                 <span className="text-primary font-medium line-clamp-1">{cat(guide.category)}</span>
               </nav>
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="rounded-full bg-surface px-3 py-1 font-semibold text-accent">{cat(guide.category)}</span>
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5" aria-hidden /> {A ? A.readTime(guide.readMinutes) : `${guide.readMinutes} min read`}
-                </span>
-              </div>
-              <h1 className="mt-5 font-serif text-3xl md:text-[2.9rem] font-bold text-primary leading-[1.08] tracking-[-0.025em] text-balance">
+              <h1 className="mt-4 font-serif text-[2.1rem] md:text-[3.1rem] font-bold text-primary leading-[1.06] tracking-[-0.03em] text-balance">
                 {guide.title}
               </h1>
-              <p className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-xl">{guide.description}</p>
-              <p className="mt-4 text-sm text-muted-foreground">
+              <p className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">{guide.description}</p>
+              <p className="mt-5 text-sm text-primary/60 leading-relaxed">
                 {G ? `${G.byline} · ${showUpdated ? G.updated : G.published}` : A ? `بقلم مستشاري PLACES · ${showUpdated ? A.updated : "نُشر في"}` : `By PLACES advisors · ${showUpdated ? "Updated" : "Published"}`}{" "}
                 <time dateTime={showUpdated ? guide.updatedAt : guide.publishedAt}>{fmtDate(showUpdated ? guide.updatedAt : guide.publishedAt, isAr, G?.dateLocale)}</time>
+                {" · "}
+                <span className="whitespace-nowrap">{A ? A.readTime(guide.readMinutes) : `${guide.readMinutes} min read`}</span>
               </p>
-            </div>
-
-            <div className="relative">
-              {guide.imageUrl && (
-                <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-muted">
-                  <img
-                    src={guide.imageUrl}
-                    alt={guide.imageAlt ?? ""}
-                    width={900}
-                    height={675}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              )}
               {guide.learn && guide.learn.length > 0 && (
-                <div className="relative -mt-16 mx-4 md:mx-8 rounded-2xl bg-primary p-5 md:p-6 text-white shadow-[0_24px_48px_-20px_rgba(17,17,17,0.5)]">
-                  <p className="font-serif text-lg font-bold text-white">{A ? A.youllLearn : "What you'll learn"}</p>
-                  <ul className="mt-3 space-y-2">
+                <div className="mt-8">
+                  <p className="font-serif text-base font-bold text-primary">{A ? A.youllLearn : "What you'll learn"}</p>
+                  <ul className="mt-3 space-y-2.5">
                     {guide.learn.map((l) => (
-                      <li key={l} className="flex items-start gap-2.5 text-sm text-white/85">
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/25 text-accent">
-                          <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
-                        </span>
+                      <li key={l} className="flex items-start gap-3 text-[15px] md:text-base text-primary/80 leading-snug">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.75} aria-hidden />
                         {l}
                       </li>
                     ))}
@@ -319,6 +301,20 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                 </div>
               )}
             </div>
+
+            {guide.imageUrl && (
+              <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[440px] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
+                <img
+                  src={guide.imageUrl}
+                  alt={guide.imageAlt ?? ""}
+                  width={900}
+                  height={675}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </section>
 

@@ -123,7 +123,7 @@ export default function OfficeRentalPricesCairo2026Guide() {
         </table>
       </div>
 
-      <p style={{ fontSize: "0.85rem", color: "#64748B" }}>
+      <p className="text-sm text-muted-foreground">
         Ranges reflect Q3 2026 asking rents for administrative office space
         (shell-and-core or lightly-finished). Serviced offices trade at a
         premium of 40–70% over the top of these ranges.

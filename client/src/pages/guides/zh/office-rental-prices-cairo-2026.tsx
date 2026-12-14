@@ -144,7 +144,7 @@ export default function OfficeRentalPricesGuideZh() {
         </table>
       </div>
 
-      <p style={{ fontSize: "0.85rem", color: "#64748B" }}>
+      <p className="text-sm text-muted-foreground">
         区间反映 2026 年第三季度写字楼（毛坯或简装）的租金报价。服务式办公室的租金比这些区间的上限再高 40% 至 70%。
       </p>
 
