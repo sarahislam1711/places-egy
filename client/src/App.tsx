@@ -13,7 +13,7 @@ import { ConciergeWidget } from "@/components/magnets/ConciergeWidget";
 import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
-import { alternatesFor, langOfPath } from "@/lib/i18n";
+import { LANG_INFO, alternatesFor, langOfPath } from "@/lib/i18n";
 
 // Eager imports — Home loads on first paint, NotFound is imported as a
 // component by faqs-section + locations/detail (React.lazy can't be used
@@ -269,12 +269,15 @@ function LanguageTags() {
   useEffect(() => {
     const path = location.split("?")[0].split("#")[0];
     const lang = langOfPath(path);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    // Arabic pages: no browser machine translation (same as the server
-    // render, server/seo/html.ts); English pages may be translated.
+    document.documentElement.lang = LANG_INFO[lang].htmlLang;
+    document.documentElement.dir = LANG_INFO[lang].dir;
+    // Arabic / Chinese / Turkish pages: no browser machine translation (same
+    // as the server render, server/seo/html.ts); English pages may be translated.
     let noTranslate = document.head.querySelector<HTMLMetaElement>('meta[name="google"][content="notranslate"]');
-    if (lang === "ar") {
+    if (lang === "en") {
+      document.documentElement.removeAttribute("translate");
+      noTranslate?.remove();
+    } else {
       document.documentElement.setAttribute("translate", "no");
       if (!noTranslate) {
         noTranslate = document.createElement("meta");
@@ -282,9 +285,6 @@ function LanguageTags() {
         noTranslate.content = "notranslate";
         document.head.appendChild(noTranslate);
       }
-    } else {
-      document.documentElement.removeAttribute("translate");
-      noTranslate?.remove();
     }
 
     // Our own tags never carry over to the next page.

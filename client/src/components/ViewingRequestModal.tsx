@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { textLang } from "@/lib/i18n";
 import { X, Loader2, Check, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,7 @@ interface Props {
 
 export function ViewingRequestModal({ listing, open, onClose }: Props) {
   const { lang, isAr } = useLang();
-  const T = VR[lang];
+  const T = VR[textLang(lang)];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -94,7 +95,7 @@ export function ViewingRequestModal({ listing, open, onClose }: Props) {
         phone: phone.trim(),
         locations: [],
         lead_source: "viewing_request",
-        preferred_language: lang,
+        preferred_language: textLang(lang),
         listing_id: listing?.id,
         page_url: typeof window !== "undefined" ? window.location.href : undefined,
         website, // honeypot

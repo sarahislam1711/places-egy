@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { textLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -95,7 +96,7 @@ export function LeadForm({
   onSubmitSuccess,
 }: Props) {
   const { lang, isAr } = useLang();
-  const f = LF[lang];
+  const f = LF[textLang(lang)];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");

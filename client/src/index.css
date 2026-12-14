@@ -691,6 +691,22 @@
   .guide-content p.lead { font-size: 1.0625rem; } /* 18.4 → 17px */
 }
 
+/* Chinese pages (14 Dec): Latin text (PLACES, numbers) keeps the site fonts
+   when they are available; Chinese characters use the reader's own system
+   font. No Chinese web font is ever downloaded, and the server leaves Google
+   Fonts out of /zh pages (blocked in mainland China), so the Latin letters
+   fall through to the system font there too. */
+:lang(zh-Hans) {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --font-serif: 'Figtree', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --font-heading: 'Figtree', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+/* Chinese has no letter case and reads badly when spaced out or italic. */
+:lang(zh-Hans) {
+  letter-spacing: normal !important;
+  font-style: normal !important;
+}
+
 /* Arabic is a joined script: letter-spacing (tracking-*) pulls the letters of a
    word apart. Arabic pages keep normal spacing whatever the utility classes say. */
 :lang(ar) {

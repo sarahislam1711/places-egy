@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { textLang } from "@/lib/i18n";
 import { Link, useLocation } from "wouter";
 import { Search } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -58,7 +59,7 @@ function useNoIndex(title: string) {
 
 export default function NotFound() {
   const { lang, isAr, href } = useLang();
-  const t = T404[lang];
+  const t = T404[textLang(lang)];
   useNoIndex(t.title);
   const [, navigate] = useLocation();
   const [query, setQuery] = useState("");

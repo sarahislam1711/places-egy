@@ -15,7 +15,7 @@ export interface PageMeta {
   robots?: string;
 }
 
-import { localHref } from "../../client/src/lib/i18n";
+import { LANG_INFO, localHref, type Lang } from "../../client/src/lib/i18n";
 import { clampDescription } from "../../client/src/lib/meta-text";
 import { pageImageFor } from "../../client/src/lib/page-meta";
 
@@ -34,7 +34,7 @@ const swap = (html: string, re: RegExp, value: string) => html.replace(re, () =>
 export function injectMeta(
   shell: string,
   meta: PageMeta,
-  opts: { lang?: "en" | "ar"; alternates?: Array<{ hreflang: string; url: string }> } = {},
+  opts: { lang?: Lang; alternates?: Array<{ hreflang: string; url: string }> } = {},
 ): string {
   let html = shell;
   const t = attr(meta.title);
@@ -78,18 +78,24 @@ export function injectMeta(
     html = swap(html, /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/, `<meta name="robots" content="${attr(meta.robots)}" />`);
   }
 
-  // Arabic pages: RTL and ar_EG locale from the first byte.
-  if (opts.lang === "ar") {
+  // Translated pages: language, direction and locale from the first byte
+  // (Arabic: lang="ar" dir="rtl"; Chinese: lang="zh-Hans"; Turkish: lang="tr").
+  if (opts.lang && opts.lang !== "en") {
+    const info = LANG_INFO[opts.lang];
     // translate="no" + the google notranslate meta (14 Dec): Chrome set to
     // "always translate Arabic" turned these pages into English inside a
     // right-to-left layout, which looked broken. Every page here has an English
     // twin one click away, so browsers shouldn't machine-translate it.
-    html = swap(html, /<html\b[^>]*>/i, `<html lang="ar" dir="rtl" translate="no">`);
+    html = swap(html, /<html\b[^>]*>/i, info.dir === "rtl" ? `<html lang="${info.htmlLang}" dir="rtl" translate="no">` : `<html lang="${info.htmlLang}" translate="no">`);
     html = swap(html, /<\/head>/i, `<meta name="google" content="notranslate" />\n</head>`);
     html = /og:locale/i.test(html)
-      ? swap(html, /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i, `<meta property="og:locale" content="ar_EG" />`)
-      : swap(html, /<\/head>/i, `<meta property="og:locale" content="ar_EG" />\n</head>`);
+      ? swap(html, /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i, `<meta property="og:locale" content="${info.ogLocale}" />`)
+      : swap(html, /<\/head>/i, `<meta property="og:locale" content="${info.ogLocale}" />\n</head>`);
   }
+  // Chinese pages never ask Google Fonts for anything: it is blocked in
+  // mainland China and a stalled stylesheet holds up the whole page. Chinese
+  // text uses the reader's system fonts (index.css).
+  if (opts.lang === "zh") html = withoutGoogleFonts(html);
 
   if (opts.alternates?.length) {
     const tags = opts.alternates
@@ -98,6 +104,11 @@ export function injectMeta(
     html = swap(html, /<\/head>/i, `${tags}\n</head>`);
   }
   return html;
+}
+
+/** Drop the Google Fonts preconnects and stylesheet from a page's head. */
+export function withoutGoogleFonts(html: string): string {
+  return html.replace(/[ \t]*<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*\n?/gi, "");
 }
 
 /**

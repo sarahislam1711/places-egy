@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { textLang } from "@/lib/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Heart, Loader2, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,7 @@ const SG = {
 export function SignupGateModal() {
   const qc = useQueryClient();
   const { lang, isAr } = useLang();
-  const T = SG[lang];
+  const T = SG[textLang(lang)];
   const [open, setOpen] = useState(false);
   const [pendingListingId, setPendingListingId] = useState<number | undefined>();
 

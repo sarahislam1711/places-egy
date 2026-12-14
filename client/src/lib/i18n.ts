@@ -1,20 +1,39 @@
-// Language core for the Arabic site (28 Nov). Shared by the React app, the
-// server renderer (server/seo/*) and the build scripts (script/*), so it must
-// not use "@/" imports or browser-only APIs.
+// Language core. Shared by the React app, the server renderer (server/seo/*)
+// and the build scripts (script/*), so it must not use "@/" imports or
+// browser-only APIs.
 //
-// Rules (seo-plans/5-arabic-website-plan, section 3.2b):
-//   - Arabic pages live at "/ar" + the English path (English slugs after /ar/).
-//   - A page has an Arabic twin only when it is listed in AR_LIVE: fully
-//     Arabic, reviewed and switched on. Until then it gets NO hreflang and no
-//     Arabic URL anywhere (sitemaps, switcher, links).
-//   - Paired pages carry exactly three alternates, identical on both twins:
-//     en → English URL, ar → Arabic URL, x-default → English URL.
+// Four languages since 14 Dec: English (no prefix), Arabic /ar, Simplified
+// Chinese /zh, Turkish /tr. Plan: seo-plans/11-chinese-turkish-website-plan.
+//
+// Rules (seo-plans/5-arabic-website-plan, section 3.2b, now for every language):
+//   - A translated page lives at "/{lang}" + the English path (English slugs).
+//   - A page has a twin in a language only when it is listed in that
+//     language's live list (AR_LIVE, ZH_LIVE, TR_LIVE): fully translated,
+//     reviewed and switched on. Until then it gets NO hreflang and no URL in
+//     that language anywhere (sitemaps, switcher, links).
+//   - A page with at least one twin carries one alternate per live language
+//     plus x-default → English, identical on every twin.
 //   - The Arabic blog (/ar/blog/*) has its own pairing via WordPress and is not
 //     handled here.
 
 import { STORIES_HUB, publishedStories, storyBySlug } from "./customer-stories";
 
-export type Lang = "en" | "ar";
+export type Lang = "en" | "ar" | "zh" | "tr";
+/** The translated languages (everything except English). */
+export type TwinLang = Exclude<Lang, "en">;
+export const TWIN_LANGS: readonly TwinLang[] = ["ar", "zh", "tr"];
+export const LANGS: readonly Lang[] = ["en", ...TWIN_LANGS];
+
+/**
+ * Per-language constants. `hreflang` is what goes in <link rel="alternate">
+ * and the sitemaps; `htmlLang` + `dir` go on <html>; `ogLocale` on share cards.
+ */
+export const LANG_INFO: Record<Lang, { prefix: string; hreflang: string; htmlLang: string; dir: "ltr" | "rtl"; ogLocale: string; label: string }> = {
+  en: { prefix: "", hreflang: "en", htmlLang: "en", dir: "ltr", ogLocale: "en_EG", label: "English" },
+  ar: { prefix: "/ar", hreflang: "ar", htmlLang: "ar", dir: "rtl", ogLocale: "ar_EG", label: "العربية" },
+  zh: { prefix: "/zh", hreflang: "zh-Hans", htmlLang: "zh-Hans", dir: "ltr", ogLocale: "zh_CN", label: "中文" },
+  tr: { prefix: "/tr", hreflang: "tr", htmlLang: "tr", dir: "ltr", ogLocale: "tr_TR", label: "Türkçe" },
+};
 
 export const SITE_ORIGIN = "https://places-egy.com";
 
@@ -117,34 +136,67 @@ export const AR_LIVE: readonly string[] = [
   "/developers/wealth",
 ];
 
-/** "/ar/rent" → "/rent", "/ar" → "/", English paths unchanged. */
+/**
+ * Which text table to read for `lang`. The shared UI text (menus, forms,
+ * pop-ups) exists in English and Arabic today; Chinese and Turkish read the
+ * English one until their own tables are added with the pilot pages.
+ */
+export function textLang(lang: Lang): "en" | "ar" {
+  return lang === "ar" ? "ar" : "en";
+}
+
+/**
+ * English paths whose Chinese / Turkish twin is live. Same rule as AR_LIVE:
+ * add a path only when the page is complete in that language and a native
+ * speaker has reviewed it. Empty until the pilot is switched on.
+ */
+export const ZH_LIVE: readonly string[] = [];
+export const TR_LIVE: readonly string[] = [];
+
+export const LIVE: Record<TwinLang, readonly string[]> = { ar: AR_LIVE, zh: ZH_LIVE, tr: TR_LIVE };
+
+/** "/ar/rent" → "/rent", "/zh" → "/", "/tr/contact" → "/contact"; English paths unchanged. */
 export function englishPath(path: string): string {
-  if (path === "/ar" || path === "/ar/") return "/";
-  return path.startsWith("/ar/") ? path.slice(3) : path;
+  for (const l of TWIN_LANGS) {
+    const pre = LANG_INFO[l].prefix;
+    if (path === pre || path === `${pre}/`) return "/";
+    if (path.startsWith(`${pre}/`)) return path.slice(pre.length);
+  }
+  return path;
+}
+
+/** "/rent" in "zh" → "/zh/rent"; "/" in "tr" → "/tr"; in "en" → the English path. */
+export function pathIn(path: string, lang: Lang): string {
+  const p = englishPath(path);
+  if (lang === "en") return p;
+  return p === "/" ? LANG_INFO[lang].prefix : `${LANG_INFO[lang].prefix}${p}`;
 }
 
 /** "/rent" → "/ar/rent", "/" → "/ar". */
 export function arabicPath(enPath: string): string {
-  const p = englishPath(enPath);
-  return p === "/" ? "/ar" : `/ar${p}`;
+  return pathIn(enPath, "ar");
 }
 
 export function langOfPath(path: string): Lang {
-  return path === "/ar" || path.startsWith("/ar/") ? "ar" : "en";
+  for (const l of TWIN_LANGS) {
+    const pre = LANG_INFO[l].prefix;
+    if (path === pre || path.startsWith(`${pre}/`)) return l;
+  }
+  return "en";
 }
 
-/** Does this page (given in either language) have a live Arabic twin? */
 // Listing pages (29 Nov): /listings, /listings/page/N and /listings/{id}-{slug}
-// all have Arabic twins once "/listings" is in AR_LIVE. (A listing whose Arabic
-// text isn't ready yet redirects back to English; the server pairs listing
-// pages in hreflang/sitemaps only when the Arabic text exists.)
+// all have twins once "/listings" is in a language's live list. (A listing
+// whose text in that language isn't ready yet redirects back to English; the
+// server pairs listing pages in hreflang/sitemaps only when the text exists.)
 const LISTING_PAGE = /^\/listings(?:\/page\/\d+|\/\d+(?:-[^/]*)?)?$/;
-// Project pages (2 Dec): /projects/{slug} is built in both languages at once,
-// so every project page has its Arabic twin while "/projects" is live.
+// Project pages (2 Dec): /projects/{slug} is built in every language that has
+// "/projects" live.
 const PROJECT_PAGE = /^\/projects\/[a-z0-9-]+$/;
 
-// Customer Stories (5 Dec): every story is written in both languages, so the
-// hub and each published story always have their Arabic twin.
+// Customer Stories (5 Dec): every story is written in English and Arabic, so
+// the hub and each published story always have their Arabic twin. (Not in
+// Chinese or Turkish.)
 const STORY_PAGE = /^\/customer-stories\/([a-z0-9-]+)$/;
 function isLiveStoryPage(p: string): boolean {
   if (p === STORIES_HUB) return publishedStories().length > 0;
@@ -152,56 +204,83 @@ function isLiveStoryPage(p: string): boolean {
   return !!m && !!storyBySlug(m[1]);
 }
 
-export function hasArabicTwin(path: string): boolean {
+/** Does this page (given in any language) have a live twin in `lang`? */
+export function hasTwin(path: string, lang: TwinLang): boolean {
   const p = englishPath(path.split(/[?#]/)[0].replace(/\/+$/, "") || "/");
+  const live = LIVE[lang];
   return (
-    AR_LIVE.includes(p) ||
-    (AR_LIVE.includes("/listings") && LISTING_PAGE.test(p)) ||
-    (AR_LIVE.includes("/projects") && PROJECT_PAGE.test(p)) ||
-    isLiveStoryPage(p)
+    live.includes(p) ||
+    (live.includes("/listings") && LISTING_PAGE.test(p)) ||
+    (live.includes("/projects") && PROJECT_PAGE.test(p)) ||
+    (lang === "ar" && isLiveStoryPage(p))
   );
 }
 
-/** The same page in the other language, or null when there is no twin. */
+/** Does this page (given in either language) have a live Arabic twin? */
+export function hasArabicTwin(path: string): boolean {
+  return hasTwin(path, "ar");
+}
+
+/** The translated languages this page is live in (English is always there). */
+export function liveLangs(path: string): TwinLang[] {
+  return TWIN_LANGS.filter((l) => hasTwin(path, l));
+}
+
+/**
+ * This page in `lang`, or null when it does not exist there. English always
+ * exists for a page that has any twin.
+ */
+export function pathInLang(path: string, lang: Lang): string | null {
+  if (lang === "en") return englishPath(path);
+  return hasTwin(path, lang) ? pathIn(path, lang) : null;
+}
+
+/**
+ * The same page in "the other language" of the English/Arabic pair, or null
+ * when there is no Arabic twin. (Kept for the Arabic site; use pathInLang for
+ * a specific language.)
+ */
 export function twinPath(path: string): string | null {
   if (!hasArabicTwin(path)) return null;
   return langOfPath(path) === "ar" ? englishPath(path) : arabicPath(path);
 }
 
-export type Alternate = { hreflang: "en" | "ar" | "x-default"; url: string };
+export type Alternate = { hreflang: string; url: string };
 
-/** hreflang set for a page (either language). Empty when there is no twin. */
+/**
+ * hreflang set for a page (any language). Empty when it has no twin at all.
+ * Order: en, then each live language (ar, zh-Hans, tr), then x-default.
+ */
 export function alternatesFor(path: string, origin: string = SITE_ORIGIN): Alternate[] {
-  if (!hasArabicTwin(path)) return [];
-  const en = englishPath(path);
+  const langs = liveLangs(path);
+  if (!langs.length) return [];
+  const en = englishPath(path.split(/[?#]/)[0].replace(/\/+$/, "") || "/");
   // Must equal each page's canonical: the home page keeps its trailing slash
   // ("https://places-egy.com/"), every other page has none.
   const enUrl = `${origin}${en}`;
-  const arUrl = `${origin}${arabicPath(en)}`;
   return [
     { hreflang: "en", url: enUrl },
-    { hreflang: "ar", url: arUrl },
+    ...langs.map((l) => ({ hreflang: LANG_INFO[l].hreflang, url: `${origin}${pathIn(en, l)}` })),
     { hreflang: "x-default", url: enUrl },
   ];
 }
 
 /**
- * Link for an area card: the area guide in `lang` when it exists; for Arabic
- * readers the Arabic rent page of that area until the Arabic guide is live;
- * otherwise the English guide.
+ * Link for an area card: the area guide in `lang` when it exists; otherwise
+ * that language's rent page for the area; otherwise the English guide.
  */
 export function areaPageHref(slug: string, lang: Lang): string {
   const guide = `/locations/${slug}`;
-  if (lang !== "ar" || hasArabicTwin(guide)) return localHref(guide, lang);
-  if (hasArabicTwin(`/rent/${slug}`)) return arabicPath(`/rent/${slug}`);
+  if (lang === "en" || hasTwin(guide, lang)) return localHref(guide, lang);
+  if (hasTwin(`/rent/${slug}`, lang)) return pathIn(`/rent/${slug}`, lang);
   return guide;
 }
 
 /**
- * Where a link should point for a reader in `lang`: the Arabic twin when it
- * exists, otherwise the English page (never a missing /ar/ URL).
+ * Where a link should point for a reader in `lang`: the twin in that language
+ * when it exists, otherwise the English page (never a missing URL).
  */
 export function localHref(enPath: string, lang: Lang): string {
-  if (lang === "ar" && hasArabicTwin(enPath)) return arabicPath(enPath);
+  if (lang !== "en" && hasTwin(enPath, lang)) return pathIn(enPath, lang);
   return enPath;
 }

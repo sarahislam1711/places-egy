@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { textLang } from "@/lib/i18n";
 import { X, FileText } from "lucide-react";
 import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { LeadForm } from "@/components/LeadForm";
@@ -75,7 +76,7 @@ const RT = {
 
 export function CornerSlideMagnet() {
   const { lang, isAr } = useLang();
-  const T = RT[lang];
+  const T = RT[textLang(lang)];
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mounted, setMounted] = useState(false);
