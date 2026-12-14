@@ -40,7 +40,7 @@ import { landingFaqTopics, type RelatedLink } from "../../client/src/lib/landing
 import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-cta";
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
 import { areaPhoto } from "../../client/src/lib/area-visuals";
-import { supabaseImage } from "../../client/src/lib/image-url";
+import { GALLERY_SIZES, gallerySrcSet, supabaseImage } from "../../client/src/lib/image-url";
 import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
 import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
@@ -721,10 +721,23 @@ function withPageTitleMeta(html: string, title: string, path: string): string {
   return html.replace("</head>", `<meta name="places:page-title" content="${esc(title)}" data-path="${esc(path)}" />\n</head>`);
 }
 
-/** Listing pages (14 Dec): the gallery's first photo, same URL as the React <img>. */
+/**
+ * Listing pages (14 Dec): (1) the gallery's first photo, same srcset/sizes as
+ * the React <img>, so phones fetch the 800px file early; (2) the listing's own
+ * data as JSON (#initial-listing), so the page draws straight away instead of
+ * waiting for its Supabase query (PageSpeed: ~1 s "element render delay").
+ * The page still refreshes the data in the background.
+ */
 function preloadListingPhoto(html: string, l: SeoListing): string {
   const first = (l.images ?? [])[0];
-  return first ? preloadHero(html, supabaseImage(first, "full")) : html;
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const { path: _path, ...row } = l;
+  const data = JSON.stringify(row).replace(/</g, "\\u003c");
+  const tags =
+    (first
+      ? `<link rel="preload" as="image" href="${esc(supabaseImage(first, "full"))}" imagesrcset="${esc(gallerySrcSet(first))}" imagesizes="${GALLERY_SIZES}" fetchpriority="high">`
+      : "") + `<script type="application/json" id="initial-listing">${data}</script>`;
+  return html.replace("</head>", `${tags}</head>`);
 }
 
 export async function renderListing(l: SeoListing): Promise<string> {

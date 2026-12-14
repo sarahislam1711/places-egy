@@ -68,6 +68,12 @@ export function supabaseImage(url: string, variant: ImageVariant = "card"): stri
   return `${rendered}${sep}width=${preset.width}&quality=${preset.quality}&resize=cover&format=webp`;
 }
 
+/** Listing gallery (14 Dec): 800px for phones, 1600px for larger screens. */
+export const GALLERY_SIZES = "(min-width: 768px) 1200px, 100vw";
+export function gallerySrcSet(url: string): string {
+  return `${supabaseImage(url, "card")} 800w, ${supabaseImage(url, "full")} 1600w`;
+}
+
 // onError handler for <img> tags using supabaseImage(). If the render endpoint
 // returns 4xx (e.g. Supabase project is on Free tier without Image Transforms),
 // fall back to the original object URL so the user still sees the image. The
@@ -79,6 +85,7 @@ export function supabaseImageOnError(originalUrl: string) {
     const img = e.currentTarget;
     if (img.dataset.fellBackFor === originalUrl) return;
     img.dataset.fellBackFor = originalUrl;
+    img.removeAttribute("srcset"); // srcset would win over the fallback src
     img.src = originalUrl;
   };
 }

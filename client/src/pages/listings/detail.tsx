@@ -14,7 +14,7 @@ import { DEVELOPER_OPTIONS, FURNISHING_OPTIONS, MAINTENANCE_STATUS_OPTIONS, getE
 import { listingUrl, parseListingId } from "@/lib/listings";
 import { formatEgpShort, formatRateDate, listingCurrency, priceInEgp, useUsdEgpRate } from "@/lib/currency";
 import { extraAreaWord, maintenanceArea, outdoorAmount, totalPrice } from "@/lib/listing-pricing";
-import { supabaseImage, supabaseImageOnError } from "@/lib/image-url";
+import { supabaseImage, supabaseImageOnError, GALLERY_SIZES, gallerySrcSet } from "@/lib/image-url";
 import { trackEvent, listingEventParams as listingEventParamsFor } from "@/lib/analytics";
 import { openCalendly } from "@/lib/calendly";
 import { useScrollDepth } from "@/lib/use-scroll-depth";
@@ -111,6 +111,19 @@ function arabicListingSchema(
   };
 }
 
+/** The listing data the server put in the page (only for this listing id). */
+function initialListing(id: number | null): Listing | undefined {
+  if (typeof document === "undefined" || id == null) return undefined;
+  try {
+    const raw = document.getElementById("initial-listing")?.textContent;
+    if (!raw) return undefined;
+    const data = JSON.parse(raw) as Listing;
+    return data?.id === id ? data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function ListingDetailPage() {
   const { idSlug } = useParams<{ idSlug: string }>();
   const [, setLocation] = useLocation();
@@ -160,6 +173,10 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
 
   const { data: listing, isLoading, isError } = useQuery<Listing | null>({
     queryKey: ["listing", id],
+    // The server puts this listing's data in the page (#initial-listing,
+    // 14 Dec): draw it at once, then refresh in the background.
+    initialData: () => initialListing(id),
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from<Listing>("listings")
@@ -517,6 +534,8 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
           <div className="relative aspect-[16/9] md:aspect-[16/7] rounded-2xl overflow-hidden bg-muted group">
             <img
               src={supabaseImage(images[imageIndex], "full")}
+              srcSet={gallerySrcSet(images[imageIndex])}
+              sizes={GALLERY_SIZES}
               onError={supabaseImageOnError(images[imageIndex])}
               alt={pageTitle}
               fetchPriority="high"
