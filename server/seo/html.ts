@@ -173,8 +173,13 @@ function intlNavLinks(lang: IntlLang): Array<[string, string]> {
   return [
     [L("/"), t.dealPages.home],
     [L("/rent"), t.dealPages.heading("rent", t.places.cairo)],
+    [L("/buy"), t.dealPages.heading("buy", t.places.cairo)],
+    [L("/locations/new-cairo"), t.places["new-cairo"]],
     [L("/services/tenant-representation"), t.ui.servicesItems.tenantRep],
     [L("/guides/how-to-choose-office-broker-egypt"), t.brokerGuide.title],
+    [L("/guides/office-rental-prices-cairo-2026"), t.guides["office-rental-prices-cairo-2026"].title],
+    [L("/guides/how-to-rent-office-cairo"), t.guides["how-to-rent-office-cairo"].title],
+    [L("/why-places"), t.why.h1],
     [L("/listings"), t.ui.browseListings],
     [L("/contact"), t.ui.contact],
   ];

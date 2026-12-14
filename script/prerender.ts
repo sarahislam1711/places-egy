@@ -811,12 +811,21 @@ export async function prerender() {
   for (const lang of ["zh", "tr"] as const) {
     const t = INTL[lang];
     for (const enRoute of Object.keys(t.pageMeta) as Array<keyof typeof t.pageMeta>) {
+      if (enRoute.startsWith("/locations/")) continue; // rendered per request (render-intl.ts)
       const route = pathIn(enRoute, lang);
       const m = t.pageMeta[enRoute];
       const image = enRoute.startsWith("/guides/") ? guideMetaBySlug.get(enRoute.replace(/^\/guides\//, ""))?.image : undefined;
       // Breadcrumb JSON-LD comes from the page itself (rendered body).
       let html = intlHeadOn(shell, lang, enRoute, { ...m, ...(image ? { image } : {}) }, []);
-      html = injectBody(html, pageBodies[route] ?? simpleBody({ route, ...m, url: `${SITE}${route}` }), lang);
+      const body = pageBodies[route];
+      // Guard (14 Dec): a body rendered without the language text comes out in
+      // English (the text loads on demand in the browser). Fail the build
+      // rather than ship English crawler HTML on a Chinese/Turkish address.
+      const inLang = { test: (t: string) => (t.match(lang === "zh" ? /[\u4e00-\u9fff]/g : /[ğışçöüİĞŞÇÖÜ]/g) ?? []).length >= (lang === "zh" ? 50 : 10) };
+      const visible = (body ?? "").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
+      if (!body || !inLang.test(visible))
+        throw new Error(`[prerender] ${route}: page body missing or not in ${lang}: ${visible.replace(/\s+/g, " ").slice(0, 300)}`);
+      html = injectBody(html, body, lang);
       const outPath = path.join(DIST, `${route}.html`);
       await mkdir(path.dirname(outPath), { recursive: true });
       await writeFile(outPath, html, "utf8");

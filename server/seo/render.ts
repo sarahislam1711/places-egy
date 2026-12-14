@@ -511,7 +511,7 @@ export async function renderListingsIndex(page: number): Promise<string | null> 
 }
 
 // The about paragraph's **bold** and ~~accent~~ markers, as plain emphasis.
-function emphasis(text: string): string {
+export function emphasis(text: string): string {
   return esc(text)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/~~([^~]+)~~/g, "<strong>$1</strong>");

@@ -39,11 +39,12 @@ import {
   priceGuideHtml,
   type DealSlug,
 } from "../../client/src/lib/landing-pages";
-import { faqSchema, itemListSchema } from "../../client/src/lib/schema";
+import { faqSchema, itemListSchema, placeSchema } from "../../client/src/lib/schema";
 import { esc, injectBody, injectJsonLd } from "./html";
 import { intlHeadOn } from "./intl-head";
 import { getInventory, type SeoListing } from "./data";
-import { shell } from "./render";
+import { emphasis, shell } from "./render";
+import { LOCATION_CONTENT } from "../../client/src/lib/location-content";
 
 /** Head + schema for a Chinese/Turkish page, on the server's HTML shell. */
 const intlHead = (
@@ -192,6 +193,54 @@ export async function renderLandingIntl(lang: IntlLang, dealSlug: string, locSlu
       D.beforeLinks(deal).map((b) => `<li><a href="${b.path}">${esc(b.label)}</a></li>`).join("") +
       `</ul>` +
       `<p>${esc(t.replyNote)} <a href="${L("/contact")}">${esc(t.ui.contact)}</a></p>`,
+    lang,
+  );
+}
+
+/** /zh/locations/new-cairo, /tr/locations/new-cairo (batch 2). Other areas → null (404). */
+export async function renderLocationIntl(lang: IntlLang, slug: string): Promise<string | null> {
+  const enPath = `/locations/${slug}`;
+  const loc = LOCATION_CONTENT[slug];
+  if (!loc || slug !== "new-cairo" || !servesIntl(lang, enPath)) return null;
+  const t = INTL[lang];
+  const c = t.newCairo;
+  const meta = t.pageMeta["/locations/new-cairo"];
+  const place = placeName(lang, slug);
+  const L = (p: string) => localHref(p, lang);
+  const path = pathIn(enPath, lang);
+  const inventory = await getInventory();
+  const rows = inventory.filter((l) => l.location === loc.displayName && l.rental_status !== "rented");
+  let html = intlHead(lang, enPath, { ...meta, image: `https://places-egy.com${loc.heroImage}` }, [
+    { name: t.dealPages.home, path: pathIn("/", lang) },
+    { name: place, path },
+  ]);
+  html = injectJsonLd(html, placeSchema({ name: place, description: c.subtitle, url: path }));
+  html = injectJsonLd(html, faqSchema(c.faqs));
+  const card = (title: string, w: (typeof c)["why"]["operators"]) =>
+    `<p><strong>${esc(title)}</strong></p><h3>${esc(w.headline)}</h3><p><strong>${esc(w.stat)}</strong> ${esc(w.statLabel)}</p>` +
+    `<ul>${w.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`;
+  const callout = t.tenantRepCallout.rent;
+  const deals = eligibleLandingPages(inventory).filter((p) => p.loc.slug === slug);
+  return injectBody(
+    html,
+    `<h1>${esc(c.h1)}</h1><p>${esc(c.subtitle)}</p>` +
+      (deals.length ? `<ul>${deals.map((p) => `<li><a href="${L(p.path)}">${esc(t.dealPages.heading(p.deal, place))}</a></li>`).join("")}</ul>` : "") +
+      `<h2>${esc(t.location.about(place))}</h2><p>${emphasis(c.about)}</p>` +
+      (c.highlights?.length ? `<h3>${esc(t.location.glance)}</h3><ul>${c.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : "") +
+      (c.projectsContext ? `<h2>${esc(t.location.topProjects(place))}</h2><p>${esc(c.projectsContext)}</p>` : "") +
+      (c.developersContext ? `<p>${esc(c.developersContext)}</p>` : "") +
+      `<h2>${esc(t.location.why(place))}</h2>` +
+      card(t.location.forBusinesses, c.why.operators) +
+      card(t.location.forInvestors, c.why.investors) +
+      `<aside><h2>${esc(callout.title)}</h2><p>${esc(callout.text)} <a href="${L("/services/tenant-representation")}">${esc(callout.link)}</a></p></aside>` +
+      (rows.length
+        ? `<h2>${esc(t.location.available(place))}</h2><ul>` +
+          rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(listingTitleIntl(lang, l))}</a></li>`).join("") +
+          `</ul>`
+        : "") +
+      `<h2>${esc(t.location.faqTitle(place))}</h2>` +
+      faqsHtml(c.faqs) +
+      `<h2>${esc(t.location.lookingTitle(place))}</h2><p>${esc(t.location.lookingText)} <a href="${L("/contact")}">${esc(t.location.speak)}</a></p>`,
     lang,
   );
 }

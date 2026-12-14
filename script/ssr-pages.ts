@@ -74,6 +74,12 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/tr/services/tenant-representation": "services/tenant-representation",
   "/tr/contact": "contact",
   "/tr/guides/how-to-choose-office-broker-egypt": "guides/tr/how-to-choose-office-broker-egypt",
+  "/zh/guides/office-rental-prices-cairo-2026": "guides/zh/office-rental-prices-cairo-2026",
+  "/zh/guides/how-to-rent-office-cairo": "guides/zh/how-to-rent-office-cairo",
+  "/zh/why-places": "why-places",
+  "/tr/guides/office-rental-prices-cairo-2026": "guides/tr/office-rental-prices-cairo-2026",
+  "/tr/guides/how-to-rent-office-cairo": "guides/tr/how-to-rent-office-cairo",
+  "/tr/why-places": "why-places",
   "/privacy-policy": "privacy-policy",
   "/terms-of-service": "terms-of-service",
 };

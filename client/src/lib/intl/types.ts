@@ -18,6 +18,10 @@ import type { HOME_AR } from "../home-ar";
 import type { TR_AR } from "../tenant-rep-ar";
 import type { DealSlug, LandingStats, PriceGuideCopy } from "../landing-pages";
 import type { TenantRepVariant } from "../tenant-rep-cta";
+import type { LocationContentAr } from "../location-content-ar";
+// Type-only (erased at build): the Arabic label blocks live in their pages.
+import type { WHY_AR } from "../../pages/why-places";
+import type { LOC_AR } from "../../pages/locations/detail";
 
 /** Text shape with every literal widened to string; arrays become plain (mutable) arrays, as the page components expect. */
 export type Widen<T> = T extends string
@@ -108,6 +112,8 @@ export interface UiText {
     on: (name: string) => string;
   };
   bar: { browse: string; call: string; whatsapp: string };
+  /** Heading of the client logo strip ("Our Customers"; batch 2). */
+  ourCustomers: string;
 }
 
 /** Contact form on /contact (LeadForm). */
@@ -404,6 +410,25 @@ export interface GuideUiText {
   talk: string;
 }
 
+/** Why PLACES page (batch 2): the Arabic block's keys, plus a link label and FAQ. */
+export type WhyText = Widen<typeof WHY_AR> & {
+  /** "How to choose an office real estate broker in Egypt →" */
+  brokerGuideLink: string;
+  /** The company profile PDF is English: say so on the button, e.g. "下载公司简介（英文）". */
+  downloadNote: string;
+  faqTitle: string;
+  faqs: FaqItem[];
+};
+
+/** Area page labels (batch 2): the Arabic block's keys plus an FAQ title. */
+export type LocationLabelsText = Widen<typeof LOC_AR> & { faqTitle: (place: string) => string };
+
+/** The New Cairo area guide text (batch 2), same shape as the Arabic one, plus its FAQ. */
+export type LocationContentIntl = Widen<LocationContentAr> & { faqs: FaqItem[] };
+
+/** Batch 2 guides (keys = English slugs). */
+export type IntlGuideSlug = "office-rental-prices-cairo-2026" | "how-to-rent-office-cairo";
+
 export interface IntlText {
   lang: IntlLang;
   /** Place names as readers of this language write them. */
@@ -426,12 +451,24 @@ export interface IntlText {
   dealPages: DealPagesText;
   contact: ContactText;
   brokerGuide: GuideCardText;
+  /** Batch 2 guides: card/H1 text per guide (the body is in pages/guides/{lang}/). */
+  guides: Record<IntlGuideSlug, GuideCardText>;
   guideUi: GuideUiText;
+  /** Why PLACES page (batch 2). */
+  why: WhyText;
+  /** Area page labels and the New Cairo area guide (batch 2). */
+  location: LocationLabelsText;
+  newCairo: LocationContentIntl;
   /** Meta for the build-rendered pilot pages, keyed by English path. */
   pageMeta: {
     "/services/tenant-representation": PageMeta;
     "/contact": PageMeta;
     "/guides/how-to-choose-office-broker-egypt": PageMeta;
+    "/guides/office-rental-prices-cairo-2026": PageMeta;
+    "/guides/how-to-rent-office-cairo": PageMeta;
+    "/why-places": PageMeta;
+    /** Rendered per request (server/seo/render-intl.ts). */
+    "/locations/new-cairo": PageMeta;
   };
   /** One line, shown near every form: the team can reply in this language. */
   replyNote: string;

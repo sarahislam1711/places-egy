@@ -167,6 +167,12 @@ export const INTL_PAGES: readonly string[] = [
   "/services/tenant-representation",
   "/guides/how-to-choose-office-broker-egypt",
   "/contact",
+  // Batch 2 (14 Dec)
+  "/buy",
+  "/guides/office-rental-prices-cairo-2026",
+  "/guides/how-to-rent-office-cairo",
+  "/locations/new-cairo",
+  "/why-places",
 ];
 
 /** Whether /zh/… or /tr/… exists for this page (built, live or not). */

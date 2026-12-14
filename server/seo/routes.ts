@@ -1,5 +1,5 @@
 import type { Express, Request, Response, NextFunction } from "express";
-import { renderDealHubIntl, renderHomeIntl, renderLandingIntl } from "./render-intl";
+import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderLocationIntl } from "./render-intl";
 import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
@@ -169,6 +169,7 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     app.get(`/${lang}`, sendIntl(() => renderHomeIntl(lang)));
     app.get([`/${lang}/rent`, `/${lang}/buy`, `/${lang}/income-property`], sendIntl((req) => renderDealHubIntl(lang, req.path.split("/")[2])));
     app.get([`/${lang}/rent/:loc`, `/${lang}/buy/:loc`, `/${lang}/income-property/:loc`], sendIntl((req) => renderLandingIntl(lang, req.path.split("/")[2], String(req.params.loc))));
+    app.get(`/${lang}/locations/:slug`, sendIntl((req) => renderLocationIntl(lang, String(req.params.slug))));
   }
   // Arabic twins of the hubs (28 Nov).
   app.get(["/ar/rent", "/ar/buy", "/ar/income-property"], send((req) => renderDealHubAr(req.path.split("/")[2])));

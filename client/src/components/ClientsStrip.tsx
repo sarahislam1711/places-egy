@@ -10,6 +10,7 @@
 // and stored as full https:// URLs. Both formats render identically.
 
 import { useLang } from "@/lib/ui-text";
+import { intlText } from "@/lib/intl";
 import { useQuery } from "@tanstack/react-query";
 import { type ClientLogo } from "@/lib/client-logos";
 
@@ -20,7 +21,8 @@ async function fetchClientLogos(): Promise<ClientLogo[]> {
 }
 
 export function ClientsStrip() {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const intl = intlText(lang);
   const { data: clients = [] } = useQuery<ClientLogo[]>({
     queryKey: ["client-logos"],
     queryFn: fetchClientLogos,
@@ -34,7 +36,7 @@ export function ClientsStrip() {
       <div className="container mx-auto px-4 md:px-10 max-w-7xl">
         <div className="text-center mb-10 md:mb-12">
           <span className="text-sm font-bold uppercase tracking-widest text-accent">
-            {isAr ? "عملاؤنا" : "Our Customers"}
+            {intl ? intl.ui.ourCustomers : isAr ? "عملاؤنا" : "Our Customers"}
           </span>
         </div>
 

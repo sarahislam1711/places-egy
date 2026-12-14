@@ -118,6 +118,7 @@ export const TR: IntlText = {
     viewAllAdmin: "Tüm idari ofisleri görün",
     switchTo: "English",
     switchToLabel: "Read this page in English",
+    ourCustomers: "Müşterilerimiz",
     resourcesItems: {
       blog: "Blog (İngilizce)",
       guides: "Rehberler",
@@ -990,7 +991,238 @@ export const TR: IntlText = {
     talk: "Bir danışmanla görüşün",
   },
 
+  // ── Batch 2 (14 Dec 2026, draft for native review) ─────────────────────────
+  // Keywords: rental prices guide "Kahire ofis kira fiyatları"; how-to-rent
+  // guide "Mısır'da ofis kiralama süreci"; area guide "Yeni Kahire"; Why
+  // PLACES "PLACES hakkında".
+
+  guides: {
+    "office-rental-prices-cairo-2026": {
+      title: "Kahire Ofis Kira Fiyatları 2026, Bölgelere Göre",
+      description:
+        "Kahire ofis kira fiyatları 2026. Yeni Kahire, Şeyh Zayed, 6 Ekim, şehir merkezi, Şeraton ve Maadi'de m² başına aylık kira, gerçek piyasa verileriyle.",
+      excerpt:
+        "Kahire'nin başlıca iş bölgelerinde m² başına gerçekte ne ödeyeceğiniz; hizmetli ofislerden kaba inşaat alanlara kadar 2026'da talep edilen kiralar.",
+      imageAlt: "Yeni Kahire'deki Mivida Business Park'ta ofis binaları",
+      learn: [
+        "Altı iş bölgesinde m² başına kira",
+        "Kahire'de ofis fiyatlaması gerçekte nasıl işler",
+        "Ziyaretlere başlamadan önce yapmanız gerekenler",
+      ],
+      category: "Kiralama",
+    },
+    "how-to-rent-office-cairo": {
+      title: "Mısır'da Ofis Kiralama Süreci, Kahire Rehberi 2026",
+      description:
+        "Mısır'da ofis kiralama süreci adım adım. İhtiyacınızı tanımlamaktan bölge seçimine, kira koşullarının pazarlığından imzaya kadar PLACES'in Kahire rehberi.",
+      excerpt:
+        "Ne kadar alana ihtiyacınız olduğunu belirlemekten kira sözleşmesini imzalamaya kadar 7 adımlık süreç ve kiracıların çoğunun masada bıraktığı pazarlık kalemleri.",
+      imageAlt: "İmzaya hazır bir ofis kira sözleşmesi",
+      learn: [
+        "İhtiyaç tanımından imzalı sözleşmeye 7 adım",
+        "Pazarlık etmeye değer 4 kira koşulu",
+        "Kiracılara en pahalıya mal olan hatalar",
+      ],
+      category: "Kiralama",
+    },
+  },
+
+  why: {
+    home: "Ana sayfa",
+    crumb: "Neden PLACES",
+    eyebrow: "PLACES hakkında",
+    h1: "Neden PLACES",
+    about: [
+      "PLACES, tek bir alanda derin uzmanlığa sahip bir ticari gayrimenkul danışmanlık şirketidir. Bu alan, satış, kiralama ve danışmanlık dahil idari ofis gayrimenkulüdür.",
+      "Güçlü piyasa bilgimiz ve sektördeki geniş ilişkilerimizle geliştiricilerin, mülk sahiplerinin, yatırımcıların ve kiracıların güvenle karar vermesine ve mevcut en iyi fırsatları değerlendirmesine yardımcı oluyoruz.",
+    ],
+    focusEyebrow: "Odak alanımız",
+    focusLine: "İdari ofislerde uzmanız.",
+    whoLabel: "Birlikte çalıştıklarımız",
+    who: ["Geliştiriciler", "Mülk sahipleri", "Yatırımcılar", "Kiracılar"],
+    stepsTitle: "Sizinle nasıl çalışıyoruz",
+    stepsCount: "5 adım",
+    steps: [
+      { label: "Konum seçimi", desc: "İşiniz için ideal konumu belirleriz." },
+      { label: "Gayrimenkul tespiti", desc: "Doğru binaları ve ofis alanlarını buluruz." },
+      { label: "Pazarlık", desc: "Her işlemde mümkün olan en iyi koşulları elde ederiz." },
+      { label: "Sözleşme incelemesi", desc: "Belgelerin çıkarlarınızı koruduğundan emin oluruz." },
+      { label: "Yatırım danışmanlığı", desc: "Varlığın uzun vadeli performansı için stratejik yönlendirme sunarız." },
+    ],
+    missionEyebrow: "01 · Misyonumuz",
+    missionTitle: "Gayrimenkul kararlarını kolaylaştırmak",
+    missionBefore:
+      "Piyasanın tüm kesimlerinde tamamen idari alanlara odaklanan uzman gayrimenkul hizmetleri sunuyoruz. Uygun ofis alanını güvenceye almanız için ",
+    missionLink: "kiracıyı temsil ettiğimiz kiralama",
+    missionAfter:
+      " ya da satın alma süreçlerinde, ister kira getiren kiracılı bir varlık ister yatırım potansiyeli olan boş bir birim olsun, tam destek veriyoruz. Misyonumuz, varlığın uzun vadeli performansını ve değerini en üst düzeye çıkarırken verimli bir işleyiş sağlamaktır.",
+    stats: ["Mutlu müşteri", "Yıllık deneyim", "Kiralanan idari alan (m²)", "Satılan idari alan (m²)"],
+    download: "Şirket profilini indirin",
+    pillarsEyebrow: "02 · Bizi farklı kılan",
+    pillarsTitle: "Altı temel ilke, tek bir söz",
+    values: [
+      { title: "Güvenilir uzmanlık", desc: "Mısır'ın en prestijli iş bölgelerinde yıllara dayanan derin piyasa bilgisi." },
+      { title: "Yatırım öngörüsü", desc: "Getirinizi en üst düzeye çıkarmanıza ve riski en aza indirmenize yardımcı olan, veriye dayalı öneriler." },
+      { title: "Önce müşteri", desc: "Hedeflerinize uygun, size özel çözümler için işinizin ihtiyaçlarını her kararın merkezine koyarız." },
+      { title: "Güçlü ilişki ağı", desc: "talabat, Henkel, Bosch ve ACWA Power gibi önde gelen şirketlerin güvendiği, piyasadaki derin ilişkilere dayanan bir ağ." },
+      { title: "Seçkin portföy", desc: "Kahire'nin ve ötesinin en stratejik konumlarında özenle seçilmiş gayrimenkuller." },
+      { title: "Uçtan uca destek", desc: "İlk aramadan işlemin tamamlanmasına kadar her adımda yanınızdayız." },
+    ],
+    teamEyebrow: "03 · Ekibimiz",
+    teamTitle: "PLACES'in arkasındaki ekip",
+    teamLead: "Mısır'ın idari gayrimenkul piyasasını baştan sona bilen danışmanlar ve emlak uzmanları.",
+    titles: {
+      "Co-Founder": "Kurucu Ortak",
+      "Senior Corporate Consultant": "Kıdemli Kurumsal Danışman",
+      "Senior Sales Consultant": "Kıdemli Satış Danışmanı",
+      "Real Estate & Corporate Leasing Consultant": "Gayrimenkul ve Kurumsal Kiralama Danışmanı",
+      "Corporate Consultant": "Kurumsal Danışman",
+      "Senior Sales": "Kıdemli Satış Uzmanı",
+      "Real Estate Advisor": "Gayrimenkul Danışmanı",
+    },
+    ctaTitle: "Durumunuza özel görüşümüzü almak ister misiniz?",
+    ctaText: "Bir PLACES danışmanıyla ücretsiz, 15 dakikalık bir görüşme planlayın.",
+    ctaButton: "Bize WhatsApp'tan yazın",
+    whatsapp: "Merhaba, bir PLACES danışmanıyla 15 dakikalık bir görüşme planlamak istiyorum.",
+    schemaName: "Neden PLACES",
+    brokerGuideLink: "Mısır'da ofis için emlak danışmanı nasıl seçilir →",
+    downloadNote: "Şirket profilini indirin (İngilizce)",
+    faqTitle: "PLACES hakkında sıkça sorulan sorular",
+    faqs: [
+      {
+        question: "PLACES ne iş yapar?",
+        answer:
+          "PLACES, idari ofis gayrimenkulünde uzmanlaşmış bir ticari gayrimenkul danışmanlık şirketidir. Satış, kiralama ve danışmanlık hizmetleri sunar; şirketlerin uygun ofis alanını kiralamasına veya satın almasına yardımcı olur.",
+      },
+      {
+        question: "PLACES kimlerle çalışır?",
+        answer:
+          "Geliştiricilerle, mülk sahipleriyle, yatırımcılarla ve kiracılarla çalışırız. Kiralamada kiracıyı temsil ederiz; satın almada ise kira getiren kiracılı varlıklar ve yatırım potansiyeli olan boş birimler konusunda destek veririz.",
+      },
+      {
+        question: "PLACES ile çalışma süreci nasıl işler?",
+        answer:
+          "Süreç beş adımdan oluşur. Konum seçimi, doğru bina ve ofis alanlarının tespiti, pazarlık, sözleşme incelemesi ve varlığın uzun vadeli performansı için yatırım danışmanlığı.",
+      },
+      {
+        question: "PLACES ile ücretsiz bir ön görüşme yapabilir miyim?",
+        answer:
+          "Evet. WhatsApp üzerinden bir PLACES danışmanıyla ücretsiz, 15 dakikalık bir görüşme planlayabilir ve durumunuza özel görüşümüzü alabilirsiniz.",
+      },
+    ],
+  },
+
+  location: {
+    home: "Ana sayfa",
+    locations: "Bölgeler",
+    tabs: { rent: "Kiralık", sale: "Satılık", "income-property": "Kira getirili" },
+    nouns: { rent: "kiralık ofisler", sale: "satılık ofisler", "income-property": "kira getirili gayrimenkuller" },
+    browse: (n: string) => `${trDe(n)} mevcut birimlere göz atın`,
+    about: (n: string) => `${n} hakkında`,
+    glance: "Bir bakışta",
+    available: (n: string) => `${trDe(n)} mevcut birimler`,
+    seeAll: (what: string, n: string) => `${trDe(n)} tüm ${what}`,
+    dealType: "İşlem türü",
+    topProjects: (n: string) => `${trDe(n)} öne çıkan projeler`,
+    all: "Tümü",
+    why: (n: string) => `Neden ${trDe(n)} bir ofis?`,
+    forBusinesses: "Şirketler için",
+    forInvestors: "Yatırımcılar için",
+    types: (n: string) => `${trDe(n)} mevcut gayrimenkul türleri`,
+    admin: "İdari",
+    lookingTitle: (n: string) => `${trDe(n)} ofis mi arıyorsunuz?`,
+    lookingText: "Bu piyasayı iyi tanıyoruz. Herhangi bir taahhütte bulunmadan önce bir PLACES danışmanıyla görüşün.",
+    speak: "Bir PLACES danışmanıyla görüşün",
+    title: (n: string) => `${n} Ofis Rehberi, Projeler ve Fiyatlar | PLACES`,
+    faqTitle: (place: string) => `${trDe(place)} ofisler hakkında sıkça sorulan sorular`,
+  },
+
+  newCairo: {
+    h1: "Yeni Kahire",
+    subtitle:
+      "Mısır'ın en hızlı büyüyen iş merkezi. Kahire'nin doğusunda iş parklarının, karma kullanımlı projelerin ve ticari merkezlerin en yoğun bulunduğu bölge.",
+    heroAlt: "Yeni Kahire'de ofis binaları",
+    about:
+      "Yeni Kahire, ticari ve idari gayrimenkulde **Mısır'ın en hareketli piyasasıdır**. **Beşinci Yerleşim (Fifth Settlement)** bölgesinden geçen ana ticari arter **90. Cadde** etrafında şekillenen bölge, hem Yeni Kahire'ye hem Büyük Kahire'ye hizmet veren büyük finans, idari ve ticaret merkezlerine ev sahipliği yapar. **Kahire Uluslararası Havalimanı'na** ve ana karayolu ağlarına kolay erişimi sayesinde şirketlere hem yurt içi hem uluslararası pazarlara rahat ulaşım sağlar. Yatırımcılar için Yeni Kahire'deki idari birimlerde yıllık kira getirisi ~~%7–10~~ düzeyindedir; bu oran, aynı bölgedeki konut getirilerinden belirgin biçimde yüksektir.",
+    highlights: [
+      "Mısır'ın en hareketli ticari gayrimenkul piyasası",
+      "Beşinci Yerleşim'deki 90. Cadde etrafında şekillenir",
+      "Kahire Uluslararası Havalimanı'na ve ana karayollarına doğrudan erişim",
+      "İdari ofislerde yıllık %7–10 kira getirisi",
+      "İş parkları, karma kullanımlı merkezler ve büyük ticari merkezler",
+    ],
+    projectsContext:
+      "Yeni Kahire, büyük ölçekli iş parklarından karma kullanımlı merkezlere kadar Mısır'ın en önemli ticari ve idari projelerinden bazılarına ev sahipliği yapar.",
+    developersContext:
+      "Yeni Kahire, Mısır'ın en aktif geliştiricilerini çeker. Bunlar, PLACES'in birlikte çalıştığı ve bu bölgede projesi olan geliştiricilerdir.",
+    why: {
+      operators: {
+        stat: "5+",
+        statLabel: "Bölge genelinde büyük ticari merkez",
+        headline: "Prestij, kolay erişim ve modern altyapı",
+        bullets: [
+          "Modern altyapı, geniş yollar ve güvenilir altyapı hizmetleri",
+          "Cairo Festival City, The Waterway, District 5, One Ninety ve Mivida bu bölgede",
+          "Kuzey ve Güney 90. Cadde boyunca öne çıkan iş koridorları",
+          "Büyük üniversitelerin yakınında büyüyen nitelikli işgücü",
+        ],
+      },
+      investors: {
+        stat: "%7–10",
+        statLabel: "İdari ofislerde yıllık kira getirisi",
+        headline: "Mısır'ın en hareketli ticari gayrimenkul piyasası",
+        bullets: [
+          "Şirket kiracılarından güçlü ve istikrarlı talep",
+          "Sürekli yükselen m² fiyatları",
+          "Yeni ofis ve karma kullanımlı arz sunmaya devam eden büyük geliştiriciler",
+        ],
+      },
+    },
+    faqs: [
+      {
+        question: "Yeni Kahire'de idari ofislerin kira getirisi ne kadar?",
+        answer:
+          "Yeni Kahire'deki idari birimlerde yıllık kira getirisi %7–10 düzeyindedir. Bu oran, aynı bölgedeki konut getirilerinden belirgin biçimde yüksektir.",
+      },
+      {
+        question: "Yeni Kahire'de ofisler hangi bölgelerde yoğunlaşıyor?",
+        answer:
+          "Ofislerin çoğu, Beşinci Yerleşim'den geçen ana ticari arter 90. Cadde etrafında, Kuzey ve Güney 90. Cadde boyunca uzanan iş koridorlarındadır. Cairo Festival City, The Waterway, District 5, One Ninety ve Mivida bu bölgededir.",
+      },
+      {
+        question: "Yeni Kahire'nin şirketler için ulaşım avantajı nedir?",
+        answer:
+          "Yeni Kahire, Kahire Uluslararası Havalimanı'na ve ana karayolu ağlarına kolay erişim sunar. Bu da şirketlere hem yurt içi hem uluslararası pazarlara rahat ulaşım sağlar.",
+      },
+      {
+        question: "PLACES Yeni Kahire'de ofis bulmama nasıl yardımcı olur?",
+        answer:
+          "PLACES mülk sahibini değil, sizi temsil eder. Size uygun ofislerden kısa liste hazırlar, kira koşullarını pazarlık eder ve kira sözleşmesini imzadan önce inceleriz. Kiracı temsilciliği kiracılar için ücretsizdir; ücretimizi mülk sahibi öder.",
+      },
+    ],
+  },
+
   pageMeta: {
+    "/guides/office-rental-prices-cairo-2026": {
+      title: "Kahire Ofis Kira Fiyatları 2026, Bölgelere Göre | PLACES",
+      description:
+        "Kahire ofis kira fiyatları 2026. Yeni Kahire, Şeyh Zayed, 6 Ekim, şehir merkezi, Şeraton ve Maadi'de m² başına aylık kira, gerçek piyasa verileriyle.",
+    },
+    "/guides/how-to-rent-office-cairo": {
+      title: "Mısır'da Ofis Kiralama Süreci, Adım Adım Rehber | PLACES",
+      description:
+        "Mısır'da ofis kiralama süreci adım adım. İhtiyacınızı tanımlamaktan bölge seçimine, kira koşullarının pazarlığından imzaya kadar PLACES'in Kahire rehberi.",
+    },
+    "/why-places": {
+      title: "PLACES Hakkında | Mısır'da Ofis Emlak Danışmanı",
+      description:
+        "PLACES hakkında. Mısır'da ofis emlak danışmanıyız; şirketlerin ve yatırımcıların idari ofis kiralamasına, satın almasına ve satmasına yardımcı oluyoruz.",
+    },
+    "/locations/new-cairo": {
+      title: "Yeni Kahire Ofis Rehberi, Projeler ve Fiyatlar | PLACES",
+      description:
+        "Yeni Kahire'de ofisler. Mısır'ın en hızlı büyüyen iş merkezi ve iş parklarının çoğunun bulunduğu bölge. Projeler, geliştiriciler ve fiyatlar PLACES'te.",
+    },
     "/services/tenant-representation": {
       title: "Kiracı Temsilciliği Mısır | Kahire Ofis Kiralama | PLACES",
       description:

@@ -142,8 +142,10 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
   const intl = intlText(lang);
   const G = intl?.guideUi;
   const A = isAr ? GUIDES_HUB_AR : G ? { ...GUIDES_HUB_AR, ...G } : null;
-  const guide = intl ? { ...guideEn, ...intl.brokerGuide, learn: [...intl.brokerGuide.learn] } : localGuide(guideEn, isAr);
-  const cat = (c: string) => (intl ? intl.brokerGuide.category : isAr ? GUIDE_CATEGORY_AR[c] ?? c : c);
+  // Which guide's card text: the broker guide (pilot) or a batch-2 guide.
+  const intlCard = intl ? (intl.guides as Record<string, typeof intl.brokerGuide>)[guideEn.slug] ?? intl.brokerGuide : null;
+  const guide = intlCard ? { ...guideEn, ...intlCard, learn: [...intlCard.learn] } : localGuide(guideEn, isAr);
+  const cat = (c: string) => (intlCard ? intlCard.category : isAr ? GUIDE_CATEGORY_AR[c] ?? c : c);
   // Chinese/Turkish: the page's own address (L() falls back to English while
   // the twin is not live, which would make the canonical point at English).
   const guidePath = (slug: string) => (intl && slug === guideEn.slug ? pathIn(`/guides/${slug}`, lang) : L(`/guides/${slug}`));
@@ -158,9 +160,12 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
   const i = pool.findIndex((g) => g.slug === guide.slug);
   const more = [1, 2].map((n) => localGuide(pool[(i + n) % pool.length], isAr)).filter((g) => g.slug !== guide.slug);
 
+  // Chinese/Turkish: the same title and description as the crawler HTML
+  // (pageMeta), so the tab title doesn't change once the page has loaded.
+  const intlMeta = intl ? (intl.pageMeta as Record<string, { title: string; description: string } | undefined>)[`/guides/${guide.slug}`] : undefined;
   useDocumentMeta({
-    title: `${guide.title} | PLACES`,
-    description: guide.description,
+    title: intlMeta?.title ?? `${guide.title} | PLACES`,
+    description: intlMeta?.description ?? guide.description,
     url,
     image: guide.imageUrl,
   });

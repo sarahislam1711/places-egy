@@ -49,6 +49,10 @@ const GuideForeignCompanyPageAr = lazy(() => import("@/pages/guides/ar/foreign-c
 // Chinese and Turkish broker guides (pilot, 14 Dec).
 const GuideBrokerPageZh = lazy(() => import("@/pages/guides/zh/how-to-choose-office-broker-egypt"));
 const GuideBrokerPageTr = lazy(() => import("@/pages/guides/tr/how-to-choose-office-broker-egypt"));
+const GuideRentalPricesPageZh = lazy(() => import("@/pages/guides/zh/office-rental-prices-cairo-2026"));
+const GuideHowToRentPageZh = lazy(() => import("@/pages/guides/zh/how-to-rent-office-cairo"));
+const GuideRentalPricesPageTr = lazy(() => import("@/pages/guides/tr/office-rental-prices-cairo-2026"));
+const GuideHowToRentPageTr = lazy(() => import("@/pages/guides/tr/how-to-rent-office-cairo"));
 const SavedListingsPage = lazy(() => import("@/pages/saved"));
 const PrivacyPolicyAr = lazy(() => import("@/pages/privacy-policy-ar"));
 const TermsOfServiceAr = lazy(() => import("@/pages/terms-of-service-ar"));
@@ -505,12 +509,22 @@ function Router() {
       <Route path="/zh/services/tenant-representation" component={TenantRepresentationPage} />
       <Route path="/zh/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageZh} />
       <Route path="/zh/contact" component={Contact} />
+      <Route path="/zh/buy" component={DealHubPage} />
+      <Route path="/zh/guides/office-rental-prices-cairo-2026" component={GuideRentalPricesPageZh} />
+      <Route path="/zh/guides/how-to-rent-office-cairo" component={GuideHowToRentPageZh} />
+      <Route path="/zh/locations/:slug" component={LocationDetail} />
+      <Route path="/zh/why-places" component={WhyPlaces} />
       <Route path="/tr" component={Home} />
       <Route path="/tr/rent" component={DealHubPage} />
       <Route path="/tr/rent/:location" component={LandingPage} />
       <Route path="/tr/services/tenant-representation" component={TenantRepresentationPage} />
       <Route path="/tr/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageTr} />
       <Route path="/tr/contact" component={Contact} />
+      <Route path="/tr/buy" component={DealHubPage} />
+      <Route path="/tr/guides/office-rental-prices-cairo-2026" component={GuideRentalPricesPageTr} />
+      <Route path="/tr/guides/how-to-rent-office-cairo" component={GuideHowToRentPageTr} />
+      <Route path="/tr/locations/:slug" component={LocationDetail} />
+      <Route path="/tr/why-places" component={WhyPlaces} />
       <Route path="/rent/:location" component={LandingPage} />
       <Route path="/buy/:location" component={LandingPage} />
       <Route path="/income-property/:location" component={LandingPage} />

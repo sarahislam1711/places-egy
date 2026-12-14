@@ -138,6 +138,7 @@ export const ZH: IntlText = {
       on: (name: string) => z`${name}上的 PLACES`,
     },
     bar: { browse: "浏览", call: "致电", whatsapp: "WhatsApp" },
+    ourCustomers: "我们的客户",
   },
 
   // ── Forms ──────────────────────────────────────────────────────────────────
@@ -541,7 +542,7 @@ export const ZH: IntlText = {
       },
     ],
     guideBefore: "想先了解细节？请阅读",
-    guideLink: "开罗写字楼租赁分步指南（英文）",
+    guideLink: "开罗写字楼租赁分步指南",
     brokerGuideBefore: "。正在比较不同中介？请阅读",
     brokerGuideLink: "埃及房地产中介怎么选",
     compareTitle: "您自己的租户代表与业主的中介有何不同？",
@@ -756,7 +757,7 @@ export const ZH: IntlText = {
     guideSub: "该区域的项目、开发商与写字楼成本",
     allAreas: (deal) => z`${headingZh(deal, PLACES_ZH.cairo)}，全部区域`,
     before: (deal) => (deal === "rent" ? "签署租约之前" : "购买之前"),
-    beforeSub: "来自 PLACES 指南的直接解答（英文）",
+    beforeSub: "来自 PLACES 指南的直接解答",
     cantFind: "没有找到合适的空间？",
     tellUs: "告诉我们面积和预算，",
     shortlist: "我们会为您发送一份候选清单。",
@@ -796,14 +797,14 @@ export const ZH: IntlText = {
     beforeLinks: (deal) =>
       deal === "rent"
         ? [
-            { path: "/guides/how-to-rent-office-cairo", label: "如何在开罗租写字楼（英文）" },
-            { path: "/guides/office-rental-prices-cairo-2026", label: "2026 年开罗各区域写字楼租金（英文）" },
+            { path: "/guides/how-to-rent-office-cairo", label: "在埃及租办公室流程" },
+            { path: "/guides/office-rental-prices-cairo-2026", label: "开罗写字楼租金 2026，各区域价格" },
             { path: "/guides/office-size-guide", label: "您的企业需要多大的写字楼（英文）" },
             { path: "/guides/office-fit-out-costs-cairo", label: "开罗写字楼装修费用（英文）" },
           ]
         : [
             { path: "/guides/buy-vs-rent-office-cairo", label: "在开罗买写字楼还是租写字楼（英文）" },
-            { path: "/guides/office-rental-prices-cairo-2026", label: "2026 年开罗各区域写字楼租金（英文）" },
+            { path: "/guides/office-rental-prices-cairo-2026", label: "开罗写字楼租金 2026，各区域价格" },
             { path: "/guides/office-fit-out-costs-cairo", label: "开罗写字楼装修费用（英文）" },
           ],
   },
@@ -870,6 +871,30 @@ export const ZH: IntlText = {
     category: "规划",
   },
 
+  // ── Batch 2 guides (card and H1 text; the body is in pages/guides/zh/) ────
+  guides: {
+    "office-rental-prices-cairo-2026": {
+      title: "开罗写字楼租金 2026，各区域每平方米价格一览",
+      description:
+        "2026 年开罗写字楼租金是多少？按区域列出每平方米月租金，覆盖新开罗、谢赫扎耶德、十月六日城、开罗市中心、谢拉顿和马阿迪，数据来自真实市场报价。",
+      excerpt:
+        "开罗各主要商务区写字楼每平方米的实际租金，2026 年真实报价，从服务式办公室到毛坯单位。",
+      imageAlt: "新开罗 Mivida Business Park 的写字楼",
+      learn: ["六大商务区每平方米租金", "开罗写字楼租金的实际计价方式", "开始看房前应做的准备"],
+      category: "租赁",
+    },
+    "how-to-rent-office-cairo": {
+      title: "在埃及租办公室流程，2026 年开罗写字楼租赁完整指南",
+      description:
+        "在埃及租办公室流程分步详解，从明确需求、筛选区域，到谈判租约条款和签约。由埃及写字楼经纪机构 PLACES 撰写，帮助企业在开罗顺利租到合适的写字楼。",
+      excerpt:
+        "从测算所需面积到签署租约的 7 个步骤，以及大多数租户白白放弃的谈判筹码。",
+      imageAlt: "一份待签署的写字楼租约",
+      learn: ["从需求到签约的 7 个步骤", "值得谈判的 4 项租约条款", "让租户损失最大的常见错误"],
+      category: "租赁",
+    },
+  },
+
   guideUi: {
     home: "首页",
     guides: "指南",
@@ -882,6 +907,176 @@ export const ZH: IntlText = {
     contents: "本指南内容",
     sections: (n: number) => `共 ${n} 个部分`,
     talk: "希望直接沟通？预约 30 分钟通话",
+  },
+
+  // ── Why PLACES ─────────────────────────────────────────────────────────────
+  why: {
+    home: "首页",
+    crumb: "为什么选择 PLACES",
+    eyebrow: "关于 PLACES",
+    h1: "为什么选择 PLACES",
+    about: [
+      "PLACES 是一家商业地产经纪机构，深耕一个领域，即写字楼，业务涵盖写字楼销售、租赁与咨询。",
+      "凭借对市场的深入了解和广泛的行业关系，我们帮助开发商、业主、投资者和租户做出有把握的决定，获得市场上最好的机会。",
+    ],
+    focusEyebrow: "我们的专注",
+    focusLine: "我们专注于写字楼。",
+    whoLabel: "我们的合作对象",
+    who: ["开发商", "业主", "投资者", "租户"],
+    stepsTitle: "我们如何与您合作",
+    stepsCount: "5 个步骤",
+    steps: [
+      { label: "选址", desc: "为您的业务确定最理想的区域。" },
+      { label: "物业筛选", desc: "寻找合适的楼宇和办公空间。" },
+      { label: "谈判", desc: "在每一笔交易中争取最有利的条件。" },
+      { label: "合同审核", desc: "确保合同文件保护您的利益。" },
+      { label: "投资咨询", desc: "为资产的长期表现提供策略建议。" },
+    ],
+    missionEyebrow: "01 · 我们的使命",
+    missionTitle: "让房地产决策更轻松",
+    missionBefore:
+      "我们提供专注于写字楼的专业房地产服务，覆盖市场各个领域。我们全程协助企业获得合适的办公空间，方式包括",
+    missionLink: "租赁（我们代表租户）",
+    missionAfter:
+      "，或购买，无论是已出租、可带来租金收益的资产，还是具有投资潜力的空置单位。我们的使命是确保您的运营高效，同时实现资产长期表现和价值的最大化。",
+    stats: ["满意客户", "年行业经验", "平方米写字楼已出租", "平方米写字楼已售出"],
+    download: "下载公司简介",
+    pillarsEyebrow: "02 · 我们的不同之处",
+    pillarsTitle: "六大支柱，一个承诺",
+    values: [
+      { title: "值得信赖的专业经验", desc: "多年深耕埃及最重要的商务区，深入了解市场。" },
+      { title: "投资洞察", desc: "以数据为依据的建议，帮助您实现回报最大化、风险最小化。" },
+      { title: "客户至上", desc: "我们把您的业务需求放在每个决定的核心，提供符合您目标的定制方案。" },
+      { title: "优质合作网络", desc: "深受 talabat、Henkel、Bosch 和 ACWA Power 等知名企业信赖，并拥有深厚的市场关系。" },
+      { title: "精选物业组合", desc: "在开罗及其他地区最具战略意义的位置精心挑选物业。" },
+      { title: "全程支持", desc: "从最初的搜索到最终成交，我们每一步都与您同行。" },
+    ],
+    teamEyebrow: "03 · 我们的团队",
+    teamTitle: "PLACES 背后的团队",
+    teamLead: "我们的顾问和经纪人全面了解埃及写字楼市场的每一个环节。",
+    titles: {
+      "Co-Founder": "联合创始人",
+      "Senior Corporate Consultant": "高级企业顾问",
+      "Senior Sales Consultant": "高级销售顾问",
+      "Real Estate & Corporate Leasing Consultant": "房地产及企业租赁顾问",
+      "Corporate Consultant": "企业顾问",
+      "Senior Sales": "高级销售",
+      "Real Estate Advisor": "房地产顾问",
+    },
+    ctaTitle: "想听听我们对您具体情况的看法？",
+    ctaText: "预约与 PLACES 顾问进行 15 分钟免费咨询。",
+    ctaButton: "通过 WhatsApp 联系我们",
+    whatsapp: "您好，我想预约与 PLACES 顾问进行 15 分钟咨询。",
+    schemaName: "为什么选择 PLACES",
+    brokerGuideLink: "埃及房地产中介怎么选 →",
+    downloadNote: "下载公司简介（英文）",
+    faqTitle: "关于 PLACES 的常见问题",
+    faqs: [
+      {
+        question: "PLACES 是一家什么样的公司？",
+        answer:
+          "PLACES 是一家商业地产经纪机构，专注于写字楼这一个领域，业务涵盖写字楼销售、租赁与咨询。",
+      },
+      {
+        question: "PLACES 与哪些客户合作？",
+        answer:
+          "我们与开发商、业主、投资者和租户合作，客户包括 talabat、Henkel、Bosch 和 ACWA Power 等知名企业。",
+      },
+      {
+        question: "PLACES 如何与客户合作？",
+        answer:
+          "通常分为 5 个步骤，即选址、物业筛选、谈判、合同审核和投资咨询。租赁时我们代表租户；购买时，无论是已出租、可带来租金收益的资产，还是具有投资潜力的空置单位，我们都全程协助。",
+      },
+      {
+        question: "可以先免费咨询 PLACES 顾问吗？",
+        answer: "可以。您可以通过 WhatsApp 预约与 PLACES 顾问进行 15 分钟免费咨询，听听我们对您具体情况的看法。",
+      },
+    ],
+  },
+
+  // ── Area page labels ───────────────────────────────────────────────────────
+  location: {
+    home: "首页",
+    locations: "区域",
+    tabs: { rent: "出租", sale: "出售", "income-property": "收租型物业" },
+    nouns: { rent: "出租写字楼", sale: "出售写字楼", "income-property": "收租型物业" },
+    browse: (n: string) => z`浏览${n}的可选单位`,
+    about: (n: string) => z`${n}概况`,
+    glance: "概览",
+    available: (n: string) => z`${n}的可选单位`,
+    seeAll: (what: string, n: string) => z`查看${n}全部${what}`,
+    dealType: "交易类型",
+    topProjects: (n: string) => z`${n}重点项目`,
+    all: "全部",
+    why: (n: string) => z`为什么选择${n}的写字楼？`,
+    forBusinesses: "对企业",
+    forInvestors: "对投资者",
+    types: (n: string) => z`${n}可选物业类型`,
+    admin: "写字楼",
+    lookingTitle: (n: string) => z`正在${n}寻找写字楼？`,
+    lookingText: "我们非常了解这个市场。在做出任何承诺之前，请先与 PLACES 顾问沟通。",
+    speak: "与 PLACES 顾问沟通",
+    title: (n: string) => z`${n}写字楼区域指南，项目与价格 | PLACES`,
+    faqTitle: (n: string) => z`${n}写字楼常见问题`,
+  },
+
+  // ── New Cairo area guide ───────────────────────────────────────────────────
+  newCairo: {
+    h1: "新开罗",
+    subtitle: "埃及发展最快的商务中心，开罗以东商务园区、综合体项目和商业目的地最集中的区域。",
+    heroAlt: "新开罗的写字楼",
+    about:
+      "新开罗是埃及商业和写字楼物业**最活跃的房地产市场**，因此是企业在开罗寻找写字楼的首选。区域以贯穿**第五区（Fifth Settlement）**的主要商业干道**90号大街**为核心，汇集服务新开罗和大开罗地区的大型金融、行政和商业中心。新开罗区位优越，可便捷通往**开罗国际机场**和主要高速公路网，方便企业同时开拓国内和国际市场。对投资者而言，新开罗写字楼单位的年租金回报率为 ~~7–10%~~，明显高于同一区域的住宅回报率。",
+    highlights: [
+      "埃及最活跃的商业地产市场",
+      "以第五区的90号大街为核心",
+      "直通开罗国际机场和主要高速公路",
+      "写字楼年租金回报率 7–10%",
+      "汇集商务园区、综合体中心和大型商业目的地",
+    ],
+    projectsContext:
+      "新开罗拥有埃及一些最知名的商业和写字楼项目，从大型商务园区到综合体目的地，无论您想在90号大街购买写字楼，还是租赁办公空间。",
+    developersContext: "新开罗吸引了埃及最活跃的开发商。以下是在该区域拥有项目、并与 PLACES 合作的开发商。",
+    why: {
+      operators: {
+        stat: "5+",
+        statLabel: "区域内的大型商业中心",
+        headline: "声望、便捷交通与现代化基础设施",
+        bullets: [
+          "现代化基础设施、宽阔道路和可靠的公用设施",
+          "汇集 Cairo Festival City、The Waterway、District 5、One Ninety 和 Mivida",
+          "北90号大街和南90号大街沿线的重要商务走廊",
+          "靠近主要大学，人才储备不断增长",
+        ],
+      },
+      investors: {
+        stat: "7–10%",
+        statLabel: "写字楼年租金回报率",
+        headline: "埃及最活跃的商业地产市场",
+        bullets: ["企业租户需求强劲且持续", "每平方米价格持续上涨", "大型开发商不断推出新的写字楼和综合体项目"],
+      },
+    },
+    faqs: [
+      {
+        question: "新开罗位于哪里？",
+        answer:
+          "新开罗位于开罗以东，以贯穿第五区的90号大街为核心。区域可便捷通往开罗国际机场和主要高速公路网，汇集服务新开罗和大开罗地区的大型金融、行政和商业中心。",
+      },
+      {
+        question: "90号大街在新开罗写字楼市场中有什么地位？",
+        answer:
+          "90号大街是贯穿第五区的主要商业干道，北90号大街和南90号大街沿线形成了重要的商务走廊，是新开罗写字楼最集中的地方。",
+      },
+      {
+        question: "为什么企业选择在新开罗设立办公室？",
+        answer:
+          "新开罗是埃及最活跃的商业地产市场，拥有现代化基础设施、宽阔道路和可靠的公用设施，汇集 Cairo Festival City、The Waterway、District 5、One Ninety 和 Mivida 等项目，并且靠近主要大学，人才储备不断增长。",
+      },
+      {
+        question: "新开罗写字楼的租金回报率是多少？",
+        answer: "新开罗写字楼单位的年租金回报率为 7–10%，明显高于同一区域的住宅回报率。企业租户需求强劲且持续，每平方米价格也在持续上涨。",
+      },
+    ],
   },
 
   pageMeta: {
@@ -899,6 +1094,26 @@ export const ZH: IntlText = {
       title: "埃及房地产中介怎么选，写字楼指南 | PLACES",
       description:
         "埃及房地产中介怎么选？本指南介绍写字楼中介的工作内容、在埃及佣金由谁支付（通常不是租户）、聘请前该问的 8 个问题，以及应当警惕的危险信号。",
+    },
+    "/guides/office-rental-prices-cairo-2026": {
+      title: "开罗写字楼租金 2026，各区域价格指南 | PLACES",
+      description:
+        "开罗写字楼租金 2026 年按区域一览，新开罗、谢赫扎耶德、十月六日城、开罗市中心、谢拉顿和马阿迪每平方米月租金，以及物业费和年度递增。",
+    },
+    "/guides/how-to-rent-office-cairo": {
+      title: "在埃及租办公室流程，开罗写字楼租赁指南 | PLACES",
+      description:
+        "在埃及租办公室流程分 7 步，从明确需求、筛选区域和看房，到谈判免租期、年度递增和物业费，再到签约与租约登记。PLACES 写字楼顾问撰写。",
+    },
+    "/why-places": {
+      title: "关于 PLACES | 埃及写字楼经纪顾问",
+      description:
+        "关于 PLACES，埃及专注写字楼的商业地产经纪机构，提供写字楼销售、租赁与咨询，与开发商、业主、投资者和租户合作，可预约 15 分钟免费咨询。",
+    },
+    "/locations/new-cairo": {
+      title: "新开罗写字楼区域指南，项目与价格 | PLACES",
+      description:
+        "新开罗写字楼区域指南，埃及发展最快的商务中心，以90号大街为核心，汇集多数商务园区。了解项目、开发商和价格，写字楼年租金回报率 7–10%。",
     },
   },
 

@@ -7,6 +7,10 @@ import assert from "node:assert/strict";
 import { INTL } from "../client/src/lib/intl";
 import { BROKER_FAQ_ZH } from "../client/src/pages/guides/zh/how-to-choose-office-broker-egypt";
 import { BROKER_FAQ_TR } from "../client/src/pages/guides/tr/how-to-choose-office-broker-egypt";
+import { RENTAL_PRICES_FAQ_ZH } from "../client/src/pages/guides/zh/office-rental-prices-cairo-2026";
+import { RENTAL_PRICES_FAQ_TR } from "../client/src/pages/guides/tr/office-rental-prices-cairo-2026";
+import { HOW_TO_RENT_FAQ_ZH } from "../client/src/pages/guides/zh/how-to-rent-office-cairo";
+import { HOW_TO_RENT_FAQ_TR } from "../client/src/pages/guides/tr/how-to-rent-office-cairo";
 import { INTL_PAGES, ZH_LIVE, TR_LIVE, alternatesFor, builtInIntl, hasTwin } from "../client/src/lib/i18n";
 
 const LANGS = ["zh", "tr"] as const;
@@ -27,9 +31,18 @@ const pageTitles = (lang: (typeof LANGS)[number]) => [
   ...Object.values(INTL[lang].pageMeta).map((m) => m.title),
 ];
 
+test("every page has an FAQ in its language", () => {
+  for (const lang of LANGS) {
+    assert.ok(INTL[lang].why.faqs.length >= 3, `${lang} why-places FAQ`);
+    assert.ok(INTL[lang].newCairo.faqs.length >= 3, `${lang} New Cairo FAQ`);
+  }
+});
+
 test("no colons in any Chinese or Turkish title, heading or FAQ question", () => {
   for (const lang of LANGS) {
-    const faqs = lang === "zh" ? BROKER_FAQ_ZH : BROKER_FAQ_TR;
+    const faqs = lang === "zh"
+      ? [...BROKER_FAQ_ZH, ...RENTAL_PRICES_FAQ_ZH, ...HOW_TO_RENT_FAQ_ZH]
+      : [...BROKER_FAQ_TR, ...RENTAL_PRICES_FAQ_TR, ...HOW_TO_RENT_FAQ_TR];
     const all = [...headings(INTL[lang]), ...faqs.map((f, i) => [`guideFaq[${i}]`, f.question] as [string, string])];
     for (const [where, text] of all) assert.ok(!/[:：]/.test(text), `${lang} ${where}: "${text}"`);
   }
@@ -67,6 +80,7 @@ test("pilot pages are built but not live: noindex, no hreflang pairing", () => {
     // English / Arabic hreflang unchanged: no zh/tr entries while not live.
     assert.ok(!alternatesFor(p).some((a) => /^(zh|tr)/.test(a.hreflang)), `alternates for ${p}`);
   }
-  assert.equal(builtInIntl("/zh/buy"), false);
+  assert.equal(builtInIntl("/zh/income-property"), false);
   assert.equal(builtInIntl("/tr/rent/maadi"), false);
+  assert.equal(builtInIntl("/zh/locations/maadi"), false);
 });
