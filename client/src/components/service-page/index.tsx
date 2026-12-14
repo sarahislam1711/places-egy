@@ -262,7 +262,7 @@ export function ComparisonTable({
                   <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{isAr ? "الأفضل لك" : "Best for you"}</span>
                 </span>
               </th>
-              <th className="px-5 py-4 text-start font-serif text-lg font-bold text-primary/55" scope="col">{themLabel}</th>
+              <th className="px-5 py-4 text-start font-serif text-lg font-bold text-primary/65" scope="col">{themLabel}</th>
             </tr>
           </thead>
           <tbody>

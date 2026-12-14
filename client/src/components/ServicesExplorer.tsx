@@ -149,7 +149,7 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
                 aria-hidden
                 className={`hidden lg:block absolute start-0 top-0 h-full w-[3px] rounded-full bg-accent transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
               />
-              <span className={`hidden lg:block w-10 ps-4 font-serif text-sm font-bold tabular-nums transition-colors ${isActive ? "text-accent" : "text-primary/35 group-hover:text-primary/60"}`}>
+              <span className={`hidden lg:block w-10 ps-4 font-serif text-sm font-bold tabular-nums transition-colors ${isActive ? "text-accent" : "text-primary/60 group-hover:text-primary/80"}`}>
                 {num(i)}
               </span>
               <service.icon className={`h-5 w-5 shrink-0 lg:hidden ${isActive ? "text-accent" : "text-primary/45"}`} aria-hidden />

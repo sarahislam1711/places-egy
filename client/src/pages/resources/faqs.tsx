@@ -229,7 +229,7 @@ export default function FAQIndexPage() {
                       <span className="inline-flex w-10 h-10 items-center justify-center rounded-full bg-accent/10 text-accent">
                         <Icon className="w-5 h-5" />
                       </span>
-                      <span className="text-xs font-bold uppercase tracking-widest text-primary/40">
+                      <span className="text-xs font-bold uppercase tracking-widest text-primary/65">
                         {section.number.toString().padStart(2, "0")}
                       </span>
                     </div>

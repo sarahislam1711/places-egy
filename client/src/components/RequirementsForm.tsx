@@ -223,7 +223,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
 
         <fieldset>
           <legend className="mb-2.5 text-sm font-semibold text-primary">
-            {t.areas} <span className="font-normal text-primary/50">{t.pickAny}</span>
+            {t.areas} <span className="font-normal text-primary/65">{t.pickAny}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {LOCATION_CHOICES.map((l) => (
@@ -237,7 +237,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
 
         <fieldset>
           <legend className="mb-2.5 text-sm font-semibold text-primary">
-            {t.size} <span className="font-normal text-primary/50">{t.roughly}</span>
+            {t.size} <span className="font-normal text-primary/65">{t.roughly}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {SIZES.map((s, i) => (
@@ -275,7 +275,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-primary">
-            {t.else} <span className="font-normal text-primary/50">{t.optional}</span>
+            {t.else} <span className="font-normal text-primary/65">{t.optional}</span>
           </span>
           <textarea
             className={`${input} resize-none`}
@@ -313,7 +313,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
           {status === "sending" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {status === "sending" ? t.sending : t.send}
         </button>
-        <p className="mt-2.5 text-center text-xs text-primary/50">{t.fine}</p>
+        <p className="mt-2.5 text-center text-xs text-primary/65">{t.fine}</p>
       </div>
     </form>
   );

@@ -13,8 +13,11 @@
   --color-primary: #111111;
   --color-primary-foreground: #FFFFFF;
 
-  /* Accent: Red - Accentuating color */
-  --color-accent: #E8404A;
+  /* Accent: Red - Accentuating color. 14 Dec: #E8404A -> #C82A35 so red text
+     on the beige/panels and white text on red buttons pass 4.5:1 (were 3.5 and
+     4.0). Red text on dark sections keeps the bright red (below). */
+  --color-accent: #C82A35;
+  --color-accent-bright: #E8404A;
   --color-accent-foreground: #FFFFFF;
 
   /* Backgrounds: Light #F5F0EA, Dark #111111 */
@@ -753,4 +756,15 @@
   .group:hover .arrow-reveal > svg:first-child,
   .group:focus-visible .arrow-reveal > svg:first-child { transform: none; }
   .arrow-reveal > svg + svg { display: none; }
+}
+
+/* Red text on dark sections (14 Dec): the deeper red is only 3.5:1 on #111, so
+   red text inside a dark block, or inside white text over a photo (home hero),
+   keeps the bright brand red (4.7:1). */
+:is([class~="bg-primary"], [class~="bg-primary/80"], [class~="bg-primary/90"], [class~="bg-primary/95"],
+    [class~="bg-black"], [class~="bg-black/40"], [class~="bg-black/50"], [class~="bg-black/60"], [class~="bg-black/80"],
+    [class~="bg-foreground"], [class~="bg-[#111111]"], [class~="bg-[#1c1a19]"], [class~="bg-[#16161A]"],
+    [class~="text-white"])
+  :is(.text-accent, .hover\:text-accent:hover, .group:hover .group-hover\:text-accent) {
+  color: var(--color-accent-bright);
 }

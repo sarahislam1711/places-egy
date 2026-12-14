@@ -495,7 +495,7 @@ export default function ListingsPage() {
                 className="inline-flex items-center gap-1.5 text-xs font-medium bg-white border border-border/60 text-primary px-3 py-1.5 rounded-full hover:border-accent hover:text-accent transition-colors"
               >
                 {chip.label}
-                <span className="text-primary/40">×</span>
+                <span className="text-primary/60">×</span>
               </button>
             ))}
           </div>

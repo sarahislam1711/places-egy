@@ -43,7 +43,7 @@ export function GuideImage({
         <figcaption className="mt-3 text-xs sm:text-sm text-primary/60 leading-relaxed italic px-1">
           {caption}
           {credit && (
-            <span className="not-italic text-primary/40">
+            <span className="not-italic text-primary/65">
               {caption ? " · " : ""}
               {credit}
             </span>
@@ -264,7 +264,7 @@ export function PriceRangeBar({
 
       {/* Scale ticks */}
       <div
-        className="mt-4 flex justify-between text-[10px] font-medium text-primary/50"
+        className="mt-4 flex justify-between text-[10px] font-medium text-primary/65"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
         <span>{format(globalMin)}</span>
