@@ -6,6 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   AR_LIVE,
+  INTL_PAGES,
   ZH_LIVE,
   TR_LIVE,
   LANG_INFO,
@@ -31,6 +32,8 @@ const SITE = "https://places-egy.com";
 function withLive(list: readonly string[], paths: string[], run: () => void) {
   const arr = list as string[];
   const before = arr.slice();
+  // The list holds exactly these paths while the test runs.
+  arr.length = 0;
   arr.push(...paths);
   try {
     run();
@@ -40,14 +43,29 @@ function withLive(list: readonly string[], paths: string[], run: () => void) {
   }
 }
 
-test("nothing is live in Chinese or Turkish until switched on", () => {
-  assert.deepEqual(ZH_LIVE, []);
-  assert.deepEqual(TR_LIVE, []);
-  assert.deepEqual(liveLangs("/rent"), ["ar"]);
-  assert.equal(pathInLang("/rent", "zh"), null);
-  assert.equal(pathInLang("/rent", "tr"), null);
-  assert.equal(localHref("/rent", "zh"), "/rent");
-  assert.equal(localHref("/rent", "tr"), "/rent");
+test("Chinese and Turkish: the 12 built pages are live, nothing else", () => {
+  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES]);
+  assert.deepEqual([...TR_LIVE], [...INTL_PAGES]);
+  assert.deepEqual(liveLangs("/rent"), ["ar", "zh", "tr"]);
+  assert.equal(pathInLang("/rent", "zh"), "/zh/rent");
+  assert.equal(pathInLang("/rent", "tr"), "/tr/rent");
+  assert.equal(localHref("/rent", "zh"), "/zh/rent");
+  assert.equal(localHref("/faqs", "zh"), "/faqs");
+  assert.equal(localHref("/rent/maadi", "tr"), "/rent/maadi");
+  assert.equal(pathInLang("/listings", "zh"), null);
+});
+
+test("every live Chinese/Turkish page pairs all its languages, identical on every twin", () => {
+  for (const en of INTL_PAGES) {
+    const urls = alternatesFor(en, SITE);
+    const langs = urls.map((a) => a.hreflang);
+    const want = ["en", ...(AR_LIVE.includes(en) ? ["ar"] : []), "zh-Hans", "tr", "x-default"];
+    assert.deepEqual(langs, want, en);
+    for (const l of ["ar", "zh", "tr"] as const) {
+      if (l === "ar" && !AR_LIVE.includes(en)) continue;
+      assert.deepEqual(alternatesFor(pathIn(en, l), SITE), urls, `${l} twin of ${en}`);
+    }
+  }
 });
 
 test("Arabic site unchanged: paths", () => {
@@ -72,8 +90,8 @@ test("Arabic site unchanged: paths", () => {
   assert.equal(areaPageHref("new-cairo", "en"), "/locations/new-cairo");
 });
 
-test("Arabic site unchanged: every live page has exactly en / ar / x-default", () => {
-  for (const en of AR_LIVE) {
+test("Arabic pages not live in Chinese/Turkish have exactly en / ar / x-default", () => {
+  for (const en of AR_LIVE.filter((p) => !INTL_PAGES.includes(p))) {
     const enUrl = `${SITE}${en}`;
     const expected = [
       { hreflang: "en", url: enUrl },
@@ -151,12 +169,14 @@ test("a page live in all four languages lists all of them, the same on every twi
 });
 
 test("a page live in three languages lists three plus x-default", () => {
-  withLive(TR_LIVE, ["/contact"], () => {
-    assert.deepEqual(
-      alternatesFor("/tr/contact", SITE).map((a) => `${a.hreflang} ${a.url}`),
-      [`en ${SITE}/contact`, `ar ${SITE}/ar/contact`, `tr ${SITE}/tr/contact`, `x-default ${SITE}/contact`],
-    );
-  });
+  withLive(ZH_LIVE, [], () =>
+    withLive(TR_LIVE, ["/contact"], () => {
+      assert.deepEqual(
+        alternatesFor("/tr/contact", SITE).map((a) => `${a.hreflang} ${a.url}`),
+        [`en ${SITE}/contact`, `ar ${SITE}/ar/contact`, `tr ${SITE}/tr/contact`, `x-default ${SITE}/contact`],
+      );
+    }),
+  );
 });
 
 test("a page live in Chinese only (no Arabic twin) pairs en + zh-Hans", () => {
@@ -172,12 +192,10 @@ test("a page live in Chinese only (no Arabic twin) pairs en + zh-Hans", () => {
 });
 
 test("home page keeps its trailing slash in every language set", () => {
-  withLive(ZH_LIVE, ["/"], () => {
-    assert.deepEqual(
-      alternatesFor("/zh", SITE).map((a) => a.url),
-      [`${SITE}/`, `${SITE}/ar`, `${SITE}/zh`, `${SITE}/`],
-    );
-  });
+  assert.deepEqual(
+    alternatesFor("/zh", SITE).map((a) => a.url),
+    [`${SITE}/`, `${SITE}/ar`, `${SITE}/zh`, `${SITE}/tr`, `${SITE}/`],
+  );
 });
 
 const SHELL = `<!DOCTYPE html>

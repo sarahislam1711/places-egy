@@ -69,16 +69,16 @@ test("no listing counts or filler lines", () => {
   }
 });
 
-test("pilot pages are built but not live: noindex, no hreflang pairing", () => {
-  assert.equal(ZH_LIVE.length, 0);
-  assert.equal(TR_LIVE.length, 0);
+test("built pages are live and paired in both languages", () => {
+  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES]);
+  assert.deepEqual([...TR_LIVE], [...INTL_PAGES]);
   for (const p of INTL_PAGES) {
     for (const lang of LANGS) {
       assert.ok(builtInIntl(p === "/" ? `/${lang}` : `/${lang}${p}`), `${lang}${p} built`);
-      assert.equal(hasTwin(p, lang), false, `${lang}${p} must not be live yet`);
+      assert.equal(hasTwin(p, lang), true, `${lang}${p} live`);
     }
-    // English / Arabic hreflang unchanged: no zh/tr entries while not live.
-    assert.ok(!alternatesFor(p).some((a) => /^(zh|tr)/.test(a.hreflang)), `alternates for ${p}`);
+    const langs = alternatesFor(p).map((a) => a.hreflang);
+    assert.ok(langs.includes("zh-Hans") && langs.includes("tr"), `alternates for ${p}`);
   }
   assert.equal(builtInIntl("/zh/income-property"), false);
   assert.equal(builtInIntl("/tr/rent/maadi"), false);

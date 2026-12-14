@@ -219,7 +219,7 @@ export default function HowToChooseOfficeBrokerEgyptGuideZh() {
         埃及大多数大型房地产公司起家于销售住宅社区中的房屋。写字楼是另一类产品，买方和租户比较的是每平方米价格、物业费、车位配比、备用发电覆盖、装修状况和租约条款。专业的写字楼中介还清楚每个商务区有哪些
         <Link href={zh("/developers")}>开发商</Link>
         持有写字楼房源，以及同类单位
-        <Link href={zh("/guides/office-rental-prices-cairo-2026")}>在 2026 年的实际租金（英文）</Link>
+        <Link href={zh("/guides/office-rental-prices-cairo-2026")}>在 2026 年的实际租金</Link>
         。
       </p>
 
@@ -260,7 +260,7 @@ export default function HowToChooseOfficeBrokerEgyptGuideZh() {
 
       <p>
         租赁服务对您的企业免费，租约签订后由业主支付我们的佣金。进一步了解
-        <Link href={zh("/why-places")}>PLACES 经纪机构（英文）</Link>
+        <Link href={zh("/why-places")}>PLACES 经纪机构</Link>
         。
       </p>
 
@@ -278,12 +278,12 @@ export default function HowToChooseOfficeBrokerEgyptGuideZh() {
       <ol>
         <li>
           阅读
-          <Link href={zh("/guides/how-to-rent-office-cairo")}>如何在开罗租写字楼（英文）</Link>
+          <Link href={zh("/guides/how-to-rent-office-cairo")}>如何在开罗租写字楼</Link>
           ，了解完整的分步流程。
         </li>
         <li>
           查看
-          <Link href={zh("/guides/office-rental-prices-cairo-2026")}>2026 年开罗各区域写字楼租金（英文）</Link>
+          <Link href={zh("/guides/office-rental-prices-cairo-2026")}>2026 年开罗各区域写字楼租金</Link>
           ，了解合理报价的水平。
         </li>
         <li>

@@ -146,14 +146,6 @@ export function textLang(lang: Lang): "en" | "ar" {
 }
 
 /**
- * English paths whose Chinese / Turkish twin is live. Same rule as AR_LIVE:
- * add a path only when the page is complete in that language and a native
- * speaker has reviewed it. Empty until the pilot is switched on.
- */
-export const ZH_LIVE: readonly string[] = [];
-export const TR_LIVE: readonly string[] = [];
-
-/**
  * English paths that are BUILT in Chinese and Turkish (pilot, 14 Dec): the
  * router, the server render and the build serve /zh/… and /tr/… for these
  * only (everything else 404s). Built is not live: a page is indexed and paired
@@ -176,6 +168,16 @@ export const INTL_PAGES: readonly string[] = [
   // Batch 3 (14 Dec)
   "/guides/foreign-company-office-egypt",
 ];
+
+/**
+ * English paths whose Chinese / Turkish twin is live. Same rule as AR_LIVE:
+ * add a path only when the page is complete in that language and a native
+ * speaker has reviewed it. 14 Dec: all 12 pages reviewed by the team and
+ * switched on in both languages (indexed, hreflang-paired, in the sitemaps).
+ * Separate arrays (tests add to them temporarily).
+ */
+export const ZH_LIVE: readonly string[] = [...INTL_PAGES];
+export const TR_LIVE: readonly string[] = [...INTL_PAGES];
 
 /** Whether /zh/… or /tr/… exists for this page (built, live or not). */
 export const builtInIntl = (path: string) =>
