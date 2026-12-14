@@ -109,6 +109,9 @@ export async function renderStaticPageBodies(
     `import { createElement as h } from "react";\n` +
     `import { Router } from "wouter";\n` +
     `import { QueryClient, QueryClientProvider } from "@tanstack/react-query";\n` +
+    // Chinese/Turkish text: the browser loads it on demand (lib/intl/load.ts),
+    // so register both up front here or /zh and /tr bodies render in English.
+    `import "@/lib/intl/all";\n` +
     routes.map((r, i) => `import P${i} from "@/pages/${pages[r]}";`).join("\n") +
     `\nconst pages = { ${routes.map((r, i) => `${JSON.stringify(r)}: P${i}`).join(", ")} };\n` +
     `export function render(route) {\n` +

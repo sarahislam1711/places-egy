@@ -17,17 +17,25 @@ import {
   type PriceGuideRow,
 } from "../landing-pages";
 import type { IntlLang, IntlText, LandingCopy, PlaceSlug } from "./types";
-import { ZH } from "./zh";
-import { TR } from "./tr";
-
 export type { IntlLang, IntlText } from "./types";
 
-export const INTL: Record<IntlLang, IntlText> = { zh: ZH, tr: TR };
+/**
+ * The Chinese and Turkish text, filled in on demand (14 Dec). zh.ts and tr.ts
+ * are ~28 KB compressed and every English and Arabic visitor downloaded them
+ * in the main script. The browser loads a language's file only on its pages
+ * (lib/intl/load.ts, before the page renders); the server and build scripts
+ * import lib/intl/all.ts, which registers both up front.
+ */
+export const INTL = {} as Record<IntlLang, IntlText>;
+
+export function registerIntl(lang: IntlLang, text: IntlText): void {
+  INTL[lang] = text;
+}
 
 export const isIntl = (lang: string | null | undefined): lang is IntlLang => lang === "zh" || lang === "tr";
 
 /** The language's text, or null on English and Arabic pages. */
-export const intlText = (lang: string | null | undefined): IntlText | null => (isIntl(lang) ? INTL[lang] : null);
+export const intlText = (lang: string | null | undefined): IntlText | null => (isIntl(lang) ? INTL[lang] ?? null : null);
 
 // ── Place names ──────────────────────────────────────────────────────────────
 

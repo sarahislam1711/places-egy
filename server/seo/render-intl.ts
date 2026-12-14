@@ -23,7 +23,7 @@ import {
   priceGuideCopyIntl,
   totalCellIntl,
   type IntlLang,
-} from "../../client/src/lib/intl";
+} from "../../client/src/lib/intl/all";
 import type { PlaceSlug } from "../../client/src/lib/intl/types";
 import {
   DEALS,

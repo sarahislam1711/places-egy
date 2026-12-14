@@ -4,7 +4,7 @@
 // the pilot pages stay noindex and unpaired until a native reviewer signs off.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { INTL } from "../client/src/lib/intl";
+import { INTL } from "../client/src/lib/intl/all";
 import { BROKER_FAQ_ZH } from "../client/src/pages/guides/zh/how-to-choose-office-broker-egypt";
 import { BROKER_FAQ_TR } from "../client/src/pages/guides/tr/how-to-choose-office-broker-egypt";
 import { RENTAL_PRICES_FAQ_ZH } from "../client/src/pages/guides/zh/office-rental-prices-cairo-2026";

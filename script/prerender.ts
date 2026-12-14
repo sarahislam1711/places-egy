@@ -5,7 +5,7 @@ import { arabicSkipNav, attr, esc, injectBody, injectMeta } from "../server/seo/
 import { AR_PAGE_META, LOCATION_META_DESCRIPTION, STATIC_PAGE_META } from "../client/src/lib/page-meta";
 import { GUIDES_AR } from "../client/src/lib/guides-ar";
 import { alternatesFor, hasArabicTwin, pathIn } from "../client/src/lib/i18n";
-import { INTL } from "../client/src/lib/intl";
+import { INTL } from "../client/src/lib/intl/all";
 import { intlHeadOn } from "../server/seo/intl-head";
 import { renderDeveloperBodies } from "./ssr-developers";
 import { renderStaticPageBodies } from "./ssr-pages";

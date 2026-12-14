@@ -16,7 +16,7 @@ export interface PageMeta {
 }
 
 import { LANG_INFO, localHref, type Lang } from "../../client/src/lib/i18n";
-import { INTL, type IntlLang } from "../../client/src/lib/intl";
+import { INTL, type IntlLang } from "../../client/src/lib/intl/all";
 import { clampDescription } from "../../client/src/lib/meta-text";
 import { pageImageFor } from "../../client/src/lib/page-meta";
 

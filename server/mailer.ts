@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { INTL } from "../client/src/lib/intl";
+import { INTL } from "../client/src/lib/intl/all";
 
 // Outbound email via Resend HTTP API. We moved off nodemailer + Hostinger SMTP
 // because Railway's egress blocks outbound port 465/587 and doesn't have IPv6
