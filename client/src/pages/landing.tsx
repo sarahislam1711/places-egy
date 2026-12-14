@@ -153,6 +153,7 @@ export default function LandingPage() {
       {/* Breadcrumb, ItemList and FAQPage JSON-LD come from the server render
           (server/seo/render.ts); adding them here would duplicate them. */}
       <Navbar />
+      <main className="flex-1">
 
       {/* Same split hero as the service pages and the /rent hub. */}
       <ServiceHero
@@ -375,6 +376,7 @@ export default function LandingPage() {
 
       {loc && <CustomerStoriesBand filter={{ area: areaSlug }} />}
 
+      </main>
       <Footer />
     </div>
   );

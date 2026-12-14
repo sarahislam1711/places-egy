@@ -27,7 +27,8 @@ const EMAIL = "admin@places-egy.com";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h4 className="font-serif text-base font-semibold text-accent">{children}</h4>
+    // h2 (14 Dec): h4 straight after the page's h2s skipped a level (PageSpeed heading order).
+    <h2 className="font-serif text-base font-semibold text-accent">{children}</h2>
   );
 }
 

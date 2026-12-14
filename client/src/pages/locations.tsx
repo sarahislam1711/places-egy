@@ -95,6 +95,7 @@ export default function Locations() {
         )}
       />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero (1 Dec): split. Heading, intro and stats (no box, numbers kept
           left-to-right so Arabic shows "50+") on one side; a collage of three
@@ -272,6 +273,7 @@ export default function Locations() {
         </div>
       </section>
 
+      </main>
       <Footer />
       <CornerSlideMagnet />
     </div>

@@ -187,7 +187,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
             href={WHATSAPP}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-6 font-semibold text-white hover:bg-[#1fb855]"
+            className="inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-white hover:bg-whatsapp-hover"
           >
             <MessageCircle className="h-4 w-4" aria-hidden /> {t.whatsapp}
           </a>

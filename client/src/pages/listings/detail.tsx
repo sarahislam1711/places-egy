@@ -312,9 +312,9 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
     return (
       <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : undefined}>
         <Navbar />
-        <div className="flex-1 flex items-center justify-center pt-32">
+        <main className="flex-1 flex items-center justify-center pt-32">
           <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" aria-label={A ? A.loading : undefined} />
-        </div>
+        </main>
         <Footer />
       </div>
     );
@@ -381,6 +381,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
       />
       <Navbar />
 
+      <main className="flex-1">
       {/* Header: breadcrumb + title + price */}
       <section className="pt-24 md:pt-32 pb-6">
         <div className="container mx-auto px-6 md:px-10">
@@ -801,7 +802,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                     rel="noopener noreferrer"
                     onClick={handleWhatsappClick}
                   >
-                    <Button className="w-full bg-[#25D366] hover:bg-[#1fb855] text-white">
+                    <Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-white">
                       <MessageCircle className="w-4 h-4 me-2" /> {A ? A.whatsapp : "WhatsApp"}
                     </Button>
                   </a>
@@ -928,6 +929,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
           </div>
         </section>
       )}
+      </main>
 
       <Footer />
       <CornerSlideMagnet />

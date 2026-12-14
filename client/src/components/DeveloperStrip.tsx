@@ -23,9 +23,10 @@ export function DeveloperStrip({ lang = "en" }: { lang?: Lang } = {}) {
   return (
     <section className="py-6">
       <div className="container mx-auto px-4 text-center">
-        <h3 className="text-sm font-bold text-accent uppercase tracking-widest mb-4">
+        {/* A label, not a heading (14 Dec): as an h3 above the page's h1 it broke the heading order. */}
+        <p className="text-sm font-bold text-accent uppercase tracking-widest mb-4">
           {ar ? HOME_AR.developers : "Trusted developer partners"}
-        </h3>
+        </p>
       </div>
       {/* Logos only: kept left-to-right so the marquee also scrolls cleanly on Arabic pages. */}
       <div className="overflow-hidden" dir="ltr">

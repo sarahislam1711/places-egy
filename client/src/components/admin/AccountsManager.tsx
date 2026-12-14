@@ -228,7 +228,7 @@ export function AccountsManager() {
                                     )}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1fb855] text-white font-medium px-4 py-2 rounded-full text-xs shrink-0"
+                                    className="inline-flex items-center gap-2 bg-whatsapp hover:bg-whatsapp-hover text-white font-medium px-4 py-2 rounded-full text-xs shrink-0"
                                   >
                                     <MessageCircle className="w-3.5 h-3.5" />
                                     Send on WhatsApp

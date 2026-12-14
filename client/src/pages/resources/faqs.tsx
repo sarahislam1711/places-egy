@@ -145,6 +145,7 @@ export default function FAQIndexPage() {
       />
       <SchemaMarkup schema={collectionSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="pt-32 pb-6">
@@ -293,6 +294,7 @@ export default function FAQIndexPage() {
         </section>
       </div>
 
+      </main>
       <Footer />
 
       <CornerSlideMagnet />

@@ -259,6 +259,7 @@ export default function ProjectsPage() {
         />
       )}
       <Navbar />
+      <main className="flex-1">
 
       {/* Header (4 Dec): label, title, intro and the filters in one block,
           on the page background (no separate grey strip). */}
@@ -436,6 +437,7 @@ export default function ProjectsPage() {
         primary={{ label: A ? A.ctaButton : "Talk to an advisor", href: localHref("/contact", isAr ? "ar" : "en"), form: { intent: "rent", pageName: isAr ? "Projects (AR)" : "Projects" } }}
       />
 
+      </main>
       <Footer />
     </div>
   );

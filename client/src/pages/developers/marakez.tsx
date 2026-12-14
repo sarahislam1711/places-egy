@@ -77,6 +77,7 @@ export default function MarakezPage() {
       />
       <SchemaMarkup schema={marakezOrganizationSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="relative h-[45vh] md:h-[60vh] pt-28 md:pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-between">
@@ -326,6 +327,7 @@ export default function MarakezPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

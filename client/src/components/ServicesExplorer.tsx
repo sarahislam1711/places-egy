@@ -241,7 +241,11 @@ function CardBody({ s, i, total, isAr }: { s: CardService; i: number; total: num
           href={s.link}
           className="mt-6 inline-flex items-center rounded-full bg-accent px-6 h-11 text-sm font-semibold text-white shadow-[0_10px_30px_-10px_rgba(232,64,74,0.7)] transition-transform hover:-translate-y-0.5"
         >
-          {isAr ? HOME_AR.learnMore : "Learn more"} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden />
+          {isAr ? HOME_AR.learnMore : "Learn more"}
+          {/* The service name for Google and screen readers (14 Dec): five links
+              that all read "Learn more" failed PageSpeed's link-text check. */}
+          <span className="sr-only">{` – ${s.title}`}</span>
+          <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden />
         </Link>
       </div>
     </>

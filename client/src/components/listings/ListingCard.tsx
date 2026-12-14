@@ -304,7 +304,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               </div>
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <a href={`tel:${PHONE}`} onClick={handleCallClick}><Button className="w-full bg-primary hover:bg-primary/90 text-white"><Phone className="w-4 h-4 mr-2" /> Call Us</Button></a>
-                <a href={`https://wa.me/2${PHONE}?text=${whatsappMessage}`} target="_blank" rel="noopener noreferrer" onClick={handleWhatsappClick}><Button className="w-full bg-[#25D366] hover:bg-[#1fb855] text-white"><MessageCircle className="w-4 h-4 mr-2" /> WhatsApp</Button></a>
+                <a href={`https://wa.me/2${PHONE}?text=${whatsappMessage}`} target="_blank" rel="noopener noreferrer" onClick={handleWhatsappClick}><Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-white"><MessageCircle className="w-4 h-4 mr-2" /> WhatsApp</Button></a>
               </div>
               <Link href={listingUrl(listing)} onClick={handleViewFullDetailsClick} className="block text-center text-sm font-medium text-primary hover:text-accent transition-colors pt-1">
                 View full details <ArrowUpRight className="inline w-3.5 h-3.5 ml-0.5" />
@@ -694,7 +694,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 rel="noopener noreferrer"
                 onClick={handleWhatsappClick}
               >
-                <Button className="w-full bg-[#25D366] hover:bg-[#1fb855] text-white">
+                <Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-white">
                   <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
                 </Button>
               </a>

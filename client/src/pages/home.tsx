@@ -106,6 +106,7 @@ export default function Home() {
       {/* Arabic FAQ JSON-LD comes from the server render. */}
       {!isAr && <SchemaMarkup schema={faqSchema(HOME_FAQS)} />}
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero (3 Dec redesign, "option 1"): the photo fades into the cream
           page instead of stopping at a white box; text sits low and to the
@@ -115,6 +116,8 @@ export default function Home() {
         <div className="absolute inset-0 -z-10">
           <img
             src="/images/hero-section.jpg"
+            width={1200}
+            height={900}
             alt={T ? T.heroAlt : "Modern Office Building"}
             fetchPriority="high"
             decoding="async"
@@ -342,14 +345,16 @@ export default function Home() {
                 <h2 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-2">{T ? T.locTitle : "Prime locations"}</h2>
                 <p className="text-muted-foreground text-lg">{T ? T.locSub : "Discover offices in Egypt's most sought-after business districts."}</p>
               </div>
-              <Link href={L("/locations")}>
-                <Button variant="ghost" className="hidden md:flex">{T ? T.locAll : "View All Locations"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" /></Button>
+              {/* The link itself is hidden on phones (14 Dec): hiding only the
+                  button left an empty link, which failed PageSpeed's link-name check. */}
+              <Link href={L("/locations")} className="hidden md:block">
+                <Button variant="ghost" className="flex">{T ? T.locAll : "View All Locations"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" /></Button>
               </Link>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
               <Link href={areaHref("new-cairo")} className="group relative h-72 md:h-105 rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 block">
-                <img src="/images/new-cairo.jpg" alt={isAr ? "التجمع الخامس" : "New Cairo"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src="/images/new-cairo.jpg" width={1200} height={699} alt={isAr ? "التجمع الخامس" : "New Cairo"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 start-0 p-8">
                   <h3 className="text-3xl font-serif text-white font-bold mb-2">{isAr ? "التجمع الخامس" : "New Cairo"}</h3>
@@ -360,14 +365,14 @@ export default function Home() {
 
               <div className="grid grid-rows-2 gap-6 md:min-h-105">
                 <Link href={areaHref("sheikh-zayed")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 block">
-                  <img src="/images/Sheikh-zayed.jpg" alt={isAr ? "الشيخ زايد" : "Sheikh Zayed"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="/images/Sheikh-zayed.jpg" width={1200} height={858} alt={isAr ? "الشيخ زايد" : "Sheikh Zayed"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-0 start-0 p-6">
                     <h3 className="text-2xl font-serif text-white font-bold">{isAr ? "الشيخ زايد" : "Sheikh Zayed"}</h3>
                   </div>
                 </Link>
                 <Link href={areaHref("downtown-cairo")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 block">
-                  <img src="/images/downtown-cairo.jpg" alt={isAr ? "وسط البلد" : "Downtown Cairo"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src="/images/downtown-cairo.jpg" width={800} height={491} alt={isAr ? "وسط البلد" : "Downtown Cairo"} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-0 start-0 p-6">
                     <h3 className="text-2xl font-serif text-white font-bold">{isAr ? "وسط البلد" : "Downtown Cairo"}</h3>
@@ -402,7 +407,7 @@ export default function Home() {
                   <AccordionItem key={f.question} value={`item-${i + 1}`} className="border-b border-primary/10">
                     <AccordionTrigger className="gap-4 py-5 text-start text-base md:text-lg font-medium text-primary hover:text-accent hover:no-underline">
                       <span className="flex items-baseline gap-4">
-                        <span dir="ltr" className="w-6 shrink-0 font-serif text-sm font-bold tabular-nums text-accent/80">{String(i + 1).padStart(2, "0")}</span>
+                        <span dir="ltr" className="w-6 shrink-0 font-serif text-sm font-bold tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</span>
                         <span>{f.question}</span>
                       </span>
                     </AccordionTrigger>
@@ -488,6 +493,7 @@ export default function Home() {
         </section>
       </FadeInSection>
 
+      </main>
       <Footer />
       <CornerSlideMagnet />
     </div>
@@ -523,7 +529,7 @@ function NewUnitsRow({ listings, isAr, T, findHref }: { listings: Listing[]; isA
     <section className="py-10 md:py-14">
       <div className="container mx-auto px-6 md:px-10 max-w-7xl">
         <div className="flex justify-between items-center gap-4 mb-6 md:mb-8">
-          <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-accent bg-accent/10 px-4 py-2 rounded-full shadow-sm shadow-accent/20">
+          <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-primary bg-accent/10 px-4 py-2 rounded-full shadow-sm shadow-accent/20">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-75 animate-ping" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent" />

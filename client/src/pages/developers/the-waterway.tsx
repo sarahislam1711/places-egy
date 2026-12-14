@@ -77,6 +77,7 @@ export default function TheWaterwayPage() {
       />
       <SchemaMarkup schema={waterwayOrganizationSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="relative h-[45vh] md:h-[60vh] pt-28 md:pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-between">
@@ -308,6 +309,7 @@ export default function TheWaterwayPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

@@ -233,7 +233,7 @@ export default function SavedListingsPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={handleWhatsappClick}
-                      className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1fb855] text-white font-medium px-5 py-3 rounded-full text-sm sm:shrink-0"
+                      className="inline-flex items-center justify-center gap-2 bg-whatsapp hover:bg-whatsapp-hover text-white font-medium px-5 py-3 rounded-full text-sm sm:shrink-0"
                     >
                       <MessageCircle className="w-4 h-4" />
                       {A ? A.whatsapp : "Send on WhatsApp"}

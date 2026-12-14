@@ -110,6 +110,7 @@ export default function DealHubPage() {
     <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : undefined}>
       {/* Breadcrumb, ItemList and FAQPage JSON-LD come from the server render. */}
       <Navbar />
+      <main className="flex-1">
 
       {/* Hub hero: the Cairo-wide overview. Light like the rest of the page;
           the right side is the live market in numbers (the area pages have a
@@ -337,6 +338,7 @@ export default function DealHubPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

@@ -79,6 +79,7 @@ export default function KvrdPageAr() {
       />
       <SchemaMarkup schema={kvrdOrganizationSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="relative h-[45vh] md:h-[60vh] pt-28 md:pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-between">
@@ -303,6 +304,7 @@ export default function KvrdPageAr() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

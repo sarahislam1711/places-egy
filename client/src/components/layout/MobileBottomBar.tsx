@@ -99,7 +99,7 @@ export function MobileBottomBar() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent("whatsapp_click", { source: isDetail ? "mobile_bottom_bar_detail" : "mobile_bottom_bar" })}
-          className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#25D366] text-white font-semibold text-sm hover:bg-[#1fb855] transition-colors"
+          className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-whatsapp text-white font-semibold text-sm hover:bg-whatsapp-hover transition-colors"
         >
           <MessageCircle className="w-4 h-4" />
           {t.bar.whatsapp}

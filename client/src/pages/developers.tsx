@@ -267,6 +267,7 @@ export default function Developers() {
         })}
       />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="pt-24 md:pt-32 pb-8 md:pb-12">
@@ -347,6 +348,7 @@ export default function Developers() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

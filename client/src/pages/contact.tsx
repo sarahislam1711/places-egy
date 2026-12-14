@@ -153,7 +153,7 @@ export default function Contact() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={handleWhatsappClick}
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1fb855]"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-whatsapp-hover"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden /> {A ? A.whatsapp : "WhatsApp"}
                     </a>
