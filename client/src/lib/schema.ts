@@ -87,6 +87,9 @@ export const websiteSchema = {
   "@type": "WebSite",
   "@id": `${BASE_URL}/#website`,
   name: "PLACES",
+  // Google finds "PLACES" too generic for a site name and shows the bare
+  // domain; alternateName gives it a readable second choice.
+  alternateName: ["PLACES Egypt", "places-egy.com"],
   url: `${BASE_URL}/`,
   publisher: { "@id": `${BASE_URL}/#organization` },
   potentialAction: {

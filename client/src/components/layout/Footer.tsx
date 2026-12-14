@@ -73,7 +73,9 @@ export function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 mb-12">
           {/* PLACES — brand + contact */}
-          <div className="space-y-4 sm:col-span-2 lg:col-span-2">
+          {/* data-nosnippet: Google was building search snippets from this
+              block (tagline + email + phone) instead of the page description. */}
+          <div className="space-y-4 sm:col-span-2 lg:col-span-2" data-nosnippet>
             <img src="/images/places-logo.png" alt="PLACES" loading="lazy" decoding="async" className="h-12 w-auto brightness-0 invert" />
             <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
               {t.tagline}
