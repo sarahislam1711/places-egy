@@ -427,7 +427,7 @@ export type LocationLabelsText = Widen<typeof LOC_AR> & { faqTitle: (place: stri
 export type LocationContentIntl = Widen<LocationContentAr> & { faqs: FaqItem[] };
 
 /** Batch 2 guides (keys = English slugs). */
-export type IntlGuideSlug = "office-rental-prices-cairo-2026" | "how-to-rent-office-cairo";
+export type IntlGuideSlug = "office-rental-prices-cairo-2026" | "how-to-rent-office-cairo" | "foreign-company-office-egypt";
 
 export interface IntlText {
   lang: IntlLang;
@@ -466,6 +466,7 @@ export interface IntlText {
     "/guides/how-to-choose-office-broker-egypt": PageMeta;
     "/guides/office-rental-prices-cairo-2026": PageMeta;
     "/guides/how-to-rent-office-cairo": PageMeta;
+    "/guides/foreign-company-office-egypt": PageMeta;
     "/why-places": PageMeta;
     /** Rendered per request (server/seo/render-intl.ts). */
     "/locations/new-cairo": PageMeta;

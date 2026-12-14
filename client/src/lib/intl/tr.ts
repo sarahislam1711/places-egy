@@ -1025,6 +1025,16 @@ export const TR: IntlText = {
       ],
       category: "Kiralama",
     },
+    "foreign-company-office-egypt": {
+      title: "Yabancı Şirket Olarak Mısır'da Ofis Açmak",
+      description:
+        "Mısır'da şirket kurmak isteyen yabancı şirketler için ofis rehberi, GAFI kaydı için kira sözleşmesi, idari ruhsat, dolar veya Mısır lirası ile kira, sözleşme şartları ve süre.",
+      excerpt:
+        "Mısır'da şirket kurmanın ofis tarafı, GAFI'nin istediği kira sözleşmesi, idari ve ticari birim farkı, dolar ile kira, kontrol edilecek şartlar ve süre.",
+      imageAlt: "Yeni Kahire'deki Cairo Business Park ofis binaları",
+      learn: ["GAFI'nin ofisinizle ilgili istedikleri", "ABD doları veya Mısır lirası ile kira", "Aramadan taşınmaya kadar süre"],
+      category: "Planlama",
+    },
   },
 
   why: {
@@ -1212,6 +1222,11 @@ export const TR: IntlText = {
       title: "Mısır'da Ofis Kiralama Süreci, Adım Adım Rehber | PLACES",
       description:
         "Mısır'da ofis kiralama süreci adım adım. İhtiyacınızı tanımlamaktan bölge seçimine, kira koşullarının pazarlığından imzaya kadar PLACES'in Kahire rehberi.",
+    },
+    "/guides/foreign-company-office-egypt": {
+      title: "Yabancı Şirket Olarak Mısır'da Ofis Açmak | PLACES",
+      description:
+        "Mısır'da şirket kurmak isteyen yabancı şirketler için ofis rehberi, GAFI kaydı için kira sözleşmesi, idari ruhsat, dolar ile kira, sözleşme şartları ve süre.",
     },
     "/why-places": {
       title: "PLACES Hakkında | Mısır'da Ofis Emlak Danışmanı",

@@ -893,6 +893,16 @@ export const ZH: IntlText = {
       learn: ["从需求到签约的 7 个步骤", "值得谈判的 4 项租约条款", "让租户损失最大的常见错误"],
       category: "租赁",
     },
+    "foreign-company-office-egypt": {
+      title: "外国公司在埃及开设办公室，注册与租赁指南",
+      description:
+        "外国公司在埃及注册公司、租办公室需要什么？本指南介绍 GAFI 注册所需的租约、行政用途许可、以美元或埃及镑支付租金、租约条款和时间安排。",
+      excerpt:
+        "在埃及设立公司时与办公室相关的一切，GAFI 要求的租约、行政与商业单位的区别、美元租金、需要核查的条款以及所需时间。",
+      imageAlt: "新开罗 Cairo Business Park 的写字楼",
+      learn: ["GAFI 对办公室的要求", "以美元还是埃及镑支付租金", "从找房到入驻的时间安排"],
+      category: "规划",
+    },
   },
 
   guideUi: {
@@ -1104,6 +1114,11 @@ export const ZH: IntlText = {
       title: "在埃及租办公室流程，开罗写字楼租赁指南 | PLACES",
       description:
         "在埃及租办公室流程分 7 步，从明确需求、筛选区域和看房，到谈判免租期、年度递增和物业费，再到签约与租约登记。PLACES 写字楼顾问撰写。",
+    },
+    "/guides/foreign-company-office-egypt": {
+      title: "外国公司在埃及开设办公室指南 | PLACES",
+      description:
+        "外国公司在埃及注册公司、租办公室需要什么？GAFI 注册所需的租约、行政用途许可、美元或埃及镑租金、租约条款和时间安排，由开罗写字楼顾问 PLACES 撰写。",
     },
     "/why-places": {
       title: "关于 PLACES | 埃及写字楼经纪顾问",

@@ -53,6 +53,8 @@ const GuideRentalPricesPageZh = lazy(() => import("@/pages/guides/zh/office-rent
 const GuideHowToRentPageZh = lazy(() => import("@/pages/guides/zh/how-to-rent-office-cairo"));
 const GuideRentalPricesPageTr = lazy(() => import("@/pages/guides/tr/office-rental-prices-cairo-2026"));
 const GuideHowToRentPageTr = lazy(() => import("@/pages/guides/tr/how-to-rent-office-cairo"));
+const GuideForeignCompanyPageZh = lazy(() => import("@/pages/guides/zh/foreign-company-office-egypt"));
+const GuideForeignCompanyPageTr = lazy(() => import("@/pages/guides/tr/foreign-company-office-egypt"));
 const SavedListingsPage = lazy(() => import("@/pages/saved"));
 const PrivacyPolicyAr = lazy(() => import("@/pages/privacy-policy-ar"));
 const TermsOfServiceAr = lazy(() => import("@/pages/terms-of-service-ar"));
@@ -512,6 +514,7 @@ function Router() {
       <Route path="/zh/buy" component={DealHubPage} />
       <Route path="/zh/guides/office-rental-prices-cairo-2026" component={GuideRentalPricesPageZh} />
       <Route path="/zh/guides/how-to-rent-office-cairo" component={GuideHowToRentPageZh} />
+      <Route path="/zh/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageZh} />
       <Route path="/zh/locations/:slug" component={LocationDetail} />
       <Route path="/zh/why-places" component={WhyPlaces} />
       <Route path="/tr" component={Home} />
@@ -523,6 +526,7 @@ function Router() {
       <Route path="/tr/buy" component={DealHubPage} />
       <Route path="/tr/guides/office-rental-prices-cairo-2026" component={GuideRentalPricesPageTr} />
       <Route path="/tr/guides/how-to-rent-office-cairo" component={GuideHowToRentPageTr} />
+      <Route path="/tr/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageTr} />
       <Route path="/tr/locations/:slug" component={LocationDetail} />
       <Route path="/tr/why-places" component={WhyPlaces} />
       <Route path="/rent/:location" component={LandingPage} />

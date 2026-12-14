@@ -173,6 +173,8 @@ export const INTL_PAGES: readonly string[] = [
   "/guides/how-to-rent-office-cairo",
   "/locations/new-cairo",
   "/why-places",
+  // Batch 3 (14 Dec)
+  "/guides/foreign-company-office-egypt",
 ];
 
 /** Whether /zh/… or /tr/… exists for this page (built, live or not). */

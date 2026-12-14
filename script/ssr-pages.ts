@@ -79,6 +79,8 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/zh/why-places": "why-places",
   "/tr/guides/office-rental-prices-cairo-2026": "guides/tr/office-rental-prices-cairo-2026",
   "/tr/guides/how-to-rent-office-cairo": "guides/tr/how-to-rent-office-cairo",
+  "/zh/guides/foreign-company-office-egypt": "guides/zh/foreign-company-office-egypt",
+  "/tr/guides/foreign-company-office-egypt": "guides/tr/foreign-company-office-egypt",
   "/tr/why-places": "why-places",
   "/privacy-policy": "privacy-policy",
   "/terms-of-service": "terms-of-service",
