@@ -39,6 +39,7 @@ import {
 import { landingFaqTopics, type RelatedLink } from "../../client/src/lib/landing-related";
 import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-cta";
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
+import { areaPhoto } from "../../client/src/lib/area-visuals";
 import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
 import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
@@ -167,6 +168,19 @@ export function landingFor(l: Pick<SeoListing, "transaction_type" | "location">,
   return page ? { path: page.path, heading: DEALS[page.deal].heading(page.loc.name) } : null;
 }
 
+/** The homepage hero photo (client/src/pages/home.tsx). */
+const HOME_HERO = "/images/hero-section.jpg";
+
+/**
+ * Hero photo preload (14 Dec): the hero <img> only appears once the app's
+ * script has run, so phones found it ~1 s late (PageSpeed "LCP request
+ * discovery"). Same URL as the React <img>, so it's downloaded once.
+ */
+function preloadHero(html: string, src: string): string {
+  const href = src.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return html.replace("</head>", `<link rel="preload" as="image" href="${href}" fetchpriority="high"></head>`);
+}
+
 export async function renderLanding(dealSlug: string, locSlug: string): Promise<string | null> {
   if (!(dealSlug in DEALS)) return null;
   const deal = dealSlug as DealSlug;
@@ -181,7 +195,7 @@ export async function renderLanding(dealSlug: string, locSlug: string): Promise<
   // Street pages (90th Street): the area they sit in, for the breadcrumb and guide link.
   const area = loc.parent ? LANDING_LOCATIONS.find((l) => l.slug === loc.parent) ?? null : null;
   const at = loc.at ?? `in ${loc.name}`;
-  let html = injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` });
+  let html = preloadHero(injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` }), areaPhoto(loc.parent ?? loc.slug).image);
   html = injectJsonLd(
     html,
     breadcrumbSchema([
@@ -324,7 +338,7 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
     { title: copy.title, description: copy.description, url: `${SITE}${path}`, ...(live ? {} : { robots: "noindex, follow" }) },
     { lang: "ar" },
   );
-  html = arabicSkipNav(html);
+  html = preloadHero(arabicSkipNav(html), areaPhoto(loc.parent ?? loc.slug).image);
   html = injectJsonLd(
     html,
     breadcrumbSchema([
@@ -405,7 +419,7 @@ const relatedLandings = (inventory: SeoListing[], deal: DealSlug, loc: LandingLo
 
 export async function renderHome(): Promise<string> {
   const inventory = await getInventory();
-  const html = shell();
+  const html = preloadHero(shell(), HOME_HERO);
   const latest = inventory.filter((l) => l.rental_status !== "rented").slice(0, 12);
   return injectBody(
     html,
@@ -433,7 +447,7 @@ export async function renderHomeAr(): Promise<string> {
     { title: HOME_AR.title, description: HOME_AR.description, url: `${SITE}/ar`, ...(live ? {} : { robots: "noindex, follow" }) },
     { lang: "ar" },
   );
-  html = arabicSkipNav(html);
+  html = preloadHero(arabicSkipNav(html), HOME_HERO);
   html = injectJsonLd(html, faqSchema([...HOME_AR.faqs]));
   const latest = inventory.filter((l) => l.rental_status !== "rented").slice(0, 12);
   const areas = eligibleLandingPages(inventory);

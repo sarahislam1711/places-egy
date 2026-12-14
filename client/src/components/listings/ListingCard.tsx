@@ -450,15 +450,17 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           )}
 
           {hasMultiple && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5" aria-hidden>
               {/* Cap dots at 12 to avoid a crowded row on listings with many
-                  images. Users can still page past image #12 via the ‹ › arrows. */}
+                  images. Users can still page past image #12 via the ‹ › arrows.
+                  14 Dec: position markers only (not 6px buttons, which failed
+                  PageSpeed's tap-target check); the arrows and swiping change
+                  the photo. */}
               {images.slice(0, 12).map((_, i) => (
-                <button
+                <span
                   key={i}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrent(i); }}
-                  className={`w-1.5 h-1.5 rounded-full transition-all ${
-                    i === current ? "bg-white w-4" : "bg-white/50"
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === current ? "bg-white w-4" : "w-1.5 bg-white/50"
                   }`}
                 />
               ))}
