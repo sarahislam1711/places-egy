@@ -287,13 +287,13 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
       <div className="min-h-screen flex flex-col font-sans bg-background" dir={isAr ? "rtl" : "ltr"}>
         <Navbar />
         <div className="flex-1 pt-28 md:pt-36" aria-hidden>
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid gap-10 lg:grid-cols-[1.1fr_1fr] items-center">
-            <div className="space-y-4">
-              <div className="h-6 w-40 rounded-full bg-white/80 animate-pulse" />
-              <div className="h-12 w-full rounded-xl bg-white/80 animate-pulse" />
-              <div className="h-12 w-3/4 rounded-xl bg-white/80 animate-pulse" />
+          <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+            <div className="max-w-4xl space-y-4">
+              <div className="h-6 w-40 rounded-full bg-surface animate-pulse" />
+              <div className="h-14 w-full rounded-xl bg-surface animate-pulse" />
+              <div className="h-14 w-2/3 rounded-xl bg-surface animate-pulse" />
             </div>
-            <div className="aspect-[1.91/1] rounded-3xl bg-white/80 animate-pulse" />
+            <div className="mt-10 md:mt-12 aspect-[1.91/1] rounded-2xl md:rounded-3xl bg-surface animate-pulse" />
           </div>
         </div>
         <Footer />
@@ -399,7 +399,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
       </div>
 
       <main className="flex-1">
-        {/* Header: title on one side, the post image on the other */}
+        {/* Header: breadcrumb, then the title block, then the post image full width */}
         <section className="pt-28 md:pt-36 pb-10 md:pb-14">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
             <div className="flex items-start justify-between gap-4 mb-7">
@@ -410,34 +410,34 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
               </nav>
               <BlogLangSwitcher lang={lang} translationSlug={post.translationSlug} />
             </div>
-            <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:items-center">
-              <div>
-                <span className="flex flex-wrap items-center gap-3">
-                  <TopicPill post={post} lang={lang} />
-                  <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" aria-hidden /> {isAr ? arMinutesRead(post.readingTimeMinutes) : `${post.readingTimeMinutes} ${t.minRead}`}
-                  </span>
+            {/* 14 Dec: text first, the picture full width under it. Side by side,
+                the short wide picture floated beside a much taller title block. */}
+            <div className="max-w-4xl">
+              <span className="flex flex-wrap items-center gap-3">
+                <TopicPill post={post} lang={lang} />
+                <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5" aria-hidden /> {isAr ? arMinutesRead(post.readingTimeMinutes) : `${post.readingTimeMinutes} ${t.minRead}`}
                 </span>
-                <h1 className={`mt-5 text-3xl md:text-[2.75rem] font-bold text-primary leading-[1.1] tracking-[-0.02em] text-balance ${serif}`}>
-                  {post.title}
-                </h1>
-                {dek && <p className="mt-5 text-lg text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
-                <p className="mt-5 text-sm text-muted-foreground">
-                  {t.by} <span className="font-medium text-primary">{post.author.name}</span> · {formatPostDate(post.date)}
-                </p>
-              </div>
-              {post.featuredImage && (
-                <div className="relative aspect-[1.91/1] overflow-hidden rounded-3xl bg-muted">
-                  <img
-                    src={pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
-                    alt={post.featuredImage.alt}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </div>
-              )}
+              </span>
+              <h1 className={`mt-5 text-[2rem] md:text-5xl lg:text-[3.5rem] font-bold text-primary leading-[1.08] tracking-[-0.025em] text-balance ${serif}`}>
+                {post.title}
+              </h1>
+              {dek && <p className="mt-5 md:mt-6 max-w-3xl text-lg md:text-xl text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
+              <p className="mt-5 md:mt-6 text-sm text-muted-foreground">
+                {t.by} <span className="font-medium text-primary">{post.author.name}</span> · {formatPostDate(post.date)}
+              </p>
             </div>
+            {post.featuredImage && (
+              <div className="relative mt-10 md:mt-12 aspect-[1.91/1] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
+                <img
+                  src={pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
+                  alt={post.featuredImage.alt}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </section>
 
