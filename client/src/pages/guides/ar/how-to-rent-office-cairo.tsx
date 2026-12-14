@@ -385,6 +385,11 @@ export default function HowToRentGuideAr() {
         لأن المالك هو من يدفع أتعابنا بعد توقيع العقد، فتحصل شركتك على مستشار
         خاص يتفاوض في صفها دون أي تكلفة.
       </p>
+
+      <p>
+        شركة أجنبية تؤسس في مصر؟ اقرأ{" "}
+        <Link href={localHref("/guides/foreign-company-office-egypt", "ar")}>كيف تفتح شركة أجنبية مكتبًا في مصر</Link>.
+      </p>
     </GuideLayout>
   );
 }

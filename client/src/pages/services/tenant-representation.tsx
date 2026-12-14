@@ -325,11 +325,11 @@ export default function TenantRepresentation() {
               {A ? A.brokerGuideLink : "how to choose an office real estate broker in Egypt"}
             </Link>
             .
-            {!A && (
+            {(!A || isAr) && (
               <>
-                {" Setting up from abroad? Read "}
-                <Link href="/guides/foreign-company-office-egypt" className="text-accent font-semibold hover:underline">
-                  opening an office in Egypt as a foreign company
+                {isAr ? " شركة أجنبية تؤسس في مصر؟ اقرأ " : " Setting up from abroad? Read "}
+                <Link href={L("/guides/foreign-company-office-egypt")} className="text-accent font-semibold hover:underline">
+                  {isAr ? "كيف تفتح شركة أجنبية مكتبًا في مصر" : "opening an office in Egypt as a foreign company"}
                 </Link>
                 .
               </>

@@ -45,6 +45,7 @@ const GuideBuyVsRentPageAr = lazy(() => import("@/pages/guides/ar/buy-vs-rent-of
 const GuideSizePageAr = lazy(() => import("@/pages/guides/ar/office-size-guide"));
 const GuideFitOutPageAr = lazy(() => import("@/pages/guides/ar/office-fit-out-costs-cairo"));
 const GuideBrokerPageAr = lazy(() => import("@/pages/guides/ar/how-to-choose-office-broker-egypt"));
+const GuideForeignCompanyPageAr = lazy(() => import("@/pages/guides/ar/foreign-company-office-egypt"));
 const SavedListingsPage = lazy(() => import("@/pages/saved"));
 const PrivacyPolicyAr = lazy(() => import("@/pages/privacy-policy-ar"));
 const TermsOfServiceAr = lazy(() => import("@/pages/terms-of-service-ar"));
@@ -485,6 +486,7 @@ function Router() {
       <Route path="/ar/guides/office-size-guide" component={GuideSizePageAr} />
       <Route path="/ar/guides/office-fit-out-costs-cairo" component={GuideFitOutPageAr} />
       <Route path="/ar/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageAr} />
+      <Route path="/ar/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageAr} />
       <Route path="/ar/rent" component={DealHubPage} />
       <Route path="/ar/buy" component={DealHubPage} />
       <Route path="/ar/income-property" component={DealHubPage} />
