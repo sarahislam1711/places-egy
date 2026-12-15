@@ -193,10 +193,9 @@ export default function Home() {
 
           {/* The numbers: one slim line under a hairline, inside the photo.
               Hover: the number turns red and grows a little. */}
-          <dl className="mt-10 md:mt-12 grid grid-cols-2 md:flex md:flex-wrap gap-x-4 gap-y-3 md:gap-x-14 border-t border-white/15 pt-5 md:pt-6 text-white">
+          <dl className="mt-10 md:mt-12 grid grid-cols-3 md:flex md:flex-wrap gap-x-4 gap-y-3 md:gap-x-14 border-t border-white/15 pt-5 md:pt-6 text-white">
             {[
               { end: 50, suffix: "+", label: T ? T.stats.developers : "developers" },
-              { end: 1000, suffix: "+", label: T ? T.stats.listings : "listings" },
               { end: 6, suffix: "", label: T ? T.stats.locations : "office districts" },
               { end: 500, suffix: "+", label: T ? T.stats.businesses : "businesses helped" },
             ].map((s) => (

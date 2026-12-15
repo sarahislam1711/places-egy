@@ -525,14 +525,14 @@
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.9rem;
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(17, 17, 17, 0.04);
   border: 1px solid rgba(17, 17, 17, 0.08);
 }
 .guide-content thead {
-  background: #F8F5F1;
+  background: var(--color-muted);
 }
 .guide-content th {
   text-align: start;
@@ -615,7 +615,7 @@
   gap: 0.75rem;
 }
 .blog-content .blog-faq-item {
-  background: #fff;
+  background: var(--color-surface);
   border-radius: 1rem;
 }
 .blog-content .blog-faq-item > summary {

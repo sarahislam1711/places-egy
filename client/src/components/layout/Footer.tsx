@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { COMPANY_PROFILE_DOWNLOAD_NAME, COMPANY_PROFILE_HREF } from "@/lib/company-profile";
-import { Facebook, Instagram, Linkedin, Phone, Mail, MessageCircle } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Phone, Mail, MessageCircle, FileText } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
 import { STORIES_HUB, storiesLive } from "@/lib/customer-stories";
@@ -182,7 +182,7 @@ export function Footer() {
                 href={href("/resources/market-report")}
                 className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full shadow-lg shadow-accent/20 transition-all hover:scale-105"
               >
-                📄 {t.marketReport}
+                <FileText className="h-3.5 w-3.5" aria-hidden /> {t.marketReport}
               </Link>
             </div>
           </div>

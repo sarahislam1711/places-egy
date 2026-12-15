@@ -210,7 +210,7 @@ export function LeadForm({
             id="lf-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="bg-white"
+            className="bg-white border-primary/50"
             autoComplete="name"
             required
           />
@@ -224,7 +224,7 @@ export function LeadForm({
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-white"
+            className="bg-white border-primary/50"
             autoComplete="email"
             required
           />
@@ -240,7 +240,7 @@ export function LeadForm({
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="bg-white"
+          className="bg-white border-primary/50"
           autoComplete="tel"
           placeholder="+20 100 000 0000"
           dir="ltr"
@@ -285,7 +285,7 @@ export function LeadForm({
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={2000}
-          className="bg-white resize-none"
+          className="bg-white border-primary/50 resize-none"
           placeholder={messagePlaceholder ?? f.messagePlaceholder}
         />
       </div>
