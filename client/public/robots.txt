@@ -18,6 +18,9 @@ Disallow: /listings?
 # of the base /projects). Blocking here saves crawl budget + declutters
 # GSC's "not indexed" report.
 Disallow: /projects?q=
+# Same filter views on the Arabic pages (they already point to /ar/listings and /ar/projects).
+Disallow: /ar/listings?
+Disallow: /ar/projects?q=
 # /downloads/ holds the free PDFs sent by email after a sign-up: keep them out of search.
 Disallow: /downloads/
 
@@ -46,6 +49,9 @@ Disallow: /listings?
 # of the base /projects). Blocking here saves crawl budget + declutters
 # GSC's "not indexed" report.
 Disallow: /projects?q=
+# Same filter views on the Arabic pages (they already point to /ar/listings and /ar/projects).
+Disallow: /ar/listings?
+Disallow: /ar/projects?q=
 # /downloads/ holds the free PDFs sent by email after a sign-up: keep them out of search.
 Disallow: /downloads/
 
