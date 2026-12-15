@@ -42,7 +42,7 @@ export function DeveloperStrip({ lang = "en" }: { lang?: Lang } = {}) {
                 alt={intlText(lang) ? intlText(lang)!.deal.logoAlt(dev.name) : ar ? `شعار ${dev.name}` : `${dev.name} logo`}
                 loading="lazy"
                 decoding="async"
-                className="max-h-full max-w-full object-contain grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+                className="max-h-full max-w-full object-contain grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition duration-300"
               />
             );
             const baseClass = "group flex items-center justify-center w-36 h-14 shrink-0 px-4";

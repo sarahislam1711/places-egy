@@ -167,7 +167,7 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
               <span className={`whitespace-nowrap lg:whitespace-normal text-sm lg:text-xl font-serif ${isActive ? "font-bold" : "font-semibold"}`}>{service.title}</span>
               <ArrowRight
                 aria-hidden
-                className={`hidden lg:block ms-auto h-4 w-4 transition-all rtl:rotate-180 ${isActive ? "text-accent opacity-100" : "opacity-0 group-hover:opacity-40"}`}
+                className={`hidden lg:block ms-auto h-4 w-4 transition rtl:rotate-180 ${isActive ? "text-accent opacity-100" : "opacity-0 group-hover:opacity-40"}`}
               />
             </button>
           );
@@ -201,7 +201,7 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
             aria-hidden={i !== active}
             loading={i === 0 ? "eager" : "lazy"}
             decoding="async"
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${i === active ? "opacity-100 scale-100" : "opacity-0 scale-105"}`}
+            className={`absolute inset-0 h-full w-full object-cover transition duration-700 ease-out ${i === active ? "opacity-100 scale-100" : "opacity-0 scale-105"}`}
           />
         ))}
         <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10" aria-hidden />
@@ -229,7 +229,7 @@ function CardBody({ s, i, total, isAr, lang }: { s: CardService; i: number; tota
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-black/45 px-3.5 py-1.5 text-xs font-semibold text-white">
           <Check className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={3} aria-hidden /> {s.promise}
         </span>
         <span dir="ltr" className="shrink-0 whitespace-nowrap font-serif text-sm font-bold tabular-nums text-white/60" aria-hidden>
@@ -251,7 +251,7 @@ function CardBody({ s, i, total, isAr, lang }: { s: CardService; i: number; tota
         </ul>
         <Link
           href={s.link}
-          className="mt-6 inline-flex items-center rounded-full bg-accent px-6 h-11 text-sm font-semibold text-white shadow-[0_10px_30px_-10px_rgba(232,64,74,0.7)] transition-transform hover:-translate-y-0.5"
+          className="mt-6 inline-flex items-center rounded-full bg-accent px-6 h-11 text-sm font-semibold text-white transition-transform"
         >
           {S ? S.learnMore : isAr ? HOME_AR.learnMore : "Learn more"}
           {/* The service name for Google and screen readers (14 Dec): five links

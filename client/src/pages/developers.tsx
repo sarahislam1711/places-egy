@@ -292,7 +292,7 @@ export default function Developers() {
               <a
                 key={i}
                 href={dev.slug ? L(`/developers/${dev.slug}`) : `/listings?developer=${encodeURIComponent(dev.name)}`}
-                className="group relative flex flex-col h-full bg-surface rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                className="group relative flex flex-col h-full bg-surface rounded-2xl overflow-hidden hover:shadow-xl transition duration-300"
               >
                 <div className="p-6 md:p-8">
                   <div className="h-12 md:h-14 w-40 flex items-center justify-start mb-4 md:mb-6">
@@ -302,7 +302,7 @@ export default function Developers() {
                         alt={isAr ? `شعار ${dev.name}` : `${dev.name} logo`}
                         loading="lazy"
                         decoding="async"
-                        className={`max-h-full max-w-full object-contain object-left rtl:object-right grayscale group-hover:grayscale-0 transition-all duration-300 ${dev.logoClass ?? ""}`}
+                        className={`max-h-full max-w-full object-contain object-left rtl:object-right grayscale group-hover:grayscale-0 transition duration-300 ${dev.logoClass ?? ""}`}
                       />
                     ) : (
                       // Text-only fallback for developers whose logo file
@@ -340,7 +340,7 @@ export default function Developers() {
               </p>
             </div>
             <Link href={L("/contact")}>
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105 shrink-0">
+              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium transition shrink-0">
                 {isAr ? "تحدث مع مستشار" : "Talk to an advisor"}
               </Button>
             </Link>

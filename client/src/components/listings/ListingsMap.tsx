@@ -482,7 +482,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
         </div>
       )}
 
-      <div className="absolute top-3 start-3 z-10 inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs font-medium text-primary shadow-md border border-border/40">
+      <div className="absolute top-3 start-3 z-10 inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-xs font-medium text-primary shadow-md border border-border/40">
         <span className="w-2 h-2 rounded-full bg-accent" />
         {A ? projectsAr(grouped.length) : <>{grouped.length} {grouped.length === 1 ? "project" : "projects"}</>}
         {/* Unmapped-count intentionally omitted from the public UI —

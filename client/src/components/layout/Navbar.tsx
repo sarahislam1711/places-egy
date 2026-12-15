@@ -168,7 +168,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
 
   return (
     <header ref={headerRef} data-tone={light ? "light" : "dark"} className={cn(
-      "group/nav fixed top-0 w-full transition-all duration-500",
+      "group/nav fixed top-0 w-full transition duration-500",
       light ? "text-primary" : "text-white",
       // Open phone menu sits above the corner popups (also z-50).
       isMobileMenuOpen ? "z-[60]" : "z-50",
@@ -268,7 +268,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
             {/* The main CTA (14 Dec): bright brand red with black text (4.7:1;
                 the deeper red used elsewhere is only 3.4:1 with black text),
                 a soft red glow and the arrow reveal, so it stands out in the bar. */}
-            <Button size="sm" className="group rounded-full ps-5 pe-4 h-10 gap-2 text-sm font-semibold bg-accent-bright hover:bg-accent-bright/90 text-primary shadow-[0_8px_22px_-8px_rgba(232,64,74,0.75)] ring-1 ring-accent-bright/40 transition-all duration-300 hover:-translate-y-px hover:shadow-[0_10px_26px_-8px_rgba(232,64,74,0.9)]">
+            <Button size="sm" className="group rounded-full ps-5 pe-4 h-10 gap-2 text-sm font-semibold bg-accent-bright hover:bg-accent-bright/90 text-primary shadow-[0_8px_22px_-8px_rgba(232,64,74,0.75)] ring-1 ring-accent-bright/40 transition duration-300 hover:shadow-[0_10px_26px_-8px_rgba(232,64,74,0.9)]">
               {t.browseListings}
               <ArrowReveal className="h-4 w-4" />
             </Button>
@@ -484,7 +484,7 @@ function AdminOfficesMenuContent() {
             <Link
               key={item.href}
               href={href(item.href)}
-              className="group/card flex flex-col select-none rounded-lg no-underline outline-none bg-white border border-border/40 px-3 py-3 transition-all hover:border-accent/60 hover:bg-accent/[0.03] hover:-translate-y-0.5 hover:shadow-sm focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+              className="group/card flex flex-col select-none rounded-lg no-underline outline-none bg-white border border-border/40 px-3 py-3 transition hover:border-accent/60 hover:bg-accent/[0.03] hover:shadow-sm focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
             >
               <div className="flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/10 text-accent shrink-0 transition-colors group-hover/card:bg-accent group-hover/card:text-accent-foreground">

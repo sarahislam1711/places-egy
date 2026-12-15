@@ -313,7 +313,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
         <button
           type="submit"
           disabled={status === "sending"}
-          className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-white shadow-[0_10px_30px_-10px_rgba(232,64,74,0.6)] transition-colors hover:bg-accent/90 disabled:opacity-60"
+          className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-white transition-colors hover:bg-accent/90 disabled:opacity-60"
         >
           {status === "sending" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {status === "sending" ? t.sending : t.send}
@@ -355,7 +355,7 @@ export function RequirementsTrigger({
       </a>
       <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+          <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/65 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
           <DialogPrimitive.Content
             aria-describedby={undefined}
             className="fixed z-[61] inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl bg-[#F5F0EA] shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[min(40rem,calc(100vw-3rem))] md:max-h-[88vh] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:data-[state=open]:slide-in-from-bottom-4 md:data-[state=open]:fade-in-0"

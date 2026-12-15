@@ -66,7 +66,7 @@ export function HomepageMap() {
             fenced background. */}
         <div className="mb-8 md:mb-10 flex items-end justify-between gap-6 flex-wrap">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-widest text-accent bg-accent/10 px-4 py-2 rounded-full shadow-sm shadow-accent/10 mb-4">
+            <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-widest text-accent bg-accent/10 px-4 py-2 rounded-full mb-4">
               <MapPin className="w-3.5 h-3.5" />
               Explore on the map
             </span>

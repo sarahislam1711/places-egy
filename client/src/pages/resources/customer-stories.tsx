@@ -89,7 +89,6 @@ export default function CustomerStoriesPage() {
               ))}
             </nav>
             <div className="relative isolate overflow-hidden rounded-[1.75rem] md:rounded-[2.25rem] bg-primary text-white">
-              <div aria-hidden className="absolute -top-40 end-[-10%] -z-10 h-[32rem] w-[32rem] rounded-full bg-accent/25 blur-[120px]" />
               <div className="px-6 pt-12 pb-10 sm:px-10 md:pt-20 lg:px-16 lg:pt-24 grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:gap-16">
                 <div>
                   <p className="text-sm font-semibold text-accent">{copy.eyebrow}</p>

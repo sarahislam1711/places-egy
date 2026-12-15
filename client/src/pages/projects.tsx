@@ -159,14 +159,14 @@ export default function ProjectsPage() {
                 const hasPage = withPages.has(slug);
                 const card = (
                 <div
-                  className={`group relative h-56 md:h-60 rounded-2xl overflow-hidden ${hasPage ? "transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5" : ""}`}
+                  className={`group relative h-56 md:h-60 rounded-2xl overflow-hidden ${hasPage ? "transition duration-300 hover:shadow-xl " : ""}`}
                 >
                   <img
                     src={project.image}
                     alt={project.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/10" />
                   <div className="relative z-10 h-full flex flex-col justify-between p-5">

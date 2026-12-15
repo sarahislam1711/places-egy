@@ -102,7 +102,7 @@ export function ServiceHero({
           {/* data-cta-row: the phone bottom bar hides while these buttons are on screen. */}
           <div data-cta-row className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
             <PrimaryAction primary={primary}>
-              <Button size="lg" className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base shadow-[0_10px_30px_-10px_rgba(232,64,74,0.6)] transition-transform hover:-translate-y-0.5">
+              <Button size="lg" className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base transition-transform">
                 {primary.label} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
               </Button>
             </PrimaryAction>
@@ -110,7 +110,7 @@ export function ServiceHero({
               asChild
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base transition-transform hover:-translate-y-0.5"
+              className="w-full sm:w-auto bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base transition-transform"
             >
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="w-4 h-4" /> {S ? S.whatsappUs : isAr ? "راسلنا على واتساب" : "WhatsApp us"}
@@ -531,7 +531,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
                 onClick={() => slideTo(i)}
                 aria-label={S ? S.show(it.title) : isAr ? `عرض: ${it.title}` : `Show ${it.title}`}
                 aria-current={i === active}
-                className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-primary" : "w-2 bg-primary/25"}`}
+                className={`h-2 rounded-full transition ${i === active ? "w-6 bg-primary" : "w-2 bg-primary/25"}`}
               />
             ))}
           </div>
@@ -580,7 +580,7 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
         <Link
           key={s.href}
           href={s.href}
-          className={`group flex flex-col overflow-hidden rounded-2xl bg-surface  transition-shadow hover:shadow-[0_20px_44px_-20px_rgba(17,17,17,0.45)] ${
+          className={`group flex flex-col overflow-hidden rounded-2xl bg-surface transition-shadow hover:shadow-[0_20px_44px_-20px_rgba(17,17,17,0.45)] ${
             i === 0 ? "sm:col-span-2 lg:col-span-2" : ""
           }`}
         >
@@ -592,7 +592,7 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
               height={600}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className="w-full h-full object-cover transition-transform duration-500 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/15 to-transparent" aria-hidden />
             <h3 className="absolute left-5 right-5 bottom-4 text-2xl md:text-[1.7rem] font-serif font-bold text-white leading-tight">{s.name}</h3>
@@ -692,7 +692,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
                 aria-hidden
                 loading="lazy"
                 decoding="async"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-[0.38]"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:opacity-[0.38]"
               />
               <span className="relative flex items-start justify-between gap-2">
                 <span className="text-lg md:text-xl font-serif font-bold leading-tight text-primary">{a.name}</span>
@@ -718,7 +718,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
                 height={450}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                className="w-full h-full object-cover transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/10 to-transparent" aria-hidden />
               <span className="absolute left-3 right-3 bottom-3 md:left-5 md:bottom-4 flex items-end justify-between gap-2">

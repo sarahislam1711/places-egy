@@ -55,7 +55,7 @@ export function ClientsStrip() {
                 alt={`${client.name} logo`}
                 loading="eager"
                 decoding="async"
-                className="w-full h-auto object-contain grayscale opacity-60 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                className="w-full h-auto object-contain grayscale opacity-60 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
               />
             </div>
           ))}

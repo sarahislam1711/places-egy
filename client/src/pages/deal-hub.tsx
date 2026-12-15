@@ -213,7 +213,7 @@ export default function DealHubPage() {
                       aria-hidden
                       loading="lazy"
                       decoding="async"
-                      className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-[0.38]"
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:opacity-[0.38]"
                     />
                     <span className="relative flex items-start justify-between gap-2">
                       <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{a.name}</span>
@@ -248,7 +248,7 @@ export default function DealHubPage() {
                         aria-hidden
                         loading="lazy"
                         decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-[0.38]"
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:opacity-[0.38]"
                       />
                       <span className="relative flex items-start justify-between gap-2">
                         <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{a.loc.name}</span>

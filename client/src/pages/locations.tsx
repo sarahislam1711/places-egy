@@ -143,7 +143,7 @@ export default function Locations() {
                       alt={loc.name}
                       loading={k === 0 ? "eager" : "lazy"}
                       decoding="async"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-primary/55 via-transparent to-transparent" />
                     <span className="absolute bottom-3 start-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-primary shadow">
@@ -191,11 +191,11 @@ export default function Locations() {
                     alt={loc.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-primary/50 via-transparent to-transparent" />
                   {c && (
-                    <div className="absolute bottom-4 start-4 rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur max-w-[85%]">
+                    <div className="absolute bottom-4 start-4 rounded-2xl bg-white px-4 py-3 shadow-lg max-w-[85%]">
                       <span className="block font-serif text-2xl font-bold text-accent leading-none" dir={/^[\d.,–-]+[+%]?$/.test(c.why.operators.stat) ? "ltr" : undefined}>
                         {c.why.operators.stat}
                       </span>
@@ -258,7 +258,7 @@ export default function Locations() {
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href={L("/contact")}
-                className="inline-flex h-12 items-center rounded-full bg-accent px-7 text-sm font-semibold text-white shadow-lg shadow-accent/30 transition-colors hover:bg-accent/90"
+                className="inline-flex h-12 items-center rounded-full bg-accent px-7 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
               >
                 {A ? A.ctaButton : "Talk to an advisor"}
               </Link>

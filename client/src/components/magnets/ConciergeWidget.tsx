@@ -318,7 +318,7 @@ export function ConciergeWidget() {
         // Corner where lines end, not where they start (right in English,
         // left in Arabic), on phones and desktop, so it covers less text.
         isRtl ? "left-4 md:left-6 md:right-auto" : "right-4 md:left-auto md:right-6"
-      } z-40 max-w-[calc(100vw-2rem)] transition-all duration-400 ease-out ${
+      } z-40 max-w-[calc(100vw-2rem)] transition duration-400 ease-out ${
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0 pointer-events-none"
       } ${heroBusy && !expanded ? "md:translate-y-8 md:opacity-0 md:pointer-events-none" : ""}`}
     >
@@ -369,7 +369,7 @@ export function ConciergeWidget() {
                       key={key}
                       type="button"
                       onClick={() => pickIntent(key)}
-                      className={`text-xs font-medium px-3 py-2 rounded-full border transition-all ${
+                      className={`text-xs font-medium px-3 py-2 rounded-full border transition ${
                         intent === key
                           ? "bg-accent text-white border-accent"
                           : "bg-white text-primary border-border/60 hover:border-accent/60 hover:bg-accent/5"
@@ -501,7 +501,7 @@ export function ConciergeWidget() {
                             onClick={() =>
                               setAreaRange((cur) => (cur === key ? null : key))
                             }
-                            className={`text-[11px] font-medium px-2.5 py-1.5 rounded-full border transition-all ${
+                            className={`text-[11px] font-medium px-2.5 py-1.5 rounded-full border transition ${
                               areaRange === key
                                 ? "bg-accent text-white border-accent"
                                 : "bg-white text-primary border-border/60 hover:border-accent/60 hover:bg-accent/5"
@@ -595,7 +595,7 @@ export function ConciergeWidget() {
           aria-label={isRtl ? "نساعدك؟" : "How can we help?"}
           // concierge-nudge: a slow zoom in and out to catch the eye (4 Dec);
           // pauses on hover, off for reduced motion (index.css).
-          className="concierge-nudge group relative flex items-center md:gap-3 rounded-full md:bg-[#F5F0EA] text-primary md:shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] md:ring-1 md:ring-primary/10 md:ps-1.5 md:pe-2.5 md:py-1.5 transition-all duration-300 hover:-translate-y-0.5 md:hover:ring-accent/50"
+          className="concierge-nudge group relative flex items-center md:gap-3 rounded-full md:bg-[#F5F0EA] text-primary md:shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] md:ring-1 md:ring-primary/10 md:ps-1.5 md:pe-2.5 md:py-1.5 transition duration-300 md:hover:ring-accent/50"
         >
           {/* Phones: round advisor photo + small red chat badge */}
           <span className="md:hidden relative block h-13 w-13 shrink-0">
@@ -629,7 +629,7 @@ export function ConciergeWidget() {
             <span className="mt-0.5 block text-xs leading-tight text-primary/60">{t.bubbleSub}</span>
           </span>
 
-          <span className="hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+          <span className="hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform duration-300" aria-hidden="true">
             <ArrowReveal className="h-4 w-4" />
           </span>
 

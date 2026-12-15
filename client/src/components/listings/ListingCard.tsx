@@ -132,7 +132,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
       <>
         <div
           onClick={() => setModalOpen(true)}
-          className="group flex h-44 md:h-52 bg-[#FDFBF8] rounded-2xl border border-border/40 overflow-hidden hover:shadow-[0_12px_32px_-12px_rgba(232,64,74,0.18)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+          className="group flex h-44 md:h-52 bg-[#FDFBF8] rounded-2xl border border-border/40 overflow-hidden transition duration-300 cursor-pointer"
         >
           <div className="relative w-48 md:w-64 shrink-0 self-stretch overflow-hidden">
             <img
@@ -141,7 +141,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               alt={displayTitle}
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
             />
             <div className="absolute top-3 left-3 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
@@ -150,7 +150,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                   listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
                   'bg-emerald-700'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
-              `}>
+`}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (
@@ -236,17 +236,17 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 </div>
               ) : (
                 <>
-                  <img src={supabaseImage(images[modalImage], "full")} onError={supabaseImageOnError(images[modalImage])} alt={displayTitle} fetchPriority="high" decoding="async" className="w-full h-full object-cover transition-all duration-500" />
+                  <img src={supabaseImage(images[modalImage], "full")} onError={supabaseImageOnError(images[modalImage])} alt={displayTitle} fetchPriority="high" decoding="async" className="w-full h-full object-cover transition duration-500" />
                   {hasMultiple && (
                     <>
-                      <button onClick={() => setModalImage((c: number) => (c === 0 ? images.length - 1 : c - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronLeft className="w-5 h-5" /></button>
-                      <button onClick={() => setModalImage((c: number) => (c === images.length - 1 ? 0 : c + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronRight className="w-5 h-5" /></button>
+                      <button onClick={() => setModalImage((c: number) => (c === 0 ? images.length - 1 : c - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronLeft className="w-5 h-5" /></button>
+                      <button onClick={() => setModalImage((c: number) => (c === images.length - 1 ? 0 : c + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronRight className="w-5 h-5" /></button>
                     </>
                   )}
                   {hasMultiple && (
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
                       {images.map((_: string, i: number) => (
-                        <button key={i} onClick={() => setModalImage(i)} className={`w-2 h-2 rounded-full transition-all ${i === modalImage ? "bg-white w-5" : "bg-white/50"}`} />
+                        <button key={i} onClick={() => setModalImage(i)} className={`w-2 h-2 rounded-full transition ${i === modalImage ? "bg-white w-5" : "bg-white/50"}`} />
                       ))}
                     </div>
                   )}
@@ -318,7 +318,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
   const isRent = listing.transaction_type?.toLowerCase() === "rent";
   const featureCard = (
-    <article className="group relative bg-surface rounded-3xl p-2 hover:shadow-[0_16px_40px_-16px_rgba(15,23,42,0.3)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+    <article className="group relative bg-surface rounded-3xl p-2 hover:shadow-[0_16px_40px_-16px_rgba(15,23,42,0.3)] transition duration-300 flex flex-col">
       <div
         className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted"
         onTouchStart={hasMultiple ? handleTouchStart : undefined}
@@ -330,10 +330,10 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           alt={displayTitle}
           loading="lazy"
           decoding="async"
-          className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+          className="object-cover w-full h-full transition-transform duration-500"
         />
         <div className="absolute top-3 left-3 z-10 flex flex-wrap items-start gap-1.5 max-w-[75%]">
-          <span className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-700" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
+          <span className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-emerald-700" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
             {isRent ? "For Rent" : listing.transaction_type?.toLowerCase() === "sale" ? "For Sale" : formatLabel(listing.transaction_type)}
           </span>
           {listing.rental_status === "rented" && (
@@ -351,7 +351,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             </button>
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
               {images.slice(0, 8).map((_, i) => (
-                <span key={i} className={`h-1.5 rounded-full transition-all ${i === current ? "bg-white w-4" : "bg-white/60 w-1.5"}`} />
+                <span key={i} className={`h-1.5 rounded-full transition ${i === current ? "bg-white w-4" : "bg-white/60 w-1.5"}`} />
               ))}
             </div>
           </>
@@ -412,7 +412,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
   return (
     <>
       {variant === "feature" ? featureCard : (
-      <Card className="group overflow-hidden border-border/50 hover:shadow-[0_12px_32px_-12px_rgba(232,64,74,0.18)] hover:-translate-y-0.5 transition-all duration-300 bg-[#FDFBF8]">
+      <Card className="group overflow-hidden border-border/50 transition duration-300 bg-[#FDFBF8]">
         {/* Image Carousel */}
         <div
           className="relative aspect-[16/10] overflow-hidden"
@@ -425,7 +425,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             alt={displayTitle}
             loading="lazy"
             decoding="async"
-            className="object-cover w-full h-full transition-all duration-500 group-hover:scale-105"
+            className="object-cover w-full h-full transition duration-500"
           />
 
           <FavoriteButton listingId={listing.id} overlay />
@@ -435,14 +435,14 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               <button
                 onClick={prev}
                 aria-label="Previous image"
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/85 shadow-md backdrop-blur-sm flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={next}
                 aria-label="Next image"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/85 shadow-md backdrop-blur-sm flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -459,7 +459,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               {images.slice(0, 12).map((_, i) => (
                 <span
                   key={i}
-                  className={`h-1.5 rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition ${
                     i === current ? "bg-white w-4" : "w-1.5 bg-white/50"
                   }`}
                 />
@@ -474,7 +474,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
                 'bg-emerald-700'}
               uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
-            `}>
+`}>
               {formatLabel(listing.transaction_type)}
             </Badge>
             {listing.rental_status === "rented" && (
@@ -582,20 +582,20 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                   alt={displayTitle}
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full h-full object-cover transition-all duration-500"
+                  className="w-full h-full object-cover transition duration-500"
                 />
 
                 {hasMultiple && (
                   <>
                     <button
                       onClick={() => setModalImage((c) => (c === 0 ? images.length - 1 : c - 1))}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                       onClick={() => setModalImage((c) => (c === images.length - 1 ? 0 : c + 1))}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
@@ -608,7 +608,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                       <button
                         key={i}
                         onClick={() => setModalImage(i)}
-                        className={`w-2 h-2 rounded-full transition-all ${
+                        className={`w-2 h-2 rounded-full transition ${
                           i === modalImage ? "bg-white w-5" : "bg-white/50"
                         }`}
                       />
@@ -625,7 +625,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                   listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
                   'bg-emerald-700'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
-              `}>
+`}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (

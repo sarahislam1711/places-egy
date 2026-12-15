@@ -139,7 +139,7 @@ export function CornerSlideMagnet() {
       lang={isAr ? "ar" : undefined}
       // Below lg the Browse/WhatsApp bar sits at the bottom: stay just above it
       // (MobileBottomBar sets --bottom-bar-offset; 1rem when the bar is hidden).
-      className={`fixed end-4 bottom-[calc(var(--bottom-bar-offset,4.5rem)+env(safe-area-inset-bottom))] lg:bottom-6 lg:end-6 z-50 max-w-[calc(100vw-2rem)] transition-all duration-500 ease-out ${
+      className={`fixed end-4 bottom-[calc(var(--bottom-bar-offset,4.5rem)+env(safe-area-inset-bottom))] lg:bottom-6 lg:end-6 z-50 max-w-[calc(100vw-2rem)] transition duration-500 ease-out ${
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0 pointer-events-none"
       }`}
     >
@@ -180,7 +180,7 @@ export function CornerSlideMagnet() {
         // overwhelming on phones and covered the page.
         <button
           onClick={open}
-          className="group relative flex items-center gap-3 rounded-full bg-[#F5F0EA] text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10 ps-1.5 pe-1.5 py-1.5 transition-all duration-300 hover:-translate-y-0.5 hover:ring-accent/40"
+          className="group relative flex items-center gap-3 rounded-full bg-[#F5F0EA] text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10 ps-1.5 pe-1.5 py-1.5 transition duration-300 hover:ring-accent/40"
         >
           <span className="flex h-9 w-9 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white">
             <FileText className="h-4 w-4 lg:h-5 lg:w-5" />

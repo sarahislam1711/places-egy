@@ -51,7 +51,7 @@ export function CustomerStoryCard({ story, large = false }: { story: CustomerSto
             aria-hidden
             loading={large ? "eager" : "lazy"}
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out"
           />
         )}
         {story.client.logo && (

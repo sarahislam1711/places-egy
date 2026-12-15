@@ -46,7 +46,7 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
   const open = () => trackEvent("view_full_details_click", { ...listingEventParams(listing), lang });
 
   return (
-    <Card className="group overflow-hidden border-border/50 hover:shadow-[0_12px_32px_-12px_rgba(232,64,74,0.18)] hover:-translate-y-0.5 transition-all duration-300 bg-[#FDFBF8]">
+    <Card className="group overflow-hidden border-border/50 transition duration-300 bg-[#FDFBF8]">
       <div className="relative aspect-[16/10] overflow-hidden">
         <img
           src={supabaseImage(image, "card")}
@@ -54,12 +54,12 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
           alt={title}
           loading="lazy"
           decoding="async"
-          className="object-cover w-full h-full transition-all duration-500 group-hover:scale-105"
+          className="object-cover w-full h-full transition duration-500"
         />
         <FavoriteButton listingId={listing.id} overlay />
         <div className="absolute top-4 start-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
           <Badge
-            className={`${tx === "sale" ? "bg-emerald-700" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
+            className={`${tx ==="sale" ? "bg-emerald-700" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
           >
             {txLabelIntl(lang, tx)}
           </Badge>

@@ -353,7 +353,7 @@ export default function LandingPage() {
                   height={600}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out"
                 />
                 <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent" aria-hidden />
                 <span className="absolute inset-x-5 bottom-5 md:inset-x-6 md:bottom-6">

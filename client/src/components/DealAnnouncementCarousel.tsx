@@ -94,7 +94,7 @@ export function DealAnnouncementCarousel({ lang = "en" }: { lang?: Lang } = {}) 
             type="button"
             onClick={() => go(index - 1)}
             aria-label={DT ? DT.prev : "Previous deal"}
-            className="absolute start-2 md:-start-5 bottom-1 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#ECE7D8]/10 md:bg-[#1c1a19] md:ring-1 md:ring-white/10 md:shadow-lg text-[#ECE7D8] backdrop-blur-sm transition-colors hover:bg-[#ECE7D8]/20 md:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="absolute start-2 md:-start-5 bottom-1 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#ECE7D8]/10 md:bg-[#1c1a19] md:ring-1 md:ring-white/10 md:shadow-lg text-[#ECE7D8] transition-colors hover:bg-[#ECE7D8]/20 md:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <ChevronLeft className="h-5 w-5 md:h-4 md:w-4 rtl:rotate-180" />
           </button>
@@ -102,7 +102,7 @@ export function DealAnnouncementCarousel({ lang = "en" }: { lang?: Lang } = {}) 
             type="button"
             onClick={() => go(index + 1)}
             aria-label={DT ? DT.next : "Next deal"}
-            className="absolute end-2 md:-end-5 bottom-1 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#ECE7D8]/10 md:bg-[#1c1a19] md:ring-1 md:ring-white/10 md:shadow-lg text-[#ECE7D8] backdrop-blur-sm transition-colors hover:bg-[#ECE7D8]/20 md:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="absolute end-2 md:-end-5 bottom-1 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#ECE7D8]/10 md:bg-[#1c1a19] md:ring-1 md:ring-white/10 md:shadow-lg text-[#ECE7D8] transition-colors hover:bg-[#ECE7D8]/20 md:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <ChevronRight className="h-5 w-5 md:h-4 md:w-4 rtl:rotate-180" />
           </button>
@@ -127,7 +127,7 @@ export function DealAnnouncementCarousel({ lang = "en" }: { lang?: Lang } = {}) 
                     onClick={() => go(i)}
                     aria-label={DT ? DT.goTo(i + 1) : `Go to deal ${i + 1}`}
                     aria-current={i === index}
-                    className={`h-1.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${size}`}
+                    className={`h-1.5 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${size}`}
                   />
                 );
               })}

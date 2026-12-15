@@ -133,7 +133,6 @@ export function DealAnnouncement({
         <div className="flex items-center gap-3 md:gap-4 shrink-0">
           <span className="inline-flex items-center gap-2 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-75 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
             {DT ? DT.newDeal : "New Deal"}

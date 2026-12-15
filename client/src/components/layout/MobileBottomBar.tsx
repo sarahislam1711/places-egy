@@ -74,7 +74,7 @@ export function MobileBottomBar() {
       inert={!barShown}
       className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300 ease-out ${
         barShown ? "translate-y-0" : "translate-y-full pointer-events-none"
-      } bg-primary/95 backdrop-blur-lg border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.2)]`}
+      } bg-primary border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.2)]`}
     >
       <div className="grid grid-cols-2 gap-1.5 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {isDetail ? (

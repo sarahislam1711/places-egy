@@ -342,7 +342,7 @@ export default function LocationDetail() {
           <a href={unitTabs.length > 0 ? "#available-units" : listingsHref}>
             <Button
               size="lg"
-              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base shadow-xl shadow-accent/30 transition-all hover:scale-105"
+              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base transition"
             >
               {A ? A.browse(placeName) : `Browse available units in ${content.displayName}`}{" "}
               <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
@@ -409,7 +409,7 @@ export default function LocationDetail() {
                     role="tab"
                     aria-selected={t.tx === activeTab.tx}
                     onClick={() => setUnitTab(t.tx)}
-                    className={`min-h-11 text-sm font-medium px-4 py-2 rounded-full border transition-all ${
+                    className={`min-h-11 text-sm font-medium px-4 py-2 rounded-full border transition ${
                       t.tx === activeTab.tx
                         ? "bg-primary text-white border-primary shadow-sm"
                         : "bg-white text-foreground/70 border-border hover:border-accent hover:text-accent"
@@ -452,7 +452,7 @@ export default function LocationDetail() {
                 <button
                   onClick={() => setDeveloperFilter("All")}
                   className={`text-sm font-medium px-4 py-2 rounded-full transition-colors ${
-                    developerFilter === "All"
+                    developerFilter ==="All"
                       ? "bg-primary text-white"
                       : "bg-white text-primary border border-border/60 hover:border-primary"
                   }`}
@@ -617,7 +617,7 @@ export default function LocationDetail() {
                         ? L(`/admin/${subtype}`)
                         : `/listings?location=${content.slug}&type=${encodeURIComponent(property_type)}&subtype=${encodeURIComponent(subtype)}`
                     }
-                    className="group flex items-center gap-4 bg-surface rounded-xl border-s-4 border-s-accent px-5 py-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                    className="group flex items-center gap-4 bg-surface rounded-xl border-s-4 border-s-accent px-5 py-4 hover:shadow-md transition duration-300"
                   >
                     <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center text-accent shrink-0">
                       <Icon className="w-5 h-5" />
@@ -630,7 +630,7 @@ export default function LocationDetail() {
                         {intl ? subtypeIntl(intl.lang, subtype) || formatLabel(subtype) : A ? subtypeAr(subtype) || formatLabel(subtype) : formatLabel(subtype)}
                       </span>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition shrink-0" />
                   </a>
                 );
               })}
@@ -670,7 +670,7 @@ export default function LocationDetail() {
             <Link href={L("/contact")}>
               <Button
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105"
+                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium transition"
               >
                 {A ? A.speak : "Speak with a PLACES advisor"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
               </Button>

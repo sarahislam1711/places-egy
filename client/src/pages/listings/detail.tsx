@@ -414,7 +414,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div className="min-w-0">
               <Badge
-                className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-700" : "bg-accent text-accent-foreground"} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0 mb-3`}
+                className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-emerald-700" : "bg-accent text-accent-foreground"} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0 mb-3`}
               >
                 {A ? txAr(listing.transaction_type) : formatLabel(listing.transaction_type)}
               </Badge>
@@ -546,14 +546,14 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
               <>
                 <button
                   onClick={() => setImageIndex((c) => (c === 0 ? images.length - 1 : c - 1))}
-                  className="absolute start-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
+                  className="absolute start-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
                   aria-label={A ? A.prevImage : "Previous image"}
                 >
                   <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
                 </button>
                 <button
                   onClick={() => setImageIndex((c) => (c === images.length - 1 ? 0 : c + 1))}
-                  className="absolute end-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
+                  className="absolute end-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
                   aria-label={A ? A.nextImage : "Next image"}
                 >
                   <ChevronRight className="w-5 h-5 rtl:rotate-180" />
@@ -568,7 +568,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                       className="flex h-6 min-w-6 items-center justify-center px-0.5"
                       aria-label={A ? A.image(i + 1) : `Image ${i + 1}`}
                     >
-                      <span className={`block h-2 rounded-full transition-all ${i === imageIndex ? "bg-white w-6" : "bg-white/50 w-2"}`} />
+                      <span className={`block h-2 rounded-full transition ${i === imageIndex ? "bg-white w-6" : "bg-white/50 w-2"}`} />
                     </button>
                   ))}
                 </div>
@@ -583,7 +583,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 <button
                   key={i}
                   onClick={() => setImageIndex(i)}
-                  className={`relative h-20 w-32 shrink-0 rounded-lg overflow-hidden border-2 transition-all ${i === imageIndex ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"}`}
+                  className={`relative h-20 w-32 shrink-0 rounded-lg overflow-hidden border-2 transition ${i === imageIndex ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"}`}
                   aria-label={A ? A.showImage(i + 1) : `Show image ${i + 1}`}
                 >
                   <img src={supabaseImage(src, "thumb")} onError={supabaseImageOnError(src)} alt="" loading="lazy" className="w-full h-full object-cover" />
@@ -917,7 +917,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   <Link
                     key={l.id}
                     href={tileHref}
-                    className="group block bg-surface rounded-xl overflow-hidden hover:border-accent hover:shadow-sm transition-all"
+                    className="group block bg-surface rounded-xl overflow-hidden hover:border-accent hover:shadow-sm transition"
                   >
                     <div className="relative aspect-[4/3] bg-muted overflow-hidden">
                       <img
@@ -926,7 +926,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                         alt={tileTitle}
                         loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
                       />
                     </div>
                     <div className="p-4">

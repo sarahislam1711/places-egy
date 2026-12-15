@@ -180,7 +180,7 @@ export function Footer() {
             <div className="mt-4">
               <Link
                 href={href("/resources/market-report")}
-                className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full shadow-lg shadow-accent/20 transition-all hover:scale-105"
+                className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full transition"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden /> {t.marketReport}
               </Link>

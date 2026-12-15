@@ -301,7 +301,7 @@ export default function BlogIndexPage({ lang = "en" }: { lang?: BlogLang }) {
                       <Link href={`/guides/${g.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-surface">
                         <span className="relative block aspect-[16/10] overflow-hidden bg-muted">
                           {g.imageUrl && (
-                            <img src={g.imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                            <img src={g.imageUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500" />
                           )}
                         </span>
                         <span className="flex flex-1 flex-col p-4">

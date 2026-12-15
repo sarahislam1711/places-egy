@@ -60,7 +60,7 @@ export function FavoriteButton({
       }}
       aria-label={isAr ? (isFavorited ? "إزالة من المحفوظات" : "حفظ في المحفوظات") : isFavorited ? "Remove from favorites" : "Save to favorites"}
       aria-pressed={isFavorited}
-      className={`${positioning} ${dimensions} flex items-center justify-center rounded-full bg-white/95 backdrop-blur-sm shadow-md hover:shadow-lg hover:scale-110 transition-all duration-200 cursor-pointer ${className ?? ""}`}
+      className={`${positioning} ${dimensions} flex items-center justify-center rounded-full bg-white shadow-md hover:shadow-lg transition duration-200 cursor-pointer ${className ?? ""}`}
     >
       <Heart
         className={`${iconSize} transition-colors ${

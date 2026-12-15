@@ -237,7 +237,7 @@ function SectionView({ section }: { section: FAQSection }) {
       </section>
 
       {/* Sticky search bar — scoped to this section */}
-      <div className="sticky top-20 z-30 bg-background/95 backdrop-blur border-b border-border/40">
+      <div className="sticky top-20 z-30 bg-background border-b border-border/40">
         <div className="container mx-auto px-6 md:px-10 py-4">
           <div className="relative max-w-2xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -379,7 +379,7 @@ function SectionView({ section }: { section: FAQSection }) {
                 <Link href="/contact">
                   <Button
                     size="lg"
-                    className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105"
+                    className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium transition"
                   >
                     Talk to an advisor <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
@@ -394,7 +394,7 @@ function SectionView({ section }: { section: FAQSection }) {
         <button
           aria-label="Back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-primary text-white shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all flex items-center justify-center"
+          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-primary text-white shadow-lg shadow-primary/30 hover:bg-primary/90 transition flex items-center justify-center"
         >
           <ArrowUp className="w-4 h-4" />
         </button>

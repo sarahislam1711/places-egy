@@ -164,7 +164,7 @@ export function SignupGateModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-primary/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-primary/70"
       onClick={() => setOpen(false)}
     >
       <div

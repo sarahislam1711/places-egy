@@ -127,7 +127,7 @@ export function ViewingRequestModal({ listing, open, onClose }: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="viewing-request-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary/70 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
