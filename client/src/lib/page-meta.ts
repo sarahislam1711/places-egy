@@ -137,7 +137,7 @@ export const STATIC_PAGE_META = {
  */
 export const AR_PAGE_META: Record<string, StaticPageMeta> = {
   "/ar/services/tenant-representation": {
-    title: "وسيط عقاري للشركات في القاهرة | إيجار مكاتب إدارية | PLACES",
+    title: "وسيط عقاري (بروكر) لإيجار مكاتب الشركات في القاهرة | PLACES",
     description:
       "PLACES وسيط عقاري يمثل الشركات لا الملاك في إيجار المكاتب الإدارية بالقاهرة: نبحث ونقارن ونتفاوض ونراجع عقد الإيجار. الخدمة مجانية للمستأجرين.",
     url: `${SITE}/ar/services/tenant-representation`,
@@ -220,7 +220,7 @@ export const AR_PAGE_META: Record<string, StaticPageMeta> = {
     url: `${SITE}/ar/locations`,
   },
   "/ar/why-places": {
-    title: "لماذا PLACES | وسيط عقاري متخصص في المكاتب الإدارية",
+    title: "لماذا PLACES | وسيط عقاري (بروكر) للمكاتب الإدارية",
     description:
       "تعرّف على فريق PLACES، وسيط عقاري (بروكر) متخصص في المكاتب الإدارية في مصر، بيعًا وإيجارًا واستشارة في التجمع الخامس والشيخ زايد والمعادي.",
     url: `${SITE}/ar/why-places`,
