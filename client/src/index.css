@@ -19,10 +19,12 @@
   --color-accent: #C52934;
   --color-accent-bright: #E8404A;
   --color-accent-foreground: #FFFFFF;
-  /* WhatsApp buttons (14 Dec): darker than WhatsApp's #25D366 so white text
-     passes (5.0:1; #25D366 was 2.0:1). */
-  --color-whatsapp: #15803D;
-  --color-whatsapp-hover: #116B33;
+  /* WhatsApp buttons (15 Dec): WhatsApp's own green with BLACK text (9.5:1;
+     white on #25D366 is only 2.0:1). -ink = WhatsApp teal for green icons/text
+     on light backgrounds (4.1:1 on white). */
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #1EBE5A;
+  --color-whatsapp-ink: #128C7E;
 
   /* Backgrounds: Light #F5F0EA, Dark #111111 */
   --color-background: #F5F0EA;

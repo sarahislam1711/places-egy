@@ -345,7 +345,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent("share", { method: "whatsapp", content_type: "blog_post", item_id: post.slug })}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary hover:text-whatsapp transition-colors"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary hover:text-whatsapp-ink transition-colors"
           aria-label="WhatsApp"
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
@@ -492,7 +492,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackEvent("whatsapp_click", { source: "blog_post_inline", lang, post_slug: post.slug })}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white font-semibold px-6 h-12 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-primary font-semibold px-6 h-12 transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden />
                     {t.inlineWhatsapp}

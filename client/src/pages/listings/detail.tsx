@@ -826,7 +826,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                     rel="noopener noreferrer"
                     onClick={handleWhatsappClick}
                   >
-                    <Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-white">
+                    <Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-primary">
                       <MessageCircle className="w-4 h-4 me-2" /> {A ? A.whatsapp : "WhatsApp"}
                     </Button>
                   </a>
