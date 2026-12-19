@@ -134,8 +134,7 @@ export function queueListingTranslation(id: number, onDone?: () => void): void {
     })
     .catch((err) => {
       console.error(`[translate] listing ${id} failed:`, (err as Error).message);
-      // 19 Dec: a failed translation used to be silent; the Monday report also
-      // lists every live listing still without Arabic.
+      // 19 Dec: a failed translation used to be silent.
       void sendAdminAlert(
         "translate-ar",
         `Arabic translation failed for listing #${id}`,
