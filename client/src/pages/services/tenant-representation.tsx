@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { CustomerStoriesBand } from "@/components/CustomerStoryCards";
 import { ArrowRight, Briefcase, Building2, Handshake } from "lucide-react";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -168,6 +169,16 @@ const FAQS = [
 
 // English page and its Arabic twin /ar/services/tenant-representation (29 Nov):
 // one template, Arabic text from lib/tenant-rep-ar.ts.
+/** The lead-in strings were written to run into a link ("… Read our ").
+ *  As a list label only the question is kept. */
+function guideQuestion(s: string): string {
+  return s.replace(/^[\s。.]+/, "").replace(/\s*(Read our|Read|اقرأ|请阅读)\s*$/u, "").trim();
+}
+/** Link texts were written mid-sentence ("step-by-step guide …"). */
+function sentenceStart(s: string): string {
+  return /^[a-z]/.test(s) ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
 export default function TenantRepresentation() {
   const { isAr, lang, href: L } = useLang();
   // Chinese and Turkish twins (14 Dec): same template, text from lib/intl.
@@ -177,8 +188,6 @@ export default function TenantRepresentation() {
   useDocumentMeta(
     intl ? { ...intl.pageMeta[PATH], url: `https://places-egy.com${pagePath}` } : isAr ? AR_PAGE_META[arabicPath(PATH)] : STATIC_PAGE_META[PATH],
   );
-  // Sentence stop between the two guide links.
-  const stop = intl?.lang === "zh" ? "。" : ".";
   const local = (slug: string) => (intl ? placeName(intl.lang, slug) : areaAr(slug));
   const who: Audience[] = A ? WHO.map((w, i) => ({ ...w, ...A.who[i] })) : WHO;
   const feeFlow = A ? FEE_FLOW.map((f, i) => ({ ...f, ...A.fee[i] })) : FEE_FLOW;
@@ -331,26 +340,27 @@ export default function TenantRepresentation() {
             compact
           />
           <StepList steps={A ? A.steps : STEPS} />
-          <p className="mt-10 text-muted-foreground">
-            {A ? A.guideBefore : "Want the details first? Read our "}
-            <Link href={L("/guides/how-to-rent-office-cairo")} className="text-accent font-semibold hover:underline">
-              {A ? A.guideLink : "step-by-step guide to renting an office in Cairo"}
-            </Link>
-            {stop}{A ? A.brokerGuideBefore : " Comparing brokers? Read "}
-            <Link href={L("/guides/how-to-choose-office-broker-egypt")} className="text-accent font-semibold hover:underline">
-              {A ? A.brokerGuideLink : "how to choose an office real estate broker in Egypt"}
-            </Link>
-            {stop}
-            {(!A || isAr) && (
-              <>
-                {isAr ? " شركة أجنبية تؤسس في مصر؟ اقرأ " : " Setting up from abroad? Read "}
-                <Link href={L("/guides/foreign-company-office-egypt")} className="text-accent font-semibold hover:underline">
-                  {isAr ? "كيف تفتح شركة أجنبية مكتبًا في مصر" : "opening an office in Egypt as a foreign company"}
+          {/* Guide links (19 Dec): a short list, not one run-on paragraph of
+              three long red links. Each row = the question, then the guide. */}
+          <ul className="mt-10 grid gap-x-8 gap-y-5 md:grid-cols-3">
+            {[
+              { q: A ? A.guideBefore : "Want the details first?", href: "/guides/how-to-rent-office-cairo", label: A ? A.guideLink : "Step-by-step guide to renting an office in Cairo" },
+              { q: A ? A.brokerGuideBefore : "Comparing brokers?", href: "/guides/how-to-choose-office-broker-egypt", label: A ? A.brokerGuideLink : "How to choose an office real estate broker in Egypt" },
+              ...(!A || isAr
+                ? [{ q: isAr ? "شركة أجنبية تؤسس في مصر؟" : "Setting up from abroad?", href: "/guides/foreign-company-office-egypt", label: isAr ? "كيف تفتح شركة أجنبية مكتبًا في مصر" : "Opening an office in Egypt as a foreign company" }]
+                : []),
+            ].map((g) => (
+              <li key={g.href}>
+                <Link href={L(g.href)} className="group block">
+                  <span className="block text-sm text-muted-foreground">{guideQuestion(g.q)}</span>
+                  <span className="mt-1 inline-flex items-start gap-2 font-semibold text-primary group-hover:text-accent transition-colors">
+                    <span>{sentenceStart(g.label)}</span>
+                    <span className="mt-1 text-accent"><ArrowReveal /></span>
+                  </span>
                 </Link>
-                .
-              </>
-            )}
-          </p>
+              </li>
+            ))}
+          </ul>
         </Band>
 
         <Band tone="cream">
