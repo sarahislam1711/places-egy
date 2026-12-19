@@ -15,6 +15,7 @@ import { PriceGuideSection } from "@/components/PriceGuide";
 import { areaPhoto } from "@/lib/area-visuals";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
 import NotFound from "@/pages/not-found";
+import { TYPE_LANDINGS, typeLandingPath } from "@/lib/type-landings";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { englishPath, langOfPath, localHref, arabicPath, builtInIntl, pathIn } from "@/lib/i18n";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
@@ -276,6 +277,28 @@ export default function DealHubPage() {
           )}
         </div>
       </section>
+
+      {/* Browse by type (19 Dec): small and furnished offices. EN + AR only. */}
+      {dealSlug === "rent" && !intl && (
+        <section className="pb-8">
+          <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+            <h2 className="text-xl md:text-2xl font-serif font-bold text-primary mb-4">{isAr ? "تصفح حسب النوع" : "Browse by type"}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {TYPE_LANDINGS.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={L(typeLandingPath(t.slug))}
+                    className="group flex h-full items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4 text-base font-semibold text-primary hover:text-accent transition-colors"
+                  >
+                    <span>{isAr ? t.h1.ar : t.h1.en}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {dealSlug === "rent" && (
         <section className="pt-4 pb-12">

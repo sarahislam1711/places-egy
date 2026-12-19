@@ -154,6 +154,7 @@ const DevUpwydeAr = lazy(() => import("@/pages/developers/ar/upwyde"));
 const DevWealthAr = lazy(() => import("@/pages/developers/ar/wealth"));
 const LandingPage = lazy(() => import("@/pages/landing"));
 const DealHubPage = lazy(() => import("@/pages/deal-hub"));
+const TypeLandingPage = lazy(() => import("@/pages/type-landing"));
 const AdminPage = lazy(() => import("@/pages/dashboard"));
 const PrivacyPolicy = lazy(() => import("@/pages/privacy-policy"));
 const TermsOfService = lazy(() => import("@/pages/terms-of-service"));
@@ -499,6 +500,9 @@ function Router() {
       <Route path="/ar/rent" component={DealHubPage} />
       <Route path="/ar/buy" component={DealHubPage} />
       <Route path="/ar/income-property" component={DealHubPage} />
+      {/* Office-type pages (19 Dec), before the area-page pattern. */}
+      <Route path="/ar/rent/small-offices" component={TypeLandingPage} />
+      <Route path="/ar/rent/furnished-offices" component={TypeLandingPage} />
       <Route path="/ar/rent/:location" component={LandingPage} />
       <Route path="/ar/buy/:location" component={LandingPage} />
       <Route path="/ar/income-property/:location" component={LandingPage} />
@@ -532,6 +536,8 @@ function Router() {
       <Route path="/tr/locations/:slug" component={LocationDetail} />
       <Route path="/tr/listings/:idSlug" component={ListingDetailPage} />
       <Route path="/tr/why-places" component={WhyPlaces} />
+      <Route path="/rent/small-offices" component={TypeLandingPage} />
+      <Route path="/rent/furnished-offices" component={TypeLandingPage} />
       <Route path="/rent/:location" component={LandingPage} />
       <Route path="/buy/:location" component={LandingPage} />
       <Route path="/income-property/:location" component={LandingPage} />

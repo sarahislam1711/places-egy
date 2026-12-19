@@ -293,6 +293,11 @@ export default function OfficeSizeGuidePage() {
           and 500+ m² floor plates.
         </li>
         <li>
+          Team of up to about ten? See our{" "}
+          <Link href="/rent/small-offices">small offices for rent</Link>,
+          up to 100 m², across Cairo.
+        </li>
+        <li>
           Read{" "}
           <Link href="/guides/how-to-rent-office-cairo">
             our rent process guide

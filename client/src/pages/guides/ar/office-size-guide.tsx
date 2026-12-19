@@ -300,6 +300,11 @@ export default function OfficeSizeGuideAr() {
           القاهرة بمساحات طوابق 80 و120 و150 و200 و300 و500 م² فأكثر.
         </li>
         <li>
+          إن كان فريقك نحو عشرة أشخاص أو أقل، فاطّلع على{" "}
+          <Link href={localHref("/rent/small-offices", "ar")}>المكاتب الصغيرة للإيجار</Link>{" "}
+          حتى 100 م² في القاهرة.
+        </li>
+        <li>
           اقرأ{" "}
           <Link href={localHref("/guides/how-to-rent-office-cairo", "ar")}>
             دليلنا لخطوات استئجار مكتب

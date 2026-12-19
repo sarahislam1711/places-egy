@@ -368,6 +368,11 @@ export default function FitOutCostsGuideAr() {
           تصفيتها حسب المنطقة والمساحة المستهدفة.
         </li>
         <li>
+          وإن أردت تجنّب أعمال التجهيز كليًا، فاطّلع على{" "}
+          <Link href={localHref("/rent/furnished-offices", "ar")}>المكاتب المفروشة للإيجار</Link>{" "}
+          الجاهزة للانتقال.
+        </li>
+        <li>
           <Link href={localHref("/contact", "ar")}>تحدّث مع أحد مستشاري PLACES</Link>،
           ويمكننا تعريفك بمقاولي تشطيب عملنا معهم وتحققنا منهم مسبقًا.
         </li>

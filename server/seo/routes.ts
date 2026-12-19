@@ -1,6 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl, renderLocationIntl } from "./render-intl";
-import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, renderLocation, renderNotFound, setDistPath, shell } from "./render";
+import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderTypeLanding, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
 import { registerSitemapRoutes } from "./sitemap";
@@ -188,6 +188,20 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
   }
   // Arabic twins of the hubs (28 Nov).
   app.get(["/ar/rent", "/ar/buy", "/ar/income-property"], send((req) => renderDealHubAr(req.path.split("/")[2])));
+  // Office-type pages (19 Dec): small and furnished offices for rent, EN + AR.
+  // Registered before the area-page pattern so /rent/small-offices isn't read as a place.
+  app.get(["/rent/small-offices", "/rent/furnished-offices", "/ar/rent/small-offices", "/ar/rent/furnished-offices"], async (req, res, next) => {
+    try {
+      const isAr = req.path.startsWith("/ar/");
+      const html = await renderTypeLanding(req.path.split("/").pop()!, isAr ? "ar" : "en");
+      res.setHeader("Cache-Control", "no-cache");
+      if (html === null) return res.status(404).type("html").send(renderNotFound("404", isAr ? "ar" : "en"));
+      res.type("html").send(ensureAlternates(html, alternatesFor(req.path)));
+    } catch (err) {
+      console.warn(`[seo] render failed for ${req.path}:`, err);
+      next();
+    }
+  });
   // Arabic twins of the area pages (29 Nov): same 404 rule as English.
   app.get(["/ar/rent/:loc", "/ar/buy/:loc", "/ar/income-property/:loc"], async (req, res, next) => {
     try {

@@ -21,6 +21,7 @@ import { useScrollDepth } from "@/lib/use-scroll-depth";
 import { ViewingRequestModal } from "@/components/ViewingRequestModal";
 import { rankSimilar } from "@/lib/similar-listings";
 import { DEALS, eligibleLandingPages } from "@/lib/landing-pages";
+import { eligibleTypePages } from "@/lib/type-landings";
 import { cleanListingDescription, cleanListingTitle, districtName, listingSnippet, placeName, rentedLabel } from "@/lib/listing-text";
 import { listingPageTitleFor } from "@/lib/listing-page-title";
 import DOMPurify from "dompurify";
@@ -244,6 +245,11 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
           )
         : undefined,
     [similarPool, listing],
+  );
+  // Small or furnished office for rent: its office-type page (19 Dec), EN + AR only.
+  const typePage = useMemo(
+    () => (listing && !iLang ? eligibleTypePages(similarPool).find((p) => p.type.match(listing as Listing) && listing.transaction_type === "rent") : undefined),
+    [similarPool, listing, iLang],
   );
 
   // Listing not found → soft redirect to /listings (replace history so the
@@ -933,6 +939,16 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   {A ? A.similarUnits : T.similarUnits}
                 </h2>
               </div>
+              <div className="flex flex-col items-start md:items-end gap-2">
+              {typePage && (
+                <Link
+                  href={A ? L(typePage.path) : typePage.path}
+                  className="inline-flex items-center text-sm font-medium text-primary hover:text-accent transition-colors"
+                >
+                  {A ? `تصفح كل ${typePage.type.h1.ar}` : `See all ${typePage.type.h1.en}`}
+                  <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
+                </Link>
+              )}
               {landingPage ? (
                 <Link
                   href={A || iLang ? L(landingPage.path) : landingPage.path}
@@ -953,6 +969,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   {A ? A.viewAllListings : T.viewAllListings} <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               )}
+              </div>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {similarListings.map((l) => {

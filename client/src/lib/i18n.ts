@@ -59,6 +59,9 @@ export const AR_LIVE: readonly string[] = [
   "/rent/90th-street",
   "/buy/90th-street",
   "/income-property/90th-street",
+  // 19 Dec: office-type pages (small and furnished offices for rent).
+  "/rent/small-offices",
+  "/rent/furnished-offices",
   // 29 Nov: tenant representation service page + contact (reviewed in the preview).
   "/services/tenant-representation",
   "/contact",

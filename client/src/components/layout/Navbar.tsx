@@ -93,7 +93,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [location] = useLocation();
   const [openMobileSection, setOpenMobileSection] = useState<string | null>(null);
-  const { t, href, isAr } = useLang();
+  const { t, href, isAr, lang } = useLang();
   // No Arabic FAQ section or glossary (29 Nov): Arabic menus leave them out.
   // Customer Stories (5 Dec): in the menu only once enough stories are live
   // (always in the local preview).
@@ -338,6 +338,11 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
                     </Link>
                   );
                 })}
+                {typeMenuLinks(lang).map((l) => (
+                  <Link key={l.href} href={href(l.href)} onClick={closeMobile} className="py-2.5 px-2 text-sm font-semibold text-white hover:text-accent transition-colors">
+                    {l.label}
+                  </Link>
+                ))}
                 <Link href={href("/admin")} onClick={closeMobile} className="text-xs font-semibold text-accent hover:text-accent/80 ps-2 mt-2 inline-flex items-center gap-1">{t.viewAllAdmin} <ArrowRight className="w-3 h-3 rtl:rotate-180" /></Link>
               </div>
             )}
@@ -442,6 +447,16 @@ const ADMIN_SUBTYPES = [
   { key: "primary", href: "/services/primary-property", icon: Sparkles },
 ] as const;
 
+// Office-type pages (19 Dec), under the four cards. English and Arabic only.
+function typeMenuLinks(lang: string): Array<{ href: string; label: string }> {
+  if (lang !== "en" && lang !== "ar") return [];
+  const ar = lang === "ar";
+  return [
+    { href: "/rent/small-offices", label: ar ? "مكاتب صغيرة للإيجار" : "Small offices for rent" },
+    { href: "/rent/furnished-offices", label: ar ? "مكاتب مفروشة للإيجار" : "Furnished offices for rent" },
+  ];
+}
+
 // Intent-first 2x2 grid dropdown. Each cell is a fast-decision card: an
 // icon in an accent-tinted circle, a bold intent label, a one-line
 // clarifier. Cards get an accent border + subtle lift on hover so users
@@ -469,7 +484,8 @@ const ADMIN_SUBTYPES = [
 // tint. The header row and footer link have their own faint separators
 // so the eye reads: [heading] → [choices] → [browse everything].
 function AdminOfficesMenuContent() {
-  const { t, href } = useLang();
+  const { t, href, lang } = useLang();
+  const types = typeMenuLinks(lang);
   return (
     <div className="w-92 bg-[#F8F5F1] p-4 rounded-md">
       {/* Eyebrow — anchors what the visitor is looking at */}
@@ -501,6 +517,20 @@ function AdminOfficesMenuContent() {
           );
         })}
       </div>
+      {types.length > 0 && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {types.map((l) => (
+            <Link
+              key={l.href}
+              href={href(l.href)}
+              className="group/type flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-primary hover:text-accent transition-colors"
+            >
+              <span>{l.label}</span>
+              <ArrowRight className="w-3 h-3 shrink-0 text-accent transition-transform group-hover/type:translate-x-0.5 rtl:rotate-180 rtl:group-hover/type:-translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="mt-3 pt-3 border-t border-primary/10">
         <Link
           href={href("/admin")}

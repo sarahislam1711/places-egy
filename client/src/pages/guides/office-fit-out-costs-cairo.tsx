@@ -358,6 +358,11 @@ export default function OfficeFitOutCostsCairoGuide() {
           to your target district and size.
         </li>
         <li>
+          To skip the fit-out altogether, see our{" "}
+          <Link href="/rent/furnished-offices">furnished offices for rent</Link>,
+          ready to move into.
+        </li>
+        <li>
           <Link href="/contact">Talk to a PLACES advisor</Link> — we
           can introduce you to fit-out contractors we've worked with
           and pre-vetted.

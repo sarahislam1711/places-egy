@@ -163,6 +163,13 @@ export function Footer() {
               <li><Link href={href("/buy/new-cairo")} className="hover:text-white transition-colors">{t.buyNewCairo}</Link></li>
               <li><Link href={href("/income-property/new-cairo")} className="hover:text-white transition-colors">{t.incomeNewCairo}</Link></li>
               <li><Link href={href("/rent/sheikh-zayed")} className="hover:text-white transition-colors">{t.rentZayed}</Link></li>
+              {/* Office-type pages (19 Dec): English and Arabic only. */}
+              {!intl && (
+                <>
+                  <li><Link href={href("/rent/small-offices")} className="hover:text-white transition-colors">{isAr ? "مكاتب صغيرة للإيجار" : "Small offices for rent"}</Link></li>
+                  <li><Link href={href("/rent/furnished-offices")} className="hover:text-white transition-colors">{isAr ? "مكاتب مفروشة للإيجار" : "Furnished offices for rent"}</Link></li>
+                </>
+              )}
             </ul>
           </div>
 

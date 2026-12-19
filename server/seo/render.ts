@@ -47,6 +47,9 @@ import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
 import { beforeGuidesAr } from "../../client/src/lib/guides-ar";
 import { LOCATION_CONTENT_AR } from "../../client/src/lib/location-content-ar";
 import { developerInventoryAr } from "../../client/src/lib/developer-inventory-ar";
+import { TYPE_GUIDES, TYPE_LANDINGS, eligibleTypePages, findTypeLanding, typeAreas, typeCopy, typeCopyAr, typeLandingPath, typeMedianLabel, typeRows } from "../../client/src/lib/type-landings";
+import { GUIDES } from "../../client/src/lib/guides";
+import { GUIDES_AR } from "../../client/src/lib/guides-ar";
 
 // Service pages linked from the homepage's server render (crawlers had no
 // path from / to any service page).
@@ -159,6 +162,7 @@ function landingNav(inventory: SeoListing[], heading = "Popular searches"): stri
   return (
     `<h2>${esc(heading)}</h2><ul>` +
     pages.map((p) => `<li><a href="${p.path}">${esc(landingHeading(p.deal, p.loc))}</a></li>`).join("") +
+    eligibleTypePages(inventory).map((p) => `<li><a href="${p.path}">${esc(p.type.h1.en)}</a></li>`).join("") +
     "</ul>"
   );
 }
@@ -306,6 +310,7 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
       guideHtmlAr(deal, rows, CAIRO_AR) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
+      (deal === "rent" ? `<h2>تصفح حسب النوع</h2><ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
       `<h2>مكاتب أخرى في القاهرة</h2><ul>` +
       (Object.keys(DEALS) as DealSlug[])
         .filter((d) => d !== deal)
@@ -374,11 +379,75 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
       (siblings.length
         ? `<h2>${esc(`مكاتب أخرى في ${areaAr(areaSlug)}`)}</h2><ul>${siblings.map((p) => `<li><a href="${ar(p.path)}">${esc(dealHeadingAr(p.deal, areaAr(p.loc.slug)))}</a></li>`).join("")}</ul>`
         : "") +
+      (deal === "rent" ? `<ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
       `<p><a href="${ar(`/${deal}`)}">${esc(dealHeadingAr(deal, CAIRO_AR))}</a> · <a href="${ar(`/locations/${areaSlug}`)}">${esc(`دليل منطقة ${areaAr(areaSlug)}`)}</a></p>` +
       `<h2>${esc(deal === "rent" ? "قبل أن توقّع عقد الإيجار" : "قبل أن تشتري")}</h2><ul>` +
       beforeGuidesAr(deal).map((t) => `<li><a href="${ar(t.path)}">${esc(t.label)}</a></li>`).join("") +
       `</ul>`,
     "ar",
+  );
+}
+
+// Office-type pages (19 Dec): /rent/small-offices, /rent/furnished-offices and
+// their Arabic twins. Same copy as the React page (lib/type-landings.ts); a
+// real 404 under the minimum stock, like the area pages.
+export async function renderTypeLanding(slug: string, lang: "en" | "ar" = "en"): Promise<string | null> {
+  const type = findTypeLanding(slug);
+  if (!type) return null;
+  const inventory = await getInventory();
+  const rows = typeRows(inventory, type);
+  if (rows.length < LANDING_MIN_UNITS) return null;
+  const isAr = lang === "ar";
+  const areas = typeAreas(inventory, type);
+  const stats = landingStats(rows, "Cairo");
+  const copy = isAr ? typeCopyAr(type, stats, areas) : typeCopy(type, stats, areas);
+  const enPath = typeLandingPath(type.slug);
+  const pagePath = isAr ? arabicPath(enPath) : enPath;
+  const L = (p: string) => (isAr ? localHref(p, "ar") : p);
+  const live = !isAr || hasArabicTwin(enPath);
+  const rentHub = isAr ? dealHeadingAr("rent", CAIRO_AR) : DEALS.rent.heading("Cairo");
+  const other = TYPE_LANDINGS.find((t) => t.slug !== type.slug)!;
+  let html = injectMeta(
+    shell(),
+    { title: copy.title, description: copy.description, url: `${SITE}${pagePath}`, ...(live ? {} : { robots: "noindex, follow" }) },
+    isAr ? { lang: "ar" } : undefined,
+  );
+  if (isAr) html = arabicSkipNav(html);
+  html = injectJsonLd(
+    html,
+    breadcrumbSchema([
+      { name: isAr ? "الرئيسية" : "Home", url: `${SITE}${L("/")}` },
+      { name: rentHub, url: `${SITE}${L("/rent")}` },
+      { name: copy.h1, url: `${SITE}${pagePath}` },
+    ]),
+  );
+  const title = (l: SeoListing) => (isAr ? arabicListingTitle(l) : listingTitle(l));
+  html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: pagePath, items: rows.slice(0, 48).map((l) => ({ name: title(l), url: l.path })) }));
+  html = injectJsonLd(html, faqSchema(copy.faqs));
+  const guides = TYPE_GUIDES[type.slug]
+    .map((g) => ({ path: L(`/guides/${g}`), label: isAr ? GUIDES_AR[g]?.title : GUIDES.find((x) => x.slug === g)?.title }))
+    .filter((g) => g.label);
+  return injectBody(
+    html,
+    `<h1>${esc(copy.h1)}</h1><p>${esc(copy.intro)}</p>` +
+      (isAr ? tenantRepHtml("rent", esc, "ar", L(TENANT_REP_PATH)) : tenantRepHtml("rent", esc)) +
+      `<h2>${esc(copy.areasHeading)}</h2><ul>` +
+      areas
+        .map((a) => `<li><a href="${L(a.path)}">${esc(isAr ? dealHeadingAr("rent", areaAr(a.slug)) : DEALS.rent.heading(a.name))}</a>${a.median ? `: ${esc(typeMedianLabel(a.median, isAr))}` : ""}</li>`)
+        .join("") +
+      `</ul><h2>${esc(copy.h1)}</h2>` +
+      (isAr ? `<ul>${rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("")}</ul>` : listingLinks(rows.slice(0, 48))) +
+      (isAr ? guideHtmlAr("rent", rows, CAIRO_AR) : guideHtml("rent", rows, "Cairo")) +
+      `<h2>${esc(copy.faqsHeading)}</h2>` +
+      copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
+      `<h2>${esc(isAr ? "مكاتب أخرى للإيجار" : "More offices for rent")}</h2><ul>` +
+      `<li><a href="${L(typeLandingPath(other.slug))}">${esc(isAr ? other.h1.ar : other.h1.en)}</a></li>` +
+      `<li><a href="${L("/rent")}">${esc(rentHub)}</a></li></ul>` +
+      `<h2>${esc(isAr ? "قبل أن توقّع عقد الإيجار" : "Before you sign a lease")}</h2><ul>` +
+      guides.map((g) => `<li><a href="${g.path}">${esc(g.label!)}</a></li>`).join("") +
+      `</ul>` +
+      (isAr ? "" : landingNav(inventory, "Other popular searches") + locationNav()),
+    isAr ? "ar" : "en",
   );
 }
 

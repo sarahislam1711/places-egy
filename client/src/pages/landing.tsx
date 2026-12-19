@@ -34,6 +34,7 @@ import { PriceGuideSection } from "@/components/PriceGuide";
 import { landingFaqTopics } from "@/lib/landing-related";
 import { beforeGuidesAr } from "@/lib/guides-ar";
 import NotFound from "@/pages/not-found";
+import { TYPE_LANDINGS, typeLandingPath } from "@/lib/type-landings";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { arabicPath, builtInIntl, englishPath, langOfPath, localHref, pathIn } from "@/lib/i18n";
@@ -375,6 +376,17 @@ export default function LandingPage() {
                     </Link>
                   </li>
                 ))}
+                {/* Office-type pages (19 Dec), rent only, EN + AR. */}
+                {dealSlug === "rent" &&
+                  !intl &&
+                  TYPE_LANDINGS.map((t) => (
+                    <li key={t.slug}>
+                      <Link href={L(typeLandingPath(t.slug))} className="group flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
+                        <span>{isAr ? t.h1.ar : t.h1.en}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
                 <li>
                   <Link href={L(`/${dealSlug}`)} className="group flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
                     <span>{T ? T.allAreas : `${deal.heading("Cairo")}, all areas`}</span>

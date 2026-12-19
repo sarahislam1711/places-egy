@@ -14,6 +14,7 @@ import { arabicListingPath, getInventory, hasArabic } from "./data";
 import { isRedirectedPath } from "../redirects";
 import { builtFile, listingAlternates, SITE } from "./render";
 import { DEAL_SLUGS, eligibleLandingPages, hubRows, landingRows } from "../../client/src/lib/landing-pages";
+import { eligibleTypePages, typeRows } from "../../client/src/lib/type-landings";
 import { projectPageCounts } from "../../client/src/lib/project-pages";
 import { STORIES_HUB, publishedStories, storiesLive, storyPath } from "../../client/src/lib/customer-stories";
 
@@ -57,7 +58,7 @@ function withAlternates(block: string): string {
 async function langPagesXml(lang: TwinLang): Promise<string> {
   const live = LIVE[lang];
   const inventory = await getInventory();
-  const liveLanding = new Set(eligibleLandingPages(inventory).map((p) => p.path));
+  const liveLanding = new Set([...eligibleLandingPages(inventory), ...eligibleTypePages(inventory)].map((p) => p.path));
   const isArea = (p: string) => /^\/(rent|buy|income-property)\/[^/]+$/.test(p);
   // Project pages (2 Dec): every project with offices listed right now.
   const projects = live.includes("/projects") ? Array.from(projectPageCounts(inventory).keys()).map((slug) => `/projects/${slug}`) : [];
@@ -141,6 +142,13 @@ async function landingXml(): Promise<string> {
       const latest = rows.reduce<string | null>((m, l) => ((l.updated_at ?? "") > (m ?? "") ? l.updated_at : m), null);
       return url(`${SITE}${p.path}`, day(latest), "daily", "0.9");
     })
+    .concat(
+      // Office-type pages (19 Dec): small and furnished offices for rent.
+      eligibleTypePages(inventory).map((p) => {
+        const latest = typeRows(inventory, p.type).reduce<string | null>((m, l) => ((l.updated_at ?? "") > (m ?? "") ? l.updated_at : m), null);
+        return url(`${SITE}${p.path}`, day(latest), "daily", "0.8");
+      }),
+    )
     .join("\n");
 }
 
