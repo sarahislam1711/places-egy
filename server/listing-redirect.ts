@@ -72,7 +72,9 @@ export function canonicalListingPath(l: {
 // Matches /listings/{id}-{slug} or /listings/{id}, and the Arabic twins under
 // /ar (29 Nov). Captures the optional /ar prefix and the leading numeric id.
 // Does NOT match /listings itself or /listings?query (those are the index).
-const LISTING_PATH = /^(\/ar)?\/listings\/(\d+)(?:-[^/]*)?$/;
+// Chinese and Turkish twins (/zh, /tr, 19 Dec): noindex pages, shown only
+// once that language's text exists (listing_translations).
+const LISTING_PATH = /^(\/ar|\/zh|\/tr)?\/listings\/(\d+)(?:-[^/]*)?$/;
 
 async function lookupListing(
   id: number,
@@ -113,13 +115,23 @@ export function registerListingRedirects(app: Express) {
     if (!match) return next();
 
     const ar = match[1] === "/ar";
+    const intl = match[1] === "/zh" || match[1] === "/tr" ? (match[1].slice(1) as "zh" | "tr") : null;
     const id = Number.parseInt(match[2], 10);
     if (!Number.isInteger(id) || id <= 0) return next();
 
     const now = Date.now();
     lookupListing(id, now)
-      .then(({ exists, path, arabic }) => {
+      .then(async ({ exists, path, arabic }) => {
         const query = req.url.slice(req.path.length);
+        if (exists && intl) {
+          // Imported here: seo/data.ts imports this file.
+          const { getListingTranslations } = await import("./seo/data");
+          const translated = (await getListingTranslations(intl)).has(id);
+          // No text in this language yet: the English page, for now.
+          if (!translated && path) return res.redirect(302, path + query);
+          if (path && req.path !== `/${intl}${path}`) return res.redirect(301, `/${intl}${path}${query}`);
+          return next();
+        }
         if (exists) {
           if (ar) {
             // No Arabic text yet: the Arabic page doesn't exist; send people to
@@ -137,7 +149,8 @@ export function registerListingRedirects(app: Express) {
         // Retired listing: 301 to the location named in the old slug when
         // there is a clear match, otherwise 410 Gone with a helpful page. The
         // Arabic twin does the same in Arabic.
-        const location = locationFromSlug(req.path.replace(/^\/ar/, ""));
+        const location = locationFromSlug(req.path.replace(/^\/(ar|zh|tr)/, ""));
+        // Retired zh/tr listing: the English area page (no zh/tr twin for most areas).
         if (location) return res.redirect(301, `${ar ? "/ar" : ""}/locations/${location}`);
         res.status(410).type("html").send(renderNotFound("410", ar ? "ar" : "en"));
       })

@@ -1,5 +1,5 @@
 import type { Express, Request, Response, NextFunction } from "express";
-import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderLocationIntl } from "./render-intl";
+import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl, renderLocationIntl } from "./render-intl";
 import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
@@ -86,6 +86,21 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
       return { html: await renderListingAr(listing), pair: listingAlternates(listing) };
     }),
   );
+  // Chinese and Turkish listing pages (19 Dec): noindex, no hreflang (empty
+  // pair). listing-redirect.ts already sent untranslated ones to English.
+  for (const lang of ["zh", "tr"] as const) {
+    app.get(
+      `/${lang}/listings/:idSlug`,
+      send(async (req) => {
+        const id = Number(String(req.params.idSlug).split("-")[0]);
+        if (!Number.isInteger(id) || id <= 0) return null;
+        const listing = await getListingById(id);
+        if (!listing || `/${lang}${listing.path}` !== req.path) return null;
+        const html = await renderListingIntl(lang, listing);
+        return html ? { html, pair: [] } : null;
+      }),
+    );
+  }
   // Blog (EN + AR), rendered from WordPress on request (10-minute cache, refreshed
   // in the background) so a newly published post is a proper page right away,
   // not after the next deploy. Any miss or failure falls through to the

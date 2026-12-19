@@ -517,6 +517,8 @@ function Router() {
       <Route path="/zh/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageZh} />
       <Route path="/zh/locations/:slug" component={LocationDetail} />
       <Route path="/zh/why-places" component={WhyPlaces} />
+      {/* Listing pages (19 Dec): noindex, machine-translated text. */}
+      <Route path="/zh/listings/:idSlug" component={ListingDetailPage} />
       <Route path="/tr" component={Home} />
       <Route path="/tr/rent" component={DealHubPage} />
       <Route path="/tr/rent/:location" component={LandingPage} />
@@ -528,6 +530,7 @@ function Router() {
       <Route path="/tr/guides/how-to-rent-office-cairo" component={GuideHowToRentPageTr} />
       <Route path="/tr/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageTr} />
       <Route path="/tr/locations/:slug" component={LocationDetail} />
+      <Route path="/tr/listings/:idSlug" component={ListingDetailPage} />
       <Route path="/tr/why-places" component={WhyPlaces} />
       <Route path="/rent/:location" component={LandingPage} />
       <Route path="/buy/:location" component={LandingPage} />

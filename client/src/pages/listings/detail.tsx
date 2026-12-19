@@ -36,6 +36,7 @@ import { dealHeadingAr } from "@/lib/landing-pages-ar";
 import {
   DETAIL_AR,
   arabicFallbackDescription,
+  arabicListingPageTitle,
   arabicTitleOf,
   extraAreaLabelAr,
   extraAreaShortAr,
@@ -45,6 +46,9 @@ import {
   propertyTypeAr,
   rateDateAr,
 } from "@/lib/listing-detail-ar";
+import { DETAIL_EN } from "@/lib/listing-detail-intl";
+import { currencyIntl, furnishingIntl, intlText, isIntl, listingTitleIntl, money as moneyIntl, num, placeName as placeNameIntl, rentedLabelIntl, subtypeIntl, txLabelIntl } from "@/lib/intl";
+import { useListingTranslation, useTranslatedListingIds } from "@/lib/listing-translations";
 import {
   ArrowRight,
   ChevronLeft,
@@ -92,7 +96,7 @@ const ARABIC_SCHEMA_PLACE = (location: string | null | undefined) =>
 
 function arabicListingSchema(
   base: ReturnType<typeof listingSchema>,
-  opts: { name: string; url: string; description: string; location?: string | null },
+  opts: { name: string; url: string; description: string; location?: string | null; inLanguage?: string },
 ) {
   const b = base as Record<string, unknown> & {
     offers: Record<string, unknown>;
@@ -103,11 +107,11 @@ function arabicListingSchema(
     "@id": `${opts.url}#listing`,
     name: opts.name,
     url: opts.url,
-    inLanguage: "ar",
+    inLanguage: opts.inLanguage ?? "ar",
     ...(opts.description && { description: opts.description }),
     ...(b.image && { image: b.image.map((img) => ({ ...img, caption: opts.name })) }),
     offers: { ...b.offers, url: opts.url },
-    ...ARABIC_SCHEMA_PLACE(opts.location),
+    ...(opts.inLanguage ? {} : ARABIC_SCHEMA_PLACE(opts.location)),
   };
 }
 
@@ -150,14 +154,23 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
   const [, setLocation] = useLocation();
   const [imageIndex, setImageIndex] = useState(0);
   const [viewingOpen, setViewingOpen] = useState(false);
-  const { isAr, href: L } = useLang();
+  const { isAr, lang, href: L } = useLang();
   const A = isAr ? DETAIL_AR : null;
+  // Chinese and Turkish (19 Dec): the English layout with their labels (T),
+  // and the machine-translated title/description from listing_translations.
+  // These pages are noindex. T is DETAIL_EN on English pages.
+  const iLang = isIntl(lang) ? lang : null;
+  const T = intlText(lang)?.detail ?? DETAIL_EN;
+  const translation = useListingTranslation(id, iLang);
+  const translatedIds = useTranslatedListingIds(iLang);
+  // "/zh/listings/12-…" while this listing has Chinese text, else the English page.
+  const pathFor = (l: Listing) => (iLang && (l.id === id ? !!translation : translatedIds.has(l.id)) ? `/${iLang}${listingUrl(l)}` : listingUrl(l));
   // Arabic readers go to /ar/listings once Arabic listings are switched on
   // (localHref checks AR_LIVE), else to the English page.
   const LISTINGS = isAr ? L("/listings") : "/listings";
-  const langParams = isAr ? { lang: "ar" } : {};
+  const langParams = isAr ? { lang: "ar" } : iLang ? { lang: iLang } : {};
 
-  useScrollDepth(`${isAr ? "/ar" : ""}/listings/${idSlug}`);
+  useScrollDepth(`${isAr ? "/ar" : iLang ? `/${iLang}` : ""}/listings/${idSlug}`);
 
   // Track gallery navigation — fires when user views images beyond the first.
   // Gives us "gallery engagement rate" per listing (are people browsing all
@@ -167,9 +180,10 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
     trackEvent("listing_gallery_view", {
       listing_id: id,
       image_index: imageIndex,
-      ...(isAr ? { lang: "ar" } : {}),
+      ...langParams,
     });
-  }, [imageIndex, id, isAr]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imageIndex, id, isAr, iLang]);
 
   const { data: listing, isLoading, isError } = useQuery<Listing | null>({
     queryKey: ["listing", id],
@@ -244,8 +258,9 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
   // the generic page_view so you can slice "which listings get viewed" in GA4.
   useEffect(() => {
     if (!listing) return;
-    trackEvent("listing_view", { ...listingEventParamsFor(listing), ...(isAr ? { lang: "ar" } : {}) });
-  }, [listing, isAr]);
+    trackEvent("listing_view", { ...listingEventParamsFor(listing), ...langParams });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listing, isAr, iLang]);
 
   // Dynamic per-listing meta tags pulled from Supabase. Updates whenever the
   // listing data changes. Restores generic site-level meta on unmount so the
@@ -261,14 +276,19 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
     const samePage = (p?: string) => {
       try { return !!p && decodeURI(p) === decodeURI(window.location.pathname); } catch { return false; }
     };
+    const intlTitle = iLang ? translation?.title?.trim() || listingTitleIntl(iLang, listing) : "";
     const title = serverTitle && samePage(serverTitle.dataset.path)
       ? serverTitle.content
-      : listingPageTitleFor(listing, isAr ? "ar" : "en");
+      : iLang
+        ? arabicListingPageTitle(intlTitle)
+        : listingPageTitleFor(listing, isAr ? "ar" : "en");
     const description = isAr
       ? listingSnippet(listing.description_ar ?? "") || arabicFallbackDescription(listing)
+      : iLang
+        ? listingSnippet(translation?.description ?? "") || intlTitle
       : listingSnippet(listing.description ?? "") ||
         `${listing.area_sqm ? listing.area_sqm + " sqm " : ""}${formatLabel(listing.property_type)} for ${formatLabel(listing.transaction_type)} in ${formatLabel(listing.location)}.`;
-    const url = `https://places-egy.com${isAr ? arabicPath(listingUrl(listing)) : listingUrl(listing)}`;
+    const url = `https://places-egy.com${isAr ? arabicPath(listingUrl(listing)) : pathFor(listing)}`;
     const image = listing.images?.[0];
 
     const previousTitle = document.title;
@@ -283,7 +303,9 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
       "robots",
       (listing as Listing & { is_test?: boolean }).is_test
         ? "noindex,nofollow,noarchive"
-        : "index,follow",
+        : iLang
+          ? "noindex, follow" // Chinese/Turkish listing pages stay out of search (19 Dec).
+          : "index,follow",
     );
     setMetaTag("description", description);
     setMetaTag("og:title", title, "property");
@@ -311,8 +333,13 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
 
     return () => {
       document.title = previousTitle;
+      // A noindex Chinese/Turkish listing must not leave "noindex" on the next
+      // page (19 Dec): back to the site default from index.html. (Landing on
+      // one directly, the server's tag was noindex too, so "previous" won't do.)
+      if (iLang) setMetaTag("robots", "index, follow, max-image-preview:large");
     };
-  }, [listing, isAr]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listing, isAr, iLang, translation]);
 
   // Canonical URL guard — if the user landed on a stale slug
   // (`/listings/47-old-slug` after the title changed), silently update the URL
@@ -322,16 +349,16 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
     if (!listing) return;
     const canonical = listingUrl(listing).replace(/^\/listings\//, "");
     if (canonical !== idSlug) {
-      window.history.replaceState(null, "", isAr ? arabicPath(listingUrl(listing)) : listingUrl(listing));
+      window.history.replaceState(null, "", isAr ? arabicPath(listingUrl(listing)) : iLang ? `/${iLang}${listingUrl(listing)}` : listingUrl(listing));
     }
-  }, [listing, idSlug, isAr]);
+  }, [listing, idSlug, isAr, iLang]);
 
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : undefined}>
         <Navbar />
         <main className="flex-1 flex items-center justify-center pt-32">
-          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" aria-label={A ? A.loading : undefined} />
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" aria-label={A ? A.loading : iLang ? T.loading : undefined} />
         </main>
         <Footer />
       </div>
@@ -345,13 +372,18 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
   const hasMultiple = images.length > 1;
   // Name shown on the page: the team's English title, or on Arabic the
   // Arabic title (fallback: one built from the listing's fields).
-  const pageTitle = A ? arabicTitleOf(listing) : cleanListingTitle(listing.title ?? "");
-  const pagePath = isAr ? arabicPath(listingUrl(listing)) : listingUrl(listing);
-  const whatsappMessage = encodeURIComponent(
-    A
-      ? A.whatsappMessage(pageTitle)
-      : `Hi, I'm interested in the ${cleanListingTitle(listing.title ?? "")} listing on PLACES.`,
-  );
+  const pageTitle = A
+    ? arabicTitleOf(listing)
+    : iLang
+      ? cleanListingTitle(translation?.title ?? "") || listingTitleIntl(iLang, listing)
+      : cleanListingTitle(listing.title ?? "");
+  const pagePath = isAr ? arabicPath(listingUrl(listing)) : pathFor(listing);
+  const whatsappMessage = encodeURIComponent(A ? A.whatsappMessage(pageTitle) : T.whatsappMessage(pageTitle));
+  // Chinese/Turkish words for the listing's values; English pages keep theirs.
+  const txLabel = (v: string | null | undefined) => (iLang ? txLabelIntl(iLang, v) : formatLabel(v));
+  const placeLabel = (v: string | null | undefined) => (iLang ? placeNameIntl(iLang, v) : formatLabel(v));
+  const fmt = (x: number) => (iLang ? num(iLang, Number(x)) : Number(x).toLocaleString("en-US"));
+  const curLabel = iLang ? currencyIntl(iLang, listing.currency) : listingCurrency(listing);
   const isRent = listing.transaction_type?.toLowerCase() === "rent";
   // Arabic money: Western digits whatever the browser locale; ج.م / دولار.
   const cur = A ? currencyAr(listing.currency) : listingCurrency(listing);
@@ -359,8 +391,9 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
   // Arabic description (Markdown, same renderer); the English one stays
   // left-to-right when there is no Arabic text yet.
   const arDescription = listing.description_ar?.trim() ? listing.description_ar : null;
-  const description = A ? arDescription ?? listing.description : listing.description;
-  const descriptionIsEnglish = !!A && !arDescription;
+  const intlDescription = iLang && translation?.description?.trim() ? translation.description : null;
+  const description = A ? arDescription ?? listing.description : iLang ? intlDescription ?? listing.description : listing.description;
+  const descriptionIsEnglish = (!!A && !arDescription) || (!!iLang && !intlDescription);
 
   const listingEventParams = { ...listingEventParamsFor(listing), ...langParams };
   const handleCallClick = () =>
@@ -379,9 +412,9 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 { name: pageTitle, url: pagePath },
               ]
             : [
-                { name: "Home", url: "/" },
-                { name: "Listings", url: "/listings" },
-                { name: cleanListingTitle(listing.title ?? ""), url: listingUrl(listing) },
+                { name: T.home, url: L("/") },
+                { name: T.listings, url: "/listings" },
+                { name: pageTitle, url: pagePath },
               ],
         )}
       />
@@ -394,7 +427,14 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 description: arDescription ? listingSnippet(arDescription, 5000) : arabicFallbackDescription(listing),
                 location: listing.location,
               })
-            : listingSchema(listing)
+            : iLang
+              ? arabicListingSchema(listingSchema(listing), {
+                  name: pageTitle,
+                  url: `https://places-egy.com${pagePath}`,
+                  description: listingSnippet(intlDescription ?? "", 5000),
+                  inLanguage: iLang === "zh" ? "zh-Hans" : "tr",
+                })
+              : listingSchema(listing)
         }
       />
       <Navbar />
@@ -404,9 +444,9 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
       <section className="pt-24 md:pt-32 pb-6">
         <div className="container mx-auto px-6 md:px-10">
           <nav className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground mb-6">
-            <Link href={A ? L("/") : "/"} className="hover:text-primary transition-colors">{A ? A.home : "Home"}</Link>
+            <Link href={L("/")} className="hover:text-primary transition-colors">{A ? A.home : T.home}</Link>
             <ChevronRightIcon className="w-3.5 h-3.5 rtl:rotate-180" />
-            <Link href={LISTINGS} className="hover:text-primary transition-colors">{A ? A.listings : "Listings"}</Link>
+            <Link href={LISTINGS} className="hover:text-primary transition-colors">{A ? A.listings : T.listings}</Link>
             <ChevronRightIcon className="w-3.5 h-3.5 rtl:rotate-180" />
             <span className="text-primary line-clamp-1">{A ? arabicBidi(pageTitle) : pageTitle}</span>
           </nav>
@@ -416,11 +456,11 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
               <Badge
                 className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-emerald-700" : "bg-accent text-accent-foreground"} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0 mb-3`}
               >
-                {A ? txAr(listing.transaction_type) : formatLabel(listing.transaction_type)}
+                {A ? txAr(listing.transaction_type) : txLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (
                 <span className="inline-block mb-3 rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold tracking-wide text-white">
-                  {A ? rentedLabelAr(listing) : rentedLabel(listing)}
+                  {A ? rentedLabelAr(listing) : iLang ? rentedLabelIntl(iLang, listing) : rentedLabel(listing)}
                 </span>
               )}
               <h1 className="text-2xl md:text-4xl font-serif font-bold text-primary leading-tight">
@@ -430,12 +470,12 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 <div className="flex items-center gap-2 shrink-0">
                   <MapPin className="w-4 h-4" />
                   <span>
-                    {A ? areaAr(listing.location) : formatLabel(listing.location)}
+                    {A ? areaAr(listing.location) : placeLabel(listing.location)}
                     {/* District, unless it only repeats the area ("new cairo" under New Cairo). */}
                     {(A ? listing.location_area && projectLocationAr(listing.location_area) !== areaAr(listing.location) : districtName(listing)) && (
                       <span className="text-muted-foreground/70">
                         {" · "}
-                        {A ? <bdi>{projectLocationAr(listing.location_area!)}</bdi> : districtName(listing)}
+                        {A ? <bdi>{projectLocationAr(listing.location_area!)}</bdi> : iLang ? placeNameIntl(iLang, districtName(listing)) : districtName(listing)}
                       </span>
                     )}
                   </span>
@@ -465,11 +505,11 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 <div className="min-w-0 md:text-end">
                   <div className="flex items-baseline gap-1.5 md:justify-end">
                     <span className="text-3xl md:text-4xl font-bold text-primary font-serif">
-                      {A ? money(listing.price) : listing.price.toLocaleString()}
+                      {A ? money(listing.price) : iLang ? fmt(listing.price) : listing.price.toLocaleString()}
                     </span>
                     <span className="text-sm text-muted-foreground">
-                      {cur}
-                      {isRent ? (A ? A.perMonth : " / month") : ""}
+                      {A ? cur : curLabel}
+                      {isRent ? (A ? A.perMonth : T.perMonth) : ""}
                     </span>
                   </div>
                   {outdoorAmount(listing) > 0 && (
@@ -482,15 +522,19 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                         </p>
                       ) : (
                         <p>
-                          Indoor ({Number(listing.area_sqm).toLocaleString("en-US")} m²) · + {extraAreaWord(listing)}{" "}
-                          {Number(listing.outdoor_area_sqm).toLocaleString("en-US")} m² at{" "}
-                          {Number(listing.outdoor_price_per_meter).toLocaleString("en-US")} {listingCurrency(listing)}/m²:{" "}
-                          {outdoorAmount(listing).toLocaleString("en-US")} {listingCurrency(listing)}
+                          {T.outdoorLine({
+                            indoor: fmt(listing.area_sqm ?? 0),
+                            extra: T.extraAreaWord(extraAreaWord(listing)),
+                            extraSize: fmt(listing.outdoor_area_sqm ?? 0),
+                            rate: fmt(listing.outdoor_price_per_meter ?? 0),
+                            amount: fmt(outdoorAmount(listing)),
+                            cur: curLabel,
+                          })}
                         </p>
                       )}
                       <p className="font-semibold text-primary">
-                        {A ? A.total : "Total"} {totalPrice(listing).toLocaleString("en-US")} {cur}
-                        {isRent ? (A ? A.perMonth : " / month") : ""}
+                        {A ? A.total : T.total} {A ? totalPrice(listing).toLocaleString("en-US") : fmt(totalPrice(listing))} {A ? cur : curLabel}
+                        {isRent ? (A ? A.perMonth : T.perMonth) : ""}
                       </p>
                     </div>
                   )}
@@ -503,10 +547,14 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                           {rateDateAr(fx.asOf) ? ` (${rateDateAr(fx.asOf)})` : ""}
                         </>
                       ) : (
-                        <>
-                          ≈ {formatEgpShort(priceInEgp(listing, fx.rate)!)}{outdoorAmount(listing) > 0 ? " total" : ""} at {fx.rate.toFixed(2)} EGP/USD
-                          {formatRateDate(fx.asOf) ? ` (${formatRateDate(fx.asOf)})` : ""}
-                        </>
+                        T.approx({
+                          egp: iLang ? `${moneyIntl(iLang, priceInEgp(listing, fx.rate)!)} ${currencyIntl(iLang, "EGP")}` : formatEgpShort(priceInEgp(listing, fx.rate)!),
+                          total: outdoorAmount(listing) > 0,
+                          rate: fx.rate.toFixed(2),
+                          date: iLang
+                            ? fx.asOf ? new Date(fx.asOf).toLocaleDateString(`${intlText(iLang)!.listing.dateLocale}-u-nu-latn`, { day: "numeric", month: "long" }) : ""
+                            : formatRateDate(fx.asOf),
+                        })
                       )}
                     </p>
                   )}
@@ -521,7 +569,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 onClick={() => setViewingOpen(true)}
                 className="bg-accent hover:bg-accent/90 text-white rounded-full"
               >
-                <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : "Book a viewing"}
+                <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : T.bookViewing}
               </Button>
             </div>
           </div>
@@ -547,14 +595,14 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 <button
                   onClick={() => setImageIndex((c) => (c === 0 ? images.length - 1 : c - 1))}
                   className="absolute start-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
-                  aria-label={A ? A.prevImage : "Previous image"}
+                  aria-label={A ? A.prevImage : T.prevImage}
                 >
                   <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
                 </button>
                 <button
                   onClick={() => setImageIndex((c) => (c === images.length - 1 ? 0 : c + 1))}
                   className="absolute end-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
-                  aria-label={A ? A.nextImage : "Next image"}
+                  aria-label={A ? A.nextImage : T.nextImage}
                 >
                   <ChevronRight className="w-5 h-5 rtl:rotate-180" />
                 </button>
@@ -566,7 +614,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                       key={i}
                       onClick={() => setImageIndex(i)}
                       className="flex h-6 min-w-6 items-center justify-center px-0.5"
-                      aria-label={A ? A.image(i + 1) : `Image ${i + 1}`}
+                      aria-label={A ? A.image(i + 1) : T.image(i + 1)}
                     >
                       <span className={`block h-2 rounded-full transition ${i === imageIndex ? "bg-white w-6" : "bg-white/50 w-2"}`} />
                     </button>
@@ -584,7 +632,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   key={i}
                   onClick={() => setImageIndex(i)}
                   className={`relative h-20 w-32 shrink-0 rounded-lg overflow-hidden border-2 transition ${i === imageIndex ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"}`}
-                  aria-label={A ? A.showImage(i + 1) : `Show image ${i + 1}`}
+                  aria-label={A ? A.showImage(i + 1) : T.showImage(i + 1)}
                 >
                   <img src={supabaseImage(src, "thumb")} onError={supabaseImageOnError(src)} alt="" loading="lazy" className="w-full h-full object-cover" />
                 </button>
@@ -603,8 +651,11 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
               {description && (
                 <div className="mb-10">
                   <h2 className="text-xl md:text-2xl font-serif font-bold text-primary mb-4">
-                    {A ? A.aboutUnit : "About this unit"}
+                    {A ? A.aboutUnit : T.aboutUnit}
                   </h2>
+                  {iLang && descriptionIsEnglish && T.descriptionInEnglish && (
+                    <p className="-mt-2 mb-4 text-sm text-muted-foreground">{T.descriptionInEnglish}</p>
+                  )}
                   <div
                     className={
                       A && !descriptionIsEnglish
@@ -619,7 +670,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                         // Descriptions often start with "# Title" in Markdown; the
                         // page already has its H1 (the listing title), so headings
                         // inside the description start at H2.
-                        (marked.parse(A && arDescription ? arabicBidiMarkdown(description) : description, { async: false }) as string).replace(/<(\/?)h1\b/gi, "<$1h2"),
+                        (marked.parse(A && arDescription ? arabicBidiMarkdown(description!) : description!, { async: false }) as string).replace(/<(\/?)h1\b/gi, "<$1h2"),
                       ),
                     }}
                   />
@@ -628,7 +679,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
 
               <div>
                 <h2 className="text-xl md:text-2xl font-serif font-bold text-primary mb-5">
-                  {A ? A.unitDetails : "Unit details"}
+                  {A ? A.unitDetails : T.unitDetails}
                 </h2>
                 {A ? (
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -711,70 +762,63 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   </div>
                 ) : (
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <DetailRow icon={MapPin} label="Project" value={listing.project ? (() => {
+                  {/* Chinese/Turkish pages use this branch too, with T's labels (19 Dec). */}
+                  <DetailRow icon={MapPin} label={T.labels.project} value={listing.project ? (() => {
                     const proj = projectOfListing(listing);
                     return proj ? <Link href={projectPath(proj)} className="text-accent hover:underline">{proj.name}</Link> : placeName(listing.project);
                   })() : null} />
-                  <DetailRow icon={MapPin} label="Location" value={listing.location} />
+                  <DetailRow icon={MapPin} label={T.labels.location} value={iLang ? placeNameIntl(iLang, listing.location) : listing.location} />
                   {districtName(listing) && (
-                    <DetailRow icon={MapPin} label="Area" value={districtName(listing)} />
+                    <DetailRow icon={MapPin} label={T.labels.area} value={iLang ? placeNameIntl(iLang, districtName(listing)) : districtName(listing)} />
                   )}
                   {listing.building_name?.trim() && (
-                    <DetailRow icon={Building2} label="Building" value={listing.building_name.trim()} />
+                    <DetailRow icon={Building2} label={T.labels.building} value={listing.building_name.trim()} />
                   )}
                   {listing.street_name?.trim() && (
-                    <DetailRow icon={MapPin} label="Street" value={listing.street_name.trim()} />
+                    <DetailRow icon={MapPin} label={T.labels.street} value={listing.street_name.trim()} />
                   )}
-                  <DetailRow icon={Building2} label="Property type" value={listing.property_type} />
+                  <DetailRow icon={Building2} label={T.labels.propertyType} value={iLang ? T.propertyType(listing.property_type) : listing.property_type} />
                   {listing.subtype && (
-                    <DetailRow icon={Building2} label="Subtype" value={listing.subtype} />
+                    <DetailRow icon={Building2} label={T.labels.subtype} value={iLang ? subtypeIntl(iLang, listing.subtype) || listing.subtype : listing.subtype} />
                   )}
                   {listing.developer && (
-                    <DetailRow icon={Building2} label="Developer" value={getEnumLabel(DEVELOPER_OPTIONS, listing.developer)} />
+                    <DetailRow icon={Building2} label={T.labels.developer} value={getEnumLabel(DEVELOPER_OPTIONS, listing.developer)} />
                   )}
                   {listing.area_sqm != null && (
-                    <DetailRow icon={Maximize} label="Built-up area" value={`${Number(listing.area_sqm).toLocaleString("en-US")} m²`} />
+                    <DetailRow icon={Maximize} label={T.labels.builtUp} value={`${fmt(listing.area_sqm)} m²`} />
                   )}
                   {listing.outdoor_area_sqm != null && listing.outdoor_area_sqm > 0 && (
                     <DetailRow
                       icon={Maximize}
-                      label={extraAreaWord(listing) === "outdoor" ? "Outdoor area" : extraAreaWord(listing).replace(/^./, (c) => c.toUpperCase())}
+                      label={T.extraAreaLabel(extraAreaWord(listing))}
                       value={
-                        `${Number(listing.outdoor_area_sqm).toLocaleString("en-US")} m²` +
-                        (listing.outdoor_price_per_meter != null
-                          ? ` at ${Number(listing.outdoor_price_per_meter).toLocaleString("en-US")} ${listingCurrency(listing)}/m²`
-                          : "")
+                        `${fmt(listing.outdoor_area_sqm)} m²` +
+                        (listing.outdoor_price_per_meter != null ? T.atRate(fmt(listing.outdoor_price_per_meter), curLabel) : "")
                       }
                     />
                   )}
                   {listing.price_per_meter != null && (
                     <DetailRow
                       icon={Building2}
-                      label="Price per m²"
-                      value={
-                        (
-`${listing.price_per_meter.toLocaleString()} ${listingCurrency(listing)}`
-)
-                      }
+                      label={T.labels.pricePerM2}
+                      value={iLang ? `${fmt(listing.price_per_meter)} ${curLabel}` : `${listing.price_per_meter.toLocaleString()} ${listingCurrency(listing)}`}
                     />
                   )}
                   {!!listing.maintenance_fees && listing.maintenance_status !== "included" && (
                     <DetailRow
                       icon={Building2}
-                      label="Maintenance Fees"
-                      value={`${listing.maintenance_fees.toLocaleString()} ${listingCurrency(listing)}`}
+                      label={T.labels.maintenanceFees}
+                      value={iLang ? `${fmt(listing.maintenance_fees)} ${curLabel}` : `${listing.maintenance_fees.toLocaleString()} ${listingCurrency(listing)}`}
                     />
                   )}
                   {listing.maintenance_status && (
                     <DetailRow
                       icon={Building2}
-                      label="Maintenance"
+                      label={T.labels.maintenance}
                       value={
-                        getEnumLabel(MAINTENANCE_STATUS_OPTIONS, listing.maintenance_status) +
+                        (iLang ? T.maintenanceStatus(listing.maintenance_status) : getEnumLabel(MAINTENANCE_STATUS_OPTIONS, listing.maintenance_status)) +
                         // Maintenance is charged on the outdoor area too.
-                        (Number(listing.outdoor_area_sqm) > 0
-                          ? ` (on indoor + ${extraAreaWord(listing)}: ${maintenanceArea(listing).toLocaleString("en-US")} m²)`
-                          : "")
+                        (Number(listing.outdoor_area_sqm) > 0 ? T.maintenanceOn(T.extraAreaWord(extraAreaWord(listing)), fmt(maintenanceArea(listing))) : "")
                       }
                     />
                   )}
@@ -782,19 +826,19 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                       spots 0" showed on units that are whole buildings or have
                       parking. Hidden like a zero maintenance fee. */}
                   {listing.floor != null && Number(listing.floor) !== 0 && (
-                    <DetailRow icon={Building2} label="Floor" value={String(listing.floor)} />
+                    <DetailRow icon={Building2} label={T.labels.floor} value={String(listing.floor)} />
                   )}
                   {listing.parking != null && Number(listing.parking) !== 0 && (
-                    <DetailRow icon={CarFront} label="Parking spots" value={String(listing.parking)} />
+                    <DetailRow icon={CarFront} label={T.labels.parking} value={String(listing.parking)} />
                   )}
                   {listing.delivery_date && (
-                    <DetailRow icon={Calendar} label="Delivery date" value={listing.delivery_date} />
+                    <DetailRow icon={Calendar} label={T.labels.delivery} value={listing.delivery_date} />
                   )}
                   {listing.furnishing && (
                     <DetailRow
                       icon={Building2}
-                      label="Handover condition"
-                      value={getEnumLabel(FURNISHING_OPTIONS, listing.furnishing) || listing.furnishing}
+                      label={T.labels.handover}
+                      value={(iLang && furnishingIntl(iLang, listing.furnishing)) || getEnumLabel(FURNISHING_OPTIONS, listing.furnishing) || listing.furnishing}
                     />
                   )}
                 </div>
@@ -806,18 +850,18 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
             <aside className="lg:sticky lg:top-28 self-start">
               <div className="bg-secondary/40 border border-border/40 rounded-2xl p-6 md:p-7">
                 <p className="text-xs font-bold uppercase tracking-widest text-accent mb-3">
-                  {A ? A.interested : "Interested in this unit?"}
+                  {A ? A.interested : T.interested}
                 </p>
                 <h2 className="text-lg font-serif font-bold text-primary mb-1">
-                  {A ? A.talkAdvisor : "Talk to a PLACES advisor"}
+                  {A ? A.talkAdvisor : T.talkAdvisor}
                 </h2>
                 <p className="text-sm text-muted-foreground mb-6">
-                  {A ? A.talkAdvisorLead : "Get more details, schedule a viewing, or ask about availability."}
+                  {A ? A.talkAdvisorLead : T.talkAdvisorLead}
                 </p>
                 <div className="flex flex-col gap-3">
                   <a href={`tel:${PHONE}`} onClick={handleCallClick}>
                     <Button className="w-full bg-primary hover:bg-primary/90 text-white">
-                      <Phone className="w-4 h-4 me-2" /> {A ? A.callUs : "Call us"}
+                      <Phone className="w-4 h-4 me-2" /> {A ? A.callUs : T.callUs}
                     </Button>
                   </a>
                   <a
@@ -827,19 +871,19 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                     onClick={handleWhatsappClick}
                   >
                     <Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-primary">
-                      <MessageCircle className="w-4 h-4 me-2" /> {A ? A.whatsapp : "WhatsApp"}
+                      <MessageCircle className="w-4 h-4 me-2" /> {A ? A.whatsapp : T.whatsapp}
                     </Button>
                   </a>
                 </div>
                 {/* Not quite right? The requirements form (2 Dec) catches people
                     who like the area but not this unit. */}
                 <RequirementsTrigger
-                  config={{ intent: listing.transaction_type === "sale" ? "buy" : listing.transaction_type === "income-property" ? "invest" : "rent", pageName: `Listing #${listing.id}${A ? " (AR)" : ""}` }}
-                  fallbackHref={A ? "/ar/contact" : "/contact"}
+                  config={{ intent: listing.transaction_type === "sale" ? "buy" : listing.transaction_type === "income-property" ? "invest" : "rent", pageName: `Listing #${listing.id}${A ? " (AR)" : iLang ? ` (${iLang.toUpperCase()})` : ""}` }}
+                  fallbackHref={A || iLang ? L("/contact") : "/contact"}
                 >
-                  <span className="mt-4 block text-center text-xs text-muted-foreground">{A ? "ليست الوحدة المناسبة؟" : "Not the right unit?"}</span>
+                  <span className="mt-4 block text-center text-xs text-muted-foreground">{A ? "ليست الوحدة المناسبة؟" : T.notRightUnit}</span>
                   <span className="mt-1.5 flex w-full items-center justify-center rounded-full border border-primary/15 bg-white px-4 py-2.5 text-sm font-semibold text-primary hover:border-accent hover:text-accent transition-colors">
-                    {A ? "أرسل متطلباتك" : "Send your requirements"}
+                    {A ? "أرسل متطلباتك" : T.sendRequirements}
                   </span>
                 </RequirementsTrigger>
                 {/* Tertiary CTA — self-serve booking. Deliberately styled
@@ -852,7 +896,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   }
                   className="mt-3 w-full text-center text-xs text-muted-foreground hover:text-accent transition-colors underline decoration-dotted underline-offset-4"
                 >
-                  {A ? A.bookCall : "Or book a 30-min call"}
+                  {A ? A.bookCall : T.bookCall}
                 </button>
               </div>
 
@@ -860,7 +904,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 href={LISTINGS}
                 className="mt-6 inline-flex items-center text-sm font-medium text-primary hover:text-accent transition-colors"
               >
-                <ChevronLeft className="w-4 h-4 me-1 rtl:rotate-180" /> {A ? A.backToListings : "Back to all listings"}
+                <ChevronLeft className="w-4 h-4 me-1 rtl:rotate-180" /> {A ? A.backToListings : T.backToListings}
               </Link>
             </aside>
           </div>
@@ -871,7 +915,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
       {listing.transaction_type?.toLowerCase() === "rent" && listing.rental_status !== "rented" && (
         <section className="pb-8">
           <div className="container mx-auto px-6 md:px-10">
-            <TenantRepCallout variant="listing" lang={isAr ? "ar" : "en"} />
+            <TenantRepCallout variant="listing" lang={lang} />
           </div>
         </section>
       )}
@@ -883,20 +927,22 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-accent mb-2 block">
-                  {A ? A.notRightFit : "Not the right fit?"}
+                  {A ? A.notRightFit : T.notRightFit}
                 </span>
                 <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary">
-                  {A ? A.similarUnits : "Check out similar units"}
+                  {A ? A.similarUnits : T.similarUnits}
                 </h2>
               </div>
               {landingPage ? (
                 <Link
-                  href={A ? L(landingPage.path) : landingPage.path}
+                  href={A || iLang ? L(landingPage.path) : landingPage.path}
                   className="inline-flex items-center text-sm font-medium text-primary hover:text-accent transition-colors"
                 >
                   {A
                     ? A.seeAll(dealHeadingAr(landingPage.deal, areaAr(landingPage.loc.name)))
-                    : `See all ${DEALS[landingPage.deal].heading(landingPage.loc.name)}`}
+                    : iLang
+                      ? T.seeAll(intlText(iLang)!.dealPages.heading(landingPage.deal, placeNameIntl(iLang, landingPage.loc.slug)))
+                      : `See all ${DEALS[landingPage.deal].heading(landingPage.loc.name)}`}
                   <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               ) : (
@@ -904,15 +950,15 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   href={LISTINGS}
                   className="hidden md:inline-flex items-center text-sm font-medium text-primary hover:text-accent transition-colors"
                 >
-                  {A ? A.viewAllListings : "View all listings"} <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
+                  {A ? A.viewAllListings : T.viewAllListings} <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               )}
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {similarListings.map((l) => {
-                const tileTitle = A ? arabicTitleOf(l) : l.title;
+                const tileTitle = A ? arabicTitleOf(l) : iLang ? listingTitleIntl(iLang, l) : l.title;
                 // Same rule as ListingCardAr: the Arabic page only when the unit has Arabic text.
-                const tileHref = isAr && l.title_ar?.trim() ? L(listingUrl(l)) : listingUrl(l);
+                const tileHref = isAr && l.title_ar?.trim() ? L(listingUrl(l)) : pathFor(l);
                 return (
                   <Link
                     key={l.id}
@@ -934,7 +980,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                         {tileTitle}
                       </h3>
                       <span className="inline-flex items-center text-xs font-bold uppercase tracking-wider text-accent group-hover:text-primary transition-colors">
-                        {A ? A.viewUnit : "View unit"}{" "}
+                        {A ? A.viewUnit : T.viewUnit}{" "}
                         <ArrowRight className="ms-1 w-3 h-3 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                       </span>
                     </div>
@@ -947,7 +993,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 href={LISTINGS}
                 className="inline-flex items-center text-sm font-medium text-primary hover:text-accent transition-colors"
               >
-                {A ? A.viewAllListings : "View all listings"} <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
+                {A ? A.viewAllListings : T.viewAllListings} <ArrowRight className="ms-1.5 w-3.5 h-3.5 rtl:rotate-180" />
               </Link>
             </div>
           </div>
@@ -977,7 +1023,12 @@ function DetailRow({
   // (a React node) in place of a raw string/number.
   value: React.ReactNode;
 }) {
+  const { lang } = useLang();
   if (value == null || value === "") return null;
+  // English values are title-cased ("core-shell" → "Core Shell"), but never the
+  // unit ("120 m²", not "120 M²"). Chinese/Turkish values are already words in
+  // their language: title-casing would break Turkish letters ("değil" → "DeğIl").
+  const shown = typeof value !== "string" ? value : isIntl(lang) ? value : formatLabel(value).replace(/\bM²/g, "m²");
   return (
     <div className="flex items-start gap-3 p-4 rounded-xl bg-surface">
       <span className="w-9 h-9 shrink-0 rounded-full bg-accent/10 flex items-center justify-center text-accent">
@@ -988,7 +1039,7 @@ function DetailRow({
           {label}
         </p>
         <p className="text-sm font-semibold text-primary mt-0.5 break-words">
-          {typeof value === "string" ? formatLabel(value) : value}
+          {shown}
         </p>
       </div>
     </div>

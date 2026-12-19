@@ -282,6 +282,10 @@ export type Alternate = { hreflang: string; url: string };
  * Order: en, then each live language (ar, zh-Hans, tr), then x-default.
  */
 export function alternatesFor(path: string, origin: string = SITE_ORIGIN): Alternate[] {
+  // A page that isn't live in its own language (e.g. a noindex Chinese listing
+  // page, 19 Dec) is paired with nothing, even when its English twin is.
+  const own = langOfPath(path.split(/[?#]/)[0]);
+  if (own !== "en" && !hasTwin(path, own)) return [];
   const langs = liveLangs(path);
   if (!langs.length) return [];
   const en = englishPath(path.split(/[?#]/)[0].replace(/\/+$/, "") || "/");

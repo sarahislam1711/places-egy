@@ -205,6 +205,8 @@ export interface ListingText {
   egp: string;
   usd: string;
   details: string;
+  /** Button when the listing has its own page in this language (no "(English)"). */
+  detailsLocal: string;
   sqm: string;
   /** Card title built from the facts, e.g. "New Cairo office for rent, 205 m²". */
   title: (o: { tx: "rent" | "sale" | "income-property"; commercial: boolean; place: string; size: string }) => string;
@@ -212,6 +214,74 @@ export interface ListingText {
   subtype: Record<"business-park" | "business-building" | "mixed-use" | "mega-mall" | "strip-mall" | "drive-through", string>;
   prev: string;
   next: string;
+}
+
+/**
+ * The listing page itself (/zh/listings/{id}-{slug}, 19 Dec). Same keys as the
+ * English labels in lib/listing-detail-intl.ts (DETAIL_EN).
+ */
+export interface ListingDetailText {
+  home: string;
+  listings: string;
+  loading: string;
+  bookViewing: string;
+  perMonth: string;
+  total: string;
+  /** "Indoor (205 m²) · + roof 40 m² at 500 EGP/m²: 20,000 EGP" */
+  outdoorLine: (o: { indoor: string; extra: string; extraSize: string; rate: string; amount: string; cur: string }) => string;
+  /** "≈ 1.2M EGP total at 49.50 EGP/USD (18 Dec)" */
+  approx: (o: { egp: string; total: boolean; rate: string; date: string }) => string;
+  prevImage: string;
+  nextImage: string;
+  image: (i: number) => string;
+  showImage: (i: number) => string;
+  aboutUnit: string;
+  /** Shown above the description while it has no translation yet. */
+  descriptionInEnglish: string;
+  unitDetails: string;
+  labels: {
+    project: string;
+    location: string;
+    area: string;
+    building: string;
+    street: string;
+    propertyType: string;
+    subtype: string;
+    developer: string;
+    builtUp: string;
+    pricePerM2: string;
+    maintenanceFees: string;
+    maintenance: string;
+    floor: string;
+    parking: string;
+    delivery: string;
+    handover: string;
+  };
+  /** Label of the outdoor-area row, by type ("roof", "terrace", "garden", "outdoor"). */
+  extraAreaLabel: (type: string) => string;
+  /** The outdoor area's name inside a sentence ("roof"). */
+  extraAreaWord: (type: string) => string;
+  /** "500 EGP/m²" after the outdoor size. */
+  atRate: (rate: string, cur: string) => string;
+  propertyType: (v: string) => string;
+  maintenanceStatus: (v: string) => string;
+  /** "(on indoor + roof: 245 m²)" */
+  maintenanceOn: (extra: string, area: string) => string;
+  interested: string;
+  talkAdvisor: string;
+  talkAdvisorLead: string;
+  callUs: string;
+  whatsapp: string;
+  notRightUnit: string;
+  sendRequirements: string;
+  bookCall: string;
+  backToListings: string;
+  notRightFit: string;
+  similarUnits: string;
+  seeAll: (heading: string) => string;
+  viewAllListings: string;
+  viewUnit: string;
+  whatsappMessage: (title: string) => string;
 }
 
 /** Deal strip on the home page ("Recently closed"). */
@@ -439,6 +509,7 @@ export interface IntlText {
   cookie: CookieText;
   notFound: NotFoundText;
   listing: ListingText;
+  detail: ListingDetailText;
   deal: DealText;
   home: HomeText;
   /** The five services, same order and links as the English explorer. */

@@ -20,6 +20,7 @@ import {
   txLabelIntl,
   type IntlLang,
 } from "@/lib/intl";
+import { useTranslatedListingIds } from "@/lib/listing-translations";
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000";
 
@@ -29,13 +30,17 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070
  * is built from the listing's facts and the card links to the English listing
  * page. Project and developer names stay as written (Latin). The button says
  * the details are in English (user, 14 Dec: not misleading).
+ * 19 Dec: once a listing has its Chinese/Turkish text (listing_translations),
+ * the card links to /zh or /tr listing page (noindex) and drops "(English)".
  */
 export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: Listing; lang: IntlLang; titleTag?: "h3" | "p" }) {
   const Title = titleTag;
   const L = INTL[lang].listing;
   const image = listing.images?.[0] ?? FALLBACK_IMAGE;
   const title = listingTitleIntl(lang, listing);
-  const href = listingUrl(listing);
+  const translated = useTranslatedListingIds(lang).has(listing.id);
+  const href = translated ? `/${lang}${listingUrl(listing)}` : listingUrl(listing);
+  const hrefLang = translated ? undefined : "en";
   const tx = (listing.transaction_type ?? "").toLowerCase();
   const rent = tx === "rent";
   // Some listings have the area typed in as the project ("new cairo"): skip it.
@@ -84,7 +89,7 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
           )}
         </div>
         <Title className="font-serif text-base font-semibold leading-snug line-clamp-2">
-          <Link href={href} hrefLang="en" onClick={open} className="hover:text-accent transition-colors">
+          <Link href={href} hrefLang={hrefLang} onClick={open} className="hover:text-accent transition-colors">
             {title}
           </Link>
         </Title>
@@ -136,11 +141,11 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
       <CardFooter className="px-4 pb-3 pt-0">
         <Link
           href={href}
-          hrefLang="en"
+          hrefLang={hrefLang}
           onClick={open}
           className="flex-1 inline-flex items-center justify-center h-9 rounded-md bg-secondary hover:bg-primary hover:text-white text-secondary-foreground text-sm font-medium transition-colors"
         >
-          {L.details} <ArrowUpRight className="ms-2 w-4 h-4" />
+          {translated ? L.detailsLocal : L.details} <ArrowUpRight className="ms-2 w-4 h-4" />
         </Link>
       </CardFooter>
     </Card>

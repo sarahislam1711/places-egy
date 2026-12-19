@@ -42,8 +42,11 @@ import {
 import { faqSchema, itemListSchema, placeSchema } from "../../client/src/lib/schema";
 import { esc, injectBody, injectJsonLd } from "./html";
 import { intlHeadOn } from "./intl-head";
-import { getInventory, type SeoListing } from "./data";
-import { emphasis, shell } from "./render";
+import { getInventory, getListingTranslations, type SeoListing } from "./data";
+import { descriptionParagraphs, emphasis, preloadListingPhoto, shell, similarListings, withPageTitleMeta } from "./render";
+import { arabicListingPageTitle } from "../../client/src/lib/listing-detail-ar";
+import { listingSnippet } from "../../client/src/lib/listing-text";
+import { currencyIntl, furnishingIntl, num, rentedLabelIntl, txLabelIntl } from "../../client/src/lib/intl/all";
 import { LOCATION_CONTENT } from "../../client/src/lib/location-content";
 
 /** Head + schema for a Chinese/Turkish page, on the server's HTML shell. */
@@ -243,4 +246,69 @@ export async function renderLocationIntl(lang: IntlLang, slug: string): Promise<
       `<h2>${esc(t.location.lookingTitle(place))}</h2><p>${esc(t.location.lookingText)} <a href="${L("/contact")}">${esc(t.location.speak)}</a></p>`,
     lang,
   );
+}
+
+
+// ── Listing pages (19 Dec): /zh/listings/{id}-{slug}, /tr/listings/{id}-{slug} ──
+// Machine-translated title and description (listing_translations). Always
+// noindex, no hreflang (intlHeadOn: "/listings" is not in ZH_LIVE/TR_LIVE),
+// self-canonical. Links go to the same language only when that listing has
+// its text too; otherwise to the English page.
+
+/** The listing's page address in this language, or the English one. */
+export async function intlListingHref(lang: IntlLang, l: { id: number; path: string }): Promise<string> {
+  return (await getListingTranslations(lang)).has(l.id) ? `/${lang}${l.path}` : l.path;
+}
+
+export async function renderListingIntl(lang: IntlLang, l: SeoListing): Promise<string | null> {
+  const tr = (await getListingTranslations(lang)).get(l.id);
+  if (!tr) return null;
+  const t = INTL[lang];
+  const D = t.detail;
+  const all = await getInventory();
+  const title = tr.title.trim();
+  const path = `/${lang}${l.path}`;
+  const photo = (l.images ?? []).find(Boolean);
+  const cur = currencyIntl(lang, l.currency);
+  const price = l.price != null && Number(l.price) > 0 ? `${num(lang, Number(l.price))} ${cur}${l.transaction_type === "rent" ? D.perMonth : ""}` : t.listing.priceOnRequest;
+  const facts = [placeName(lang, l.location), l.area_sqm ? `${num(lang, l.area_sqm)} m²` : "", price].filter(Boolean).join(lang === "zh" ? "，" : ", ");
+  const pageTitle = arabicListingPageTitle(title);
+  const description = listingSnippet(tr.description) || `${title}${lang === "zh" ? "，" : ", "}${facts}.`;
+  let html = intlHead(lang, l.path, { title: pageTitle, description, image: photo }, [
+    { name: D.home, path: localHref("/", lang) },
+    { name: D.listings, path: "/listings" },
+    { name: title, path },
+  ]);
+  html = withPageTitleMeta(preloadListingPhoto(html, l), pageTitle, path);
+  // The translation itself, so the page draws it at once (detail.tsx).
+  const initial = JSON.stringify({ listing_id: l.id, lang, title: tr.title, description: tr.description }).replace(/</g, "\\u003c");
+  html = html.replace("</head>", `<script type="application/json" id="initial-translation">${initial}</script></head>`);
+
+  const rows: Array<[string, string]> = [
+    [t.listing.priceLabel, esc(price)],
+    [D.labels.builtUp, l.area_sqm ? `${num(lang, l.area_sqm)} m²` : esc(t.listing.priceOnRequest)],
+    [D.labels.location, esc(placeName(lang, l.location))],
+    ...(l.project?.trim() ? ([[D.labels.project, `<span lang="en">${esc(l.project.trim())}</span>`]] as Array<[string, string]>) : []),
+    ...(furnishingIntl(lang, l.furnishing) ? ([[D.labels.handover, esc(furnishingIntl(lang, l.furnishing))]] as Array<[string, string]>) : []),
+    [D.labels.propertyType, esc(D.propertyType(l.property_type ?? "admin"))],
+  ];
+  const similar = similarListings(l, all);
+  const links = await Promise.all(similar.map(async (s) => ({ href: await intlListingHref(lang, s), s })));
+  const translated = await getListingTranslations(lang);
+  const body =
+    `<article><h1>${esc(title)}</h1>` +
+    `<p>${esc(txLabelIntl(lang, l.transaction_type))}${l.rental_status === "rented" ? ` · ${esc(rentedLabelIntl(lang, l))}` : ""}</p>` +
+    (photo ? `<img src="${esc(photo)}" alt="${esc(title)}" width="1200" height="800">` : "") +
+    `<h2>${esc(D.aboutUnit)}</h2>` +
+    (descriptionParagraphs(tr.description) || `<p>${esc(description)}</p>`) +
+    `<h2>${esc(D.unitDetails)}</h2>` +
+    `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>` +
+    `</article>` +
+    (links.length
+      ? `<h2>${esc(D.similarUnits)}</h2><ul>` +
+        links.map(({ href, s }) => `<li><a href="${href}">${esc(translated.get(s.id)?.title ?? listingTitleIntl(lang, s))}</a></li>`).join("") +
+        `</ul>`
+      : "") +
+    `<p><a href="${localHref("/contact", lang)}">${esc(D.talkAdvisor)}</a></p>`;
+  return injectBody(html, body, lang);
 }

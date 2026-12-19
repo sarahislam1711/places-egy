@@ -11,7 +11,8 @@ import multer from "multer";
 import { supabaseAdmin } from "./supabase";
 import { requireAdmin } from "./admin-auth";
 import { strictLimiter, adminLimiter, uploadLimiter } from "./rate-limit";
-import { queueListingTranslation } from "./listing-translate";
+import { queueIntlTranslations, queueListingTranslation } from "./listing-translate";
+import { invalidateListingTranslations } from "./seo/data";
 import { listingInsertSchema, listingUpdateSchema } from "./listing-schema";
 import { dealInsertSchema, dealUpdateSchema } from "./deal-schema";
 import { clientLogoInsertSchema, clientLogoUpdateSchema } from "./client-logo-schema";
@@ -1031,6 +1032,8 @@ export async function registerRoutes(
       syncListingToHotdesk(data, data.id, "created");
       invalidateInventory();
       if (!arTyped) queueListingTranslation(data.id, invalidateInventory);
+      // Chinese + Turkish (19 Dec): noindex pages, translated after every new listing.
+      queueIntlTranslations(data.id, invalidateListingTranslations);
       res.json(data);
     },
   );
@@ -1105,6 +1108,7 @@ export async function registerRoutes(
       syncListingToHotdesk(data, id, "updated");
       invalidateInventory();
       if (translateAfter) queueListingTranslation(id, invalidateInventory);
+      if (englishChanged) queueIntlTranslations(id, invalidateListingTranslations);
       res.json(data);
     },
   );

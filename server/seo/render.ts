@@ -688,7 +688,7 @@ export function similarListings(l: SeoListing, all: SeoListing[], limit = 6): Se
   return rankSimilar(l, all, limit);
 }
 
-function descriptionParagraphs(markdown: string): string {
+export function descriptionParagraphs(markdown: string): string {
   const paras = markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -717,7 +717,7 @@ async function listingPageTitles() {
 }
 
 /** Hands the server's title to the page, which uses it instead of recomputing (detail.tsx). */
-function withPageTitleMeta(html: string, title: string, path: string): string {
+export function withPageTitleMeta(html: string, title: string, path: string): string {
   return html.replace("</head>", `<meta name="places:page-title" content="${esc(title)}" data-path="${esc(path)}" />\n</head>`);
 }
 
@@ -728,7 +728,7 @@ function withPageTitleMeta(html: string, title: string, path: string): string {
  * waiting for its Supabase query (PageSpeed: ~1 s "element render delay").
  * The page still refreshes the data in the background.
  */
-function preloadListingPhoto(html: string, l: SeoListing): string {
+export function preloadListingPhoto(html: string, l: SeoListing): string {
   const first = (l.images ?? [])[0];
   const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const { path: _path, ...row } = l;

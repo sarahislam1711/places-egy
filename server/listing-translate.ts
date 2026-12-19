@@ -134,3 +134,126 @@ export function queueListingTranslation(id: number, onDone?: () => void): void {
     .catch((err) => console.error(`[translate] listing ${id} failed:`, (err as Error).message))
     .finally(() => queued.delete(id));
 }
+
+// ── Chinese and Turkish (19 Dec 2026) ───────────────────────────────────────
+// Same idea as Arabic, stored in listing_translations (one row per listing and
+// language). Those pages are noindex. A row the team corrected (source =
+// "edited") is never overwritten.
+
+export type IntlListingLang = "zh" | "tr";
+export const INTL_LISTING_LANGS: IntlListingLang[] = ["zh", "tr"];
+
+const INTL_RULES: Record<IntlListingLang, { reader: string; language: string; terms: string; units: string }> = {
+  zh: {
+    reader: "Chinese companies (from mainland China) looking to rent or buy offices in Cairo",
+    language: "Simplified Chinese (zh-Hans), in a professional commercial real estate register",
+    terms:
+      "Areas: New Cairo / Fifth Settlement = 新开罗; Sheikh Zayed = 谢赫扎耶德; 6th October = 十月六日城; Downtown Cairo = 开罗市中心; Maadi = 马阿迪; Sheraton = 喜来登区; Heliopolis = 赫利奥波利斯; Nasr City = 纳斯尔城; New Administrative Capital = 新行政首都; North/South 90th Street = 北/南90号街; Ring Road = 环路. Terms: administrative office = 办公室 / 写字楼; office building = 写字楼; business park = 商务园区; mixed-use = 综合体项目; mall = 购物中心; clinic = 诊所; core and shell = 毛坯; semi-finished = 简装; finished = 精装; fully finished = 全精装; furnished = 带家具; for rent = 出租; for sale = 出售; leased / income-generating = 带租约 / 收租型; maintenance = 物业维护费; loading = 公摊比例; terrace = 露台; roof = 屋顶; parking = 车位.",
+    units: "sqm / SQM / m2 = m²; EGP = 埃及镑; USD / $ = 美元. Use Western digits.",
+  },
+  tr: {
+    reader: "Turkish companies looking to rent or buy offices in Cairo",
+    language: "formal, professional Turkish (siz form)",
+    terms:
+      "Areas: New Cairo / Fifth Settlement = Yeni Kahire; Sheikh Zayed = Şeyh Zayed; 6th October = 6 Ekim; Downtown Cairo = Kahire şehir merkezi; Maadi = Maadi; Sheraton = Sheraton; Heliopolis = Heliopolis; Nasr City = Nasr City; New Administrative Capital = Yeni İdari Başkent; North/South 90th Street = Kuzey/Güney 90. Cadde; Ring Road = Çevre yolu. Terms: administrative office = ofis; office building = ofis binası; business park = iş parkı; mixed-use = karma kullanımlı; mall = alışveriş merkezi; clinic = klinik; core and shell = kaba inşaat; semi-finished = yarı bitmiş; finished = bitmiş; fully finished = tam bitmiş; furnished = mobilyalı; for rent = kiralık; for sale = satılık; leased / income-generating = kiracılı / kira getirili; maintenance = aidat / bakım ücreti; loading = ortak alan payı; terrace = teras; roof = çatı katı; parking = otopark.",
+    units: "sqm / SQM / m2 = m²; EGP and USD stay as EGP and USD. Use Western digits.",
+  },
+};
+
+export const systemIntl = (lang: IntlListingLang) => {
+  const r = INTL_RULES[lang];
+  return `You translate office real estate listings from English to ${r.language} for PLACES, an administrative-office advisory firm in Cairo, Egypt. Readers are ${r.reader}.
+
+Translate faithfully: keep every fact, number, size, price, floor, date and condition exactly as in the English, and do not add, remove or soften anything.
+
+Rules:
+- The brand is always "PLACES" in Latin letters.
+- Project, compound, mall, building and developer names stay exactly as written in Latin (e.g. Mivida Business Park, The Waterway, Cairo Festival City, SODIC, Emaar).
+- ${r.terms}
+- Units: ${r.units}
+- Keep the structure of the description: same paragraphs, line breaks, bullet points and Markdown markers (#, -, *, **).
+- The title: translate it as a short listing title in the same order of information as the English, without a colon.
+
+Return only the JSON object.`;
+};
+
+export const OUTPUT_SCHEMA_INTL = {
+  type: "object",
+  properties: { title: { type: "string" }, description: { type: "string" } },
+  required: ["title", "description"],
+  additionalProperties: false,
+} as const;
+
+export type IntlText = { title: string; description: string };
+
+/** Trimmed, Western digits (zh full-width digits too), empty description when the English has none. */
+export function cleanIntl(parsed: IntlText, englishDescription: string): IntlText {
+  const west = (s: string) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0));
+  return {
+    title: west(parsed.title).replace(/\s*[:：]\s*/g, " – ").trim(),
+    description: englishDescription ? west(parsed.description).trim() : "",
+  };
+}
+
+/** Translate one listing into Chinese or Turkish. Throws on any failure. */
+export async function translateListingIntl(l: ListingText, lang: IntlListingLang): Promise<IntlText & { inputTokens: number; outputTokens: number }> {
+  const c = getClient();
+  if (!c) throw new Error("ANTHROPIC_API_KEY not set");
+  const title = (l.title ?? "").trim();
+  const description = (l.description ?? "").trim();
+  const response = await c.beta.messages.create({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: OUTPUT_SCHEMA_INTL } },
+    system: systemIntl(lang),
+    messages: [{ role: "user", content: userMessage(title, description) }],
+  });
+  if (response.stop_reason === "refusal") throw new Error("translation declined");
+  if (response.stop_reason === "max_tokens") throw new Error("translation cut off (max_tokens)");
+  const text = response.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+  const parsed = JSON.parse(text) as IntlText;
+  if (!parsed.title?.trim()) throw new Error(`empty ${lang} title`);
+  return { ...cleanIntl(parsed, description), inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
+}
+
+/** Write a translation unless the team edited that language's text. */
+export async function saveIntlTranslation(id: number, lang: IntlListingLang, t: IntlText): Promise<boolean> {
+  if (!supabaseAdmin) return false;
+  const { data: existing } = await supabaseAdmin
+    .from("listing_translations")
+    .select("source")
+    .eq("listing_id", id)
+    .eq("lang", lang)
+    .maybeSingle();
+  if (existing?.source === "edited") return false;
+  const { error } = await supabaseAdmin
+    .from("listing_translations")
+    .upsert({ listing_id: id, lang, title: t.title, description: t.description, source: "auto", updated_at: new Date().toISOString() });
+  if (error) throw error;
+  return true;
+}
+
+/** Background Chinese + Turkish translation after a save (same one-at-a-time chain). */
+export function queueIntlTranslations(id: number, onDone?: () => void): void {
+  if (!getClient() || !supabaseAdmin) return;
+  for (const lang of INTL_LISTING_LANGS) {
+    const key = `${id}:${lang}`;
+    if (queuedIntl.has(key)) continue;
+    queuedIntl.add(key);
+    chain = chain
+      .then(async () => {
+        const { data: row, error } = await supabaseAdmin!.from("listings").select("id,title,description").eq("id", id).single();
+        if (error || !row) return;
+        const t = await translateListingIntl(row, lang);
+        if (await saveIntlTranslation(id, lang, t)) {
+          console.log(`[translate] listing ${id} → ${lang} (${t.inputTokens} in / ${t.outputTokens} out tokens)`);
+          onDone?.();
+        }
+      })
+      .catch((err) => console.error(`[translate] listing ${id} ${lang} failed:`, (err as Error).message))
+      .finally(() => queuedIntl.delete(key));
+  }
+}
+const queuedIntl = new Set<string>();
