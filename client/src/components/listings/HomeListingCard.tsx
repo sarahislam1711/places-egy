@@ -46,9 +46,12 @@ export function HomeListingCard({ listing, lang }: { listing: Listing; lang: "en
   return (
     <Link
       href={href}
-      aria-label={title}
       className="group flex h-full flex-col overflow-hidden rounded-2xl bg-surface transition duration-300 hover:shadow-[0_18px_40px_-24px_rgba(17,17,17,0.4)] hover:ring-primary/15"
     >
+      {/* The title for screen readers, read before the visible facts (19 Dec):
+          an aria-label that differs from the visible text fails Lighthouse
+          label-content-name-mismatch. */}
+      <span className="sr-only">{title}</span>
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img
           src={supabaseImage(image, "card")}

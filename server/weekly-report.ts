@@ -52,7 +52,7 @@ interface WeeklyMetrics {
   // Published listings whose data contradicts itself (client/src/lib/listing-checks.ts).
   // "mustFix" = values the admin form would refuse to save (e.g. a USD price
   // saved as EGP); "toCheck" = warnings.
-  listingIssues: { mustFix: number; toCheck: number; top: Array<{ id: number; title: string; rule: string; mustFix: boolean }> } | null;
+  listingIssues: { mustFix: number; toCheck: number; top: Array<{ id: number; title: string; rule: string; mustFix: boolean }>; noArabic: Array<{ id: number; title: string }> } | null;
   // Pages that show crawlers (AI bots, Google's first pass) almost no text.
   crawlerView: CrawlerViewResult | null;
 }
@@ -202,7 +202,7 @@ async function fetchListingIssues(): Promise<WeeklyMetrics["listingIssues"]> {
         .from("listings")
         .select(
           "id,title,description,area_sqm,furnishing,maintenance_status,maintenance_fees,currency,price,transaction_type," +
-            "price_per_meter,outdoor_area_sqm,outdoor_price_per_meter,outdoor_area_type,price_is_lump_sum",
+            "price_per_meter,outdoor_area_sqm,outdoor_price_per_meter,outdoor_area_type,price_is_lump_sum,title_ar,created_at",
         )
         .eq("is_test", false)
         .eq("property_type", "admin")
@@ -225,7 +225,13 @@ async function fetchListingIssues(): Promise<WeeklyMetrics["listingIssues"]> {
       if (first) top.push({ id: l.id, title: l.title, rule: first.rule, mustFix: !!block });
     }
     top.sort((a, b) => Number(b.mustFix) - Number(a.mustFix) || b.id - a.id);
-    return { mustFix, toCheck, top: top.slice(0, 15) };
+    // Live listings with no Arabic title (19 Dec). Ones added in the last hour
+    // are skipped: their translation may still be running.
+    const hourAgo = Date.now() - 60 * 60 * 1000;
+    const noArabic = (rows as Array<{ id: number; title: string; title_ar?: string | null; created_at?: string | null }>)
+      .filter((l) => !l.title_ar?.trim() && l.title?.trim() && (!l.created_at || Date.parse(l.created_at) < hourAgo))
+      .map((l) => ({ id: l.id, title: l.title }));
+    return { mustFix, toCheck, top: top.slice(0, 15), noArabic };
   } catch (err) {
     console.warn("[weekly-report] listing check failed:", (err as Error).message);
     return null;
@@ -540,6 +546,16 @@ function renderReport(m: WeeklyMetrics): string {
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff; border:1px solid #EAE4DA; border-radius:12px; overflow:hidden;">
       ${hotLeadsRows}
     </table>
+
+    ${m.listingIssues && m.listingIssues.noArabic.length > 0
+      ? `<!-- Listings without Arabic (19 Dec) -->
+    <h2 style="margin:32px 0 12px 0; font-size:16px; font-weight:700; color:#171717;">Listings without Arabic</h2>
+    <p style="margin:0 0 12px 0; font-size:14px; color:#475569;">
+      <strong style="color:#B91C1C;">${m.listingIssues.noArabic.length}</strong> live listing${m.listingIssues.noArabic.length === 1 ? " has" : "s have"} no Arabic title, so ${m.listingIssues.noArabic.length === 1 ? "it is" : "they are"} missing from the Arabic site. Saving a listing again in the admin retries the translation.
+      ${m.listingIssues.noArabic.slice(0, 15).map((l) => `<br/>· #${l.id} ${escapeHtml(l.title ?? "")}`).join("")}
+      ${m.listingIssues.noArabic.length > 15 ? `<br/>· and ${m.listingIssues.noArabic.length - 15} more` : ""}
+    </p>`
+      : ""}
 
     ${m.listingIssues && (m.listingIssues.mustFix > 0 || m.listingIssues.toCheck > 0)
       ? `<!-- Section 6: Listing data to fix -->

@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabase";
+import { sendAdminAlert } from "./alerts";
 
 // Arabic title + description for listings (29 Nov 2026).
 //
@@ -131,7 +132,18 @@ export function queueListingTranslation(id: number, onDone?: () => void): void {
       console.log(`[translate] listing ${id} → Arabic (${ar.inputTokens} in / ${ar.outputTokens} out tokens)`);
       onDone?.();
     })
-    .catch((err) => console.error(`[translate] listing ${id} failed:`, (err as Error).message))
+    .catch((err) => {
+      console.error(`[translate] listing ${id} failed:`, (err as Error).message);
+      // 19 Dec: a failed translation used to be silent; the Monday report also
+      // lists every live listing still without Arabic.
+      void sendAdminAlert(
+        "translate-ar",
+        `Arabic translation failed for listing #${id}`,
+        `The listing is saved and live in English, but its Arabic title and description could not be written.\n` +
+          `Error: ${(err as Error).message}\n\n` +
+          `Saving the listing again in the admin retries it. If many fail, check the Anthropic API credit.`,
+      );
+    })
     .finally(() => queued.delete(id));
 }
 
@@ -252,7 +264,14 @@ export function queueIntlTranslations(id: number, onDone?: () => void): void {
           onDone?.();
         }
       })
-      .catch((err) => console.error(`[translate] listing ${id} ${lang} failed:`, (err as Error).message))
+      .catch((err) => {
+        console.error(`[translate] listing ${id} ${lang} failed:`, (err as Error).message);
+        void sendAdminAlert(
+          "translate-intl",
+          `Chinese/Turkish translation failed for listing #${id} (${lang})`,
+          `The listing is live; its ${lang === "zh" ? "Chinese" : "Turkish"} page shows the English version until this works.\nError: ${(err as Error).message}`,
+        );
+      })
       .finally(() => queuedIntl.delete(key));
   }
 }

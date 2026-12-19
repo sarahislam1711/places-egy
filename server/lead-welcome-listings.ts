@@ -36,8 +36,7 @@ function slugify(s: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
+    .replace(/^-+|-+$/g, ""); // full length, as server/listing-redirect.ts (no extra redirect)
 }
 
 function toFavoritedListing(

@@ -39,6 +39,8 @@ export const organizationSchema = {
   },
   areaServed: LOCATIONS.map((name) => ({ "@type": "Place", name })),
   knowsAbout: ["Tenant representation", "Office leasing for companies", "Administrative office real estate", "Commercial real estate in Egypt", "Office space in Cairo", "Office sales and acquisitions", "Real estate investment advisory", "Income-generating property"],
+  // Languages the team and the site work in (English, Arabic, Chinese, Turkish).
+  knowsLanguage: ["en", "ar", "zh-Hans", "tr"],
   // The five services, so search engines and AI tools can name what PLACES does.
   hasOfferCatalog: {
     "@type": "OfferCatalog",
