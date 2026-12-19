@@ -123,7 +123,9 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
   // sections get a light bar with dark text, dark bands and photos the dark
   // bar. Re-checked on scroll, resize, route change and as content loads.
   const headerRef = useRef<HTMLElement | null>(null);
-  const [tone, setTone] = useState<Tone>("dark");
+  // Pages without a photo header open on the beige: start light so the bar
+  // matches the page from the first frame instead of fading from dark (19 Dec).
+  const [tone, setTone] = useState<Tone>(hasHero ? "dark" : "light");
   useEffect(() => {
     // Throttled to one check per 80 ms while scrolling.
     let pending = 0;
@@ -175,7 +177,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
       useSolid
         ? // No line or shadow under the bar (3 Dec): it blends into the page as you scroll.
           light
-          ? "bg-background/90 backdrop-blur-xl border-b border-transparent"
+          ? "bg-background/95 backdrop-blur-xl border-b border-transparent"
           : "bg-primary/90 backdrop-blur-xl border-b border-transparent"
         : "bg-transparent border-b border-transparent"
     )}>
@@ -487,7 +489,7 @@ function AdminOfficesMenuContent() {
   const { t, href, lang } = useLang();
   const types = typeMenuLinks(lang);
   return (
-    <div className="w-92 bg-[#F8F5F1] p-4 rounded-md">
+    <div className="w-92 bg-background p-4 rounded-md">
       {/* Eyebrow — anchors what the visitor is looking at */}
       <p className="text-[10px] font-bold uppercase tracking-widest text-accent mb-3">
         {t.lookingFor}

@@ -26,13 +26,13 @@
   --color-whatsapp-hover: #1EBE5A;
   --color-whatsapp-ink: #128C7E;
 
-  /* Backgrounds: Light #F5F0EA, Dark #111111 */
-  --color-background: #F5F0EA;
+  /* Backgrounds: Light #F8F5F1 (lighter beige since 19 Dec, was #F5F0EA), Dark #111111 */
+  --color-background: #F8F5F1;
   --color-foreground: #111111;
 
   /* 5 Dec: soft panel tone for cards and boxes (replaces stark white boxes
      site-wide; white stays for inputs, menus, pop-ups and modals). */
-  --color-surface: #EEE8E0;
+  --color-surface: #F1ECE5;
 
   --color-card: #FFFFFF;
   --color-card-foreground: #111111;
@@ -41,7 +41,7 @@
   --color-popover-foreground: #111111;
 
   /* Secondary / Muted */
-  --color-secondary: #F5F0EA;
+  --color-secondary: #F8F5F1;
   --color-secondary-foreground: #111111;
 
   --color-muted: #e8e3dc;
@@ -61,7 +61,7 @@
   --color-chart-2: #111111;
   --color-chart-3: #555555;
   --color-chart-4: #d4cfc8;
-  --color-chart-5: #F5F0EA;
+  --color-chart-5: #F8F5F1;
 
   /* Sidebar */
   --color-sidebar: #111111;

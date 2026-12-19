@@ -180,7 +180,7 @@ export function CornerSlideMagnet() {
         // overwhelming on phones and covered the page.
         <button
           onClick={open}
-          className="group relative flex items-center gap-3 rounded-full bg-[#F5F0EA] text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10 ps-1.5 pe-1.5 py-1.5 transition duration-300 hover:ring-accent/40"
+          className="group relative flex items-center gap-3 rounded-full bg-background text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10 ps-1.5 pe-1.5 py-1.5 transition duration-300 hover:ring-accent/40"
         >
           <span className="flex h-9 w-9 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white">
             <FileText className="h-4 w-4 lg:h-5 lg:w-5" />

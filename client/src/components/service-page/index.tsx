@@ -684,7 +684,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
           <li key={a.href} className="flex">
             <Link
               href={a.href}
-              className="group relative flex w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-[#F5F0EA] p-4 md:p-5 min-h-[7rem] md:min-h-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="group relative flex w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-background p-4 md:p-5 min-h-[7rem] md:min-h-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <img
                 src={a.image}

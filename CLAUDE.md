@@ -11,13 +11,13 @@ Single source of truth: the `@theme` block in `client/src/index.css`. Use the to
 | Token | Hex | Use |
 |---|---|---|
 | `primary` / `foreground` | `#111111` | Body text, headings, dark sections, footer |
-| `background` / `secondary` | `#F5F0EA` | Page background (warm beige). Body text on it is 16.7:1. Do not switch pages to white. |
-| `surface` | `#EEE8E0` | Soft panels and cards on the beige |
+| `background` / `secondary` | `#F8F5F1` | Page background (light warm beige, lightened from `#F5F0EA` on 19 Dec at the user's request). The light navbar uses it too. Do not switch pages to white. |
+| `surface` | `#F1ECE5` | Soft panels and cards on the beige (was `#EEE8E0`) |
 | `muted` | `#E8E3DC` | Skeletons, quiet fills |
-| `muted-foreground` | `#444444` | Secondary text (8.6:1 on beige) |
+| `muted-foreground` | `#444444` | Secondary text (9.0:1 on beige) |
 | `border` | `#D4CFC8` | Hairlines, input borders |
 | `card` | `#FFFFFF` | Only inside forms, pop-ups and modals, never as boxes on the page |
-| `accent` | `#C52934` | Brand red on light backgrounds: red text, links, labels, icons, red buttons with **white** text (4.9:1 on beige, 4.6:1 on `surface`, 5.6:1 white-on-red) |
+| `accent` | `#C52934` | Brand red on light backgrounds: red text, links, labels, icons, red buttons with **white** text (5.2:1 on beige, 4.8:1 on `surface`, 5.6:1 white-on-red) |
 | `accent-bright` | `#E8404A` | Original brand red. For red text on dark sections or over photos (applied automatically by the rule at the end of `index.css`), and for buttons with **black** text: navbar "Browse Listings", mobile menu and bottom-bar buttons, glossary badges (4.7:1). Never black text on `accent` (3.4:1). |
 | `whatsapp` | `#25D366` | WhatsApp buttons, always with **black** text `text-primary` (9.5:1); hover `whatsapp-hover` `#1EBE5A`; green icon/text on light backgrounds uses `whatsapp-ink` `#128C7E`. Never white text on it. |
 
@@ -25,7 +25,7 @@ Admin sidebar uses its own `sidebar-*` tokens (dark, `#E8404A` highlights).
 
 ## Contrast (WCAG AA: 4.5:1 normal text, 3:1 for 24px+ or 18.66px+ bold)
 
-- Lightest faded text: `text-primary/60` (4.75:1 on beige). `/50` and below only for icons, separators, decorative marks (`aria-hidden`).
+- Lightest faded text: `text-primary/60` (4.8:1 on beige). `/50` and below only for icons, separators, decorative marks (`aria-hidden`).
 - On `#111`: `text-white/50` or more for text.
 - Check any new colour pair before using it.
 

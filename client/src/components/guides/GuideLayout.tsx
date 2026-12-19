@@ -216,7 +216,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
               onClick={(e) => goToSection(e, item.id, onPick)}
               aria-current={on ? "location" : undefined}
               className={`block rounded-lg px-3 py-2 text-sm leading-snug transition-colors ${
-                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-[#F5F0EA] hover:text-primary"
+                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-background hover:text-primary"
               }`}
             >
               {item.text}

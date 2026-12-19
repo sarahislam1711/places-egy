@@ -325,7 +325,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
               onClick={(e) => go(e, item.id, close)}
               aria-current={on ? "location" : undefined}
               className={`block rounded-lg px-3 py-2 text-sm leading-snug transition-colors ${
-                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-[#F5F0EA] hover:text-primary"
+                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-background hover:text-primary"
               }`}
             >
               {item.text}
