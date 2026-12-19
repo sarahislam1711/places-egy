@@ -347,7 +347,7 @@ export default function Home() {
       <FadeInSection>
         <section className="py-8 md:py-12">
           <div className="container mx-auto px-6 md:px-10 max-w-7xl">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-12">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
               <div>
                 <h2 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-2">{T ? T.locTitle : "Prime locations"}</h2>
                 <p className="text-muted-foreground text-lg">{T ? T.locSub : "Discover offices in Egypt's most sought-after business districts."}</p>
