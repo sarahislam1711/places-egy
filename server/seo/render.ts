@@ -7,7 +7,8 @@ import { FURNISHING_OPTIONS, getEnumLabel } from "../../client/src/lib/enums";
 import { areaLabel, cleanListingTitle, listingPageTitle, listingSnippet, districtName, rentedLabel } from "../../client/src/lib/listing-text";
 import { extraAreaWord, outdoorAmount, totalPrice } from "../../client/src/lib/listing-pricing";
 import { rankSimilar } from "../../client/src/lib/similar-listings";
-import { LOCATION_CONTENT } from "../../client/src/lib/location-content";
+import { LOCATION_CONTENT, type WhyCard } from "../../client/src/lib/location-content";
+import { ADVISOR_PHONE_SHOWN, ADVISOR_PHONE_TEL, advisorLine, areaWhy, areaWhyHeading, hubMapHeading, hubMapLead } from "../../client/src/lib/area-why";
 import { breadcrumbSchema, faqSchema, itemListSchema, listingSchema } from "../../client/src/lib/schema";
 import {
   DEVELOPERS_WITH_OWN_FAQ,
@@ -222,6 +223,7 @@ export async function renderLanding(dealSlug: string, locSlug: string): Promise<
       projectsHtml(deal, loc.name, rows, at) +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinks(rows) +
+      whyHtml(areaWhyHeading(deal, area?.name ?? loc.name, false), areaWhy(area?.slug ?? loc.slug, deal, false), advisorLine(deal, area?.name ?? loc.name, false)) +
       guideHtml(deal, rows, loc.name, at) +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
@@ -262,6 +264,8 @@ export async function renderDealHub(dealSlug: string): Promise<string | null> {
       `<h2>${esc(`Latest ${copy.h1.toLowerCase().replace(/ in cairo$/, "")}`)}</h2>` +
       listingLinks(rows.slice(0, 48)) +
       `<p><a href="/listings">Browse all listings</a></p>` +
+      projectsHtml(deal, "Cairo", rows, "in Cairo") +
+      whyHtml(hubMapHeading(deal, false), undefined, advisorLine(deal, null, false), hubMapLead(false)) +
       guideHtml(deal, rows, "Cairo") +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
@@ -307,6 +311,8 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
       rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("") +
       `</ul>` +
       `<p><a href="${ar("/listings")}">تصفح كل المكاتب المتاحة</a></p>` +
+      projectsHtmlAr(deal, "Cairo", rows, CAIRO_AR) +
+      whyHtml(hubMapHeading(deal, true), undefined, advisorLine(deal, null, true), hubMapLead(true)) +
       guideHtmlAr(deal, rows, CAIRO_AR) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
@@ -357,22 +363,17 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
   html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: path, items: rows.slice(0, 48).map((l) => ({ name: arabicListingTitle(l), url: l.path })) }));
   html = injectJsonLd(html, faqSchema(copy.faqs));
 
-  const projects = landingProjects(rows, loc.name);
   const siblings = relatedLandings(inventory, deal, loc).filter((p) => p.path !== enPath);
-  const txWord = deal === "rent" ? "مكاتب للإيجار" : deal === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
   return injectBody(
     html,
     `<h1>${esc(copy.h1)}</h1>` +
       copy.intro.map((p) => `<p>${esc(p)}</p>`).join("") +
       (deal === "rent" ? tenantRepHtml("rent", esc, "ar", ar(TENANT_REP_PATH)) : "") +
-      (projects.length >= 2
-        ? `<h2>${esc(`أكثر المشروعات بها ${txWord} في ${place}`)}</h2><ul>` +
-          projects.map((p) => `<li>${esc(projectNameAr(p.name))}: ${esc(projectLineAr(deal, p.count, p.median))}</li>`).join("") +
-          `</ul>`
-        : "") +
+      projectsHtmlAr(deal, loc.name, rows, place) +
       `<h2>${esc(copy.listHeading)}</h2><ul>` +
       rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("") +
       `</ul>` +
+      whyHtml(areaWhyHeading(deal, areaAr(areaSlug), true), areaWhy(areaSlug, deal, true), advisorLine(deal, areaAr(areaSlug), true)) +
       guideHtmlAr(deal, rows, place) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
@@ -468,8 +469,41 @@ function projectsHtml(deal: DealSlug, locName: string, rows: SeoListing[], at = 
   const what = deal === "rent" ? "offices for rent" : deal === "buy" ? "offices for sale" : "income properties";
   return (
     `<h2>${esc(`Projects with the most ${what} ${at}`)}</h2><ul>` +
-    projects.map((p) => `<li>${esc(p.name)}${p.median ? `: ${esc(medianLabel(deal, p.median))}` : ""}</li>`).join("") +
+    projects
+      .map((p) => `<li>${p.page ? `<a href="${p.page}">${esc(p.name)}</a>` : esc(p.name)}${p.median ? `: ${esc(medianLabel(deal, p.median))}` : ""}</li>`)
+      .join("") +
     `</ul>`
+  );
+}
+
+/** Arabic twin of projectsHtml; links go to the Arabic project page once it is live. */
+function projectsHtmlAr(deal: DealSlug, locName: string, rows: SeoListing[], place: string): string {
+  const projects = landingProjects(rows, locName);
+  if (projects.length < 2) return "";
+  const txWord = deal === "rent" ? "مكاتب للإيجار" : deal === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
+  return (
+    `<h2>${esc(`أكثر المشروعات بها ${txWord} في ${place}`)}</h2><ul>` +
+    projects
+      .map((p) => {
+        const name = esc(projectNameAr(p.name));
+        return `<li>${p.page ? `<a href="${localHref(p.page, "ar")}">${name}</a>` : name}: ${esc(projectLineAr(deal, p.count, p.median))}</li>`;
+      })
+      .join("") +
+    `</ul>`
+  );
+}
+
+// "Why companies choose New Cairo" (or the hub's map lead) and the advisor's
+// number, as on the React pages (components/AreaMapSection, 20 Dec).
+function whyHtml(heading: string, why: WhyCard | undefined, advisor: string, lead?: string): string {
+  return (
+    `<h2>${esc(heading)}</h2>` +
+    (why
+      ? `<p>${esc(`${why.stat} ${why.statLabel}`)}</p><p>${esc(why.headline)}</p><ul>${why.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`
+      : lead
+      ? `<p>${esc(lead)}</p>`
+      : "") +
+    `<p>${esc(advisor)} <a href="${ADVISOR_PHONE_TEL}">${ADVISOR_PHONE_SHOWN}</a></p>`
   );
 }
 

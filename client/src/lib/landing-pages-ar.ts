@@ -95,7 +95,13 @@ export function landingCopyAr(deal: DealSlug, place: string, s: LandingStats): L
   const kind = deal === "income-property" ? "المكاتب المؤجرة المدرة للدخل" : "المكاتب الإدارية";
   const txWord = deal === "income-property" ? "للبيع" : rent ? "للإيجار" : "للبيع";
 
-  const intro = [`تصفح ${kind} ${txWord} في ${place}.`];
+  // Rent (20 Dec): the phrases Arabic searchers type, "مكتب للإيجار" and
+  // "مقر إداري للإيجار" (competitor analysis, 5 Dec).
+  const intro = [
+    rent
+      ? `تبحث عن مكتب للإيجار أو مقر إداري للإيجار في ${place}؟ قارن المكاتب الإدارية المتاحة حسب سعر المتر والمساحة والتشطيب.`
+      : `تصفح ${kind} ${txWord} في ${place}.`,
+  ];
 
   const faqs: LandingCopyAr["faqs"] = [];
   if (s.perSqm) {
@@ -223,7 +229,9 @@ export function areaCopyAr(deal: DealSlug, locSlug: string, s: LandingStats): La
   const kind = deal === "income-property" ? "المكاتب المؤجرة المدرة للدخل" : "المكاتب الإدارية";
   const txWord = rent ? "للإيجار" : "للبيع";
   const intro = [
-    `تصفح ${kind} ${txWord} في ${place}${within ? `، ${within}` : ""}.`,
+    rent
+      ? `تبحث عن مكتب للإيجار أو مقر إداري للإيجار في ${place}${within ? `، ${within}` : ""}؟ قارن المكاتب الإدارية المتاحة حسب سعر المتر والمساحة والتشطيب.`
+      : `تصفح ${kind} ${txWord} في ${place}${within ? `، ${within}` : ""}.`,
   ];
   const area = STREET_AREA_AR[locSlug];
   const description = `${kindAr(deal)} في ${place}${area ? ` ${area}` : ""}. قارن أسعار المتر والمساحات والتشطيب والمشروعات${rent ? "، مع وسيط عقاري مجاني للشركات المستأجرة" : ""}.`.slice(0, 160);

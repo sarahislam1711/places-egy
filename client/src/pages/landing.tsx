@@ -2,14 +2,17 @@ import { useMemo, useState } from "react";
 import { CustomerStoriesBand } from "@/components/CustomerStoryCards";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Building2, ChevronRight, HelpCircle, MapPin } from "lucide-react";
+import { ArrowRight, ChevronRight, HelpCircle, MapPin } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { supabase, type Listing } from "@/lib/supabase";
-import { LOCATION_CONTENT, getProjectImage } from "@/lib/location-content";
+import { LOCATION_CONTENT } from "@/lib/location-content";
+import { advisorLine, areaWhy, areaWhyHeading } from "@/lib/area-why";
+import { TopProjects } from "@/components/TopProjects";
+import { AreaMapSection } from "@/components/AreaMapSection";
 import { areaPhoto } from "@/lib/area-visuals";
 import { ServiceHero } from "@/components/service-page";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
@@ -286,37 +289,34 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Projects with the most units — live counts and medians */}
-      {projects.length >= 2 && (
-        <section className="py-10">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary flex items-center gap-3 mb-6">
-              <Building2 className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
-              <span>
-                {T ? T.projects : <>Projects with the most {dealSlug === "rent" ? "offices for rent" : dealSlug === "buy" ? "offices for sale" : "income properties"} {at}</>}
-              </span>
-            </h2>
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {projects.map((p) => (
-                <li key={p.name} className="relative overflow-hidden rounded-2xl bg-surface p-5">
-                  {/* Faded photo of the project (the area's photo when we have none). */}
-                  <img
-                    src={getProjectImage(p.name) ?? areaPhoto(areaSlug).image}
-                    alt=""
-                    aria-hidden
-                    loading="lazy"
-                    decoding="async"
-                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28]"
-                  />
-                  <span className="relative block text-lg font-serif font-bold text-primary" dir="auto">{isAr ? projectNameAr(p.name) : p.name}</span>
-                  <span className="relative block mt-1 text-sm text-muted-foreground">
-                    {intl ? (p.median ? medianLabelIntl(intl.lang, dealSlug, p.median) : D!.unitsAvailable) : isAr ? projectLineAr(dealSlug, p.count, p.median) : p.median ? `${medianLabel(dealSlug, p.median).charAt(0).toUpperCase()}${medianLabel(dealSlug, p.median).slice(1)}` : "Units available"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      {/* Projects with the most units — live counts and medians; each links to its project page (20 Dec). */}
+      <TopProjects
+        heading={T ? T.projects : `Projects with the most ${dealSlug === "rent" ? "offices for rent" : dealSlug === "buy" ? "offices for sale" : "income properties"} ${at}`}
+        projects={projects}
+        name={(p) => (isAr ? projectNameAr(p.name) : p.name)}
+        line={(p) =>
+          intl
+            ? p.median ? medianLabelIntl(intl.lang, dealSlug, p.median) : D!.unitsAvailable
+            : isAr
+            ? projectLineAr(dealSlug, p.count, p.median)
+            : p.median ? `${medianLabel(dealSlug, p.median).charAt(0).toUpperCase()}${medianLabel(dealSlug, p.median).slice(1)}` : "Units available"
+        }
+        href={(p) => (p.page ? L(p.page) : null)}
+        fallbackImage={() => areaPhoto(areaSlug).image}
+      />
+
+      {/* Why companies (rent) or investors (buy, income) pick the area, the
+          units on a map, and an advisor's number (20 Dec). EN + AR only: the
+          reasons have no Chinese/Turkish text yet. */}
+      {!intl && content && (
+        <AreaMapSection
+          heading={areaWhyHeading(dealSlug, areaTitle, isAr)}
+          why={areaWhy(areaSlug, dealSlug, isAr)}
+          listings={rows as Listing[]}
+          isAr={isAr}
+          source={`area_page_${dealSlug}`}
+          advisorTitle={advisorLine(dealSlug, areaTitle, isAr)}
+        />
       )}
 
       {/* What offices cost by finishing and size (5 Dec) */}

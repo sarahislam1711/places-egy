@@ -38,6 +38,9 @@ type Props = {
   onFail?: () => void;
   /** Merge pins that would overlap on screen into one numbered bubble. */
   cluster?: boolean;
+  /** Rent / buy / income pages (20 Dec): no unit counts anywhere (site rule:
+   *  no listing counts). Pins are plain dots; popups say "Units available". */
+  noCounts?: boolean;
 };
 
 // Two pins closer than this (in screen pixels) merge into one bubble.
@@ -89,7 +92,7 @@ function fromPrice(units: Listing[], ar = false): string {
 // ONE pin per project (not per listing). Projects without saved coordinates
 // silently drop off the map — admin sees which are unmapped via the count
 // chip in the legend.
-export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false, heightClassName, onFail, cluster = false }: Props) {
+export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false, heightClassName, onFail, cluster = false, noCounts = false }: Props) {
   const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null);
   // Arabic pages: Arabic labels, and links stay on the Arabic site.
   const { isAr } = useLang();
@@ -349,7 +352,9 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
             // pill with the number of offices. Red when hovered or open.
             const single = c.members.length === 1;
             const isSelected = c.members.every((m) => selectedKeys.includes(projKey(m)));
-            const size = c.units >= 100 ? "h-9 min-w-[3.25rem] px-3 text-sm" : c.units >= 10 ? "h-8 min-w-[2.75rem] px-2.5 text-[13px]" : "h-7 min-w-[2rem] px-2 text-xs";
+            const size = noCounts
+              ? single ? "h-4 w-4 border-2" : "h-6 w-6 border-[5px]"
+              : c.units >= 100 ? "h-9 min-w-[3.25rem] px-3 text-sm" : c.units >= 10 ? "h-8 min-w-[2.75rem] px-2.5 text-[13px]" : "h-7 min-w-[2rem] px-2 text-xs";
             return (
               <MapMarker
                 key={single ? projKey(c.members[0]) : `c:${c.key}`}
@@ -360,17 +365,25 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
                 <MarkerContent>
                   <div
                     aria-label={
-                      A
+                      noCounts
+                        ? single ? c.members[0].projectName : c.members.map((m) => m.projectName).join(", ")
+                        : A
                         ? single ? A.officesIn(c.units, c.members[0].projectName) : A.officesInProjects(c.units, c.members.length)
                         : single ? `${c.units} ${c.units === 1 ? "office" : "offices"} in ${c.members[0].projectName}` : `${c.units} offices in ${c.members.length} projects`
                     }
-                    className={`${size} inline-flex items-center justify-center rounded-full font-semibold tabular-nums shadow-[0_2px_8px_rgba(0,0,0,0.18)] border transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-accent text-white border-accent"
-                        : "bg-white text-primary border-black/5 hover:bg-accent hover:text-white hover:border-accent"
-                    }`}
+                    className={
+                      noCounts
+                        ? `${size} rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-transform cursor-pointer hover:scale-125 motion-reduce:transition-none ${
+                            isSelected ? "bg-primary border-white scale-125" : single ? "bg-accent border-white" : "bg-accent border-white/90"
+                          }`
+                        : `${size} inline-flex items-center justify-center rounded-full font-semibold tabular-nums shadow-[0_2px_8px_rgba(0,0,0,0.18)] border transition-colors cursor-pointer ${
+                            isSelected
+                              ? "bg-accent text-white border-accent"
+                              : "bg-white text-primary border-black/5 hover:bg-accent hover:text-white hover:border-accent"
+                          }`
+                    }
                   >
-                    {c.units}
+                    {noCounts ? null : c.units}
                   </div>
                 </MarkerContent>
               </MapMarker>
@@ -390,7 +403,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
               ×
             </button>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-accent mb-2">
-              {A ? A.projectsHere(selectedGroup.length) : `${selectedGroup.length} projects here`}
+              {noCounts ? (A ? "مشروعات هنا" : "Projects here") : A ? A.projectsHere(selectedGroup.length) : `${selectedGroup.length} projects here`}
             </p>
             <ul className="space-y-1 max-h-48 overflow-y-auto">
               {selectedGroup.map((g) => (
@@ -401,9 +414,11 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
                     className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 -mx-2 hover:bg-muted"
                   >
                     <span className="font-medium text-primary text-sm truncate">{g.projectName}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {A ? unitsAr(g.units.length) : `${g.units.length} ${g.units.length === 1 ? "unit" : "units"}`}
-                    </span>
+                    {!noCounts && (
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {A ? unitsAr(g.units.length) : `${g.units.length} ${g.units.length === 1 ? "unit" : "units"}`}
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -437,7 +452,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
               )}
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm font-medium text-primary">
-                  {A ? unitsAvailableAr(selected.units.length) : <>{selected.units.length}{" "}
+                  {noCounts ? (A ? "وحدات متاحة" : "Units available") : A ? unitsAvailableAr(selected.units.length) : <>{selected.units.length}{" "}
                   {selected.units.length === 1 ? "unit" : "units"} available</>}
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -473,7 +488,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
                   }
                   className="inline-flex items-center justify-center gap-1 w-full bg-primary hover:bg-primary/90 text-white text-sm font-medium py-2.5 rounded-full transition-colors"
                 >
-                  {A ? A.seeUnitsIn(selected.units.length, selected.projectName) : <>See {selected.units.length} units in {selected.projectName}</>}
+                  {noCounts ? (A ? `عرض الوحدات في ${selected.projectName}` : `See units in ${selected.projectName}`) : A ? A.seeUnitsIn(selected.units.length, selected.projectName) : <>See {selected.units.length} units in {selected.projectName}</>}
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               )}
@@ -482,14 +497,14 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
         </div>
       )}
 
-      <div className="absolute top-3 start-3 z-10 inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-xs font-medium text-primary shadow-md border border-border/40">
+      {!noCounts && <div className="absolute top-3 start-3 z-10 inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-xs font-medium text-primary shadow-md border border-border/40">
         <span className="w-2 h-2 rounded-full bg-accent" />
         {A ? projectsAr(grouped.length) : <>{grouped.length} {grouped.length === 1 ? "project" : "projects"}</>}
         {/* Unmapped-count intentionally omitted from the public UI —
             admin can see it via /dashboard rather than surfacing it as
             marketing UI. Kept unmappedCount computed above so future
             admin-only chip is a one-line change. */}
-      </div>
+      </div>}
     </div>
   );
 }

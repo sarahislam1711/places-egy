@@ -10,7 +10,11 @@ import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
 import { supabase, type Listing } from "@/lib/supabase";
 import { useDocumentMeta } from "@/lib/use-document-meta";
-import { DEALS, hubCopy, hubRows, landingStats, medianFigure, priceGuide, type DealSlug } from "@/lib/landing-pages";
+import { DEALS, LANDING_LOCATIONS, hubCopy, hubRows, landingProjects, landingStats, medianFigure, medianLabel, priceGuide, type DealSlug } from "@/lib/landing-pages";
+import { TopProjects } from "@/components/TopProjects";
+import { AreaMapSection } from "@/components/AreaMapSection";
+import { advisorLine, hubMapHeading, hubMapLead } from "@/lib/area-why";
+import { projectNameAr } from "@/lib/listing-text-ar";
 import { PriceGuideSection } from "@/components/PriceGuide";
 import { areaPhoto } from "@/lib/area-visuals";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
@@ -20,7 +24,7 @@ import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { englishPath, langOfPath, localHref, arabicPath, builtInIntl, pathIn } from "@/lib/i18n";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { hubCopyIntl, intlText, medianFigure as medianFigureIntl, medianLabel as medianLabelIntl, sizeRange } from "@/lib/intl";
-import { CAIRO_AR, dealHeadingAr, hubCopyAr, kindAr, medianFigureAr, medianLabelAr } from "@/lib/landing-pages-ar";
+import { CAIRO_AR, dealHeadingAr, hubCopyAr, kindAr, medianFigureAr, medianLabelAr, projectLineAr } from "@/lib/landing-pages-ar";
 
 const SITE = "https://places-egy.com";
 const BATCH = 24;
@@ -72,6 +76,7 @@ export default function DealHubPage() {
   const unitWord = dealSlug === "income-property" ? "income property" : `office ${deal?.label ?? ""}`;
   const stats = useMemo(() => (rows.length ? landingStats(rows, "Cairo") : null), [rows]);
   const guide = useMemo(() => (rows.length ? priceGuide(rows) : null), [rows]);
+  const projects = useMemo(() => (rows.length ? landingProjects(rows, "Cairo") : []), [rows]);
   const rentDeal = DEALS[dealSlug]?.tx === "rent";
   const heroStats: Array<{ label: string; value: string | null }> = intl
     ? [
@@ -365,6 +370,40 @@ export default function DealHubPage() {
           )}
         </div>
       </section>
+
+      {/* The projects with the most units across Cairo, linked to their pages (20 Dec). */}
+      <TopProjects
+        heading={
+          intl
+            ? intl.dealPages.projects(dealSlug, cairo)
+            : isAr
+            ? `أكثر المشروعات بها ${dealSlug === "rent" ? "مكاتب للإيجار" : dealSlug === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل"} في ${CAIRO_AR}`
+            : `Projects with the most ${dealSlug === "rent" ? "offices for rent" : dealSlug === "buy" ? "offices for sale" : "income properties"} in Cairo`
+        }
+        projects={projects}
+        name={(p) => (isAr ? projectNameAr(p.name) : p.name)}
+        line={(p) =>
+          intl
+            ? p.median ? medianLabelIntl(intl.lang, dealSlug, p.median) : intl.dealPages.unitsAvailable
+            : isAr
+            ? projectLineAr(dealSlug, p.count, p.median)
+            : p.median ? `${medianLabel(dealSlug, p.median).charAt(0).toUpperCase()}${medianLabel(dealSlug, p.median).slice(1)}` : "Units available"
+        }
+        href={(p) => (p.page ? L(p.page) : null)}
+        fallbackImage={(p) => areaPhoto(LANDING_LOCATIONS.find((l) => l.name.toLowerCase() === (p.location ?? "").toLowerCase())?.slug ?? "new-cairo").image}
+      />
+
+      {/* Every project on a map, with an advisor's number (20 Dec). EN + AR only. */}
+      {!intl && (
+        <AreaMapSection
+          heading={hubMapHeading(dealSlug, isAr)}
+          lead={hubMapLead(isAr)}
+          listings={rows as Listing[]}
+          isAr={isAr}
+          source={`deal_hub_${dealSlug}`}
+          advisorTitle={advisorLine(dealSlug, null, isAr)}
+        />
+      )}
 
       {/* What offices cost by finishing and size (5 Dec) */}
       <PriceGuideSection deal={dealSlug} guide={guide} place={cairo} isAr={isAr} intl={intl?.lang} />

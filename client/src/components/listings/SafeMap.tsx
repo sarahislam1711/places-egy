@@ -54,9 +54,11 @@ type Props = {
   onUnavailable?: () => void;
   /** Merge overlapping pins into numbered bubbles. */
   cluster?: boolean;
+  /** No unit counts on pins or popups (rent / buy / income pages). */
+  noCounts?: boolean;
 };
 
-export function SafeListingsMap({ listings, embedded, hideWhenEmpty, className, heightClassName, placeholder = null, onUnavailable, cluster }: Props) {
+export function SafeListingsMap({ listings, embedded, hideWhenEmpty, className, heightClassName, placeholder = null, onUnavailable, cluster, noCounts }: Props) {
   const [failed, setFailed] = useState(() => typeof window !== "undefined" && !canDrawMaps());
   const fail = () => {
     setFailed(true);
@@ -67,7 +69,7 @@ export function SafeListingsMap({ listings, embedded, hideWhenEmpty, className, 
     <MapErrorBoundary onError={fail}>
       <Suspense fallback={placeholder}>
         <div className={className}>
-          <ListingsMap listings={listings} embedded={embedded} hideWhenEmpty={hideWhenEmpty} heightClassName={heightClassName} onFail={fail} cluster={cluster} />
+          <ListingsMap listings={listings} embedded={embedded} hideWhenEmpty={hideWhenEmpty} heightClassName={heightClassName} onFail={fail} cluster={cluster} noCounts={noCounts} />
         </div>
       </Suspense>
     </MapErrorBoundary>

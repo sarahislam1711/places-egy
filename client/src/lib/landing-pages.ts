@@ -4,7 +4,7 @@
 // Shared by the server render (server/seo/render.ts) and the React page, so
 // keep this file free of "@/" imports.
 import { LOCATION_CONTENT } from "./location-content";
-import { projectOfListing } from "./project-pages";
+import { projectOfListing, projectPath } from "./project-pages";
 
 /** A page only exists while it has at least this many available units. */
 export const LANDING_MIN_UNITS = 8;
@@ -303,6 +303,10 @@ export interface LandingProject {
   count: number;
   /** Median EGP price per m² (monthly for rent); null with fewer than 3 EGP-priced units. */
   median: number | null;
+  /** English path of the project's own page (/projects/{slug}) when it has one (20 Dec). */
+  page: string | null;
+  /** The `location` of its first listing ("New Cairo"), for a fallback photo on the Cairo hubs. */
+  location: string | null;
 }
 
 /** Projects with at least 2 available units on a landing page, biggest first (location names excluded). */
@@ -327,7 +331,8 @@ export function landingProjects(rows: LandingListing[], locName: string, limit =
         .filter((r) => (r.currency ?? "EGP") !== "USD" && Number(r.price) > 0 && Number(r.area_sqm) > 0)
         .map((r) => Number(r.price) / Number(r.area_sqm))
         .sort((a, b) => a - b);
-      return { name: g.name, count: g.rows.length, median: per.length >= 3 ? quantile(per, 0.5) : null };
+      const proj = projectOfListing(g.rows[0]);
+      return { name: g.name, count: g.rows.length, median: per.length >= 3 ? quantile(per, 0.5) : null, page: proj ? projectPath(proj) : null, location: g.rows[0].location ?? null };
     });
 }
 
@@ -358,7 +363,10 @@ export function landingCopy(dealSlug: DealSlug, loc: LandingLocation, s: Landing
   const intro = [
     // No counts or size ranges here (27 Nov): they change daily; the live
     // figures sit in the hero panel / promise card and the FAQs.
-    `Browse ${kind} ${deal.label === "as income properties" ? "for sale" : deal.label} ${at}${where}.`,
+    // Rent (20 Dec): the searcher's own words, "office space for rent".
+    rent
+      ? `Looking for office space for rent ${at}${where}? Compare administrative offices by price per m², size and finishing.`
+      : `Browse ${kind} ${deal.label === "as income properties" ? "for sale" : deal.label} ${at}${where}.`,
   ];
 
   const faqs: LandingCopy["faqs"] = [];
