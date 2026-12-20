@@ -310,7 +310,7 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
       guideHtmlAr(deal, rows, CAIRO_AR) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
-      (deal === "rent" ? `<h2>تصفح حسب النوع</h2><ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
+      (deal === "rent" ? `<h2>تصفح حسب نوع المكتب</h2><ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
       `<h2>مكاتب أخرى في القاهرة</h2><ul>` +
       (Object.keys(DEALS) as DealSlug[])
         .filter((d) => d !== deal)

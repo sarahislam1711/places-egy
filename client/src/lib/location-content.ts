@@ -476,7 +476,9 @@ const DEVELOPER_LOGOS: Record<string, string> = {
   "akoya developments": "/images/Akoya-developments-logo.png",
   "el hazek": "/images/El-Hazek-Group.png",
   "el hazek group": "/images/El-Hazek-Group.png",
-  // wealth: no logo file uploaded yet (was a 404); add it and restore these two lines.
+  // Wealth: logo added 20 Dec (from the user; black background removed, white lettering made dark for the beige cards).
+  wealth: "/images/wealth-developments-logo.png",
+  "wealth developments": "/images/wealth-developments-logo.png",
 };
 
 export function getDeveloperLogo(name: string | null | undefined): string | undefined {

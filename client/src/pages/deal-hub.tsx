@@ -280,18 +280,36 @@ export default function DealHubPage() {
 
       {/* Browse by type (19 Dec): small and furnished offices. EN + AR only. */}
       {dealSlug === "rent" && !intl && (
-        <section className="pb-8">
+        <section className="pt-2 pb-12">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <h2 className="text-xl md:text-2xl font-serif font-bold text-primary mb-4">{isAr ? "تصفح حسب النوع" : "Browse by type"}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary mb-6 text-balance">{isAr ? "تصفح حسب نوع المكتب" : "Browse by office type"}</h2>
+            {/* Photo cards (20 Dec), same style as the area-guide card on the area pages. */}
+            <ul className="grid gap-4 md:gap-5 sm:grid-cols-2">
               {TYPE_LANDINGS.map((t) => (
                 <li key={t.slug}>
                   <Link
                     href={L(typeLandingPath(t.slug))}
-                    className="group flex h-full items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4 text-base font-semibold text-primary hover:text-accent transition-colors"
+                    className="group relative block overflow-hidden rounded-2xl bg-muted aspect-[4/3] sm:aspect-[16/10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <span>{isAr ? t.h1.ar : t.h1.en}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
+                    <img
+                      src={t.image}
+                      alt={isAr ? t.h1.ar : t.h1.en}
+                      width={739}
+                      height={415}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 via-black/40 to-transparent" aria-hidden />
+                    <span className="absolute inset-x-5 bottom-5 md:inset-x-7 md:bottom-6">
+                      <span className="flex items-center justify-between gap-3 text-xl md:text-2xl font-serif font-bold text-white text-balance">
+                        {isAr ? t.h1.ar : t.h1.en}
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm transition-colors group-hover:bg-accent">
+                          <ArrowRight className="h-4 w-4 text-white transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-sm md:text-base text-white/80">{isAr ? t.blurb.ar : t.blurb.en}</span>
+                    </span>
                   </Link>
                 </li>
               ))}

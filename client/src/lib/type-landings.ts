@@ -32,6 +32,10 @@ export interface TypeLanding {
   label: { en: string; ar: string };
   /** H1 and main keyword. */
   h1: { en: string; ar: string };
+  /** One line under the title on the photo cards. */
+  blurb: { en: string; ar: string };
+  /** Photo for the cards (from the user, 20 Dec). */
+  image: string;
 }
 
 export const TYPE_LANDINGS: TypeLanding[] = [
@@ -40,6 +44,8 @@ export const TYPE_LANDINGS: TypeLanding[] = [
     match: (l) => Number(l.area_sqm) > 0 && Number(l.area_sqm) <= SMALL_MAX_SQM,
     label: { en: "Small offices", ar: "مكاتب صغيرة" },
     h1: { en: "Small Offices for Rent in Cairo", ar: "مكاتب صغيرة للإيجار في القاهرة" },
+    blurb: { en: "Up to 100 m², for startups and small teams", ar: "حتى 100 م²، للشركات الناشئة والفرق الصغيرة" },
+    image: "/images/small-office.jpg",
   },
   {
     slug: "furnished-offices",
@@ -47,6 +53,8 @@ export const TYPE_LANDINGS: TypeLanding[] = [
     match: (l) => l.furnishing === "furnished" || l.furnishing === "serviced",
     label: { en: "Furnished offices", ar: "مكاتب مفروشة" },
     h1: { en: "Furnished Offices for Rent in Cairo", ar: "مكاتب مفروشة للإيجار في القاهرة" },
+    blurb: { en: "Desks and chairs in place, ready to move into", ar: "مجهزة بالمكاتب والكراسي وجاهزة للانتقال" },
+    image: "/images/furnished-office-floor.jpg",
   },
 ];
 
