@@ -61,7 +61,10 @@ export function AreaMapSection({
     <section className="py-12 md:py-16">
       <div className="container mx-auto px-6 md:px-10 max-w-6xl">
         <div className={`grid grid-cols-1 gap-8 lg:gap-12 ${showMap ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" : ""}`}>
-          <div className={showMap ? "" : "max-w-3xl"}>
+          {/* Desktop: both columns share one height. The map stretches to the
+              text column (never shorter than 460px) and the advisor box sits at
+              the bottom of the text column, so its lower edge meets the map's. */}
+          <div className={showMap ? "flex flex-col" : "max-w-3xl"}>
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary text-balance">{heading}</h2>
             {why ? (
               <>
@@ -86,13 +89,14 @@ export function AreaMapSection({
             ) : null}
 
             {/* The advisor: a real phone number, not another form. */}
-            <div className="mt-8 rounded-2xl bg-surface p-5 md:p-6">
-              <p className="font-semibold text-primary">{advisorTitle}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
+            <div className={showMap ? "mt-8 lg:mt-auto lg:pt-8" : "mt-8"}>
+            <div className="rounded-2xl bg-surface p-5 md:p-6">
+              <p className="font-semibold text-primary text-balance">{advisorTitle}</p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
                 <a
                   href={PHONE_TEL}
                   onClick={() => trackEvent("call_click", { source })}
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 h-11 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 h-11 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <Phone className="h-4 w-4" aria-hidden />
                   <span dir="ltr">{PHONE_SHOWN}</span>
@@ -102,19 +106,20 @@ export function AreaMapSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent("whatsapp_click", { source })}
-                  className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 h-11 text-sm font-semibold text-primary transition-colors hover:bg-whatsapp-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-5 h-11 text-sm font-semibold text-primary transition-colors hover:bg-whatsapp-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden />
                   {isAr ? "واتساب" : "WhatsApp"}
                 </a>
               </div>
             </div>
+            </div>
           </div>
 
           {showMap && (
-            <div ref={frameRef} className="relative overflow-hidden rounded-2xl md:rounded-3xl self-start lg:sticky lg:top-24">
+            <div ref={frameRef} className="relative overflow-hidden rounded-2xl lg:h-full lg:min-h-[460px]">
               {!near ? (
-                <div className="h-[360px] sm:h-[420px] lg:h-[540px] bg-muted" aria-hidden />
+                <div className="h-[360px] sm:h-[420px] lg:h-full rounded-2xl bg-muted" aria-hidden />
               ) : (
               <SafeListingsMap
                 listings={listings}
@@ -122,9 +127,10 @@ export function AreaMapSection({
                 hideWhenEmpty
                 cluster
                 noCounts
-                heightClassName="h-[360px] sm:h-[420px] lg:h-[540px]"
+                className="lg:h-full"
+                heightClassName="h-[360px] sm:h-[420px] lg:h-full"
                 onUnavailable={() => setMapGone(true)}
-                placeholder={<div className="h-[360px] sm:h-[420px] lg:h-[540px] bg-muted animate-pulse" />}
+                placeholder={<div className="h-[360px] sm:h-[420px] lg:h-full rounded-2xl bg-muted animate-pulse" />}
               />
               )}
             </div>
