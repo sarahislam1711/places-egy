@@ -16,6 +16,10 @@ export interface BlogAuthor {
   bio: { en: string; ar: string };
   /** 240×240 portrait crop. */
   image: string;
+  /** The name in Arabic script, for Arabic searches and AI answers (schema alternateName only). */
+  nameAr: string;
+  /** Subjects the author writes about (schema knowsAbout): the topics of their posts. */
+  knowsAbout: string[];
 }
 
 export const BLOG_AUTHORS: Record<BlogAuthorId, BlogAuthor> = {
@@ -28,6 +32,8 @@ export const BLOG_AUTHORS: Record<BlogAuthorId, BlogAuthor> = {
       ar: "Ahmed Eslam شريك مؤسس في PLACES، الوسيط العقاري المتخصص في المكاتب الإدارية في القاهرة، الذي يساعد الشركات على اختيار المكتب المناسب والتفاوض عليه والانتقال إليه.",
     },
     image: "/images/team/ahmed-eslam.jpg",
+    nameAr: "أحمد إسلام",
+    knowsAbout: ["Office leasing in Cairo", "Tenant representation", "Office lease negotiation", "Office relocation", "Core and shell offices", "Office fit-out and handover"],
   },
   "mohamed-safwat": {
     id: "mohamed-safwat",
@@ -38,6 +44,8 @@ export const BLOG_AUTHORS: Record<BlogAuthorId, BlogAuthor> = {
       ar: "Mohamed Safwat شريك مؤسس في PLACES، الوسيط العقاري المتخصص في المكاتب الإدارية في القاهرة، الذي يساعد الشركات على استئجار المكاتب وشرائها والاستثمار فيها في مناطق الأعمال بالمدينة.",
     },
     image: "/images/team/mohamed-safwat.jpg",
+    nameAr: "محمد صفوت",
+    knowsAbout: ["Office real estate in New Cairo", "Business parks in Egypt", "Mixed-use office buildings", "Buying offices in Cairo", "Office real estate investment", "Office locations in Cairo"],
   },
 };
 
@@ -63,10 +71,13 @@ export function blogAuthorSchema(a: BlogAuthor, lang: "en" | "ar", site = "https
     "@type": "Person",
     "@id": `${site}/why-places#${a.id}`,
     name: a.name,
+    alternateName: a.nameAr,
     jobTitle: a.title.en.replace(/, PLACES$/, ""),
     description: a.bio[lang],
     image: `${site}${a.image}`,
     url: `${site}${lang === "ar" ? "/ar" : ""}/why-places#team`,
+    knowsAbout: a.knowsAbout,
+    knowsLanguage: ["en", "ar"],
     worksFor: { "@type": "Organization", "@id": `${site}/#organization`, name: "PLACES" },
   };
 }
