@@ -559,11 +559,13 @@ function NewUnitsRow({ listings, isAr, T, findHref, lang }: { listings: Listing[
         </div>
 
         {/* Inside the page column: 4 cards on desktop, 3 on small laptops, 2 on
-            tablets; phones show one card with the next one peeking in. */}
+            tablets; phones show one card with the next one peeking in.
+            `relative` keeps the cards' sr-only titles (position: absolute) inside
+            the scroller; without it they escaped and the page scrolled sideways. */}
         <div
           ref={rowRef}
           onScroll={updateBar}
-          className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-ps-6 sm:scroll-ps-0 -mx-6 px-6 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-ps-6 sm:scroll-ps-0 -mx-6 px-6 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {listings.map((listing) => (
             <div key={listing.id} className="w-[78%] sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)] shrink-0 snap-start">
