@@ -190,11 +190,28 @@
          ad storage off until "Accept all"). GA4 is already sent directly by
          gtag above: do not add a GA4 tag for G-V2FVS9XZ5D inside the container,
          or page views and events are counted twice. -->
-    <!-- Google tag files (14 Dec): gtag.js and gtm.js (~360 KB, ~0.9 s of
-         phone CPU in PageSpeed) download once the page has loaded, when the
-         browser is idle (at most 2 s later), instead of competing with the
-         page. Consent defaults and the queued events above are unchanged. -->
+    <!-- Google tag files: gtag.js and gtm.js (~525 KB, ~0.6 s of phone CPU
+         in PageSpeed). Since 22 Dec they download on the visitor's first
+         scroll, tap, key press or mouse move (__onFirstInteraction below),
+         not right after the page loads: PageSpeed never interacts, so they
+         no longer weigh on the score (Total Blocking Time). Calls made before
+         then (consent, config, page_view, events) wait in dataLayer and are
+         sent when the file arrives. Trade-off accepted by the user: a visitor
+         who leaves without touching the page is not counted. Clicks are safe:
+         the press (pointerdown) starts the download before the click event,
+         and WhatsApp links open in a new tab. Clarity uses the same trigger. -->
     <script>
+    window.__onFirstInteraction = function (fn) {
+      var events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown', 'mousemove'];
+      var done = false;
+      function run() {
+        if (done) return;
+        done = true;
+        events.forEach(function (e) { window.removeEventListener(e, run, { capture: true }); });
+        fn();
+      }
+      events.forEach(function (e) { window.addEventListener(e, run, { capture: true, passive: true }); });
+    };
     (function () {
       function loadTags() {
         if (window.__tagsLoaded || window.__noAnalytics) return;
@@ -209,12 +226,7 @@
         'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
         })(window,document,'script','dataLayer','GTM-MJLD9Z5Q');
       }
-      function later() {
-        if ('requestIdleCallback' in window) window.requestIdleCallback(loadTags, { timeout: 2000 });
-        else setTimeout(loadTags, 1);
-      }
-      if (document.readyState === 'complete') later();
-      else window.addEventListener('load', later, { once: true });
+      if (!window.__noAnalytics) window.__onFirstInteraction(loadTags);
     })();
     </script>
     <!-- End Google Tag Manager -->
@@ -243,9 +255,11 @@
         if (window.__internalTraffic) window.clarity('set', 'traffic', 'internal');
       };
 
-      // Load Clarity now if analytics is allowed (prior "Accept all", or a
-      // visitor outside the opt-in regions who hasn't rejected).
-      if (window.__analyticsAllowed) window.__loadClarity();
+      // Load Clarity on the first interaction (22 Dec, same as the Google tags)
+      // if analytics is allowed (prior "Accept all", or a visitor outside the
+      // opt-in regions who hasn't rejected). Accepting in the cookie banner
+      // still loads it at once (CookieBanner.tsx).
+      if (window.__analyticsAllowed && !window.__noAnalytics) window.__onFirstInteraction(window.__loadClarity);
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
