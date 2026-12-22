@@ -6,7 +6,8 @@ import { Footer } from "@/components/layout/Footer";
 import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, Link2, Linkedin, MessageCircle } from "lucide-react";
 import DOMPurify from "dompurify";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
-import { breadcrumbSchema, blogPostingSchema } from "@/lib/schema";
+import { breadcrumbSchema, blogPostingSchema, faqSchema } from "@/lib/schema";
+import { extractBlogFaq } from "@/lib/blog-faq";
 import { BlogLangSwitcher } from "@/components/blog/BlogLangSwitcher";
 import {
   fetchPost,
@@ -223,6 +224,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
   const articleRef = useRef<HTMLElement | null>(null);
   // Sanitise once and give every H2 an id inside the HTML itself, so the
   // contents links survive re-renders and #section links work on load.
+  const faqs = useMemo(() => (post ? extractBlogFaq(post.content) : []), [post]);
   const { html, toc } = useMemo(() => {
     if (!post) return { html: "", toc: [] as TocItem[] };
     const clean = DOMPurify.sanitize(post.content);
@@ -382,12 +384,19 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-background" dir={isAr ? "rtl" : "ltr"}>
       <SchemaMarkup
-        schema={breadcrumbSchema([
-          { name: t.home, url: "/" },
-          { name: t.blog, url: basePath },
-          { name: post.title, url: `${basePath}/${post.slug}` },
-        ])}
+        schema={breadcrumbSchema(
+          [
+            { name: t.home, url: isAr ? "/ar" : "/" },
+            { name: t.blog, url: basePath },
+            { name: post.title, url: `${basePath}/${post.slug}` },
+          ],
+          // Same @id as the server-rendered block, so the page doesn't repeat it.
+          `https://places-egy.com${basePath}/${post.slug}#breadcrumb`,
+        )}
       />
+      {faqs.length > 0 && (
+        <SchemaMarkup schema={faqSchema(faqs, `https://places-egy.com${basePath}/${post.slug}#faq`)} />
+      )}
       <SchemaMarkup schema={blogPostingSchema(post, basePath)} />
       <Navbar />
 

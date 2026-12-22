@@ -62,3 +62,17 @@ test("alt text: Arabic pages never get an English-only alt", () => {
   assert.equal(blogImageAlt("Bare core and shell office floor", "Title", "en"), "Bare core and shell office floor");
   assert.equal(blogImageAlt("", "Title", "en"), "Title");
 });
+
+test("blog FAQ: questions and answers from the FAQ section only", async () => {
+  const { extractBlogFaq } = await import("../client/src/lib/blog-faq");
+  const html = `<h2>Intro</h2><h3>Not a question</h3><p>x</p>` +
+    `<h2>Frequently asked questions about South 90</h2>` +
+    `<h3>What is <strong>core &amp; shell</strong>?</h3><p>A bare unit.</p><ul><li>No ceiling</li></ul>` +
+    `<h3>Is AC included?</h3><p>Usually not.</p><h2>Related</h2><h3>Other</h3><p>y</p>`;
+  assert.deepEqual(extractBlogFaq(html), [
+    { question: "What is core & shell ?", answer: "A bare unit. No ceiling" },
+    { question: "Is AC included?", answer: "Usually not." },
+  ]);
+  assert.equal(extractBlogFaq(`<h2>أسئلة شائعة عن التسعين</h2><h3>س1؟</h3><p>ج1</p><h3>س2؟</h3><p>ج2</p>`).length, 2);
+  assert.deepEqual(extractBlogFaq(`<h2>FAQ</h2><h3>Only one?</h3><p>yes</p>`), []);
+});

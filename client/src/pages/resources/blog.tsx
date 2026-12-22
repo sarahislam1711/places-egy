@@ -31,7 +31,7 @@ const COPY = {
   en: {
     home: "Home",
     blog: "Blog",
-    heading: "PLACES Blog",
+    heading: "Office Real Estate Blog for Egypt",
     sub: "Practical advice on renting, buying and running an office in Egypt, from the advisors who negotiate these deals every day.",
     search: (n: number) => `Search ${n} articles`,
     clear: "Clear search",
@@ -50,7 +50,7 @@ const COPY = {
   ar: {
     home: "الرئيسية",
     blog: "المدونة",
-    heading: "مدونة PLACES",
+    heading: "مدونة المكاتب الإدارية في مصر",
     sub: "تحليلات ونصائح حول سوق العقارات الإدارية والتجارية في مصر — من فريق يعمل داخل السوق كل يوم.",
     search: (n: number) => `ابحث في ${n} مقال`,
     clear: "مسح البحث",

@@ -10,6 +10,8 @@ import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls } from "../wp-images";
+import { extractBlogFaq } from "../../client/src/lib/blog-faq";
+import { breadcrumbSchema, faqSchema } from "../../client/src/lib/schema";
 import { BLOG_IMG_SIZES, OG_IMG, blogImageAlt, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
 
 const SITE = "https://places-egy.com";
@@ -201,7 +203,8 @@ function articleJsonLd(post: BlogPostMeta, url: string, lang: BlogLang) {
     "@context": "https://schema.org",
     "@type": "Article",
     "@id": `${url}#article`,
-    headline: post.title,
+    // The article's own heading, not the SEO title with " | PLACES" on it.
+    headline: post.heading,
     description: post.description,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -307,19 +310,32 @@ export function renderBlogPost(shell: string, post: BlogPostMeta, lang: BlogLang
     { lang, alternates },
   );
   const html = lang === "ar" ? arabicSkipNav(html0) : html0;
-  return injectBody(injectJsonLd(html, articleJsonLd(post, url, lang)), postBody(post, lang, data), lang);
+  // Breadcrumb and FAQ blocks in the served HTML too, for crawlers that don't
+  // run JavaScript; the React page skips its copies when these @ids are present.
+  const crumbs = breadcrumbSchema(
+    [
+      { name: lang === "ar" ? "الرئيسية" : "Home", url: lang === "ar" ? "/ar" : "/" },
+      { name: lang === "ar" ? "المدونة" : "Blog", url: base(lang) },
+      { name: post.heading, url },
+    ],
+    `${url}#breadcrumb`,
+  );
+  const faqs = extractBlogFaq(post.bodyHtml);
+  let out = injectJsonLd(injectJsonLd(html, articleJsonLd(post, url, lang)), crumbs);
+  if (faqs.length) out = injectJsonLd(out, faqSchema(faqs, `${url}#faq`));
+  return injectBody(out, postBody(post, lang, data), lang);
 }
 
 export const BLOG_HUB_META = {
   en: {
     title: STATIC_PAGE_META["/blog"].title,
-    heading: "PLACES Blog",
+    heading: "Office Real Estate Blog for Egypt",
     description:
       STATIC_PAGE_META["/blog"].description,
   },
   ar: {
     title: BLOG_HUB_META_AR.title,
-    heading: "مدونة PLACES",
+    heading: "مدونة المكاتب الإدارية في مصر",
     description:
       BLOG_HUB_META_AR.description,
   },
