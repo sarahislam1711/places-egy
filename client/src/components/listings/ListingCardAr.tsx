@@ -32,7 +32,8 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070
  * the listing has Arabic text and Arabic listings are switched on; otherwise
  * to the English page.
  */
-export function ListingCardAr({ listing }: { listing: Listing }) {
+/** priority: as on ListingCard ("high" for the first card on the page, "eager" for the rest of the first row). */
+export function ListingCardAr({ listing, priority }: { listing: Listing; priority?: "high" | "eager" }) {
   const image = listing.images?.[0] ?? FALLBACK_IMAGE;
   const title = listing.title_ar?.trim() || arabicListingTitle(listing);
   const href = listing.title_ar?.trim() ? localHref(listingUrl(listing), "ar") : listingUrl(listing);
@@ -58,7 +59,8 @@ export function ListingCardAr({ listing }: { listing: Listing }) {
           src={supabaseImage(image, "card")}
           onError={supabaseImageOnError(image)}
           alt={title}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority === "high" ? "high" : "auto"}
           decoding="async"
           className="object-cover w-full h-full transition duration-500"
         />

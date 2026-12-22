@@ -37,6 +37,13 @@ interface ListingCardProps {
   listView?: boolean;
   /** "feature": the /listings page design (inset photo, price first, specs row). */
   variant?: "default" | "feature";
+  /**
+   * Photo loading for cards at the top of a page (22 Dec, PageSpeed "LCP
+   * request discovery"): "high" = load now at high priority (the first card,
+   * the page's largest image), "eager" = load now (the rest of the first row).
+   * Other cards stay lazy.
+   */
+  priority?: "high" | "eager";
 }
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000";
@@ -52,7 +59,10 @@ function DetailBlock({ icon: Icon, label, value }: { icon: LucideIcon; label: st
   );
 }
 
-export function ListingCard({ listing, compact = false, hideSubtype = false, listView = false, variant = "default" }: ListingCardProps) {
+export function ListingCard({ listing, compact = false, hideSubtype = false, listView = false, variant = "default", priority }: ListingCardProps) {
+  // Only the first photo of the gallery gets the priority; later slides load as usual.
+  const imgLoading = (shown: number) =>
+    priority && shown === 0 ? { loading: "eager" as const, fetchPriority: priority === "high" ? ("high" as const) : ("auto" as const) } : { loading: "lazy" as const };
   const images = listing.images?.length ? listing.images : [FALLBACK_IMAGE];
   const hasMultiple = images.length > 1;
   const [current, setCurrent] = useState(0);
@@ -139,7 +149,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               src={supabaseImage(images[0], "card")}
               onError={supabaseImageOnError(images[0])}
               alt={displayTitle}
-              loading="lazy"
+              {...imgLoading(0)}
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
             />
@@ -328,7 +338,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           src={supabaseImage(images[current], "card")}
           onError={supabaseImageOnError(images[current])}
           alt={displayTitle}
-          loading="lazy"
+          {...imgLoading(current)}
           decoding="async"
           className="object-cover w-full h-full transition-transform duration-500"
         />
@@ -423,7 +433,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             src={supabaseImage(images[current], "card")}
             onError={supabaseImageOnError(images[current])}
             alt={displayTitle}
-            loading="lazy"
+            {...imgLoading(current)}
             decoding="async"
             className="object-cover w-full h-full transition duration-500"
           />

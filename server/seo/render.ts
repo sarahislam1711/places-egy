@@ -42,6 +42,7 @@ import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
 import { areaPhoto } from "../../client/src/lib/area-visuals";
 import { GALLERY_SIZES, gallerySrcSet, supabaseImage } from "../../client/src/lib/image-url";
+import { LISTING_BROWSE_FIELDS } from "../../client/src/lib/listings";
 import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
 import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
@@ -185,6 +186,40 @@ const HOME_HERO = "/images/hero-section.jpg";
 function preloadHero(html: string, src: string): string {
   const href = src.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   return html.replace("</head>", `<link rel="preload" as="image" href="${href}" fetchpriority="high"></head>`);
+}
+
+/**
+ * /listings first photo preload (22 Dec): the first card's photo is the page's
+ * largest image (PageSpeed LCP 6.7 s on phones), but it only appeared after
+ * the app had loaded every listing. Same order as the page (sortForDisplay)
+ * and same "card" file as the card's <img>, so it is downloaded once.
+ */
+function preloadFirstListingPhoto(html: string, rows: SeoListing[]): string {
+  const photo = rows[0]?.images?.find(Boolean);
+  return photo ? preloadHero(html, supabaseImage(photo, "card")) : html;
+}
+
+/**
+ * First page of /listings as JSON in the HTML (22 Dec). The page used to wait
+ * for every listing (~350 KB from Supabase) before drawing a single card; it
+ * now draws these 48 at once (client pages/listings.tsx, placeholderData) and
+ * swaps in the full list when it arrives. Only the columns the page asks
+ * Supabase for; "<" escaped so the JSON can't close the script tag.
+ */
+export const FIRST_PAGE_SCRIPT_ID = "listings-first-page";
+function embedFirstPage(html: string, rows: SeoListing[]): string {
+  const keys = LISTING_BROWSE_FIELDS.split(",");
+  const data = rows.map((r) => Object.fromEntries(keys.map((k) => [k, (r as unknown as Record<string, unknown>)[k] ?? null])));
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return html.replace("</head>", () => `<script type="application/json" id="${FIRST_PAGE_SCRIPT_ID}">${json}</script></head>`);
+}
+
+// Query keys that change which listings /listings shows first (client
+// listing-filters-url.ts). With any of them the first card is a different
+// one, so no preload. utm_*, gclid and the like don't count.
+const LISTING_FILTER_KEYS = ["transaction", "subtype", "location", "developer", "condition", "min_area", "max_area", "min_price", "max_price", "currency", "q", "project", "sort", "view"];
+export function listingsShowDefaultOrder(query: Record<string, unknown>): boolean {
+  return !LISTING_FILTER_KEYS.some((k) => k in query);
 }
 
 export async function renderLanding(dealSlug: string, locSlug: string): Promise<string | null> {
@@ -585,7 +620,12 @@ export async function renderHomeAr(): Promise<string> {
   );
 }
 
-export async function renderListingsIndex(page: number): Promise<string | null> {
+/**
+ * defaultOrder: the URL has no filter, search or sort (listingsShowDefaultOrder),
+ * so the server knows which cards come first: their first photo is preloaded
+ * and page 1 carries its listings as JSON (embedFirstPage).
+ */
+export async function renderListingsIndex(page: number, defaultOrder = false): Promise<string | null> {
   const inventory = await getInventory();
   const pages = Math.max(1, Math.ceil(inventory.length / PAGE_SIZE));
   if (page < 1 || page > pages) return null;
@@ -603,8 +643,11 @@ export async function renderListingsIndex(page: number): Promise<string | null> 
           description: `Office listings, page ${page}: administrative offices for rent and sale in Egypt.`,
           url: `${SITE}/listings/page/${page}`,
         };
+  let head = injectMeta(base, meta);
+  if (defaultOrder) head = preloadFirstListingPhoto(head, rows);
+  if (defaultOrder && page === 1) head = embedFirstPage(head, rows);
   return injectBody(
-    injectMeta(base, meta),
+    head,
     `<h1>Office Listings in Egypt${page > 1 ? ` — Page ${page}` : ""}</h1>` +
       `<p>${esc(meta.description)}</p>` +
       listingLinks(rows) +
@@ -982,7 +1025,7 @@ const locationNavAr = () =>
   LOCATIONS.map((l) => `<li><a href="${localHref(`/locations/${l.slug}`, "ar")}">${esc(`مكاتب في ${areaAr(l.slug)}`)}</a></li>`).join("") +
   "</ul>";
 
-export async function renderListingsIndexAr(page: number): Promise<string | null> {
+export async function renderListingsIndexAr(page: number, defaultOrder = false): Promise<string | null> {
   const inventory = await getInventory();
   const pages = Math.max(1, Math.ceil(inventory.length / PAGE_SIZE));
   if (page < 1 || page > pages) return null;
@@ -1002,6 +1045,8 @@ export async function renderListingsIndexAr(page: number): Promise<string | null
       { name: "المكاتب", url },
     ]),
   );
+  if (defaultOrder) html = preloadFirstListingPhoto(html, rows);
+  if (defaultOrder && page === 1) html = embedFirstPage(html, rows);
   return injectBody(
     html,
     `<h1>${esc(LISTINGS_INDEX_AR.h1)}${page > 1 ? ` — صفحة ${page}` : ""}</h1>` +

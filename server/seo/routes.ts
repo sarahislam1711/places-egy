@@ -1,6 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl, renderLocationIntl } from "./render-intl";
-import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderTypeLanding, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, renderLocation, renderNotFound, setDistPath, shell } from "./render";
+import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderTypeLanding, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, listingsShowDefaultOrder, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
 import { registerSitemapRoutes } from "./sitemap";
@@ -50,12 +50,12 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
   // Arabic home (29 Nov).
   app.get("/ar", send(() => renderHomeAr()));
   // Cloudflare's page rule rewrites /listings to /listings/index.html at the edge.
-  app.get(["/listings", "/listings/index.html"], send(() => renderListingsIndex(1)));
+  app.get(["/listings", "/listings/index.html"], send((req) => renderListingsIndex(1, listingsShowDefaultOrder(req.query))));
   app.get("/listings/page/:n", (req, res, next) => {
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || String(n) !== req.params.n) return next();
     if (n === 1) return res.redirect(301, "/listings");
-    return send(() => renderListingsIndex(n))(req, res, next);
+    return send((r) => renderListingsIndex(n, listingsShowDefaultOrder(r.query)))(req, res, next);
   });
   // listing-redirect.ts runs first: unknown ids and non-canonical slugs never get here.
   app.get(
@@ -69,12 +69,12 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     }),
   );
   // Arabic listing pages (29 Nov): same rules as English, under /ar.
-  app.get(["/ar/listings", "/ar/listings/index.html"], send(() => renderListingsIndexAr(1)));
+  app.get(["/ar/listings", "/ar/listings/index.html"], send((req) => renderListingsIndexAr(1, listingsShowDefaultOrder(req.query))));
   app.get("/ar/listings/page/:n", (req, res, next) => {
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || String(n) !== req.params.n) return next();
     if (n === 1) return res.redirect(301, "/ar/listings");
-    return send(() => renderListingsIndexAr(n))(req, res, next);
+    return send((r) => renderListingsIndexAr(n, listingsShowDefaultOrder(r.query)))(req, res, next);
   });
   app.get(
     "/ar/listings/:idSlug",
