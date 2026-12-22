@@ -5,6 +5,7 @@ import { HOME_AR, SERVICES_AR } from "@/lib/home-ar";
 import { SERVICES_INDEX_AR } from "@/lib/services-ar";
 import { localHref, type Lang } from "@/lib/i18n";
 import { intlText } from "@/lib/intl";
+import { SERVICES_PANEL_SIZES, heroSrcSet } from "@/lib/image-url";
 
 // Home page services (2 Dec redesign): a numbered list beside a photo panel.
 // The panel carries each service's photo (same ones as /services), its one
@@ -182,7 +183,7 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
       >
         {list.map((s, i) => (
           <div key={s.slug} className="relative w-[88%] shrink-0 snap-start overflow-hidden rounded-3xl bg-primary">
-            <img src={s.image} alt={s.imageAlt} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={s.image} srcSet={heroSrcSet(s.image)} sizes={SERVICES_PANEL_SIZES} alt={s.imageAlt} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10" aria-hidden />
             <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-between gap-6 p-6">
               <CardBody s={s} i={i} total={list.length} isAr={isAr} lang={lang} />
@@ -197,6 +198,8 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
           <img
             key={s.slug}
             src={s.image}
+            srcSet={heroSrcSet(s.image)}
+            sizes={SERVICES_PANEL_SIZES}
             alt={i === active ? s.imageAlt : ""}
             aria-hidden={i !== active}
             loading={i === 0 ? "eager" : "lazy"}

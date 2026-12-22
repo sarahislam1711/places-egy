@@ -1,4 +1,4 @@
-// Phone-sized WebP copies of the hero photos (22 Dec, PageSpeed "Improve
+// Phone-sized WebP copies of the hero photos (and other big photos) (22 Dec, PageSpeed "Improve
 // image delivery"). The heroes are 1200px JPEGs of 130-180 KB; a phone only
 // needs ~700-1000px. For each photo below this writes
 // client/public/images/sized/{name}-{640,828,1080}.webp (only widths smaller
@@ -24,6 +24,10 @@ const HEROES = [
   "/images/downtown-cairo.jpg",
   "/images/6thoctober .jpg",
   "/images/sheraton.jpg",
+  // Home services panel (components/ServicesExplorer); hero-main and hero-section above too.
+  "/images/leasing.jpg",
+  "/images/investment-consultation.jpg",
+  "/images/Allegria-Business-Park.jpg",
 ];
 const WIDTHS = [640, 828, 1080];
 const PUBLIC = path.resolve(import.meta.dirname, "../client/public");

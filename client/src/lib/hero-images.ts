@@ -10,5 +10,8 @@ export const HERO_SRCSETS: Record<string, string> = {
   "/images/Maadi.jpg": "/images/sized/Maadi-640.webp 640w, /images/sized/Maadi-828.webp 828w, /images/Maadi.jpg 1024w",
   "/images/downtown-cairo.jpg": "/images/sized/downtown-cairo-640.webp 640w, /images/downtown-cairo.jpg 800w",
   "/images/6thoctober .jpg": "/images/sized/6thoctober-640.webp 640w, /images/sized/6thoctober-828.webp 828w, /images/6thoctober%20.jpg 845w",
-  "/images/sheraton.jpg": "/images/sized/sheraton-640.webp 640w, /images/sheraton.jpg 700w"
+  "/images/sheraton.jpg": "/images/sized/sheraton-640.webp 640w, /images/sheraton.jpg 700w",
+  "/images/leasing.jpg": "/images/sized/leasing-640.webp 640w, /images/sized/leasing-828.webp 828w, /images/sized/leasing-1080.webp 1080w, /images/leasing.jpg 1200w",
+  "/images/investment-consultation.jpg": "/images/sized/investment-consultation-640.webp 640w, /images/sized/investment-consultation-828.webp 828w, /images/sized/investment-consultation-1080.webp 1080w, /images/investment-consultation.jpg 1200w",
+  "/images/Allegria-Business-Park.jpg": "/images/sized/Allegria-Business-Park-640.webp 640w, /images/sized/Allegria-Business-Park-828.webp 828w, /images/Allegria-Business-Park.jpg 1024w"
 };

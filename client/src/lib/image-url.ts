@@ -80,6 +80,10 @@ export function heroSrcSet(src: string): string | undefined {
 }
 /** Photo across the whole screen width (home hero, location page hero). */
 export const FULL_WIDTH_SIZES = "100vw";
+/** Home "Prime locations" tiles: one column on phones, two from md inside max-w-7xl (px-10, gap-6). */
+export const HOME_TILE_SIZES = "(min-width: 1280px) 588px, (min-width: 768px) calc(50vw - 52px), calc(100vw - 48px)";
+/** Home services panel (components/ServicesExplorer): 88% swipe cards on phones, the wider grid column from lg. */
+export const SERVICES_PANEL_SIZES = "(min-width: 1280px) 700px, (min-width: 1024px) calc(57vw - 73px), calc(88vw - 42px)";
 /** Photo column of the service / area page hero (components/service-page): 470px beside the text from lg, full column width below. */
 export const PAGE_HERO_SIZES = "(min-width: 1024px) 470px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)";
 

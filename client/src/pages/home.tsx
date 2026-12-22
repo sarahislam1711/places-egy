@@ -22,7 +22,7 @@ import { intlText, placeName } from "@/lib/intl";
 import type { HomeText } from "@/lib/intl/types";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { HOME_AR } from "@/lib/home-ar";
-import { FULL_WIDTH_SIZES, heroSrcSet } from "@/lib/image-url";
+import { FULL_WIDTH_SIZES, HOME_TILE_SIZES, heroSrcSet } from "@/lib/image-url";
 
 const HOME_FAQS = [
   {
@@ -364,7 +364,7 @@ export default function Home() {
 
             <div className="grid md:grid-cols-2 gap-6">
               <Link href={areaHref("new-cairo")} className="group relative h-72 md:h-105 rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition duration-500 block">
-                <img src="/images/new-cairo.jpg" width={1200} height={699} alt={place("new-cairo", "التجمع الخامس", "New Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
+                <img src="/images/new-cairo.jpg" srcSet={heroSrcSet("/images/new-cairo.jpg")} sizes={HOME_TILE_SIZES} width={1200} height={699} alt={place("new-cairo", "التجمع الخامس", "New Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 start-0 p-8">
                   <h3 className="text-3xl font-serif text-white font-bold mb-2">{place("new-cairo", "التجمع الخامس", "New Cairo")}</h3>
@@ -375,14 +375,14 @@ export default function Home() {
 
               <div className="grid grid-rows-2 gap-6 md:min-h-105">
                 <Link href={areaHref("sheikh-zayed")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition duration-500 block">
-                  <img src="/images/Sheikh-zayed.jpg" width={1200} height={858} alt={place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
+                  <img src="/images/Sheikh-zayed.jpg" srcSet={heroSrcSet("/images/Sheikh-zayed.jpg")} sizes={HOME_TILE_SIZES} width={1200} height={858} alt={place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-0 start-0 p-6">
                     <h3 className="text-2xl font-serif text-white font-bold">{place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")}</h3>
                   </div>
                 </Link>
                 <Link href={areaHref("downtown-cairo")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition duration-500 block">
-                  <img src="/images/downtown-cairo.jpg" width={800} height={491} alt={place("downtown-cairo", "وسط البلد", "Downtown Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
+                  <img src="/images/downtown-cairo.jpg" srcSet={heroSrcSet("/images/downtown-cairo.jpg")} sizes={HOME_TILE_SIZES} width={800} height={491} alt={place("downtown-cairo", "وسط البلد", "Downtown Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
                   <div className="absolute bottom-0 start-0 p-6">
                     <h3 className="text-2xl font-serif text-white font-bold">{place("downtown-cairo", "وسط البلد", "Downtown Cairo")}</h3>
