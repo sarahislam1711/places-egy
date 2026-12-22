@@ -10,6 +10,8 @@
 // <head> tags (alternatesFor in client/src/lib/i18n.ts).
 import type { Express } from "express";
 import { buildPostEntries, fetchAllPosts, type WpPost } from "../../script/build-sitemap";
+import { getBlogData } from "./blog";
+import { blogImgSrc } from "../../client/src/lib/blog-images";
 import { arabicListingPath, getInventory, hasArabic } from "./data";
 import { isRedirectedPath } from "../redirects";
 import { builtFile, listingAlternates, SITE } from "./render";
@@ -23,7 +25,7 @@ const storyPaths = (): string[] => (storiesLive() ? [STORIES_HUB, ...publishedSt
 import { AR_LIVE, LIVE, alternatesFor, pathIn, type TwinLang } from "../../client/src/lib/i18n";
 
 const XML_HEAD = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-const URLSET_OPEN = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
+const URLSET_OPEN = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
 const PARTS = ["static", "locations", "listings", "blog", "ar-pages", "listings-ar", "zh-pages", "tr-pages"] as const;
 const PAGE_PARTS: Record<string, TwinLang> = { "ar-pages": "ar", "zh-pages": "zh", "tr-pages": "tr" };
 // Parts in the index right now: a language's sitemap only once it has pages
@@ -114,9 +116,13 @@ async function blogXml(): Promise<string> {
     const en = enAll.filter((p) => !isRedirectedPath(`/blog/${p.slug}`));
     const enSlugs = new Map(en.map((p) => [p.id, p.slug]));
     const arSlugs = new Map(ar.map((p) => [p.id, p.slug]));
+    // Each post's picture (the same copy its page shows), for Google Images.
+    const data = await getBlogData().catch(() => null);
+    const imagesFor = (lang: "en" | "ar") =>
+      new Map((data?.[lang] ?? []).filter((p) => p.featuredImage).map((p) => [p.slug, blogImgSrc(p.featuredImage!, 1024)] as const));
     const xml = [
-      buildPostEntries(en, { lang: "en", translationSlugs: arSlugs }),
-      buildPostEntries(ar, { lang: "ar", translationSlugs: enSlugs }),
+      buildPostEntries(en, { lang: "en", translationSlugs: arSlugs, images: imagesFor("en") }),
+      buildPostEntries(ar, { lang: "ar", translationSlugs: enSlugs, images: imagesFor("ar") }),
     ].join("\n");
     blogCache = { at: Date.now(), xml };
     return xml;

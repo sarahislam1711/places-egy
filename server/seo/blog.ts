@@ -10,6 +10,7 @@ import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls } from "../wp-images";
+import { BLOG_IMG_SIZES, OG_IMG, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
 
 const SITE = "https://places-egy.com";
 const CMS = "https://cms.places-egy.com";
@@ -24,6 +25,10 @@ export interface BlogPostMeta {
   /** WordPress "modified" date (22 Dec): Article dateModified and the "Updated" line. */
   modifiedAt: string;
   featuredImage: string | null;
+  /** WordPress alt text of the featured image ("" when none was written). */
+  featuredAlt: string;
+  featuredWidth: number | null;
+  featuredHeight: number | null;
   // Slug of this post's translation in the other language (Polylang), or null.
   otherLangSlug: string | null;
   heading: string;
@@ -98,7 +103,9 @@ export async function collectBlogPosts(
       translations?: Record<string, number>;
       yoast_head_json?: { title?: string; description?: string };
       meta?: Record<string, unknown>;
-      _embedded?: { "wp:featuredmedia"?: Array<{ source_url?: string }> };
+      _embedded?: {
+        "wp:featuredmedia"?: Array<{ source_url?: string; alt_text?: string; media_details?: { width?: number; height?: number } }>;
+      };
     };
     const raw = (await res.json()) as WpPost[];
     // Resolve counterpart-language post IDs to slugs in one lookup.
@@ -134,6 +141,9 @@ export async function collectBlogPosts(
         publishedAt: p.date,
         modifiedAt: p.modified ?? p.date,
         featuredImage: siteImageUrl(p._embedded?.["wp:featuredmedia"]?.[0]?.source_url),
+        featuredAlt: fixBlogText(decodeEntitiesServer(p._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? "")).trim(),
+        featuredWidth: p._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width ?? null,
+        featuredHeight: p._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.height ?? null,
         otherLangSlug: otherId ? otherSlugMap.get(otherId) ?? null : null,
         heading: override?.heading ?? fixBlogText(decodeEntitiesServer(p.title.rendered)),
         excerpt: fixBlogText(decodeEntitiesServer(p.excerpt.rendered.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())),
@@ -205,8 +215,31 @@ function articleJsonLd(post: BlogPostMeta, url: string, lang: BlogLang) {
       name: "PLACES",
       logo: { "@type": "ImageObject", url: `${SITE}/images/places-logo.png` },
     },
-    image: { "@type": "ImageObject", url: post.featuredImage ?? `${SITE}/og-image.jpg` },
+    image: post.featuredImage
+      ? { "@type": "ImageObject", url: blogOgImage(post.featuredImage), width: OG_IMG.width, height: OG_IMG.height }
+      : { "@type": "ImageObject", url: `${SITE}/og-image.jpg` },
   };
+}
+
+/** Alt text for a post's picture: WordPress's, else the post's own title. */
+const imageAlt = (p: BlogPostMeta) => p.featuredAlt || p.heading;
+
+/**
+ * The post's featured image as an <img>, with the same src/srcset/sizes as the
+ * React page, so crawlers see the picture and visitors' browsers start the
+ * download early and reuse it once the app takes over.
+ */
+function featuredImgTag(p: BlogPostMeta, sizes: string, opts: { width: number; eager: boolean; alt?: string }): string {
+  if (!p.featuredImage) return "";
+  const srcset = blogImgSrcSet(p.featuredImage, p.featuredWidth ?? undefined);
+  const dims = p.featuredWidth && p.featuredHeight ? ` width="${p.featuredWidth}" height="${p.featuredHeight}"` : "";
+  return (
+    `<img src="${attr(blogImgSrc(p.featuredImage, opts.width))}"` +
+    (srcset ? ` srcset="${attr(srcset)}" sizes="${attr(sizes)}"` : "") +
+    `${dims} alt="${attr(opts.alt ?? imageAlt(p))}"` +
+    (opts.eager ? ` fetchpriority="high"` : ` loading="lazy"`) +
+    ` decoding="async" />`
+  );
 }
 
 // Crawlable links between the two blogs: each post links to its translation
@@ -238,6 +271,7 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
     `<article><h1>${esc(p.heading)}</h1>` +
     `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time>${p.modifiedAt.slice(0, 10) > p.publishedAt.slice(0, 10) ? ` · ${lang === "ar" ? "آخر تحديث" : "Updated"} <time datetime="${attr(p.modifiedAt)}">${esc(p.modifiedAt.slice(0, 10))}</time>` : ""}</p>` +
     twinLine +
+    (p.featuredImage ? `<figure>${featuredImgTag(p, BLOG_IMG_SIZES.postHero, { width: 1024, eager: true })}</figure>` : "") +
     `<div class="blog-content">${p.bodyHtml}</div>` +
     cta +
     `</article>` +
@@ -261,7 +295,15 @@ export function renderBlogPost(shell: string, post: BlogPostMeta, lang: BlogLang
   }
   const html0 = injectMeta(
     shell,
-    { title: brandTitle(post.title), description: post.description, url, image: post.featuredImage ?? undefined },
+    {
+      title: brandTitle(post.title),
+      description: post.description,
+      url,
+      image: blogOgImage(post.featuredImage) ?? undefined,
+      imageAlt: post.featuredImage ? imageAlt(post) : undefined,
+      imageWidth: post.featuredImage ? OG_IMG.width : undefined,
+      imageHeight: post.featuredImage ? OG_IMG.height : undefined,
+    },
     { lang, alternates },
   );
   const html = lang === "ar" ? arabicSkipNav(html0) : html0;
@@ -306,7 +348,11 @@ export function renderBlogHub(shell: string, lang: BlogLang, data: BlogData): st
   const list =
     `<ul>` +
     data[lang]
-      .map((p) => `<li><h2><a href="${base(lang)}/${attr(p.slug)}">${esc(p.heading)}</a></h2><p>${esc(p.excerpt)}</p></li>`)
+      .map(
+        (p) =>
+          `<li>${featuredImgTag(p, BLOG_IMG_SIZES.card, { width: 640, eager: false })}` +
+          `<h2><a href="${base(lang)}/${attr(p.slug)}">${esc(p.heading)}</a></h2><p>${esc(p.excerpt)}</p></li>`,
+      )
       .join("") +
     `</ul>`;
   return injectBody(html, `<h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${otherHub}${list}`, lang);

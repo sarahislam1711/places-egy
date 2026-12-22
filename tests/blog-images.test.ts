@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import { blogImgSrcSet, blogImgVariant, blogOgImage, isProxiedBlogImage } from "../client/src/lib/blog-images";
+import { makeVariant, parseVariant } from "../server/wp-images";
+
+const IMG = "https://places-egy.com/wp-img/2026/10/24.png";
+
+test("blog image addresses: only /wp-img photos get sized copies", () => {
+  assert.equal(isProxiedBlogImage(IMG), true);
+  assert.equal(isProxiedBlogImage("https://places-egy.com/images/hero.jpg"), false);
+  assert.equal(isProxiedBlogImage("https://places-egy.com/wp-img/2026/10/logo.svg"), false);
+  assert.equal(blogImgVariant(IMG, 640), `${IMG}?w=640&fmt=webp`);
+  assert.equal(blogImgVariant("https://example.com/a.png", 640), "https://example.com/a.png");
+  assert.equal(blogOgImage(IMG), `${IMG}?w=1200&h=630&fmt=jpg`);
+  assert.equal(blogOgImage(null), null);
+});
+
+test("srcset stops at the original's width", () => {
+  const set = blogImgSrcSet(IMG, 1200)!;
+  assert.match(set, /\?w=320&fmt=webp 320w/);
+  assert.match(set, /\?w=1200&fmt=webp 1200w$/);
+  assert.doesNotMatch(set, /1600w/);
+  assert.match(blogImgSrcSet(IMG, 2064)!, /1600w$/);
+  assert.equal(blogImgSrcSet("https://example.com/a.png", 1200), undefined);
+});
+
+test("proxy: widths round up to the fixed set; only the share card is cropped", () => {
+  assert.deepEqual(parseVariant({ w: "640", fmt: "webp" }), { w: 640, h: null, fmt: "webp" });
+  assert.deepEqual(parseVariant({ w: "500" }), { w: 640, h: null, fmt: "webp" });
+  assert.deepEqual(parseVariant({ w: "9999", fmt: "jpg" }), { w: 1600, h: null, fmt: "jpg" });
+  assert.deepEqual(parseVariant({ w: "1200", h: "630", fmt: "jpg" }), { w: 1200, h: 630, fmt: "jpg" });
+  assert.deepEqual(parseVariant({ w: "640", h: "630" }), { w: 640, h: null, fmt: "webp" });
+  assert.equal(parseVariant({}), null);
+  assert.equal(parseVariant({ w: "abc" }), null);
+});
+
+test("proxy: makes a small WebP, never wider than the original, and a 1200×630 JPEG card", async () => {
+  const png = await sharp({ create: { width: 2064, height: 1080, channels: 4, background: { r: 200, g: 150, b: 100, alpha: 1 } } })
+    .png()
+    .toBuffer();
+  const small = await makeVariant(png, { w: 320, h: null, fmt: "webp" });
+  const meta = await sharp(small.body).metadata();
+  assert.equal(small.type, "image/webp");
+  assert.equal(meta.width, 320);
+  assert.ok(small.body.length < png.length);
+
+  const card = await makeVariant(png, { w: 1200, h: 630, fmt: "jpg" });
+  const cardMeta = await sharp(card.body).metadata();
+  assert.equal(card.type, "image/jpeg");
+  assert.equal(cardMeta.width, 1200);
+  assert.equal(cardMeta.height, 630);
+
+  const tiny = await sharp({ create: { width: 300, height: 157, channels: 3, background: "#888" } }).png().toBuffer();
+  const notUpscaled = await sharp((await makeVariant(tiny, { w: 1024, h: null, fmt: "webp" })).body).metadata();
+  assert.equal(notUpscaled.width, 300);
+});

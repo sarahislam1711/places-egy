@@ -66,11 +66,15 @@ export async function fetchAllPosts(lang: "en" | "ar"): Promise<WpPost[]> {
 // `lang` sets the URL prefix ("" for EN → /blog/, "/ar" for AR → /ar/blog/).
 // `translationSlugs` is a Map<postId, slug> lookup for the OTHER language,
 // so a post can point at its counterpart.
+const xmlEsc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export function buildPostEntries(
   posts: WpPost[],
   opts: {
     lang: "en" | "ar";
     translationSlugs: Map<number, string>; // opposite-language post ID → slug
+    /** Post slug → absolute image URL, written as <image:image> (needs xmlns:image on the urlset). */
+    images?: Map<string, string>;
   },
 ): string {
   const selfPrefix = opts.lang === "ar" ? "/ar/blog" : "/blog";
@@ -106,6 +110,9 @@ export function buildPostEntries(
         selfAlt +
         otherAlt +
         xDefault +
+        (opts.images?.get(p.slug)
+          ? `    <image:image><image:loc>${xmlEsc(opts.images.get(p.slug)!)}</image:loc></image:image>\n`
+          : "") +
         `    <changefreq>${BLOG_CHANGEFREQ}</changefreq>\n` +
         `    <priority>${BLOG_PRIORITY}</priority>\n` +
         `  </url>`

@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ArrowRight, Clock } from "lucide-react";
 import { formatPostDate, pickBlogImage, stripHtml, type BlogLang, type BlogPost } from "@/lib/blog";
+import { BLOG_IMG_SIZES, blogImgSrc, blogImgSrcSet, isProxiedBlogImage } from "@/lib/blog-images";
 import { topicLabel } from "@/lib/blog-topics";
 import { arMinutesRead } from "@/lib/guides-ar";
 
@@ -32,6 +33,43 @@ function Meta({ post, lang, date = true }: { post: BlogPost; lang: BlogLang; dat
   );
 }
 
+/**
+ * A blog photo at the size it is shown: WebP copies in srcset from the /wp-img
+ * proxy, falling back to WordPress's own sizes for images elsewhere.
+ */
+function BlogImg({
+  post,
+  sizes,
+  fallback,
+  alt,
+  priority = false,
+  className,
+}: {
+  post: BlogPost;
+  sizes: string;
+  fallback: "card" | "related" | "hero";
+  alt: string;
+  priority?: boolean;
+  className: string;
+}) {
+  const img = post.featuredImage!;
+  const proxied = isProxiedBlogImage(img.url);
+  return (
+    <img
+      src={proxied ? blogImgSrc(img.url) : pickBlogImage(img, fallback) ?? img.url}
+      srcSet={proxied ? blogImgSrcSet(img.url, img.width) : undefined}
+      sizes={proxied ? sizes : undefined}
+      width={img.width}
+      height={img.height}
+      alt={alt}
+      loading={priority ? undefined : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      className={className}
+    />
+  );
+}
+
 export function TopicPill({ post, lang, className = "" }: { post: BlogPost; lang: BlogLang; className?: string }) {
   const label = topicLabel(post, lang);
   if (!label) return null;
@@ -48,11 +86,11 @@ export function PostCard({ post, lang, basePath }: { post: BlogPost; lang: BlogL
     >
       <div className="relative aspect-[1.91/1] overflow-hidden bg-muted">
         {post.featuredImage && (
-          <img
-            src={pickBlogImage(post.featuredImage, "related") ?? post.featuredImage.url}
+          <BlogImg
+            post={post}
+            sizes={BLOG_IMG_SIZES.card}
+            fallback="related"
             alt={post.featuredImage.alt}
-            loading="lazy"
-            decoding="async"
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out"
           />
         )}
@@ -80,11 +118,12 @@ export function FeaturedPost({ post, lang, basePath }: { post: BlogPost; lang: B
     >
       <div className="relative aspect-[1.91/1] overflow-hidden bg-muted">
         {post.featuredImage && (
-          <img
-            src={pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
+          <BlogImg
+            post={post}
+            sizes={BLOG_IMG_SIZES.featured}
+            fallback="hero"
             alt={post.featuredImage.alt}
-            fetchPriority="high"
-            decoding="async"
+            priority
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out"
           />
         )}
@@ -115,11 +154,11 @@ export function PostRow({ post, lang, basePath }: { post: BlogPost; lang: BlogLa
     >
       <span className="relative aspect-[1.91/1] w-32 shrink-0 overflow-hidden rounded-xl bg-muted sm:w-44">
         {post.featuredImage && (
-          <img
-            src={pickBlogImage(post.featuredImage, "card") ?? post.featuredImage.url}
+          <BlogImg
+            post={post}
+            sizes={BLOG_IMG_SIZES.row}
+            fallback="card"
             alt=""
-            loading="lazy"
-            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}

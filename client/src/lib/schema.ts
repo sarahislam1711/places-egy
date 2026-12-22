@@ -1,5 +1,6 @@
 import { listingSnippet } from "./listing-text";
 import { totalPrice } from "./listing-pricing";
+import { OG_IMG, blogOgImage, isProxiedBlogImage } from "./blog-images";
 
 const BASE_URL = "https://places-egy.com";
 
@@ -397,16 +398,22 @@ export function blogPostingSchema(post: {
     // Same author as the server-rendered Article (22 Dec): the company, not a person.
     author: { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },
     publisher: { "@id": `${BASE_URL}/#organization` },
-    ...(post.featuredImage && {
-      image: {
-        "@type": "ImageObject",
-        url: post.featuredImage.url.startsWith("http")
-          ? post.featuredImage.url
-          : `${BASE_URL}${post.featuredImage.url}`,
-        ...(post.featuredImage.width && { width: post.featuredImage.width }),
-        ...(post.featuredImage.height && { height: post.featuredImage.height }),
-      },
-    }),
+    // Blog uploads: the 1200×630 JPEG copy (the same image the share card and
+    // the server-rendered Article use); anything else as it is.
+    ...(post.featuredImage && (() => {
+      const proxied = isProxiedBlogImage(post.featuredImage.url);
+      const src = proxied ? blogOgImage(post.featuredImage.url)! : post.featuredImage.url;
+      const width = proxied ? OG_IMG.width : post.featuredImage.width;
+      const height = proxied ? OG_IMG.height : post.featuredImage.height;
+      return {
+        image: {
+          "@type": "ImageObject",
+          url: src.startsWith("http") ? src : `${BASE_URL}${src}`,
+          ...(width && { width }),
+          ...(height && { height }),
+        },
+      };
+    })()),
     articleSection: post.categories.map((c) => c.name),
     ...(post.tags?.length && { keywords: post.tags.map((t) => t.name).join(", ") }),
   };

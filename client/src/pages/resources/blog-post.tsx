@@ -26,6 +26,7 @@ import { CtaBand } from "@/components/service-page";
 import { GUIDES } from "@/lib/guides";
 import { arMinutesRead } from "@/lib/guides-ar";
 import { brandTitle } from "@/lib/meta-text";
+import { BLOG_IMG_SIZES, blogImgSrc, blogImgSrcSet, blogOgImage, isProxiedBlogImage } from "@/lib/blog-images";
 
 const BASE_URL = "https://places-egy.com";
 // FAQ section headings (English + Arabic). "Questions to ask before…" sections don't match.
@@ -159,11 +160,9 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
     const title = brandTitle(post.seo.title || post.title);
     const description = post.seo.description || stripHtml(post.excerpt);
     const url = `${BASE_URL}${basePath}/${post.slug}`;
-    const image = post.featuredImage?.url
-      ? post.featuredImage.url.startsWith("http")
-        ? post.featuredImage.url
-        : `${BASE_URL}${post.featuredImage.url}`
-      : undefined;
+    // Share card: the 1200×630 JPEG copy, same as the server-rendered page.
+    const ogSrc = blogOgImage(post.featuredImage?.url);
+    const image = ogSrc ? (ogSrc.startsWith("http") ? ogSrc : `${BASE_URL}${ogSrc}`) : undefined;
 
     const previousTitle = document.title;
     document.title = title;
@@ -435,7 +434,11 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
             {post.featuredImage && (
               <div className="relative mt-10 md:mt-12 aspect-[1.91/1] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
                 <img
-                  src={pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
+                  src={isProxiedBlogImage(post.featuredImage.url) ? blogImgSrc(post.featuredImage.url, 1024) : pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
+                  srcSet={blogImgSrcSet(post.featuredImage.url, post.featuredImage.width)}
+                  sizes={isProxiedBlogImage(post.featuredImage.url) ? BLOG_IMG_SIZES.postHero : undefined}
+                  width={post.featuredImage.width}
+                  height={post.featuredImage.height}
                   alt={post.featuredImage.alt}
                   fetchPriority="high"
                   decoding="async"

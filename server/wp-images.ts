@@ -59,6 +59,104 @@ async function shrinkImage(input: Buffer): Promise<{ body: Buffer; type: string 
   }
 }
 
+// ---- Sized copies (22 Dec image audit) --------------------------------------
+// /wp-img/<path>?w=<width>&fmt=webp|jpg returns a copy at that width (never
+// wider than the original), WebP or JPEG. ?w=1200&h=630&fmt=jpg is the share
+// card, cropped to fill 1200×630. Widths are rounded up to a fixed set, so
+// odd values can't fill the cache with near-identical copies. The page lists
+// these copies in srcset (client/src/lib/blog-images.ts).
+const VARIANT_WIDTHS = [320, 480, 640, 768, 1024, 1200, 1600];
+const OG_SIZE = { w: 1200, h: 630 };
+type Variant = { w: number; h: number | null; fmt: "webp" | "jpg" };
+
+export function parseVariant(query: Request["query"]): Variant | null {
+  const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
+  const wRaw = Number(one(query.w));
+  const fmtRaw = String(one(query.fmt) ?? "").toLowerCase();
+  if (!Number.isFinite(wRaw) || wRaw <= 0) return null;
+  const fmt = fmtRaw === "jpg" || fmtRaw === "jpeg" ? "jpg" : "webp";
+  const w = VARIANT_WIDTHS.find((x) => x >= wRaw) ?? VARIANT_WIDTHS[VARIANT_WIDTHS.length - 1];
+  // Only one cropped size exists: the share card.
+  const h = Number(one(query.h)) === OG_SIZE.h && w === OG_SIZE.w ? OG_SIZE.h : null;
+  return { w, h, fmt };
+}
+
+// Originals kept briefly so the 6 widths of one image download it once.
+const sources = new Map<string, Buffer>();
+const SOURCES_MAX = 6;
+const variants = new Map<string, { body: Buffer; type: string }>();
+const VARIANTS_MAX = 150; // ~150 × ≤120 KB
+// At most 2 resizes at a time: a 2064 px PNG takes ~0.3 s of CPU.
+let resizing = 0;
+const waiting: Array<() => void> = [];
+async function withResizeSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (resizing >= 2) await new Promise<void>((r) => waiting.push(r));
+  resizing++;
+  try {
+    return await fn();
+  } finally {
+    resizing--;
+    waiting.shift()?.();
+  }
+}
+
+function remember<V>(map: Map<string, V>, max: number, key: string, value: V): void {
+  if (map.size >= max) map.delete(map.keys().next().value as string);
+  map.set(key, value);
+}
+
+async function fetchOriginal(path: string): Promise<Buffer | null> {
+  const hit = sources.get(path);
+  if (hit) return hit;
+  const res = await fetch(CMS_UPLOADS + path.split("/").map(encodeURIComponent).join("/"), {
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) return null;
+  const length = Number(res.headers.get("content-length") ?? "0");
+  if (length > MAX_SOURCE_BYTES) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > MAX_SOURCE_BYTES) return null;
+  remember(sources, SOURCES_MAX, path, buf);
+  return buf;
+}
+
+export async function makeVariant(input: Buffer, v: Variant): Promise<{ body: Buffer; type: string }> {
+  return withResizeSlot(async () => {
+    let img = sharp(input, { failOn: "none" }).rotate();
+    img = v.h
+      ? img.resize({ width: v.w, height: v.h, fit: "cover", position: "centre" })
+      : img.resize({ width: v.w, withoutEnlargement: true });
+    if (v.fmt === "jpg") {
+      // JPEG has no transparency: put see-through parts on the page beige.
+      img = img.flatten({ background: "#F8F5F1" });
+      return { body: await img.jpeg({ quality: 78, mozjpeg: true }).toBuffer(), type: "image/jpeg" };
+    }
+    return { body: await img.webp({ quality: 74, effort: 4 }).toBuffer(), type: "image/webp" };
+  });
+}
+
+/** Serves a sized copy. Returns false when it couldn't (caller sends the original). */
+async function sendVariant(res: Response, path: string, ext: string, v: Variant): Promise<boolean> {
+  const key = `${path}|${v.w}|${v.h ?? ""}|${v.fmt}`;
+  const hit = variants.get(key);
+  if (hit) {
+    sendImage(res, hit.body, hit.type, ext);
+    return true;
+  }
+  try {
+    const original = await fetchOriginal(path);
+    if (!original) return false;
+    const out = await makeVariant(original, v);
+    remember(variants, VARIANTS_MAX, key, out);
+    if (res.writableEnded || res.destroyed) return true;
+    sendImage(res, out.body, out.type, ext);
+    return true;
+  } catch (err) {
+    console.warn("[wp-img] variant failed:", (err as Error)?.message ?? err);
+    return false;
+  }
+}
+
 function sendImage(res: Response, body: Buffer, type: string, ext: string): void {
   res.setHeader("Content-Type", type);
   res.setHeader("Content-Length", String(body.length));
@@ -97,6 +195,10 @@ export function registerWpImageRoute(app: Express): void {
     const ext = path.split(".").pop()?.toLowerCase() ?? "";
     const type = IMAGE_TYPES[ext];
     if (!type) return res.status(400).send("Unsupported extension");
+
+    // Sized copy requested (?w=…): photos only, never SVG or GIF.
+    const variant = SHRINK_TYPES.has(ext) ? parseVariant(req.query) : null;
+    if (variant && (await sendVariant(res, path, ext, variant))) return;
 
     const cached = shrunk.get(path);
     if (cached) return sendImage(res, cached.body, cached.type, ext);

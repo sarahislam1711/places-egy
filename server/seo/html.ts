@@ -11,6 +11,9 @@ export interface PageMeta {
   image?: string;
   /** Describes `image` for screen readers in share cards. */
   imageAlt?: string;
+  /** Pixel size of `image`, when known (written as og:image:width/height). */
+  imageWidth?: number;
+  imageHeight?: number;
   /** e.g. "noindex, follow". Omit to keep the shell's default. */
   robots?: string;
 }
@@ -70,6 +73,12 @@ export function injectMeta(
     html = swap(html, /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${attr(meta.image)}" />`);
     // The fixed size/type of the default card don't describe another picture.
     html = html.replace(/\s*<meta\s+property="og:image:(?:type|width|height)"\s+content="[^"]*"\s*\/>/g, "");
+    if (meta.imageWidth && meta.imageHeight) {
+      html = html.replace(
+        /(<meta\s+property="og:image:secure_url"\s+content="[^"]*"\s*\/>)/,
+        `$1\n    <meta property="og:image:width" content="${meta.imageWidth}" />\n    <meta property="og:image:height" content="${meta.imageHeight}" />`,
+      );
+    }
     if (meta.imageAlt) {
       html = swap(html, /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/, `<meta property="og:image:alt" content="${attr(meta.imageAlt)}" />`);
       html = swap(html, /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${attr(meta.imageAlt)}" />`);
