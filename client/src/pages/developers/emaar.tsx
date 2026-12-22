@@ -90,8 +90,9 @@ export default function EmaarPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "Emaar Misr Projects & Offices in Egypt | PLACES",
-    description: emaarOrganizationSchema.description,
+    title: "Emaar Misr Office Projects — Mivida Business Park | PLACES",
+    description:
+      "Emaar Misr, the Egyptian arm of Emaar Properties, builds offices in Mivida on South 90 Street, New Cairo: Mivida Business Park, The Place and Linea.",
     url: emaarOrganizationSchema.url,
     image: emaarOrganizationSchema.logo,
   });

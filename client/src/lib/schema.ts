@@ -369,6 +369,7 @@ export function blogPostingSchema(post: {
   excerpt: string;
   content: string;
   date: string;
+  modified?: string;
   author: { name: string };
   featuredImage?: { url: string; width?: number; height?: number };
   categories: { name: string }[];
@@ -389,14 +390,12 @@ export function blogPostingSchema(post: {
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.modified ?? post.date,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     wordCount,
-    author: {
-      "@type": "Person",
-      name: post.author.name,
-    },
+    // Same author as the server-rendered Article (22 Dec): the company, not a person.
+    author: { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },
     publisher: { "@id": `${BASE_URL}/#organization` },
     ...(post.featuredImage && {
       image: {

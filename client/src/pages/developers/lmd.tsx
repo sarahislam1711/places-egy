@@ -61,8 +61,9 @@ export default function LmdPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "LMD Projects & Offices in Egypt | PLACES",
-    description: lmdOrganizationSchema.description,
+    title: "LMD Egypt — One Ninety, Three Sixty and Stei8ht | PLACES",
+    description:
+      "LMD (Landmark Sabbour Development) builds business parks in New Cairo and Sheikh Zayed: One Ninety, Three Sixty, Stei8ht and Mindset. Browse offices.",
     url: lmdOrganizationSchema.url,
     image: lmdOrganizationSchema.logo,
   });

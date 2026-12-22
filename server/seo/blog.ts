@@ -4,6 +4,8 @@
 // immediately instead of after the next deploy.
 import { BLOG_HUB_META_AR, STATIC_PAGE_META } from "../../client/src/lib/page-meta";
 import { brandTitle } from "../../client/src/lib/meta-text";
+import { cmsLinksToSite } from "../../client/src/lib/cms-links";
+import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls } from "../wp-images";
@@ -18,6 +20,8 @@ export interface BlogPostMeta {
   title: string;
   description: string;
   publishedAt: string;
+  /** WordPress "modified" date (22 Dec): Article dateModified and the "Updated" line. */
+  modifiedAt: string;
   featuredImage: string | null;
   // Slug of this post's translation in the other language (Polylang), or null.
   otherLangSlug: string | null;
@@ -28,20 +32,17 @@ export interface BlogPostMeta {
 
 // Node-side HTML entity decoder for the common WP-emitted entities.
 export function decodeEntitiesServer(s: string): string {
+  // Numeric entities first (WordPress writes "&" in titles as &#038;), then the
+  // named ones; &amp; last so "&amp;lt;" stays the text "&lt;".
   return s
-    .replace(/&amp;/g, "&")
-    .replace(/&#8217;/g, "’")
-    .replace(/&#8216;/g, "‘")
-    .replace(/&#8220;/g, "“")
-    .replace(/&#8221;/g, "”")
-    .replace(/&#8211;/g, "–")
-    .replace(/&#8212;/g, "—")
-    .replace(/&#8230;/g, "…")
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&nbsp;/g, " ")
+    .replace(/&hellip;/g, "…")
     .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
 }
 
 // WP content is authored in our own CMS, but strip anything executable anyway.
@@ -92,6 +93,7 @@ export async function collectBlogPosts(
       excerpt: { rendered: string };
       content: { rendered: string };
       date: string;
+      modified?: string;
       translations?: Record<string, number>;
       yoast_head_json?: { title?: string; description?: string };
       meta?: Record<string, unknown>;
@@ -123,16 +125,18 @@ export async function collectBlogPosts(
         p.yoast_head_json?.description ||
         p.excerpt.rendered.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 240);
       const otherId = p.translations?.[otherLang];
+      const override = BLOG_META_OVERRIDES[p.slug];
       return {
         slug: p.slug,
-        title: decodeEntitiesServer(seoTitle),
-        description: decodeEntitiesServer(seoDescription),
+        title: override?.title ?? decodeEntitiesServer(seoTitle),
+        description: override?.description ?? decodeEntitiesServer(seoDescription),
         publishedAt: p.date,
+        modifiedAt: p.modified ?? p.date,
         featuredImage: siteImageUrl(p._embedded?.["wp:featuredmedia"]?.[0]?.source_url),
         otherLangSlug: otherId ? otherSlugMap.get(otherId) ?? null : null,
         heading: decodeEntitiesServer(p.title.rendered),
         excerpt: decodeEntitiesServer(p.excerpt.rendered.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()),
-        bodyHtml: siteImageUrls(sanitizeWpHtml(p.content?.rendered ?? "")),
+        bodyHtml: cmsLinksToSite(siteImageUrls(sanitizeWpHtml(p.content?.rendered ?? ""))),
       };
     });
   } catch (err) {
@@ -191,7 +195,7 @@ function articleJsonLd(post: BlogPostMeta, url: string, lang: BlogLang) {
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: post.modifiedAt,
     inLanguage: lang,
     author: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "PLACES" },
     publisher: {
@@ -225,13 +229,13 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
   // HTML links each post to the commercial pages too.
   const cta =
     lang === "ar"
-      ? `<h2>بتدور على مكتب دلوقتي؟</h2><p>ابعتلنا المنطقة والمساحة والميزانية، ومستشار من PLACES هيبعتلك قائمة بالوحدات المتاحة. ` +
-        `<a href="/listings">تصفح المكاتب المتاحة</a> · <a href="/rent/new-cairo">مكاتب للإيجار في القاهرة الجديدة</a> · <a href="/contact">تواصل معنا</a></p>`
+      ? `<h2>هل تبحث عن مكتب الآن؟</h2><p>أرسل لنا المنطقة والمساحة والميزانية، وسيرسل إليك مستشار من PLACES قائمة بالوحدات المتاحة. ` +
+        `<a href="/ar/listings">تصفح المكاتب المتاحة</a> · <a href="/ar/rent/new-cairo">مكاتب للإيجار في القاهرة الجديدة</a> · <a href="/ar/contact">تواصل معنا</a></p>`
       : `<h2>Looking for an office now?</h2><p>Tell us the area, size and budget and a PLACES advisor will send you a shortlist of available units. ` +
         `<a href="/listings">Browse available offices</a> · <a href="/rent/new-cairo">Offices for rent in New Cairo</a> · <a href="/contact">Contact us</a></p>`;
   return (
     `<article><h1>${esc(p.heading)}</h1>` +
-    `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time></p>` +
+    `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time>${p.modifiedAt.slice(0, 10) > p.publishedAt.slice(0, 10) ? ` · ${lang === "ar" ? "آخر تحديث" : "Updated"} <time datetime="${attr(p.modifiedAt)}">${esc(p.modifiedAt.slice(0, 10))}</time>` : ""}</p>` +
     twinLine +
     `<div class="blog-content">${p.bodyHtml}</div>` +
     cta +

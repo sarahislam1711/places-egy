@@ -276,7 +276,11 @@ const list = (items: string[]) =>
 /** Page title: no listing counts (29 Nov: counts change daily and go stale). */
 function landingTitle(h1: string): string {
   // Every title carries the office keyword and stays under 60 characters.
-  return `${h1.replace(/^Income Properties for Sale/, "Income-Generating Offices")} | PLACES`;
+  // 22 Dec: "— Prices and Units" when it fits, a reason to click for the
+  // price searches these pages show up for.
+  const core = h1.replace(/^Income Properties for Sale/, "Income-Generating Offices");
+  const long = `${core} — Prices and Units | PLACES`;
+  return long.length <= 60 ? long : `${core} | PLACES`;
 }
 
 /** Meta description that fits Google's ~155-character snippet: sizes, typical price, next step (no listing counts). */

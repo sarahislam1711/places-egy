@@ -45,7 +45,7 @@ import { intlHeadOn } from "./intl-head";
 import { getInventory, getListingTranslations, type SeoListing } from "./data";
 import { descriptionParagraphs, emphasis, preloadListingPhoto, shell, similarListings, withPageTitleMeta } from "./render";
 import { arabicListingPageTitle } from "../../client/src/lib/listing-detail-ar";
-import { listingSnippet } from "../../client/src/lib/listing-text";
+import { wholeSentenceSnippet } from "../../client/src/lib/listing-text";
 import { currencyIntl, furnishingIntl, num, rentedLabelIntl, txLabelIntl } from "../../client/src/lib/intl/all";
 import { LOCATION_CONTENT } from "../../client/src/lib/location-content";
 
@@ -273,7 +273,7 @@ export async function renderListingIntl(lang: IntlLang, l: SeoListing): Promise<
   const price = l.price != null && Number(l.price) > 0 ? `${num(lang, Number(l.price))} ${cur}${l.transaction_type === "rent" ? D.perMonth : ""}` : t.listing.priceOnRequest;
   const facts = [placeName(lang, l.location), l.area_sqm ? `${num(lang, l.area_sqm)} m²` : "", price].filter(Boolean).join(lang === "zh" ? "，" : ", ");
   const pageTitle = arabicListingPageTitle(title);
-  const description = listingSnippet(tr.description) || `${title}${lang === "zh" ? "，" : ", "}${facts}.`;
+  const description = wholeSentenceSnippet(tr.description) || `${title}${lang === "zh" ? "，" : ", "}${facts}.`;
   let html = intlHead(lang, l.path, { title: pageTitle, description, image: photo }, [
     { name: D.home, path: localHref("/", lang) },
     { name: D.listings, path: "/listings" },

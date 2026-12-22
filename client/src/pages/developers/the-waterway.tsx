@@ -60,8 +60,9 @@ export default function TheWaterwayPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "The Waterway Projects & Offices in Egypt | PLACES",
-    description: waterwayOrganizationSchema.description,
+    title: "The Waterway Developments — The Hub, Waterway 2 | PLACES",
+    description:
+      "The Waterway builds in New Cairo: The Hub and W Signature on Mohamed Naguib Axis, Waterway 2 and W55 on North 90 Street. Browse offices by project.",
     url: waterwayOrganizationSchema.url,
     image: waterwayOrganizationSchema.logo,
   });

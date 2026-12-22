@@ -24,7 +24,7 @@ export const STATIC_PAGE_META = {
   "/developers": {
     title: "Real Estate Developers in Egypt — Office Projects | PLACES",
     description:
-      "Office projects by Egypt's leading developers, from Emaar, SODIC and Marakez to Palm Hills and ORA, with the units PLACES has available now.",
+      "Egypt's real estate developers by office project and location, from Emaar Misr, ORA and LMD to MARAKEZ and The Waterway. Open a developer to see its units.",
     url: `${SITE}/developers`,
   },
   "/guides": {

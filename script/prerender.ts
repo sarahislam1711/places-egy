@@ -71,6 +71,7 @@ function extractMeta(slug: string, source: string): RouteMeta | null {
 
   let title: string | undefined;
   let schemaDescription: string | undefined;
+  let metaDescription: string | undefined;
   let url: string | undefined;
   let image: string | undefined;
 
@@ -85,6 +86,7 @@ function extractMeta(slug: string, source: string): RouteMeta | null {
     ) {
       const arg = node.arguments[0];
       title = getStringProp(arg, "title") ?? title;
+      metaDescription = getStringProp(arg, "description") ?? metaDescription;
     }
 
     // const xOrganizationSchema = { name, url, logo, description }
@@ -105,12 +107,14 @@ function extractMeta(slug: string, source: string): RouteMeta | null {
   };
   visit(sf);
 
-  if (!title || !schemaDescription) return null;
+  // A search description written in useDocumentMeta wins over the schema text (22 Dec).
+  const description = metaDescription ?? schemaDescription;
+  if (!title || !description) return null;
 
   return {
     route: `/developers/${slug}`,
     title,
-    description: schemaDescription,
+    description,
     url: url ?? `${SITE}/developers/${slug}`,
     image,
   };
@@ -161,7 +165,7 @@ const INDEX_ROUTES: RouteMeta[] = [
     route: "/developers",
     title: "Real Estate Developers in Egypt — Office Projects | PLACES",
     description:
-      "PLACES works with 50+ verified office developers across Egypt — Emaar, Marakez, SODIC, Palm Hills, ORA, and more. Browse developer portfolios, projects, and available units.",
+      "Egypt's real estate developers by office project and location, from Emaar Misr, ORA and LMD to MARAKEZ and The Waterway. Open a developer to see its units.",
     url: `${SITE}/developers`,
   },
   {

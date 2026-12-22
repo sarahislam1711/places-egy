@@ -39,6 +39,7 @@ const COPY = {
     minRead: "min read",
     tags: "Tags",
     writtenBy: "Written by",
+    updated: "Updated",
     authorBio:
       "Part of the PLACES advisory team — specialists in Egypt's commercial and administrative real estate market.",
     readNext: "Read next",
@@ -67,6 +68,7 @@ const COPY = {
     minRead: "دقيقة قراءة",
     tags: "الوسوم",
     writtenBy: "بقلم",
+    updated: "آخر تحديث",
     authorBio:
       "جزء من فريق PLACES الاستشاري — متخصصون في سوق العقارات التجارية والإدارية في مصر.",
     readNext: "اقرأ المزيد",
@@ -83,11 +85,11 @@ const COPY = {
     copied: "تم النسخ",
     goDeeper: "للتعمق أكثر",
     guideCta: "اقرأ الدليل",
-    inlineHeading: "بتدور على مكتب دلوقتي؟",
-    inlineBody: "ابعتلنا المنطقة والمساحة والميزانية على واتساب، ومستشار من PLACES هيبعتلك قائمة بالوحدات المتاحة.",
-    inlineWhatsapp: "ابعت طلبك على واتساب",
+    inlineHeading: "هل تبحث عن مكتب الآن؟",
+    inlineBody: "أرسل لنا المنطقة والمساحة والميزانية عبر واتساب، وسيرسل إليك مستشار من PLACES قائمة بالوحدات المتاحة.",
+    inlineWhatsapp: "أرسل طلبك عبر واتساب",
     inlineBrowse: "تصفح المكاتب المتاحة",
-    waMessage: (title: string) => `مرحباً، قرأت مقال «${title}» على مدونة PLACES وعايز مساعدة في إيجاد مكتب.`,
+    waMessage: (title: string) => `مرحباً، قرأت مقال «${title}» على مدونة PLACES وأرغب في المساعدة لإيجاد مكتب.`,
   },
 } as const;
 
@@ -424,7 +426,10 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
               </h1>
               {dek && <p className="mt-5 md:mt-6 max-w-3xl text-lg md:text-xl text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
               <p className="mt-5 md:mt-6 text-sm text-muted-foreground">
-                {t.by} <span className="font-medium text-primary">{post.author.name}</span> · {formatPostDate(post.date)}
+                {t.by} <span className="font-medium text-primary">{post.author.name}</span> · <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
+                  <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified)}</time></>
+                )}
               </p>
             </div>
             {post.featuredImage && (

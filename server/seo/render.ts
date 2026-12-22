@@ -4,7 +4,7 @@ import { arabicListingPageTitle } from "../../client/src/lib/listing-detail-ar";
 import { readFileSync, existsSync } from "fs";
 import path from "path";
 import { FURNISHING_OPTIONS, getEnumLabel } from "../../client/src/lib/enums";
-import { areaLabel, cleanListingTitle, listingPageTitle, listingSnippet, districtName, rentedLabel } from "../../client/src/lib/listing-text";
+import { areaLabel, cleanListingTitle, listingMetaDescription, listingPageTitle, listingSnippet, districtName, rentedLabel, wholeSentenceSnippet } from "../../client/src/lib/listing-text";
 import { extraAreaWord, outdoorAmount, totalPrice } from "../../client/src/lib/listing-pricing";
 import { rankSimilar } from "../../client/src/lib/similar-listings";
 import { LOCATION_CONTENT, type WhyCard } from "../../client/src/lib/location-content";
@@ -853,9 +853,7 @@ export async function renderListing(l: SeoListing): Promise<string> {
 
   const meta: PageMeta = {
     title: (await listingPageTitles()).en.get(l.id) ?? listingPageTitle(title, l),
-    description:
-      listingSnippet(l.description ?? "") ||
-      `${title}: ${[l.location, l.area_sqm ? `${l.area_sqm} m²` : null, formatPrice(l)].filter(Boolean).join(", ")}.`,
+    description: listingMetaDescription(l),
     url,
     image: photo,
   };
@@ -1025,7 +1023,7 @@ export async function renderListingAr(l: SeoListing): Promise<string> {
   const descriptionAr = l.description_ar?.trim() ?? "";
   const meta: PageMeta = {
     title: (await listingPageTitles()).ar.get(l.id) ?? listingPageTitleAr(l),
-    description: listingSnippet(descriptionAr) || `${title}، ${factsAr(l)}.`,
+    description: wholeSentenceSnippet(descriptionAr) || `${title}، ${factsAr(l)}.`,
     url,
     image: photo,
     ...(arabicListingsLive() ? {} : { robots: "noindex, follow" }),

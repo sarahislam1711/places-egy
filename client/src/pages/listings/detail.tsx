@@ -22,7 +22,7 @@ import { ViewingRequestModal } from "@/components/ViewingRequestModal";
 import { rankSimilar } from "@/lib/similar-listings";
 import { DEALS, eligibleLandingPages } from "@/lib/landing-pages";
 import { eligibleTypePages } from "@/lib/type-landings";
-import { cleanListingDescription, cleanListingTitle, districtName, listingSnippet, placeName, rentedLabel } from "@/lib/listing-text";
+import { cleanListingDescription, cleanListingTitle, districtName, listingMetaDescription, listingSnippet, placeName, rentedLabel, wholeSentenceSnippet } from "@/lib/listing-text";
 import { listingPageTitleFor } from "@/lib/listing-page-title";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
@@ -289,11 +289,10 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
         ? arabicListingPageTitle(intlTitle)
         : listingPageTitleFor(listing, isAr ? "ar" : "en");
     const description = isAr
-      ? listingSnippet(listing.description_ar ?? "") || arabicFallbackDescription(listing)
+      ? wholeSentenceSnippet(listing.description_ar ?? "") || arabicFallbackDescription(listing)
       : iLang
-        ? listingSnippet(translation?.description ?? "") || intlTitle
-      : listingSnippet(listing.description ?? "") ||
-        `${listing.area_sqm ? listing.area_sqm + " sqm " : ""}${formatLabel(listing.property_type)} for ${formatLabel(listing.transaction_type)} in ${formatLabel(listing.location)}.`;
+        ? wholeSentenceSnippet(translation?.description ?? "") || intlTitle
+      : listingMetaDescription(listing);
     const url = `https://places-egy.com${isAr ? arabicPath(listingUrl(listing)) : pathFor(listing)}`;
     const image = listing.images?.[0];
 

@@ -60,8 +60,9 @@ export default function MarakezPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "MARAKEZ Projects & Offices in Egypt | PLACES",
-    description: marakezOrganizationSchema.description,
+    title: "MARAKEZ Egypt — District 5 and Mindhaus Offices | PLACES",
+    description:
+      "MARAKEZ, the Egyptian arm of Fawaz Al Hokair Group, builds District 5 on the Cairo-Sokhna Highway, New Cairo, home to Mindhaus offices. Browse its units.",
     url: marakezOrganizationSchema.url,
     image: marakezOrganizationSchema.logo,
   });

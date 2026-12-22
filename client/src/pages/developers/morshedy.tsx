@@ -61,8 +61,9 @@ export default function MorshedyPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "Morshedy Group Projects & Offices in Egypt | PLACES",
-    description: morshedyOrganizationSchema.description,
+    title: "Morshedy Group Projects and Offices in Maadi | PLACES",
+    description:
+      "Morshedy Group, formerly Memaar Al Morshedy, builds on the Maadi Ring Road: One Kattameya Business Park, Rehana Plaza and Bavaria Town. Browse offices.",
     url: morshedyOrganizationSchema.url,
     image: morshedyOrganizationSchema.logo,
   });

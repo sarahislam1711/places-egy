@@ -62,8 +62,9 @@ export default function OraPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "ORA Developers Egypt Projects & Offices in Egypt | PLACES",
-    description: oraOrganizationSchema.description,
+    title: "ORA Developers Egypt — Solana East and ZED Offices | PLACES",
+    description:
+      "ORA Developers Egypt, led by Naguib Sawiris, builds business parks Solana East on South 90 Street, ZED East on the Ring Road and ZED West in Sheikh Zayed.",
     url: oraOrganizationSchema.url,
     image: oraOrganizationSchema.logo,
   });

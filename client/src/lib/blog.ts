@@ -8,6 +8,9 @@
 // component code consumes a clean, internal type rather than WP's quirky
 // `{ rendered: "..." }` envelope shape.
 
+import { cmsLinksToSite } from "./cms-links";
+import { BLOG_META_OVERRIDES } from "./blog-meta-overrides";
+
 export type BlogCategory = {
   name: string;
   slug: string;
@@ -71,6 +74,7 @@ export type BlogPost = {
   excerpt: string; // rendered HTML — strip for plain-text uses
   content: string; // rendered HTML for the detail page body
   date: string;    // ISO timestamp
+  modified: string; // ISO timestamp of the last WordPress edit (22 Dec)
   readingTimeMinutes: number;
   author: BlogAuthor;
   featuredImage?: BlogImage;
@@ -124,6 +128,7 @@ type WpEmbeddedMedia = {
 type WpPost = {
   id: number;
   date: string;
+  modified?: string;
   slug: string;
   title: { rendered: string };
   content: { rendered: string };
@@ -186,8 +191,9 @@ function mapWpPost(wp: WpPost): BlogPost {
     slug: wp.slug,
     title: decodeHtmlEntities(wp.title.rendered),
     excerpt: wp.excerpt.rendered,
-    content: wp.content.rendered,
+    content: cmsLinksToSite(wp.content.rendered),
     date: wp.date,
+    modified: wp.modified ?? wp.date,
     readingTimeMinutes: Math.max(1, Math.round(wordCount / READING_WPM)),
     author: {
       name: author?.name ?? "PLACES Team",
@@ -221,8 +227,9 @@ function mapWpPost(wp: WpPost): BlogPost {
     // translations pointer via a second WP call (see fetchPost below).
     translationSlug: null,
     seo: {
-      title: seoTitle ? decodeHtmlEntities(seoTitle) : undefined,
-      description: seoDescription ? decodeHtmlEntities(seoDescription) : undefined,
+      title: BLOG_META_OVERRIDES[wp.slug]?.title ?? (seoTitle ? decodeHtmlEntities(seoTitle) : undefined),
+      description:
+        BLOG_META_OVERRIDES[wp.slug]?.description ?? (seoDescription ? decodeHtmlEntities(seoDescription) : undefined),
     },
   };
 }

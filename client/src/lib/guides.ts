@@ -78,9 +78,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "office-size-guide",
-    title: "How Much Office Space Do You Need per Employee?",
+    title: "How Much Office Space per Employee? 8 to 12 m²",
     description:
-      "The 2026 office-size calculator: how many square meters your business actually needs based on headcount, hybrid working, and role mix — with a downloadable sizing table.",
+      "Plan on 8 to 12 m² per employee, all-in. See space per seat by desk type, a worked 30-person example, and how hybrid working cuts the total by about 30%.",
     excerpt:
       "Standard formulas give the wrong answer for Egyptian offices. Here's the sizing table PLACES uses with real clients — by role type, meeting-room mix, and hybrid ratio.",
     category: "Planning",
