@@ -7,13 +7,8 @@
 // Keep free of "@/" imports: the server imports this file directly.
 
 export const BLOG_META_OVERRIDES: Record<string, { title?: string; description?: string; heading?: string }> = {
-  // 22 Dec: 1,254 impressions, 0 clicks in 28 days. Searches: "core and shell",
-  // "core and shell meaning", "shell and core office".
-  "core-and-shell-offices": {
-    title: "Core and Shell Meaning — Shell and Core Offices | PLACES",
-    description:
-      "Core and shell means the building is finished but your unit is bare: what the developer hands over, what you fit out, and what to check before you sign.",
-  },
+  // core-and-shell-offices: override removed 23 Dec. The rewritten post's
+  // title and description now live in WordPress (Yoast), see seo-plans/19.
   // 22 Dec: Arabic New Cairo RENT guide whose title said «قبل الشراء» (before
   // buying), with a 29-character description. Same text is in the team's
   // WordPress list (seo-plans/13, post 38). Slug is WordPress's encoded form.
