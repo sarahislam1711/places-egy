@@ -9,6 +9,7 @@
 // `{ rendered: "..." }` envelope shape.
 
 import { cmsLinksToSite } from "./cms-links";
+import { fixBlogHtml, fixBlogText } from "./blog-text-fixes";
 import { BLOG_META_OVERRIDES } from "./blog-meta-overrides";
 
 export type BlogCategory = {
@@ -189,9 +190,9 @@ function mapWpPost(wp: WpPost): BlogPost {
   return {
     id: wp.id,
     slug: wp.slug,
-    title: decodeHtmlEntities(wp.title.rendered),
-    excerpt: wp.excerpt.rendered,
-    content: cmsLinksToSite(wp.content.rendered),
+    title: BLOG_META_OVERRIDES[wp.slug]?.heading ?? fixBlogText(decodeHtmlEntities(wp.title.rendered)),
+    excerpt: fixBlogHtml(wp.excerpt.rendered),
+    content: fixBlogHtml(cmsLinksToSite(wp.content.rendered)),
     date: wp.date,
     modified: wp.modified ?? wp.date,
     readingTimeMinutes: Math.max(1, Math.round(wordCount / READING_WPM)),
@@ -227,9 +228,9 @@ function mapWpPost(wp: WpPost): BlogPost {
     // translations pointer via a second WP call (see fetchPost below).
     translationSlug: null,
     seo: {
-      title: BLOG_META_OVERRIDES[wp.slug]?.title ?? (seoTitle ? decodeHtmlEntities(seoTitle) : undefined),
+      title: BLOG_META_OVERRIDES[wp.slug]?.title ?? (seoTitle ? fixBlogText(decodeHtmlEntities(seoTitle)) : undefined),
       description:
-        BLOG_META_OVERRIDES[wp.slug]?.description ?? (seoDescription ? decodeHtmlEntities(seoDescription) : undefined),
+        BLOG_META_OVERRIDES[wp.slug]?.description ?? (seoDescription ? fixBlogText(decodeHtmlEntities(seoDescription)) : undefined),
     },
   };
 }

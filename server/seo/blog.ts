@@ -5,6 +5,7 @@
 import { BLOG_HUB_META_AR, STATIC_PAGE_META } from "../../client/src/lib/page-meta";
 import { brandTitle } from "../../client/src/lib/meta-text";
 import { cmsLinksToSite } from "../../client/src/lib/cms-links";
+import { fixBlogHtml, fixBlogText } from "../../client/src/lib/blog-text-fixes";
 import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
@@ -128,15 +129,15 @@ export async function collectBlogPosts(
       const override = BLOG_META_OVERRIDES[p.slug];
       return {
         slug: p.slug,
-        title: override?.title ?? decodeEntitiesServer(seoTitle),
-        description: override?.description ?? decodeEntitiesServer(seoDescription),
+        title: override?.title ?? fixBlogText(decodeEntitiesServer(seoTitle)),
+        description: override?.description ?? fixBlogText(decodeEntitiesServer(seoDescription)),
         publishedAt: p.date,
         modifiedAt: p.modified ?? p.date,
         featuredImage: siteImageUrl(p._embedded?.["wp:featuredmedia"]?.[0]?.source_url),
         otherLangSlug: otherId ? otherSlugMap.get(otherId) ?? null : null,
-        heading: decodeEntitiesServer(p.title.rendered),
-        excerpt: decodeEntitiesServer(p.excerpt.rendered.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()),
-        bodyHtml: cmsLinksToSite(siteImageUrls(sanitizeWpHtml(p.content?.rendered ?? ""))),
+        heading: override?.heading ?? fixBlogText(decodeEntitiesServer(p.title.rendered)),
+        excerpt: fixBlogText(decodeEntitiesServer(p.excerpt.rendered.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())),
+        bodyHtml: fixBlogHtml(cmsLinksToSite(siteImageUrls(sanitizeWpHtml(p.content?.rendered ?? "")))),
       };
     });
   } catch (err) {
