@@ -596,13 +596,16 @@ export async function syncOne(
       ...common,
       workspace: ws.id,
       city: idOf(ws.city),
-      metaData: ourMeta,
+      // Saved without our "sent" markers until the photos are up, so an upload
+      // cut off halfway is redone by the next check instead of counted as done.
+      metaData: { ...ourMeta, placesHash: null, placesPhotos: null },
       rules: { ...ourRules, images: {}, detailedLocation: location(undefined), description: p.description },
     });
     hotdeskId = created.id;
     action = "created";
     rememberName(idx, row.id, hotdeskId, name);
     if (p.photos.length) await uploadPhotos(hotdeskId, p.photos);
+    await api("PUT", `/listing/${hotdeskId}/`, { metaData: ourMeta });
     current = await api<HdListing>("GET", `/listing/${hotdeskId}/`);
   } else if (existing.metaData?.placesHash === placesHash && idOf(existing.workspace) === ws.id) {
     hotdeskId = existing.id;
