@@ -121,6 +121,32 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
 
+      // Who is not counted (22 Dec). Automated browsers (our own health check,
+      // headless scrapers, Lighthouse) and any host other than places-egy.com
+      // (localhost, previews) never load GA4, Ads, GTM or Clarity.
+      window.__noAnalytics = (function () {
+        try {
+          if (navigator.webdriver) return true;
+          if (/HeadlessChrome|Chrome-Lighthouse|PhantomJS|bot\/|crawler|spider|slurp/i.test(navigator.userAgent)) return true;
+          return !/(^|\.)places-egy\.com$/.test(location.hostname);
+        } catch (e) { return false; }
+      })();
+      // Team visits (22 Dec): open any page once with ?internal=1 (or log in to
+      // /dashboard) and this browser is marked "internal"; GA4's Internal
+      // Traffic filter then leaves it out of reports. ?internal=0 undoes it.
+      window.__internalTraffic = (function () {
+        try {
+          var m = /[?&]internal=([01])(&|$)/.exec(location.search);
+          if (m) {
+            if (m[1] === '1') localStorage.setItem('places_internal', '1');
+            else localStorage.removeItem('places_internal');
+            var rest = location.search.replace(/[?&]internal=[01](?=&|$)/, '').replace(/^&/, '?');
+            history.replaceState(history.state, '', location.pathname + (rest === '?' ? '' : rest) + location.hash);
+          }
+          return localStorage.getItem('places_internal') === '1';
+        } catch (e) { return false; }
+      })();
+
       // Consent is asked for only where the law requires opt-in (EEA, UK,
       // Switzerland), detected from the browser's time zone. Everyone else
       // (almost all visitors, in Egypt and the Gulf) gets anonymous analytics
@@ -161,7 +187,9 @@
       } catch (e) {}
 
       gtag('js', new Date());
-      gtag('config', 'G-V2FVS9XZ5D', { send_page_view: false });
+      gtag('config', 'G-V2FVS9XZ5D', window.__internalTraffic
+        ? { send_page_view: false, traffic_type: 'internal' }
+        : { send_page_view: false });
       // Google Ads (14 Dec): the account's own conversion tag, through the same
       // gtag.js (no extra file). The "Contact form submit" conversion is sent
       // from trackEvent in client/src/lib/analytics.ts. Same consent as above.
@@ -181,7 +209,7 @@
     <script>
     (function () {
       function loadTags() {
-        if (window.__tagsLoaded) return;
+        if (window.__tagsLoaded || window.__noAnalytics) return;
         window.__tagsLoaded = true;
         var g = document.createElement('script');
         g.async = true;
@@ -216,13 +244,15 @@
       window.__CLARITY_PROJECT_ID = "xqobhahxp3";
 
       window.__loadClarity = function () {
-        if (!window.__CLARITY_PROJECT_ID) return;
+        if (!window.__CLARITY_PROJECT_ID || window.__noAnalytics) return;
         if (window.clarity) return; // already loaded
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
           t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
           y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         })(window, document, "clarity", "script", window.__CLARITY_PROJECT_ID);
+        // Team visits get a "traffic = internal" tag, to filter out in Clarity.
+        if (window.__internalTraffic) window.clarity('set', 'traffic', 'internal');
       };
 
       // Load Clarity now if analytics is allowed (prior "Accept all", or a

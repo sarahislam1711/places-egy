@@ -45,6 +45,7 @@ import {
   type EnumOption,
 } from "@/lib/enums";
 import { CURRENCY_OPTIONS, listingCurrency } from "@/lib/currency";
+import { markInternalTraffic } from "@/lib/analytics";
 
 // Dropdown options — single source of truth lives in lib/enums.ts so the admin
 // dropdowns, filter sidebars, and display labels all stay in lockstep.
@@ -138,6 +139,8 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
       });
       if (res.ok) {
         sessionStorage.setItem("admin_password", password);
+        // Whoever logs in to the admin is the team: leave this browser out of GA4.
+        markInternalTraffic();
         onLogin();
       } else {
         setError(true);
