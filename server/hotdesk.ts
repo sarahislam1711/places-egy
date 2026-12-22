@@ -24,6 +24,7 @@ import {
 } from "../client/src/lib/enums";
 import { cleanListingTitle, listingSnippet } from "../client/src/lib/listing-text";
 import { canonicalListingPath } from "./listing-redirect";
+import { sendAdminAlert } from "./alerts";
 import { createHash } from "node:crypto";
 import { supabaseAdmin } from "./supabase";
 
@@ -668,6 +669,13 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 
+// Hotdesk problems are e-mailed to admin@ only (user, 22 Dec 2026), at most
+// once an hour per kind; nothing is sent when everything went through.
+const HOTDESK_ALERT_TO = ["admin@places-egy.com"];
+function hotdeskAlert(key: string, subject: string, detail: string): void {
+  void sendAdminAlert(`hotdesk:${key}`, `Hotdesk: ${subject}`, detail, HOTDESK_ALERT_TO).catch(() => undefined);
+}
+
 function enqueue(placesId: number): void {
   if (waiting.has(placesId)) return;
   waiting.add(placesId);
@@ -681,6 +689,11 @@ function enqueue(placesId: number): void {
   }).catch((e) => {
     waiting.delete(placesId);
     console.warn(`[hotdesk] #${placesId} sync failed: ${errText(e)}`);
+    hotdeskAlert(
+      "save",
+      "a listing change did not reach Hotdesk",
+      `Listing #${placesId} was saved in the admin, but updating Hotdesk failed:\n${errText(e)}\n\nThe nightly Hotdesk check tries again automatically.`,
+    );
   });
 }
 
@@ -831,6 +844,19 @@ export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?
       report.finishedAt = new Date().toISOString();
       sweepRunning = false;
       const c = report.counts;
+      if (!dryRun && (report.failures.length || report.stoppedEarly)) {
+        hotdeskAlert(
+          "check",
+          report.stoppedEarly ? "the Hotdesk check stopped early" : `${report.failures.length} office(s) failed in the Hotdesk check`,
+          [
+            `Checked ${report.done} of ${report.total}: ${c.created} new, ${c.updated} updated, ${c.hidden} hidden, ${c.failed} failed.`,
+            report.stoppedEarly ? `Stopped: ${report.stoppedEarly}` : "",
+            ...report.failures.slice(0, 20).map((f) => `#${f.id}: ${f.error}`),
+            "",
+            "The next check tries these again.",
+          ].filter((l, i) => l || i > 1).join("\n"),
+        );
+      }
       console.log(
         `[hotdesk:check] ${dryRun ? "dry run " : ""}done ${report.done}/${report.total}: ${c.created} new, ${c.updated} updated, ${c.unchanged} unchanged, ${c.hidden} hidden, ${c.skipped} skipped, ${c.failed} failed, ${report.waiting} waiting for the next batch${report.stoppedEarly ? ` (stopped: ${report.stoppedEarly})` : ""}`,
       );
