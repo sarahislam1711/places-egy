@@ -70,9 +70,9 @@ export const STATIC_PAGE_META = {
     url: `${SITE}/projects`,
   },
   "/blog": {
-    title: "Cairo Office Market Blog — Insights & Guides | PLACES",
+    title: "Office Real Estate Blog for Egypt | Rents & Guides | PLACES",
     description:
-      "Articles from PLACES, an office real estate broker in Egypt, on Cairo's office market: rents, developers, buying vs renting and area comparisons.",
+      "Guides on renting and buying offices in Egypt, with rents by area, lease terms, fit-out costs and business parks in Cairo, from the brokers at PLACES.",
     url: `${SITE}/blog`,
   },
   "/services/tenant-representation": {
@@ -287,9 +287,9 @@ export const LOCATION_META_DESCRIPTION: Record<string, { en: string; ar: string 
 
 /** Arabic blog hub (2 Dec): same positioning as the English one. */
 export const BLOG_HUB_META_AR = {
-  title: "مدونة سوق المكاتب الإدارية في القاهرة | PLACES",
+  title: "مدونة المكاتب الإدارية في مصر | الإيجار والشراء | PLACES",
   description:
-    "مقالات من PLACES، وسيط عقاري (بروكر) للمكاتب الإدارية في مصر، عن سوق المكاتب في القاهرة: الإيجارات والمطورون والشراء مقابل الإيجار ومقارنة المناطق.",
+    "أدلة لإيجار وشراء المكاتب الإدارية في مصر، تشمل الأسعار حسب المنطقة وبنود عقود الإيجار وتكاليف التشطيب ومجمعات الأعمال، من PLACES وسيطك العقاري.",
   url: "https://places-egy.com/ar/blog",
 };
 
