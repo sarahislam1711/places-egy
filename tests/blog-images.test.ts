@@ -10,16 +10,16 @@ test("blog image addresses: only /wp-img photos get sized copies", () => {
   assert.equal(isProxiedBlogImage(IMG), true);
   assert.equal(isProxiedBlogImage("https://places-egy.com/images/hero.jpg"), false);
   assert.equal(isProxiedBlogImage("https://places-egy.com/wp-img/2026/10/logo.svg"), false);
-  assert.equal(blogImgVariant(IMG, 640), `${IMG}?w=640&fmt=webp`);
+  assert.equal(blogImgVariant(IMG, 640), `${IMG}?w=640&fmt=webp&v=2`);
   assert.equal(blogImgVariant("https://example.com/a.png", 640), "https://example.com/a.png");
-  assert.equal(blogOgImage(IMG), `${IMG}?w=1200&h=630&fmt=jpg`);
+  assert.equal(blogOgImage(IMG), `${IMG}?w=1200&h=630&fmt=jpg&v=2`);
   assert.equal(blogOgImage(null), null);
 });
 
 test("srcset stops at the original's width", () => {
   const set = blogImgSrcSet(IMG, 1200)!;
-  assert.match(set, /\?w=320&fmt=webp 320w/);
-  assert.match(set, /\?w=1200&fmt=webp 1200w$/);
+  assert.match(set, /\?w=320&fmt=webp&v=2 320w/);
+  assert.match(set, /\?w=1200&fmt=webp&v=2 1200w$/);
   assert.doesNotMatch(set, /1600w/);
   assert.match(blogImgSrcSet(IMG, 2064)!, /1600w$/);
   assert.equal(blogImgSrcSet("https://example.com/a.png", 1200), undefined);

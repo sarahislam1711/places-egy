@@ -14,6 +14,13 @@
 export const BLOG_IMG_WIDTHS = [320, 480, 640, 768, 1024, 1200, 1600] as const;
 export type BlogImgFormat = "webp" | "jpg";
 
+/**
+ * Version tag on every sized-copy address. Bump it if Cloudflare ever holds
+ * wrong copies: 22 Dec, some ?w= addresses had been cached as the old full
+ * JPEG (requested once before the proxy understood ?w=).
+ */
+const V = "2";
+
 /** Share-card copy (Facebook, LinkedIn, WhatsApp, X): 1200×630 JPEG. */
 export const OG_IMG = { width: 1200, height: 630 } as const;
 
@@ -25,14 +32,14 @@ export function isProxiedBlogImage(url: string | null | undefined): url is strin
 /** The proxy address for one width. Other images are returned unchanged. */
 export function blogImgVariant(url: string, width: number, format: BlogImgFormat = "webp"): string {
   if (!isProxiedBlogImage(url)) return url;
-  return `${url}?w=${width}&fmt=${format}`;
+  return `${url}?w=${width}&fmt=${format}&v=${V}`;
 }
 
 /** The share-card address: cropped to 1200×630, JPEG (some apps still skip WebP). */
 export function blogOgImage(url: string | null | undefined): string | null {
   if (!url) return null;
   if (!isProxiedBlogImage(url)) return url;
-  return `${url}?w=${OG_IMG.width}&h=${OG_IMG.height}&fmt=jpg`;
+  return `${url}?w=${OG_IMG.width}&h=${OG_IMG.height}&fmt=jpg&v=${V}`;
 }
 
 /**
