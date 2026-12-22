@@ -1567,9 +1567,9 @@ export async function registerRoutes(
     const apply = req.query.apply === "1";
     if (hotdeskMode() === "off") return res.status(409).json({ message: "Hotdesk sync is off (HOTDESK_SYNC_MODE)" });
     if (apply && hotdeskMode() !== "live") return res.status(409).json({ message: "Only a dry run is allowed until HOTDESK_SYNC_MODE=live" });
-    // At most 100 new offices per run (Hotdesk's batch size); ?limit= can only lower it.
-    const limit = Number(req.query.limit);
-    if (!startSweep({ dryRun: !apply, maxNew: Number.isFinite(limit) && limit > 0 ? limit : undefined })) return res.status(409).json({ message: "A Hotdesk check is already running", report: lastSweep() });
+    // At most 100 new offices per run (Hotdesk's batch size); ?limit= can only lower it, and ?limit=0 (the nightly job) only updates offices already on Hotdesk.
+    const limit = req.query.limit === undefined ? NaN : Number(req.query.limit);
+    if (!startSweep({ dryRun: !apply, maxNew: Number.isFinite(limit) && limit >= 0 ? limit : undefined })) return res.status(409).json({ message: "A Hotdesk check is already running", report: lastSweep() });
     res.status(202).json({ started: true, dryRun: !apply, maxNew: lastSweep()?.maxNew });
   });
   app.get("/api/admin/hotdesk/check", adminLimiter, cronOrAdmin, (_req: Request, res: Response) => {

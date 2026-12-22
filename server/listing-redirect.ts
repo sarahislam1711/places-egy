@@ -1,6 +1,7 @@
 import type { Express, Request } from "express";
 import { supabaseAdmin } from "./supabase";
 import { renderNotFound } from "./seo/render";
+import { MERGED_LISTINGS } from "./listing-merges";
 
 // Server-side listing URL handling for /listings/{id}-{slug}:
 // - live listing, wrong or missing slug -> 301 to the canonical URL
@@ -145,6 +146,15 @@ export function registerListingRedirects(app: Express) {
             return res.redirect(301, path + query);
           }
           return next();
+        }
+        // A copy that was removed: its kept twin, when that one is still live.
+        const twinId = MERGED_LISTINGS.get(id);
+        if (twinId) {
+          const twin = await lookupListing(twinId, now);
+          if (twin.exists && twin.path) {
+            if (ar && twin.arabic) return res.redirect(301, `/ar${twin.path}${query}`);
+            return res.redirect(301, twin.path + query);
+          }
         }
         // Retired listing: 301 to the location named in the old slug when
         // there is a clear match, otherwise 410 Gone with a helpful page. The
