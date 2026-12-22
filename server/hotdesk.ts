@@ -667,7 +667,16 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
+// Errors can also be plain objects (e.g. a database error); show their message, never "[object Object]".
+const errText = (e: unknown) => {
+  if (e instanceof Error) return e.message.slice(0, 300);
+  if (e && typeof e === "object") {
+    const o = e as { message?: unknown };
+    if (typeof o.message === "string") return o.message.slice(0, 300);
+    try { return JSON.stringify(e).slice(0, 300); } catch { /* fall through */ }
+  }
+  return String(e).slice(0, 300);
+};
 
 // Hotdesk problems are e-mailed to admin@ only (user, 22 Dec 2026), at most
 // once an hour per kind; nothing is sent when everything went through.
