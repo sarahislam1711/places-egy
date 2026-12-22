@@ -907,10 +907,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       : byDeal;
     const q = search.trim().toLowerCase();
     if (!q) return base;
-    // "423" or "#423" matches that listing ID exactly, ahead of text matches.
-    const idQuery = q.replace(/^#/, "");
+    // "423" or "#423" matches that listing ID exactly, ahead of text matches;
+    // a Hotdesk listing number (from a Hotdesk lead email, also "HD 281715")
+    // finds the listing it belongs to.
+    const idQuery = q.replace(/^#/, "").replace(/^hd\s*/, "");
     if (/^\d+$/.test(idQuery)) {
-      const exact = base.filter((l) => String(l.id) === idQuery);
+      const exact = base.filter((l) => String(l.id) === idQuery || String(l.hotdesk_listing_id ?? "") === idQuery);
       if (exact.length > 0) return exact;
     }
     const terms = q.split(/\s+/);
@@ -1054,7 +1056,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => e.key === "Escape" && setSearch("")}
-                  placeholder="Search by ID, title, location, developer…"
+                  placeholder="Search by ID, Hotdesk number, title, location…"
                   aria-label="Search listings"
                   className="pl-9 pr-9 bg-white"
                 />
@@ -1156,6 +1158,11 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                       <tr key={listing.id} className="border-b border-border/20 hover:bg-primary/[0.02] transition-colors">
                         <td className="px-3 py-3 text-[11px] font-mono text-muted-foreground tabular-nums">
                           {listing.id}
+                          {listing.hotdesk_listing_id ? (
+                            <span className="block text-[10px] text-muted-foreground" title="Hotdesk listing number (shown in Hotdesk lead emails)">
+                              HD {listing.hotdesk_listing_id}
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-4 py-3 font-medium text-primary max-w-[280px] truncate">
                           {listing.is_test && (

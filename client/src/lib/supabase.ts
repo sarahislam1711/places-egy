@@ -24,6 +24,8 @@ export type Listing = {
   location_area: string;
   // Optional; shown on the listing page only. Sent to Hotdesk ("none" if empty).
   street_name?: string | null;
+  /** Hotdesk's number for this office, saved by the Hotdesk connection. */
+  hotdesk_listing_id?: number | null;
   building_name?: string | null;
   price: number;
   currency: string;
