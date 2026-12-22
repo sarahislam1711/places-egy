@@ -41,7 +41,7 @@ import { landingFaqTopics, type RelatedLink } from "../../client/src/lib/landing
 import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-cta";
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
 import { areaPhoto } from "../../client/src/lib/area-visuals";
-import { GALLERY_SIZES, gallerySrcSet, supabaseImage } from "../../client/src/lib/image-url";
+import { FULL_WIDTH_SIZES, GALLERY_SIZES, PAGE_HERO_SIZES, gallerySrcSet, heroSrcSet, supabaseImage } from "../../client/src/lib/image-url";
 import { LISTING_BROWSE_FIELDS } from "../../client/src/lib/listings";
 import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
@@ -183,9 +183,13 @@ const HOME_HERO = "/images/hero-section.jpg";
  * script has run, so phones found it ~1 s late (PageSpeed "LCP request
  * discovery"). Same URL as the React <img>, so it's downloaded once.
  */
-function preloadHero(html: string, src: string): string {
-  const href = src.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-  return html.replace("</head>", `<link rel="preload" as="image" href="${href}" fetchpriority="high"></head>`);
+function preloadHero(html: string, src: string, sizes?: string): string {
+  const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  // Hero photos with phone-sized copies (22 Dec): same srcset + sizes as the
+  // <img>, so the browser preloads the one copy the page will use.
+  const srcset = sizes ? heroSrcSet(src) : undefined;
+  const set = srcset ? ` imagesrcset="${attr(srcset)}" imagesizes="${attr(sizes!)}"` : "";
+  return html.replace("</head>", () => `<link rel="preload" as="image" href="${attr(src)}"${set} fetchpriority="high"></head>`);
 }
 
 /**
@@ -236,7 +240,7 @@ export async function renderLanding(dealSlug: string, locSlug: string): Promise<
   // Street pages (90th Street): the area they sit in, for the breadcrumb and guide link.
   const area = loc.parent ? LANDING_LOCATIONS.find((l) => l.slug === loc.parent) ?? null : null;
   const at = loc.at ?? `in ${loc.name}`;
-  let html = preloadHero(injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` }), areaPhoto(loc.parent ?? loc.slug).image);
+  let html = preloadHero(injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` }), areaPhoto(loc.parent ?? loc.slug).image, PAGE_HERO_SIZES);
   html = injectJsonLd(
     html,
     breadcrumbSchema([
@@ -385,7 +389,7 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
     { title: copy.title, description: copy.description, url: `${SITE}${path}`, ...(live ? {} : { robots: "noindex, follow" }) },
     { lang: "ar" },
   );
-  html = preloadHero(arabicSkipNav(html), areaPhoto(loc.parent ?? loc.slug).image);
+  html = preloadHero(arabicSkipNav(html), areaPhoto(loc.parent ?? loc.slug).image, PAGE_HERO_SIZES);
   html = injectJsonLd(
     html,
     breadcrumbSchema([
@@ -558,7 +562,7 @@ const relatedLandings = (inventory: SeoListing[], deal: DealSlug, loc: LandingLo
 
 export async function renderHome(): Promise<string> {
   const inventory = await getInventory();
-  const html = preloadHero(shell(), HOME_HERO);
+  const html = preloadHero(shell(), HOME_HERO, FULL_WIDTH_SIZES);
   const latest = inventory.filter((l) => l.rental_status !== "rented").slice(0, 12);
   return injectBody(
     html,
@@ -586,7 +590,7 @@ export async function renderHomeAr(): Promise<string> {
     { title: HOME_AR.title, description: HOME_AR.description, url: `${SITE}/ar`, ...(live ? {} : { robots: "noindex, follow" }) },
     { lang: "ar" },
   );
-  html = preloadHero(arabicSkipNav(html), HOME_HERO);
+  html = preloadHero(arabicSkipNav(html), HOME_HERO, FULL_WIDTH_SIZES);
   html = injectJsonLd(html, faqSchema([...HOME_AR.faqs]));
   const latest = inventory.filter((l) => l.rental_status !== "rented").slice(0, 12);
   const areas = eligibleLandingPages(inventory);

@@ -13,6 +13,7 @@ import { ArrowRight, Check, ChevronRight, MessageCircle, Phone, X, type LucideIc
 import { Button } from "@/components/ui/button";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { RequirementsTrigger, type RequirementsFormConfig } from "@/components/RequirementsForm";
+import { PAGE_HERO_SIZES, heroSrcSet } from "@/lib/image-url";
 
 const PHONE_DISPLAY = "+20 106 361 8217";
 const PHONE_TEL = "+201063618217";
@@ -131,6 +132,8 @@ export function ServiceHero({
           <div className="aspect-[4/3] lg:aspect-[4/5] max-h-[560px] w-full overflow-hidden rounded-2xl bg-muted">
             <img
               src={image}
+              srcSet={heroSrcSet(image)}
+              sizes={PAGE_HERO_SIZES}
               alt={imageAlt}
               width={800}
               height={1000}

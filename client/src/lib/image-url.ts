@@ -1,4 +1,5 @@
 import type React from "react";
+import { HERO_SRCSETS } from "./hero-images";
 
 // Supabase Storage serves files from /storage/v1/object/public/<bucket>/<path>.
 // The image-transformation endpoint lives at /storage/v1/render/image/public/...
@@ -67,6 +68,20 @@ export function supabaseImage(url: string, variant: ImageVariant = "card"): stri
   // just IE11, <1% of traffic). Modern browsers get WebP.
   return `${rendered}${sep}width=${preset.width}&quality=${preset.quality}&resize=cover&format=webp`;
 }
+
+/**
+ * Hero photos (22 Dec): phone-sized WebP copies made by script/hero-variants.ts,
+ * so phones stop downloading the 1200px JPEG. Undefined for photos without
+ * copies (the <img> then just uses src). The server's preload uses the same
+ * srcset and sizes, so the photo is fetched once.
+ */
+export function heroSrcSet(src: string): string | undefined {
+  return HERO_SRCSETS[src];
+}
+/** Photo across the whole screen width (home hero, location page hero). */
+export const FULL_WIDTH_SIZES = "100vw";
+/** Photo column of the service / area page hero (components/service-page): 470px beside the text from lg, full column width below. */
+export const PAGE_HERO_SIZES = "(min-width: 1024px) 470px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)";
 
 /** Listing gallery (14 Dec): 800px for phones, 1600px for larger screens. */
 export const GALLERY_SIZES = "(min-width: 768px) 1200px, 100vw";

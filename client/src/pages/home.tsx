@@ -22,6 +22,7 @@ import { intlText, placeName } from "@/lib/intl";
 import type { HomeText } from "@/lib/intl/types";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { HOME_AR } from "@/lib/home-ar";
+import { FULL_WIDTH_SIZES, heroSrcSet } from "@/lib/image-url";
 
 const HOME_FAQS = [
   {
@@ -123,6 +124,8 @@ export default function Home() {
         <div className="absolute inset-0 -z-10">
           <img
             src="/images/hero-section.jpg"
+            srcSet={heroSrcSet("/images/hero-section.jpg")}
+            sizes={FULL_WIDTH_SIZES}
             width={1200}
             height={900}
             alt={T ? T.heroAlt : "Modern Office Building"}

@@ -45,6 +45,7 @@ import { intlText, placeName as placeNameIntl, subtypeIntl } from "@/lib/intl";
 import { builtInIntl, pathIn } from "@/lib/i18n";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
+import { FULL_WIDTH_SIZES, heroSrcSet } from "@/lib/image-url";
 
 // Arabic area guides (/ar/locations/{slug}, 29 Nov): same template, Arabic
 // content from lib/location-content-ar.ts, Arabic labels below.
@@ -314,6 +315,8 @@ export default function LocationDetail() {
         <div className="absolute inset-0 z-0">
           <img
             src={content.heroImage}
+            srcSet={heroSrcSet(content.heroImage)}
+            sizes={FULL_WIDTH_SIZES}
             alt={ar ? ar.heroAlt : `${content.displayName} business district`}
             fetchPriority="high"
             decoding="async"

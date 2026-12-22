@@ -33,21 +33,9 @@
     <meta name="twitter:image" content="https://places-egy.com/og-image.jpg" />
     <meta name="twitter:image:alt" content="PLACES — Administrative office real estate in Cairo, Egypt" />
 
-    <!-- Preload the LCP hero on the homepage only, so the browser starts
-         fetching it before parsing the JS bundle. This shell is shared by
-         every route (listings, blog, guides…), where a 380 KB high-priority
-         image the page never shows only delays the real LCP, so the hint is
-         added from the path instead of being a static <link>. -->
-    <script>
-      if (location.pathname === "/") {
-        var heroPreload = document.createElement("link");
-        heroPreload.rel = "preload";
-        heroPreload.as = "image";
-        heroPreload.href = "/images/hero-section.jpg";
-        heroPreload.setAttribute("fetchpriority", "high");
-        document.head.appendChild(heroPreload);
-      }
-    </script>
+    <!-- The homepage hero preload is added by the server (server/seo/render.ts
+         renderHome / renderHomeAr, with the phone-sized srcset); an inline
+         script here used to add a second, JPEG-only preload (removed 22 Dec). -->
 
     <!-- SVG favicon with embedded prefers-color-scheme adapts in browsers that ignore the media attribute on icon links (Arc, Brave, etc.) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
