@@ -11,6 +11,7 @@ import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "
 import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls } from "../wp-images";
 import { extractBlogFaq } from "../../client/src/lib/blog-faq";
+import { blogAuthorFor, blogAuthorSchema } from "../../client/src/lib/blog-authors";
 import { breadcrumbSchema, faqSchema } from "../../client/src/lib/schema";
 import { BLOG_IMG_SIZES, OG_IMG, blogImageAlt, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
 
@@ -211,7 +212,7 @@ function articleJsonLd(post: BlogPostMeta, url: string, lang: BlogLang) {
     datePublished: post.publishedAt,
     dateModified: post.modifiedAt,
     inLanguage: lang,
-    author: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "PLACES" },
+    author: blogAuthorSchema(blogAuthorFor(post.slug, post.heading, lang), lang, SITE),
     publisher: {
       "@type": "Organization",
       "@id": `${SITE}/#organization`,
@@ -250,6 +251,8 @@ function featuredImgTag(p: BlogPostMeta, sizes: string, opts: { width: number; e
 // few related posts in the same language. Without these the Arabic posts were
 // reachable only via the sitemap and /ar/blog, so Google left them unindexed.
 function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
+  const a = blogAuthorFor(p.slug, p.heading, lang);
+  const author = { ...a, url: `${lang === "ar" ? "/ar" : ""}/why-places#team` };
   const other: BlogLang = lang === "en" ? "ar" : "en";
   const twin = p.otherLangSlug ? data[other].find((o) => o.slug === p.otherLangSlug) : undefined;
   const twinLine = twin
@@ -273,9 +276,12 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
   return (
     `<article><h1>${esc(p.heading)}</h1>` +
     `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time>${p.modifiedAt.slice(0, 10) > p.publishedAt.slice(0, 10) ? ` · ${lang === "ar" ? "آخر تحديث" : "Updated"} <time datetime="${attr(p.modifiedAt)}">${esc(p.modifiedAt.slice(0, 10))}</time>` : ""}</p>` +
+    `<p>${lang === "ar" ? "بقلم" : "By"} <a href="${author.url}">${esc(author.name)}</a>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}</p>` +
     twinLine +
     (p.featuredImage ? `<figure>${featuredImgTag(p, BLOG_IMG_SIZES.postHero, { width: 1024, eager: true })}</figure>` : "") +
     `<div class="blog-content">${p.bodyHtml}</div>` +
+    `<section><img src="${attr(author.image)}" width="120" height="120" alt="${attr(author.name)}" loading="lazy" />` +
+    `<p><strong>${esc(author.name)}</strong>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}. ${esc(author.bio[lang])}</p></section>` +
     cta +
     `</article>` +
     relatedList

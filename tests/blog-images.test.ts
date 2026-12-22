@@ -76,3 +76,13 @@ test("blog FAQ: questions and answers from the FAQ section only", async () => {
   assert.equal(extractBlogFaq(`<h2>أسئلة شائعة عن التسعين</h2><h3>س1؟</h3><p>ج1</p><h3>س2؟</h3><p>ج2</p>`).length, 2);
   assert.deepEqual(extractBlogFaq(`<h2>FAQ</h2><h3>Only one?</h3><p>yes</p>`), []);
 });
+
+test("blog authors: by topic, Person schema with the team page as url", async () => {
+  const { blogAuthorFor, blogAuthorSchema } = await import("../client/src/lib/blog-authors");
+  assert.equal(blogAuthorFor("office-lease-early-termination", "", "en").name, "Ahmed Eslam");
+  assert.equal(blogAuthorFor("north-90-street-offices", "", "en").name, "Mohamed Safwat");
+  assert.equal(blogAuthorFor("x", "أسئلة عن التسعين الشمالي", "ar").name, "Mohamed Safwat");
+  const s = blogAuthorSchema(blogAuthorFor("x", "y", "ar"), "ar") as Record<string, unknown>;
+  assert.equal(s["@type"], "Person");
+  assert.equal(s.url, "https://places-egy.com/ar/why-places#team");
+});

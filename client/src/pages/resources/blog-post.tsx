@@ -8,6 +8,7 @@ import DOMPurify from "dompurify";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { breadcrumbSchema, blogPostingSchema, faqSchema } from "@/lib/schema";
 import { extractBlogFaq } from "@/lib/blog-faq";
+import { blogAuthorFor, blogAuthorSchema } from "@/lib/blog-authors";
 import { BlogLangSwitcher } from "@/components/blog/BlogLangSwitcher";
 import {
   fetchPost,
@@ -225,6 +226,8 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
   // Sanitise once and give every H2 an id inside the HTML itself, so the
   // contents links survive re-renders and #section links work on load.
   const faqs = useMemo(() => (post ? extractBlogFaq(post.content) : []), [post]);
+  const author = blogAuthorFor(post?.slug ?? "", post?.title ?? "", lang);
+  const teamHref = `${isAr ? "/ar" : ""}/why-places#team`;
   const { html, toc } = useMemo(() => {
     if (!post) return { html: "", toc: [] as TocItem[] };
     const clean = DOMPurify.sanitize(post.content);
@@ -397,7 +400,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
       {faqs.length > 0 && (
         <SchemaMarkup schema={faqSchema(faqs, `https://places-egy.com${basePath}/${post.slug}#faq`)} />
       )}
-      <SchemaMarkup schema={blogPostingSchema(post, basePath)} />
+      <SchemaMarkup schema={blogPostingSchema(post, basePath, blogAuthorSchema(author, lang))} />
       <Navbar />
 
       {/* Reading progress */}
@@ -433,12 +436,19 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                 {post.title}
               </h1>
               {dek && <p className="mt-5 md:mt-6 max-w-3xl text-lg md:text-xl text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
-              <p className="mt-5 md:mt-6 text-sm text-muted-foreground">
-                {t.by} <span className="font-medium text-primary">{post.author.name}</span> · <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-                {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
-                  <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified)}</time></>
-                )}
-              </p>
+              <div className="mt-5 md:mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+                <img src={author.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover bg-muted" />
+                <p>
+                  {t.by}{" "}
+                  <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{author.name}</Link>
+                  {isAr ? "، " : ", "}{author.title[lang]}
+                  <br />
+                  <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
+                    <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified)}</time></>
+                  )}
+                </p>
+              </div>
             </div>
             {post.featuredImage && (
               <div className="relative mt-10 md:mt-12 aspect-[1.91/1] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
@@ -496,6 +506,19 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
 
               <div ref={contentRef}>
                 <ArticleBody html={html} isAr={isAr} />
+              </div>
+
+              {/* About the author: name and title from the team page */}
+              <div className="mt-12 flex items-start gap-4">
+                <img src={author.image} alt={author.name} width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover bg-muted" />
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-accent">{t.writtenBy}</p>
+                  <p className={`mt-1 text-lg font-bold text-primary ${serif}`}>
+                    <Link href={teamHref} className="hover:text-accent transition-colors">{author.name}</Link>
+                  </p>
+                  <p className="text-sm text-muted-foreground">{author.title[lang]}</p>
+                  <p className="mt-2 text-base text-muted-foreground leading-relaxed">{author.bio[lang]}</p>
+                </div>
               </div>
 
               {/* Lead capture where the reader finishes. The WhatsApp text names

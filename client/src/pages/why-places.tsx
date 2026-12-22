@@ -352,7 +352,7 @@ export default function WhyPlaces() {
       </section>
 
       {/* Team */}
-      <section className="bg-secondary/30 pt-20 pb-20">
+      <section id="team" className="bg-secondary/30 pt-20 pb-20 scroll-mt-24">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-3 mb-4">

@@ -377,7 +377,7 @@ export function blogPostingSchema(post: {
   featuredImage?: { url: string; width?: number; height?: number };
   categories: { name: string }[];
   tags?: { name: string }[];
-}, basePath: "/blog" | "/ar/blog" = "/blog") {
+}, basePath: "/blog" | "/ar/blog" = "/blog", author?: object) {
   // Arabic posts live under /ar/blog; /blog/<arabic-slug> only 301s there.
   const url = `${BASE_URL}${basePath}/${post.slug}`;
   // wordCount is required for Article rich-result eligibility on long-form posts.
@@ -397,8 +397,8 @@ export function blogPostingSchema(post: {
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     wordCount,
-    // Same author as the server-rendered Article (22 Dec): the company, not a person.
-    author: { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },
+    // Named advisor (blog-authors.ts) when given, else the company.
+    author: author ?? { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },
     publisher: { "@id": `${BASE_URL}/#organization` },
     // Blog uploads: the 1200×630 JPEG copy (the same image the share card and
     // the server-rendered Article use); anything else as it is.
