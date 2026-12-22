@@ -12,7 +12,10 @@ export const leadInsertSchema = z
   .object({
     // Required
     name: z.string().trim().min(1).max(120),
-    email: z.string().trim().email().max(200),
+    // Required, except on the listing "Book a viewing" form (22 Dec): there a
+    // name and a WhatsApp number are enough, so an empty string is allowed
+    // (the leads.email column is NOT NULL). Enforced in the refine below.
+    email: z.union([z.string().trim().email().max(200), z.literal("")]),
 
     // Phone is required for the market-report magnet (real-estate leads must
     // be reachable). Server enforces min length so a blank isn't accepted.
@@ -83,7 +86,11 @@ export const leadInsertSchema = z
     // but never persist. Handled in the route, not the schema.
     website: z.string().max(200).optional(),
   })
-  .strict();
+  .strict()
+  .refine((l) => l.email !== "" || l.lead_source === "viewing_request", {
+    message: "Email is required",
+    path: ["email"],
+  });
 
 // Concierge widget schema — lightweight lead capture from the "Looking for
 // something specific?" bottom-left popup. Deliberately minimal to maximize

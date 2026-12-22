@@ -13,6 +13,8 @@ export const DETAIL_EN: ListingDetailText = {
   listings: "Listings",
   loading: "Loading",
   bookViewing: "Book a viewing",
+  viewingNudgeTitle: "Like this office?",
+  viewingNudgeText: "Book a free viewing. An advisor arranges the visit and sends you similar offices nearby.",
   perMonth: " / month",
   total: "Total",
   outdoorLine: ({ indoor, extra, extraSize, rate, amount, cur }) =>

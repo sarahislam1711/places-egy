@@ -137,7 +137,7 @@ export const ZH: IntlText = {
       terms: "服务条款",
       on: (name: string) => z`${name}上的 PLACES`,
     },
-    bar: { browse: "浏览", call: "致电", whatsapp: "WhatsApp" },
+    bar: { browse: "浏览", call: "致电", whatsapp: "WhatsApp", viewing: "看房" },
     ourCustomers: "我们的客户",
   },
 
@@ -255,6 +255,8 @@ export const ZH: IntlText = {
     listings: "房源",
     loading: "加载中",
     bookViewing: "预约看房",
+    viewingNudgeTitle: "喜欢这间办公室？",
+    viewingNudgeText: "预约免费看房。顾问会为您安排参观，并发送附近类似的办公室。",
     perMonth: " / 月",
     total: "合计",
     outdoorLine: ({ indoor, extra, extraSize, rate, amount, cur }) =>

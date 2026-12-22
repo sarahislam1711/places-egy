@@ -155,6 +155,13 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
   const [, setLocation] = useLocation();
   const [imageIndex, setImageIndex] = useState(0);
   const [viewingOpen, setViewingOpen] = useState(false);
+  // The phone bottom bar's "Viewing" button (22 Dec) lives outside this page;
+  // it asks for the form with this event.
+  useEffect(() => {
+    const openViewing = () => setViewingOpen(true);
+    window.addEventListener("places:open-viewing", openViewing);
+    return () => window.removeEventListener("places:open-viewing", openViewing);
+  }, []);
   const { isAr, lang, href: L } = useLang();
   const A = isAr ? DETAIL_AR : null;
   // Chinese and Turkish (19 Dec): the English layout with their labels (T),
@@ -849,6 +856,26 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 </div>
                 )}
               </div>
+
+              {/* Where people decide (22 Dec): a viewing offer right after the
+                  details, so the button isn't only at the top of the page. */}
+              <div className="mt-10 flex flex-col gap-4 rounded-2xl bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h2 className="text-lg md:text-xl font-serif font-bold text-primary text-balance">
+                    {A ? A.viewingNudgeTitle : T.viewingNudgeTitle}
+                  </h2>
+                  <p className="mt-1 text-base text-muted-foreground leading-relaxed">
+                    {A ? A.viewingNudgeText : T.viewingNudgeText}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => setViewingOpen(true)}
+                  className="shrink-0 bg-accent hover:bg-accent/90 text-white rounded-full h-11 px-6"
+                >
+                  <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : T.bookViewing}
+                </Button>
+              </div>
             </div>
 
             {/* Right — sticky contact card */}
@@ -864,6 +891,16 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                   {A ? A.talkAdvisorLead : T.talkAdvisorLead}
                 </p>
                 <div className="flex flex-col gap-3">
+                  {/* Viewing first (22 Dec): it was only at the top of the page.
+                      Desktop only: on phones this card follows the "Like this
+                      office?" panel and the bottom bar has a Viewing button. */}
+                  <Button
+                    type="button"
+                    onClick={() => setViewingOpen(true)}
+                    className="hidden lg:inline-flex w-full bg-accent hover:bg-accent/90 text-white"
+                  >
+                    <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : T.bookViewing}
+                  </Button>
                   <a href={`tel:${PHONE}`} onClick={handleCallClick}>
                     <Button className="w-full bg-primary hover:bg-primary/90 text-white">
                       <Phone className="w-4 h-4 me-2" /> {A ? A.callUs : T.callUs}
@@ -1021,6 +1058,16 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
       <CornerSlideMagnet />
       <ViewingRequestModal
         listing={listing}
+        summary={{
+          // Same direction marks as the H1, so Latin project names sit right in Arabic.
+          title: A ? arabicBidi(pageTitle) : pageTitle,
+          priceLabel:
+            listing.price != null
+              ? `${A ? money(listing.price) : fmt(listing.price)} ${A ? cur : curLabel}${isRent ? (A ? A.perMonth : T.perMonth) : ""}`
+              : undefined,
+          image: supabaseImage(images[0], "card"),
+          whatsappHref: `https://wa.me/2${PHONE}?text=${whatsappMessage}`,
+        }}
         open={viewingOpen}
         onClose={() => setViewingOpen(false)}
       />

@@ -111,7 +111,7 @@ export interface UiText {
     terms: string;
     on: (name: string) => string;
   };
-  bar: { browse: string; call: string; whatsapp: string };
+  bar: { browse: string; call: string; whatsapp: string; viewing: string };
   /** Heading of the client logo strip ("Our Customers"; batch 2). */
   ourCustomers: string;
 }
@@ -225,6 +225,9 @@ export interface ListingDetailText {
   listings: string;
   loading: string;
   bookViewing: string;
+  /** Short heading + line above the viewing button under the unit details (22 Dec). */
+  viewingNudgeTitle: string;
+  viewingNudgeText: string;
   perMonth: string;
   total: string;
   /** "Indoor (205 m²) · + roof 40 m² at 500 EGP/m²: 20,000 EGP" */

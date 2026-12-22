@@ -69,7 +69,7 @@ export const UI = {
       terms: "Terms of Service",
       on: (name: string) => `PLACES on ${name}`,
     },
-    bar: { browse: "Browse", call: "Call", whatsapp: "WhatsApp" },
+    bar: { browse: "Browse", call: "Call", whatsapp: "WhatsApp", viewing: "Viewing" },
   },
   ar: {
     adminOffices: "المكاتب الإدارية",
@@ -132,7 +132,7 @@ export const UI = {
       terms: "شروط الاستخدام",
       on: (name: string) => `PLACES على ${name}`,
     },
-    bar: { browse: "تصفح", call: "اتصل", whatsapp: "واتساب" },
+    bar: { browse: "تصفح", call: "اتصل", whatsapp: "واتساب", viewing: "معاينة" },
   },
 } as const;
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, MessageCircle, Phone } from "lucide-react";
+import { CalendarCheck, LayoutGrid, MessageCircle, Phone } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
 import { englishPath } from "@/lib/i18n";
@@ -11,8 +11,9 @@ const PHONE_TEL = "tel:+201063618217";
 // Always-visible mobile-only sticky bottom bar with the highest-intent
 // actions on the site. Adapts to context:
 //   - /listings (browse): hidden entirely (browse IS the current activity)
-//   - /listings/[id] (detail): Call + WhatsApp — visitor already on a
-//     specific unit, primary intent is contact-a-human
+//   - /listings/[id] (detail): Call + WhatsApp + Viewing (22 Dec) — the
+//     viewing button was only at the top of the page, so almost no one
+//     opened the form; it asks the page to open it (places:open-viewing)
 //   - everything else: Browse + WhatsApp
 //
 // While a page's own contact buttons are on screen (any element marked
@@ -76,7 +77,7 @@ export function MobileBottomBar() {
         barShown ? "translate-y-0" : "translate-y-full pointer-events-none"
       } bg-primary border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.2)]`}
     >
-      <div className="grid grid-cols-2 gap-1.5 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className={`grid ${isDetail ? "grid-cols-3" : "grid-cols-2"} gap-1.5 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]`}>
         {isDetail ? (
           <a
             href={PHONE_TEL}
@@ -106,6 +107,19 @@ export function MobileBottomBar() {
           <MessageCircle className="w-4 h-4" />
           {t.bar.whatsapp}
         </a>
+        {isDetail && (
+          <button
+            type="button"
+            onClick={() => {
+              trackEvent("viewing_button_click", { source: "mobile_bottom_bar_detail" });
+              window.dispatchEvent(new Event("places:open-viewing"));
+            }}
+            className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white text-primary font-semibold text-sm hover:bg-white/90 transition-colors"
+          >
+            <CalendarCheck className="w-4 h-4" />
+            {t.bar.viewing}
+          </button>
+        )}
       </div>
     </div>
   );

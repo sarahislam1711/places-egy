@@ -406,7 +406,7 @@ export async function registerRoutes(
       // in the dashboard.
       void sendAdminLeadNotification({
         name: lead.name,
-        email: lead.email,
+        email: lead.email || "(not provided)",
         phone: lead.phone ?? null,
         message: lead.message ?? null,
         lead_source: lead.lead_source,
@@ -427,7 +427,10 @@ export async function registerRoutes(
       // own richer email with the promised PDF. Every other lead source
       // (contact form, price_unlock, generic magnet) gets the value-first
       // welcome with 3 recent listings embedded.
-      if (lead.magnet === "cairo_office_market_report_2026") {
+      // Viewing requests may come without an email (22 Dec): nothing to send.
+      if (!lead.email) {
+        // The team follows up by WhatsApp or phone.
+      } else if (lead.magnet === "cairo_office_market_report_2026") {
         void sendMarketReportReply({
           toEmail: lead.email,
           toName: lead.name,

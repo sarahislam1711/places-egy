@@ -172,7 +172,7 @@ export const TR: IntlText = {
       terms: "Kullanım Koşulları (İngilizce)",
       on: (name: string) => `PLACES ${name} hesabı`,
     },
-    bar: { browse: "Göz at", call: "Ara", whatsapp: "WhatsApp" },
+    bar: { browse: "Göz at", call: "Ara", whatsapp: "WhatsApp", viewing: "Randevu" },
   },
 
   leadForm: {
@@ -291,6 +291,8 @@ export const TR: IntlText = {
     listings: "İlanlar",
     loading: "Yükleniyor",
     bookViewing: "Görüntüleme randevusu alın",
+    viewingNudgeTitle: "Bu ofisi beğendiniz mi?",
+    viewingNudgeText: "Ücretsiz bir görüntüleme randevusu alın. Danışmanımız ziyareti planlar ve yakındaki benzer ofisleri size gönderir.",
     perMonth: " / ay",
     total: "Toplam",
     outdoorLine: ({ indoor, extra, extraSize, rate, amount, cur }) =>
