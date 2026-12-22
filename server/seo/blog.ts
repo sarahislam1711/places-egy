@@ -10,7 +10,7 @@ import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls } from "../wp-images";
-import { BLOG_IMG_SIZES, OG_IMG, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
+import { BLOG_IMG_SIZES, OG_IMG, blogImageAlt, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
 
 const SITE = "https://places-egy.com";
 const CMS = "https://cms.places-egy.com";
@@ -141,7 +141,7 @@ export async function collectBlogPosts(
         publishedAt: p.date,
         modifiedAt: p.modified ?? p.date,
         featuredImage: siteImageUrl(p._embedded?.["wp:featuredmedia"]?.[0]?.source_url),
-        featuredAlt: fixBlogText(decodeEntitiesServer(p._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? "")).trim(),
+        featuredAlt: blogImageAlt(fixBlogText(decodeEntitiesServer(p._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? "")), "", lang),
         featuredWidth: p._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width ?? null,
         featuredHeight: p._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.height ?? null,
         otherLangSlug: otherId ? otherSlugMap.get(otherId) ?? null : null,

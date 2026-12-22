@@ -73,3 +73,16 @@ export const BLOG_IMG_SIZES = {
 export function blogImgSrc(url: string, width = 768): string {
   return blogImgVariant(url, width);
 }
+
+/**
+ * Alt text for a post's featured image. One WordPress image is often shared by
+ * an English post and its Arabic twin, and WordPress keeps one alt text per
+ * image, so on an Arabic page an alt with no Arabic letters gives way to the
+ * post's Arabic title.
+ */
+export function blogImageAlt(alt: string | null | undefined, fallback: string, lang: "en" | "ar"): string {
+  const a = (alt ?? "").trim();
+  if (!a) return fallback;
+  if (lang === "ar" && !/[\u0600-\u06FF]/.test(a)) return fallback;
+  return a;
+}

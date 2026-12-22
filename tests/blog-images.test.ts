@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { blogImgSrcSet, blogImgVariant, blogOgImage, isProxiedBlogImage } from "../client/src/lib/blog-images";
+import { blogImageAlt, blogImgSrcSet, blogImgVariant, blogOgImage, isProxiedBlogImage } from "../client/src/lib/blog-images";
 import { makeVariant, parseVariant } from "../server/wp-images";
 
 const IMG = "https://places-egy.com/wp-img/2026/10/24.png";
@@ -54,4 +54,11 @@ test("proxy: makes a small WebP, never wider than the original, and a 1200×630 
   const tiny = await sharp({ create: { width: 300, height: 157, channels: 3, background: "#888" } }).png().toBuffer();
   const notUpscaled = await sharp((await makeVariant(tiny, { w: 1024, h: null, fmt: "webp" })).body).metadata();
   assert.equal(notUpscaled.width, 300);
+});
+
+test("alt text: Arabic pages never get an English-only alt", () => {
+  assert.equal(blogImageAlt("Bare core and shell office floor", "ما هو الكور اند شل؟", "ar"), "ما هو الكور اند شل؟");
+  assert.equal(blogImageAlt("مكتب إداري بإطلالة", "عنوان", "ar"), "مكتب إداري بإطلالة");
+  assert.equal(blogImageAlt("Bare core and shell office floor", "Title", "en"), "Bare core and shell office floor");
+  assert.equal(blogImageAlt("", "Title", "en"), "Title");
 });
