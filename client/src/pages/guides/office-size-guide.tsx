@@ -18,19 +18,26 @@ export default function OfficeSizeGuidePage() {
     <GuideLayout guide={guide} wordCount={WORD_COUNT}>
       <p className="lead">
         A simple rule of thumb: <strong>plan for{" "}
-        <HighlightNumber>8–12 m² per full-time employee</HighlightNumber>{" "}
-        in Cairo</strong>. That covers workstations, meeting rooms,
-        kitchen, reception, and circulation. But the useful version of
+        <HighlightNumber>9 m² per person in an open-plan office</HighlightNumber>, or{" "}
+        <HighlightNumber>13 m² with private offices</HighlightNumber></strong>.
+        That covers workstations, meeting rooms, kitchen, reception, and
+        circulation. But the useful version of
         this question depends on your role mix, meeting density, and
         hybrid ratio. This guide gives you the sizing table PLACES uses
         with real clients.
       </p>
 
       <StatCallout
-        value="8 – 12 m²"
+        value="9 – 13 m²"
         label="Per full-time employee, all-in"
-        caption="Below 8 = your team feels cramped and starts leaving. Above 14 = you're overpaying rent for space that doesn't earn its keep."
+        caption="About 9 for open plan, about 13 with private offices and meeting rooms. Below 8, the team feels cramped. Above 15, you are usually paying for space you don't need."
       />
+
+      <p>
+        This is in line with international practice. The British Council for
+        Offices works with about 10 m² per workstation when a building is
+        designed, and about 15 m² per person once empty desks are counted.
+      </p>
 
       <h2 id="the-formula">The formula</h2>
 

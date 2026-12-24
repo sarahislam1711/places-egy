@@ -73,10 +73,10 @@ export default function BuyVsRentOfficeCairoGuide() {
         <li>Total monthly outlay: <strong>EGP 249,000</strong></li>
         <li>Annual outlay: <strong>EGP 2.99M</strong></li>
         <li>5-year total (with 8% annual escalation): <strong>~EGP 17.5M</strong></li>
-        <li>Fit-out (one-time, amortized over lease): EGP 2.4M</li>
+        <li>Fit-out (one-time, amortized over lease): EGP 2.1M</li>
         <li>
           Total 5-year cost:{" "}
-          <HighlightNumber>~EGP 19.9M</HighlightNumber>
+          <HighlightNumber>~EGP 19.6M</HighlightNumber>
         </li>
       </ul>
 
@@ -94,10 +94,10 @@ export default function BuyVsRentOfficeCairoGuide() {
         <li>Service charges: EGP 24,000/month</li>
         <li>Property taxes + insurance: ~EGP 8,000/month</li>
         <li>Total monthly outlay: <strong>EGP 412,000</strong></li>
-        <li>Fit-out: EGP 2.4M</li>
+        <li>Fit-out: EGP 2.1M</li>
         <li>
           5-year total cash outlay:{" "}
-          <HighlightNumber>~EGP 27.3M</HighlightNumber> — significantly
+          <HighlightNumber>~EGP 27.0M</HighlightNumber> — significantly
           higher than renting.
         </li>
       </ul>

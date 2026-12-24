@@ -174,7 +174,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What hidden costs do first-time commercial property buyers in Egypt usually miss?",
-            a: "Common hidden costs include maintenance fees (5% to 10% of unit price), club or facility fees, registration and legal fees (around 3% of value), fit-out costs (1,500 to 5,000 EGP per square meter), broker commissions, property management fees if leasing, and the income gap between handover and the first paying tenant. These can add 15% to 30% to the total cost.",
+            a: "Common hidden costs include maintenance fees (5% to 10% of unit price), club or facility fees, registration and legal fees (around 3% of value), fit-out costs (about 3,500 to 12,000 EGP per square meter for an office), broker commissions, property management fees if leasing, and the income gap between handover and the first paying tenant. These can add 15% to 30% to the total cost.",
           },
           {
             q: "How do I plan for the gap between handover and the first rental income?",
@@ -186,7 +186,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "How do I budget for maintenance, fit-out, and finishing costs on a commercial unit?",
-            a: "Most commercial units are delivered as core and shell, meaning you handle finishing. Budget 1,500 to 5,000 EGP per square meter for fit-out, depending on use and quality. Maintenance fees are usually 5% to 10% of the unit price paid once at handover, then yearly service charges of 50 to 200 EGP per square meter. Medical units cost more to fit out than admin offices.",
+            a: "Most commercial units are delivered as core and shell, meaning you handle finishing. Budget about 3,500 to 12,000 EGP per square meter for an office fit-out, depending on the finish level. Maintenance fees are usually 5% to 10% of the unit price paid once at handover, then service charges of about 40 to 120 EGP per square meter per month. Medical units cost more to fit out than admin offices.",
           },
         ],
       },
@@ -496,11 +496,11 @@ export const FAQ_SECTIONS: FAQSection[] = [
         items: [
           {
             q: "What does core and shell mean and why are most commercial units delivered this way?",
-            a: "Core and shell delivery means the unit comes with structural elements, exterior walls, basic MEP systems, and floor screed — but no interior walls, finishes, AC units, or fixtures. This lets each tenant customize the space. It keeps purchase prices lower and is the standard for Egyptian commercial units. Buyers must budget 1,500 to 5,000 EGP per square meter for fit-out, depending on use and quality.",
+            a: "Core and shell delivery means the unit comes with structural elements, exterior walls, basic MEP systems, and floor screed — but no interior walls, finishes, AC units, or fixtures. This lets each tenant customize the space. It keeps purchase prices lower and is the standard for Egyptian commercial units. For an office, buyers should budget about 3,500 to 12,000 EGP per square meter for fit-out, depending on the finish level.",
           },
           {
             q: "How much should I budget for fit-out and finishing on a commercial unit?",
-            a: "Budget 1,500–2,500 EGP per sqm for basic admin office fit-out, 2,500–4,000 EGP per sqm for retail finishing, and 4,000–6,000 EGP per sqm for medical units due to specialized requirements. High-end corporate offices and premium retail can exceed 8,000 EGP per sqm. Fit-out usually takes 2 to 6 months, so factor this time into your leasing timeline and cash flow planning.",
+            a: "For an office, budget about 3,500–5,500 EGP per sqm for a basic finish, 5,500–8,500 for a mid-market finish and 8,500–12,000 or more for a premium one. Medical units usually cost more than a basic office because of their specialized requirements, and shop costs depend on the storefront and brand standards, so get a contractor's quote for both. Fit-out usually takes 2 to 6 months, so factor this time into your leasing timeline and cash flow planning.",
           },
         ],
       },
@@ -969,7 +969,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "How do maintenance fees and service charges work in commercial projects?",
-            a: "Maintenance deposits are usually paid once at handover, ranging from 5% to 10% of unit price. Annual service charges range from 50 to 200 EGP per square meter depending on project amenities, and are higher in mixed-use malls and premium business parks. These fees fund security, cleaning, common area maintenance, and management. Compare service charges across projects, since high charges erode rental yields by 1 to 3 percentage points.",
+            a: "Maintenance deposits are usually paid once at handover, ranging from 5% to 10% of unit price. Service charges run about 40 to 120 EGP per square meter per month depending on project amenities, and are higher in mixed-use malls and premium business parks. These fees fund security, cleaning, common area maintenance, and management. Compare service charges across projects, since high charges erode rental yields by 1 to 3 percentage points.",
           },
         ],
       },
@@ -1066,7 +1066,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
         items: [
           {
             q: "What is the total cost of owning a commercial unit beyond the purchase price?",
-            a: "Total cost of ownership runs 20% to 35% above the listed price over the full ownership period. Add maintenance deposit (5% to 10% of unit price), registration and legal fees (around 1% to 3%), fit-out costs (1,500 to 6,000 EGP per sqm), broker commissions, annual service charges (50 to 200 EGP per sqm), property tax, and the income gap between handover and the first paying tenant.",
+            a: "Total cost of ownership runs 20% to 35% above the listed price over the full ownership period. Add maintenance deposit (5% to 10% of unit price), registration and legal fees (around 1% to 3%), fit-out costs (about 3,500 to 12,000 EGP per sqm for an office), broker commissions, service charges (about 40 to 120 EGP per sqm per month), property tax, and the income gap between handover and the first paying tenant.",
           },
           {
             q: "What hidden costs do first-time commercial buyers usually miss?",
@@ -1074,7 +1074,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "How much should I budget for fit-out and finishing on a commercial unit?",
-            a: "Budget 1,500 to 2,500 EGP per sqm for basic admin office fit-out, 2,500 to 4,000 EGP per sqm for retail finishing, and 4,000 to 6,000 EGP per sqm for medical units due to specialized requirements. Premium corporate offices and high-end retail can exceed 8,000 EGP per sqm. Most commercial units in Egypt are delivered as core and shell, so fit-out is the buyer's responsibility.",
+            a: "For an office, budget about 3,500 to 5,500 EGP per sqm for a basic finish, 5,500 to 8,500 for a mid-market finish and 8,500 to 12,000 or more for a premium one. Medical units usually cost more than a basic office because of their specialized requirements, and shop costs depend on the storefront and brand standards. Most commercial units in Egypt are delivered as core and shell, so fit-out is the buyer's responsibility.",
           },
           {
             q: "What are the registration and legal fees for buying commercial property in Egypt?",
@@ -1480,7 +1480,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What ongoing costs should I plan for as a commercial property owner?",
-            a: "Ongoing costs include: annual service charges (50 to 200 EGP per sqm), maintenance and repairs (1% to 2% of property value annually), property tax (10% of annual rental value after 30% expense deduction, but in practice 0.1% to 0.5% of property value), insurance, property management fees if applicable, vacancy periods between tenants, and periodic reinvestment in unit upgrades. Total ongoing costs run 1.5 to 3 percentage points below gross yield.",
+            a: "Ongoing costs include: service charges (about 40 to 120 EGP per sqm per month), maintenance and repairs (1% to 2% of property value annually), property tax (10% of annual rental value after 30% expense deduction, but in practice 0.1% to 0.5% of property value), insurance, property management fees if applicable, vacancy periods between tenants, and periodic reinvestment in unit upgrades. Total ongoing costs run 1.5 to 3 percentage points below gross yield.",
           },
           {
             q: "How do I handle tenant defaults or non-payment?",

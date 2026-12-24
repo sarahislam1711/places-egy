@@ -75,10 +75,10 @@ export default function BuyVsRentGuideAr() {
         <li>إجمالي التكلفة الشهرية: <strong>249,000 ج.م</strong></li>
         <li>إجمالي التكلفة السنوية: <strong>2.99 مليون ج.م</strong></li>
         <li>إجمالي 5 سنوات (مع زيادة سنوية 8%): <strong>~17.5 مليون ج.م</strong></li>
-        <li>التشطيب (مرة واحدة، يُوزَّع على مدة عقد الإيجار): 2.4 مليون ج.م</li>
+        <li>التشطيب (مرة واحدة، يُوزَّع على مدة عقد الإيجار): 2.1 مليون ج.م</li>
         <li>
           إجمالي تكلفة 5 سنوات:{" "}
-          <HighlightNumber>~19.9 مليون ج.م</HighlightNumber>
+          <HighlightNumber>~19.6 مليون ج.م</HighlightNumber>
         </li>
       </ul>
 
@@ -96,10 +96,10 @@ export default function BuyVsRentGuideAr() {
         <li>رسوم الخدمات: 24,000 ج.م شهريًا</li>
         <li>الضريبة العقارية + التأمين: ~8,000 ج.م شهريًا</li>
         <li>إجمالي التكلفة الشهرية: <strong>412,000 ج.م</strong></li>
-        <li>التشطيب: 2.4 مليون ج.م</li>
+        <li>التشطيب: 2.1 مليون ج.م</li>
         <li>
           إجمالي التدفقات النقدية الخارجة خلال 5 سنوات:{" "}
-          <HighlightNumber>~27.3 مليون ج.م</HighlightNumber>، أي أعلى بكثير
+          <HighlightNumber>~27.0 مليون ج.م</HighlightNumber>، أي أعلى بكثير
           من الإيجار.
         </li>
       </ul>
