@@ -20,17 +20,17 @@ export default function BuyVsRentOfficeCairoGuide() {
       <p className="lead">
         For Cairo office space in 2026, <strong>renting is the right
         call for most businesses under 50 people</strong>, and{" "}
-        <strong>buying starts to make financial sense past a 5–7 year
-        holding period</strong> if you have the capital. But the
+        <strong>buying starts to make financial sense if you hold for about 7 years or
+        more</strong> and have the capital. But the
         decision isn't just financial. This guide walks through the
         real trade-offs, the break-even math with current 2026 numbers,
         and the four situations where owning wins outright.
       </p>
 
       <StatCallout
-        value="~4 years"
-        label="Break-even point in a stable Cairo market"
-        caption="Ownership starts winning against renting somewhere around year 4 on a prime New Cairo unit — but only if the down-payment capital wasn't better deployed in your operating business."
+        value="~7 years"
+        label="Break-even in our Sheikh Zayed example"
+        caption="This assumes your cash would otherwise earn 15% a year. At 10%, buying wins from year 3. At 20%, renting stays ahead for at least 15 years."
       />
 
       <h2 id="tldr">TL;DR</h2>
@@ -90,15 +90,17 @@ export default function BuyVsRentOfficeCairoGuide() {
         </li>
         <li>Financing: 40% down (EGP 9.6M), 60% financed (EGP 14.4M)</li>
         <li>Bank rate: <HighlightNumber>22%</HighlightNumber> (typical corporate rate at time of writing)</li>
-        <li>Monthly mortgage payment (7-year): ~EGP 380,000</li>
+        <li>Closing costs (3.5% of the price): ~EGP 0.8M</li>
+        <li>Monthly mortgage payment (7-year): ~EGP 337,000</li>
         <li>Service charges: EGP 24,000/month</li>
         <li>Property taxes + insurance: ~EGP 8,000/month</li>
-        <li>Total monthly outlay: <strong>EGP 412,000</strong></li>
+        <li>Total monthly outlay: <strong>EGP 369,000</strong></li>
         <li>Fit-out: EGP 2.1M</li>
         <li>
-          5-year total cash outlay:{" "}
-          <HighlightNumber>~EGP 27.0M</HighlightNumber> — significantly
-          higher than renting.
+          5-year total cash outlay, down payment included:{" "}
+          <HighlightNumber>~EGP 35.0M</HighlightNumber>, about EGP 15.4M
+          more than renting. Service charges, tax and insurance rise 8% a
+          year, as in the rent scenario.
         </li>
       </ul>
 
@@ -110,34 +112,71 @@ export default function BuyVsRentOfficeCairoGuide() {
 
       <ul>
         <li>An asset worth ~EGP 34M (assuming 7% annual appreciation, historically conservative for Cairo prime admin space)</li>
-        <li>Remaining loan balance: ~EGP 8.5M</li>
-        <li><strong>Net equity: ~EGP 25.5M</strong></li>
+        <li>Remaining loan balance: ~EGP 6.5M</li>
+        <li><strong>Net equity: ~EGP 27.2M</strong></li>
       </ul>
 
       <p>
-        Compared to renting, the buy scenario is <strong>~EGP 17.6M
-        ahead</strong> at end of year 5 in equity terms (EGP 25.5M asset
-        minus EGP 7.4M higher outlay). The break-even flips positive
-        around <strong>year 4</strong> in a stable market.
+        Compared to renting, the buy scenario is <strong>~EGP 11.8M
+        ahead</strong> at the end of year 5 (EGP 27.2M of equity minus the
+        EGP 15.4M of extra cash you paid). That figure treats your cash as
+        if it would have earned nothing elsewhere, and it is before any
+        cost of selling.
       </p>
-
 
       <KeyInsight label="The 5-year gap">
         The buy scenario ends year 5 roughly{" "}
-        <HighlightNumber>EGP 17.6M ahead</HighlightNumber> in equity terms
-        — but only if that <HighlightNumber>EGP 9.6M</HighlightNumber> down
-        payment wouldn't have earned more compounding inside your operating
-        business. That's the real trade-off.
+        <HighlightNumber>EGP 11.8M ahead</HighlightNumber> on paper. If the
+        extra cash could have earned 15% a year elsewhere, that lead
+        disappears and renting is still about{" "}
+        <HighlightNumber>EGP 1.5M ahead</HighlightNumber>.
       </KeyInsight>
 
       <h2 id="the-catch">The catch is opportunity cost</h2>
 
       <p>
-        The calculation above ignores what the EGP 9.6M down payment
-        could have earned in the business. If that capital deployed
-        into the operating business at even a 25% ROI (a modest number
-        for a growing SMB), the equivalent 5-year return is ~EGP 29M —
-        more than the property equity gain.
+        Buying ties up far more cash than renting: the EGP 9.6M down
+        payment, the closing costs and the higher monthly payments. The
+        break-even depends on what that cash would earn elsewhere:
+      </p>
+
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead>
+            <tr>
+              <th>Your cash would earn</th>
+              <th>Buying overtakes renting</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>10% a year</td>
+              <td>Year 3</td>
+            </tr>
+            <tr>
+              <td>15% a year</td>
+              <td>Year 7</td>
+            </tr>
+            <tr>
+              <td>20% a year</td>
+              <td>Not within 15 years</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The table assumes the office gains 7% a year. If prices rise 12% a
+        year, buying wins from year 4 even at 20%. For comparison, the
+        Central Bank of Egypt's overnight deposit rate was 20% in December
+        2026.
+      </p>
+
+      <p>
+        The down payment alone shows the scale. At a 25% annual return in
+        a growing business, EGP 9.6M becomes ~EGP 29M in five years, a
+        profit of almost EGP 20M. That is well above the EGP 11.8M
+        advantage from buying.
       </p>
 
       <p>
@@ -158,8 +197,9 @@ export default function BuyVsRentOfficeCairoGuide() {
         acquiring real assets than by reinvesting in the operating
         business. Cairo prime admin real estate has been a strong
         inflation hedge — historically outperforming EGP-denominated
-        deposits and bonds. If your alternative is EGP in a bank
-        account, buying office space is a better inflation hedge.
+        deposits and bonds. Compare rates before you decide, though:
+        when deposits pay close to 20%, buying only wins if office prices
+        rise much faster than the 7% in our example.
       </p>
 
       <h3>2. Your team + district commitment is locked in for 7+ years</h3>

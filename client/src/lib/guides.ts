@@ -67,14 +67,14 @@ export const GUIDES: Guide[] = [
     description:
       "Should your company buy or rent its Cairo office? A financial and strategic comparison with real 2026 numbers, the break-even point and when each option wins.",
     excerpt:
-      "The 5-year break-even math with real 2026 Cairo numbers, plus the four situations where owning wins outright and the three where renting is the obvious choice.",
+      "The break-even math with real 2026 Cairo numbers, plus the four situations where owning wins outright and the three where renting is the obvious choice.",
     category: "Buying",
     readMinutes: 10,
     publishedAt: "2026-08-20",
     updatedAt: "2026-12-24",
     imageUrl: "/images/hero-main.jpg",
     imageAlt: "A glass office tower",
-    learn: ["The 5-year break-even, with 2026 numbers", "When buying wins, and when renting does", "The hybrid option many companies miss"],
+    learn: ["Five-year costs and the break-even point", "When buying wins, and when renting does", "The hybrid option many companies miss"],
   },
   {
     slug: "office-size-guide",

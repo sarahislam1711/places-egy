@@ -551,7 +551,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What are the financial advantages of buying versus renting commercial real estate in Egypt?",
-            a: "Buying converts rent expense into equity, protects against rent increases of 7% to 12% per year, allows tax benefits on depreciation and financing costs, and provides a sellable asset at the end. Renting preserves cash for business operations, keeps costs flexible, and avoids long-term commitment. The break-even point usually falls between years 5 and 7 of ownership.",
+            a: "Buying converts rent expense into equity, protects against rent increases of 7% to 12% per year, allows tax benefits on depreciation and financing costs, and provides a sellable asset at the end. Renting preserves cash for business operations, keeps costs flexible, and avoids long-term commitment. In our 2026 example, bought with a bank loan, buying overtakes renting around year 7 if your cash would otherwise earn 15% a year. A higher return elsewhere favors renting.",
           },
           {
             q: "When does it make more sense to rent than to buy a commercial unit?",
