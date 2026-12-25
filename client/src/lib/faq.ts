@@ -603,7 +603,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "How much can I earn from reselling a commercial unit in Egypt?",
-            a: "Pre-launch to delivery resale typically earns 25% to 60% appreciation over 2 to 4 years, depending on project, location, and timing. Resale after full delivery and tenant placement can add another 20% to 40% as the unit becomes income-proven. Total appreciation cycles for well-selected commercial units have reached 90% to 130% over 5 years in nominal EGP terms in current market conditions.",
+            a: "Pre-launch to delivery resale typically earns 25% to 60% appreciation over 2 to 4 years, depending on project, location, and timing. Resale after full delivery and tenant placement can add another 20% to 40% as the unit becomes income-proven. Compare any gain in EGP with inflation over the same period, because part of a price rise can simply reflect a weaker currency. Past growth does not guarantee future prices.",
           },
           {
             q: "When is the best time to resell a commercial unit for maximum profit?",
