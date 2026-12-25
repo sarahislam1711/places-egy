@@ -189,7 +189,7 @@ export function ToolPage({ slug, inputs, result, carry, gated = true, children }
             <h1 className="max-w-4xl font-serif text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-balance text-primary md:text-[3.6rem]">{x.h1}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">{x.intro}</p>
             {/* Masked in Clarity recordings: people type salaries and prices here. */}
-            <div data-clarity-mask="true" className="mt-10 grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
+            <div data-clarity-mask="true" className="mt-10 grid gap-5 lg:grid-cols-2 lg:gap-6">
               <div className="space-y-7 rounded-3xl bg-surface p-6 md:p-10" onInputCapture={arm} onClickCapture={arm}>{inputs}</div>
               {gated ? <ToolGate toolId={tool.id} toolName={tool.en.name} armed={armed}>{result}</ToolGate> : result}
             </div>

@@ -423,11 +423,11 @@ export const TOOLS_HUB = {
     description: "Nine free calculators for Egypt. Work out office space, rent, mortgage payments, rental yield, income tax, property sale tax, and feddan or qirat in metres.",
     intro: "Office space and rent, mortgage payments, income tax, property sale tax, and feddan or qirat in metres. Pick a tool and get the number.",
     faqs: [
-      { question: "How is income tax calculated in Egypt?", answer: "Social insurance and a yearly exemption of EGP 20,000 come off the salary first. The rest is taxed in bands from 0% to 27.5%.", tool: "salary-calculator" },
-      { question: "How much is the tax on selling property in Egypt?", answer: "2.5% of the full price in the contract. The seller pays it within 60 days of the sale.", tool: "property-sale-tax-calculator" },
-      { question: "How many square metres are in a feddan and a qirat?", answer: "One feddan is about 4,200.83 m² and one qirat is about 175.03 m².", tool: "feddan-qirat-converter" },
-      { question: "How much office space does a team of 20 need?", answer: "About 180 m² in an open plan office, or about 260 m² with private offices.", tool: "office-space-calculator" },
-      { question: "How much does it cost to fit out an office in Egypt?", answer: "Between EGP 3,500 and EGP 12,000 per m² in 2026, depending on the finish.", tool: "office-fit-out-cost-calculator" },
+      { question: "How much is income tax in Egypt?", figure: "0% to 27.5%", answer: "In bands, after social insurance and a EGP 20,000 yearly exemption.", tool: "salary-calculator" },
+      { question: "How much is the tax on selling property in Egypt?", figure: "2.5%", answer: "The seller pays it on the full contract price, within 60 days.", tool: "property-sale-tax-calculator" },
+      { question: "How many square metres are in a qirat?", figure: "175.03 m²", answer: "A feddan is 24 qirats, about 4,200.83 m².", tool: "feddan-qirat-converter" },
+      { question: "How much office space does a team of 20 need?", figure: "180 m²", answer: "For open plan. Allow about 260 m² with private offices.", tool: "office-space-calculator" },
+      { question: "How much does an office fit-out cost in Egypt?", figure: "EGP 3,500 to 12,000", answer: "Per m² in 2026, depending on the finish.", tool: "office-fit-out-cost-calculator" },
     ],
   },
   ar: {
@@ -439,11 +439,11 @@ export const TOOLS_HUB = {
     description: "تسع حاسبات مجانية في مصر لحساب ضريبة الدخل وضريبة التصرفات العقارية والتمويل العقاري ومساحة المكتب والإيجار، وتحويل الفدان والقيراط إلى متر.",
     intro: "مساحة المكتب وإيجاره، والتمويل العقاري، وضريبة الدخل، وضريبة التصرفات العقارية، والفدان والقيراط بالمتر. اختر الأداة واحصل على الرقم.",
     faqs: [
-      { question: "كيف تُحسب ضريبة الدخل في مصر؟", answer: "تُخصم التأمينات الاجتماعية وإعفاء سنوي قدره 20,000 ج.م من الراتب أولًا، ثم تُطبق على الباقي شرائح من 0% إلى 27.5%.", tool: "salary-calculator" },
-      { question: "كم تبلغ ضريبة التصرفات العقارية؟", answer: "2.5% من كامل السعر المكتوب في العقد، ويسددها البائع خلال 60 يومًا من البيع.", tool: "property-sale-tax-calculator" },
-      { question: "القيراط كام متر والفدان كام متر؟", answer: "القيراط 175.03 متر مربع تقريبًا، والفدان 4,200.83 متر مربع تقريبًا.", tool: "feddan-qirat-converter" },
-      { question: "ما مساحة المكتب المناسبة لفريق من 20 شخصًا؟", answer: "نحو 180 م² في المكتب المفتوح، أو نحو 260 م² مع المكاتب الخاصة.", tool: "office-space-calculator" },
-      { question: "كم سعر متر تشطيب المكاتب في مصر؟", answer: "بين 3,500 و12,000 ج.م للمتر في 2026، حسب مستوى التشطيب.", tool: "office-fit-out-cost-calculator" },
+      { question: "كم تبلغ ضريبة الدخل في مصر؟", figure: "0% إلى 27.5%", answer: "على شرائح، بعد خصم التأمينات وإعفاء سنوي قدره 20,000 ج.م.", tool: "salary-calculator" },
+      { question: "كم تبلغ ضريبة التصرفات العقارية؟", figure: "2.5%", answer: "يسددها البائع من كامل سعر العقد خلال 60 يومًا.", tool: "property-sale-tax-calculator" },
+      { question: "القيراط كام متر والفدان كام متر؟", figure: "175.03 م²", answer: "الفدان 24 قيراطًا، أي نحو 4,200.83 م².", tool: "feddan-qirat-converter" },
+      { question: "ما مساحة المكتب المناسبة لفريق من 20 شخصًا؟", figure: "180 م²", answer: "للمكتب المفتوح، ونحو 260 م² مع المكاتب الخاصة.", tool: "office-space-calculator" },
+      { question: "كم سعر متر تشطيب المكاتب في مصر؟", figure: "3,500 إلى 12,000 ج.م", answer: "للمتر في 2026، حسب مستوى التشطيب.", tool: "office-fit-out-cost-calculator" },
     ],
   },
-} satisfies Record<"en" | "ar", { name: string; eyebrow: string; h1: string; /** The end of the H1, shown in red on its own line. */ h1Accent: string; metaTitle: string; description: string; intro: string; faqs: { question: string; answer: string; tool: ToolSlug }[] }>;
+} satisfies Record<"en" | "ar", { name: string; eyebrow: string; h1: string; /** The end of the H1, shown in red on its own line. */ h1Accent: string; metaTitle: string; description: string; intro: string; /** Quick answers: the figure is shown large, the answer is one line. */ faqs: { question: string; figure: string; answer: string; tool: ToolSlug }[] }>;

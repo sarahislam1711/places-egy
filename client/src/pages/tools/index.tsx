@@ -8,7 +8,7 @@ import { ToolPreview } from "@/components/tools/ToolPreview";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { useLang } from "@/lib/ui-text";
-import { TOOLS, TOOLS_HUB, TOOL_GROUPS, findTool, toolPath } from "@/lib/tools";
+import { TOOLS, TOOLS_HUB, TOOL_GROUPS, toolPath } from "@/lib/tools";
 
 const SITE = "https://places-egy.com";
 
@@ -20,14 +20,14 @@ const T = {
     home: "Home",
     note: "Free to use. The calculators ask for your name and phone number once, before the first result. The feddan converter never does.",
     quickTitle: "Quick answers",
-    sources: "Office figures match our 2026 guides. Tax and insurance follow current Egyptian law, and each page lists the rates it uses. Salaries you type are never sent to us.",
+    sources: "Office figures come from our 2026 guides, tax figures from current Egyptian law.",
     ctaTitle: "Rather talk it through?", ctaText: "Tell us your team size and area. An advisor will reply with offices that fit.", cta: "Send your requirements",
   },
   ar: {
     home: "الرئيسية",
     note: "الاستخدام مجاني. تطلب الحاسبات اسمك ورقم هاتفك مرة واحدة قبل أول نتيجة، أما محوّل الفدان والقيراط فلا يطلب أي بيانات.",
     quickTitle: "إجابات سريعة",
-    sources: "أرقام المكاتب هي نفسها في أدلتنا لعام 2026. وتتبع الضرائب والتأمينات القوانين المصرية السارية، وتعرض كل صفحة النسب المستخدمة فيها. ولا تُرسل إلينا الرواتب التي تكتبها.",
+    sources: "أرقام المكاتب من أدلتنا لعام 2026، وأرقام الضرائب من القوانين المصرية السارية.",
     ctaTitle: "تفضل التحدث إلى مستشار؟", ctaText: "أخبرنا بعدد فريقك والمنطقة، وسيرد عليك أحد مستشارينا بالمكاتب المناسبة.", cta: "أرسل طلبك",
   },
 };
@@ -44,7 +44,7 @@ export default function ToolsIndexPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans" lang={isAr ? "ar" : undefined}>
       <SchemaMarkup schema={breadcrumbSchema([{ name: t.home, url: L("/") }, { name: x.name, url: path }])} />
-      <SchemaMarkup schema={faqSchema(x.faqs.map(({ question, answer }) => ({ question, answer })))} />
+      <SchemaMarkup schema={faqSchema(x.faqs.map((f) => ({ question: f.question, answer: `${f.figure}. ${f.answer}` })))} />
       <SchemaMarkup
         schema={{
           "@context": "https://schema.org",
@@ -119,20 +119,25 @@ export default function ToolsIndexPage() {
         })}
 
         <section className="pb-16 pt-4 md:pb-24">
-          <div className="container mx-auto max-w-6xl px-6 md:px-10">
-            <h2 className="font-serif text-2xl font-bold text-primary md:text-3xl">{t.quickTitle}</h2>
-            <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2">
-              {x.faqs.map((f) => (
-                <div key={f.question}>
-                  <h3 className="font-serif text-lg font-bold text-balance text-primary md:text-xl">{f.question}</h3>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">{f.answer}</p>
-                  <Link href={L(toolPath(f.tool))} className="mt-1 inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline">
-                    {(isAr ? findTool(f.tool).ar : findTool(f.tool).en).name} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-                  </Link>
-                </div>
-              ))}
-              <p className="self-start leading-relaxed text-muted-foreground">{t.sources}</p>
+          <div className="container mx-auto grid max-w-6xl gap-6 px-6 md:px-10 lg:grid-cols-[1fr_2fr] lg:gap-12">
+            <div className="self-start lg:sticky lg:top-28">
+              <h2 className="font-serif text-3xl font-bold leading-tight tracking-[-0.02em] text-primary md:text-[2.4rem]">{t.quickTitle}</h2>
+              <p className="mt-3 max-w-xs text-muted-foreground">{t.sources}</p>
             </div>
+            <ul className="space-y-3">
+              {x.faqs.map((f) => (
+                <li key={f.question}>
+                  <Link href={L(toolPath(f.tool))} className="group grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 rounded-2xl bg-surface p-5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:grid-cols-[13rem_1fr_auto] md:px-7">
+                    <span className="order-2 col-span-2 font-serif text-3xl font-bold leading-tight tracking-[-0.02em] tabular-nums text-accent md:order-none md:col-span-1"><bdi>{f.figure}</bdi></span>
+                    <span className="contents md:block">
+                      <h3 className="font-serif text-lg font-bold leading-snug text-primary">{f.question}</h3>
+                      <span className="order-3 col-span-2 -mt-2 block text-muted-foreground md:mt-1">{f.answer}</span>
+                    </span>
+                    <ArrowRight className="h-5 w-5 text-accent rtl:rotate-180" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
         <CtaBand title={t.ctaTitle} text={t.ctaText} primary={{ label: t.cta, href: L("/contact"), form: { intent: "rent", pageName: `Tools hub${isAr ? " (AR)" : ""}` } }} />
