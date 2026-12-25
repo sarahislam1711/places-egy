@@ -158,51 +158,48 @@ export default function ProjectsPage() {
                 const slug = projectSlug(project.name);
                 const hasPage = withPages.has(slug);
                 const card = (
-                <div
-                  className={`group relative h-56 md:h-60 rounded-2xl overflow-hidden ${hasPage ? "transition duration-300 hover:shadow-xl " : ""}`}
-                >
-                  <img
-                    src={project.image}
-                    alt={project.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/10" />
-                  <div className="relative z-10 h-full flex flex-col justify-between p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-white bg-accent px-2.5 py-1 rounded-full shadow-sm">
-                        {A ? (project.tag === "Medical Hub" ? A.medicalHub : typeLabel(project.type)) : project.tag ?? PROJECT_TYPE_LABELS[project.type]}
+                // 25 Dec: the photo as it is, details under it (the text over a dark
+                // wash wrapped and broke on narrow cards).
+                <div className="group flex h-full flex-col rounded-2xl bg-surface p-2">
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+                    <img
+                      src={project.image}
+                      alt={project.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col px-2 pt-3 pb-2 md:px-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                      {A ? (project.tag === "Medical Hub" ? A.medicalHub : typeLabel(project.type)) : project.tag ?? PROJECT_TYPE_LABELS[project.type]}
+                    </p>
+                    <h3 className="mt-1 text-lg font-serif font-bold leading-snug text-primary" dir="ltr" style={isAr ? { textAlign: "right" } : undefined}>
+                      {project.name}
+                    </h3>
+                    <div className="mt-1.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+                      <MapPin className="mt-0.5 w-3.5 h-3.5 shrink-0 text-accent" aria-hidden />
+                      <span>{A ? projectLocationAr(project.location) : project.location}</span>
+                    </div>
+                    <div className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
+                      <Building2 className="mt-0.5 w-3.5 h-3.5 shrink-0 text-accent" aria-hidden />
+                      <span>{A ? devName(project.developer) : (DEVELOPER_DISPLAY_NAMES[project.developer] ?? project.developer).replace(/\s+Developments?$/i, "")}</span>
+                    </div>
+                    {hasPage && (
+                      <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:text-accent transition-colors">
+                        {A ? "شاهد المكاتب المتاحة" : "See available offices"}
+                        <ArrowRight className="w-3.5 h-3.5 text-accent transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
                       </span>
-                      <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                        <Building2 className="w-3 h-3" />
-                        {A ? devName(project.developer) : (DEVELOPER_DISPLAY_NAMES[project.developer] ?? project.developer).replace(/\s+Developments?$/i, "")}
-                      </div>
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-serif font-bold text-white mb-1" dir="ltr" style={isAr ? { textAlign: "right" } : undefined}>
-                        {project.name}
-                      </h3>
-                      <div className="flex items-center gap-1.5 text-sm text-white/80">
-                        <MapPin className="w-3.5 h-3.5 text-accent" />
-                        {A ? projectLocationAr(project.location) : project.location}
-                      </div>
-                      {hasPage && (
-                        <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                          {A ? "شاهد المكاتب المتاحة" : "See available offices"}
-                          <ArrowRight className="w-3.5 h-3.5 text-accent transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-                        </span>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
                 );
                 return hasPage ? (
-                  <Link key={`${project.name}-${i}`} href={localHref(`/projects/${slug}`, isAr ? "ar" : "en")} className="block rounded-2xl">
+                  <Link key={`${project.name}-${i}`} href={localHref(`/projects/${slug}`, isAr ? "ar" : "en")} className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                     {card}
                   </Link>
                 ) : (
-                  <div key={`${project.name}-${i}`}>{card}</div>
+                  <div key={`${project.name}-${i}`} className="h-full">{card}</div>
                 );
   };
   const available = filteredProjects.filter((p) => withPages.has(projectSlug(p.name)));
