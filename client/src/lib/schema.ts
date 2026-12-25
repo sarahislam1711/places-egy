@@ -1,5 +1,6 @@
 import { listingSnippet } from "./listing-text";
 import { totalPrice } from "./listing-pricing";
+import { OG_IMG, blogOgImage, isProxiedBlogImage } from "./blog-images";
 
 const BASE_URL = "https://places-egy.com";
 
@@ -39,6 +40,8 @@ export const organizationSchema = {
   },
   areaServed: LOCATIONS.map((name) => ({ "@type": "Place", name })),
   knowsAbout: ["Tenant representation", "Office leasing for companies", "Administrative office real estate", "Commercial real estate in Egypt", "Office space in Cairo", "Office sales and acquisitions", "Real estate investment advisory", "Income-generating property"],
+  // Languages the team and the site work in (English, Arabic, Chinese, Turkish).
+  knowsLanguage: ["en", "ar", "zh-Hans", "tr"],
   // The five services, so search engines and AI tools can name what PLACES does.
   hasOfferCatalog: {
     "@type": "OfferCatalog",
@@ -51,19 +54,26 @@ export const organizationSchema = {
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Income-generating property", url: `${BASE_URL}/services/income-generating-property`, description: "Finding leased offices and units with real tenant demand for rental income.", areaServed: "Cairo, Egypt" } },
     ],
   },
+  // Same people, @ids and photos as the blog authors (blog-authors.ts) and index.html.
   founder: [
     {
       "@type": "Person",
-      name: "Mohamed Safwat",
+      "@id": `${BASE_URL}/why-places#ahmed-eslam`,
+      name: "Ahmed Eslam",
+      alternateName: "أحمد إسلام",
       jobTitle: "Co-Founder",
-      image: `${BASE_URL}/images/Mohamed%20Safwat%20.JPG`,
+      image: `${BASE_URL}/images/team/ahmed-eslam.jpg`,
+      url: `${BASE_URL}/why-places#team`,
       worksFor: { "@id": `${BASE_URL}/#organization` },
     },
     {
       "@type": "Person",
-      name: "Ahmed Eslam",
+      "@id": `${BASE_URL}/why-places#mohamed-safwat`,
+      name: "Mohamed Safwat",
+      alternateName: "محمد صفوت",
       jobTitle: "Co-Founder",
-      image: `${BASE_URL}/images/Ahmed%20Eslam.JPG`,
+      image: `${BASE_URL}/images/team/mohamed-safwat.jpg`,
+      url: `${BASE_URL}/why-places#team`,
       worksFor: { "@id": `${BASE_URL}/#organization` },
     },
   ],
@@ -87,6 +97,9 @@ export const websiteSchema = {
   "@type": "WebSite",
   "@id": `${BASE_URL}/#website`,
   name: "PLACES",
+  // Google finds "PLACES" too generic for a site name and shows the bare
+  // domain; alternateName gives it a readable second choice.
+  alternateName: ["PLACES Egypt", "places-egy.com"],
   url: `${BASE_URL}/`,
   publisher: { "@id": `${BASE_URL}/#organization` },
   potentialAction: {
@@ -99,10 +112,11 @@ export const websiteSchema = {
   },
 };
 
-export function breadcrumbSchema(items: { name: string; url: string }[]) {
+export function breadcrumbSchema(items: { name: string; url: string }[], id?: string) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    ...(id ? { "@id": id } : {}),
     itemListElement: items.map((item, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -112,10 +126,11 @@ export function breadcrumbSchema(items: { name: string; url: string }[]) {
   };
 }
 
-export function faqSchema(faqs: { question: string; answer: string }[]) {
+export function faqSchema(faqs: { question: string; answer: string }[], id?: string) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(id ? { "@id": id } : {}),
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -132,10 +147,13 @@ export function serviceSchema(opts: {
   description: string;
   url: string;
   serviceType?: string;
+  /** Chinese/Turkish twins only (14 Dec); left out elsewhere so English and Arabic stay as they are. */
+  inLanguage?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    ...(opts.inLanguage ? { inLanguage: opts.inLanguage } : {}),
     name: opts.name,
     description: opts.description,
     serviceType: opts.serviceType,
@@ -361,11 +379,12 @@ export function blogPostingSchema(post: {
   excerpt: string;
   content: string;
   date: string;
+  modified?: string;
   author: { name: string };
   featuredImage?: { url: string; width?: number; height?: number };
   categories: { name: string }[];
   tags?: { name: string }[];
-}, basePath: "/blog" | "/ar/blog" = "/blog") {
+}, basePath: "/blog" | "/ar/blog" = "/blog", author?: object) {
   // Arabic posts live under /ar/blog; /blog/<arabic-slug> only 301s there.
   const url = `${BASE_URL}${basePath}/${post.slug}`;
   // wordCount is required for Article rich-result eligibility on long-form posts.
@@ -381,25 +400,29 @@ export function blogPostingSchema(post: {
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.modified ?? post.date,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     wordCount,
-    author: {
-      "@type": "Person",
-      name: post.author.name,
-    },
+    // Named advisor (blog-authors.ts) when given, else the company.
+    author: author ?? { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },
     publisher: { "@id": `${BASE_URL}/#organization` },
-    ...(post.featuredImage && {
-      image: {
-        "@type": "ImageObject",
-        url: post.featuredImage.url.startsWith("http")
-          ? post.featuredImage.url
-          : `${BASE_URL}${post.featuredImage.url}`,
-        ...(post.featuredImage.width && { width: post.featuredImage.width }),
-        ...(post.featuredImage.height && { height: post.featuredImage.height }),
-      },
-    }),
+    // Blog uploads: the 1200×630 JPEG copy (the same image the share card and
+    // the server-rendered Article use); anything else as it is.
+    ...(post.featuredImage && (() => {
+      const proxied = isProxiedBlogImage(post.featuredImage.url);
+      const src = proxied ? blogOgImage(post.featuredImage.url)! : post.featuredImage.url;
+      const width = proxied ? OG_IMG.width : post.featuredImage.width;
+      const height = proxied ? OG_IMG.height : post.featuredImage.height;
+      return {
+        image: {
+          "@type": "ImageObject",
+          url: src.startsWith("http") ? src : `${BASE_URL}${src}`,
+          ...(width && { width }),
+          ...(height && { height }),
+        },
+      };
+    })()),
     articleSection: post.categories.map((c) => c.name),
     ...(post.tags?.length && { keywords: post.tags.map((t) => t.name).join(", ") }),
   };
@@ -422,7 +445,7 @@ export function articleSchema(opts: {
   readMinutes?: number;
   /** Page path when not /guides/{slug} (the Arabic guides live at /ar/guides/{slug}). */
   path?: string;
-  inLanguage?: "en" | "ar";
+  inLanguage?: "en" | "ar" | "zh-Hans" | "tr";
 }) {
   const url = `${BASE_URL}${opts.path ?? `/guides/${opts.slug}`}`;
   const image = opts.imageUrl

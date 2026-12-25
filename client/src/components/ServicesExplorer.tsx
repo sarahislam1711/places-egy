@@ -4,6 +4,8 @@ import { Handshake, Building2, Repeat, TrendingUp, Coins, ArrowRight, Check } fr
 import { HOME_AR, SERVICES_AR } from "@/lib/home-ar";
 import { SERVICES_INDEX_AR } from "@/lib/services-ar";
 import { localHref, type Lang } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
+import { SERVICES_PANEL_SIZES, heroSrcSet } from "@/lib/image-url";
 
 // Home page services (2 Dec redesign): a numbered list beside a photo panel.
 // The panel carries each service's photo (same ones as /services), its one
@@ -78,7 +80,17 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
     const t = tab.getBoundingClientRect();
     row.scrollBy({ left: t.left + t.width / 2 - (r.left + r.width / 2), behavior: "smooth" });
   }, [active]);
-  const list = services.map((s, i) => ({
+  // Chinese and Turkish home (14 Dec): the five services from lib/intl, same order.
+  const intl = intlText(lang);
+  const list = services.map((s, i) => intl ? {
+    ...s,
+    title: intl.services[i].title,
+    desc: intl.services[i].desc,
+    link: localHref(intl.services[i].href, intl.lang),
+    promise: intl.services[i].promise,
+    tags: [...intl.services[i].tags],
+    imageAlt: intl.services[i].imageAlt,
+  } : ({
     ...s,
     title: isAr ? SERVICES_AR[i].title : s.title,
     desc: isAr ? SERVICES_AR[i].desc : s.desc,
@@ -130,7 +142,7 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
   return (
     <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-6 lg:gap-12 items-stretch">
       {/* Numbered list: a scrolling row of tabs on phones, a list on desktop */}
-      <div ref={rowRef} role="tablist" aria-label={isAr ? "الخدمات" : "Services"} className="flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto lg:overflow-visible -mx-6 px-6 lg:mx-0 lg:px-0 pb-1 lg:pb-0 [scrollbar-width:none]">
+      <div ref={rowRef} role="tablist" aria-label={intl ? intl.ui.services : isAr ? "الخدمات" : "Services"} className="flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto lg:overflow-visible -mx-6 px-6 lg:mx-0 lg:px-0 pb-1 lg:pb-0 [scrollbar-width:none]">
         {list.map((service, i) => {
           const isActive = i === active;
           return (
@@ -149,14 +161,14 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
                 aria-hidden
                 className={`hidden lg:block absolute start-0 top-0 h-full w-[3px] rounded-full bg-accent transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`}
               />
-              <span className={`hidden lg:block w-10 ps-4 font-serif text-sm font-bold tabular-nums transition-colors ${isActive ? "text-accent" : "text-primary/35 group-hover:text-primary/60"}`}>
+              <span className={`hidden lg:block w-10 ps-4 font-serif text-sm font-bold tabular-nums transition-colors ${isActive ? "text-accent" : "text-primary/60 group-hover:text-primary/80"}`}>
                 {num(i)}
               </span>
               <service.icon className={`h-5 w-5 shrink-0 lg:hidden ${isActive ? "text-accent" : "text-primary/45"}`} aria-hidden />
               <span className={`whitespace-nowrap lg:whitespace-normal text-sm lg:text-xl font-serif ${isActive ? "font-bold" : "font-semibold"}`}>{service.title}</span>
               <ArrowRight
                 aria-hidden
-                className={`hidden lg:block ms-auto h-4 w-4 transition-all rtl:rotate-180 ${isActive ? "text-accent opacity-100" : "opacity-0 group-hover:opacity-40"}`}
+                className={`hidden lg:block ms-auto h-4 w-4 transition rtl:rotate-180 ${isActive ? "text-accent opacity-100" : "opacity-0 group-hover:opacity-40"}`}
               />
             </button>
           );
@@ -171,10 +183,10 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
       >
         {list.map((s, i) => (
           <div key={s.slug} className="relative w-[88%] shrink-0 snap-start overflow-hidden rounded-3xl bg-primary">
-            <img src={s.image} alt={s.imageAlt} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={s.image} srcSet={heroSrcSet(s.image)} sizes={SERVICES_PANEL_SIZES} alt={s.imageAlt} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10" aria-hidden />
             <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-between gap-6 p-6">
-              <CardBody s={s} i={i} total={list.length} isAr={isAr} />
+              <CardBody s={s} i={i} total={list.length} isAr={isAr} lang={lang} />
             </div>
           </div>
         ))}
@@ -186,16 +198,18 @@ export function ServicesExplorer({ lang = "en" }: { lang?: Lang } = {}) {
           <img
             key={s.slug}
             src={s.image}
+            srcSet={heroSrcSet(s.image)}
+            sizes={SERVICES_PANEL_SIZES}
             alt={i === active ? s.imageAlt : ""}
             aria-hidden={i !== active}
             loading={i === 0 ? "eager" : "lazy"}
             decoding="async"
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${i === active ? "opacity-100 scale-100" : "opacity-0 scale-105"}`}
+            className={`absolute inset-0 h-full w-full object-cover transition duration-700 ease-out ${i === active ? "opacity-100 scale-100" : "opacity-0 scale-105"}`}
           />
         ))}
         <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10" aria-hidden />
         <div key={current.slug} className="relative z-10 flex h-full min-h-[420px] flex-col justify-between gap-6 p-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <CardBody s={current} i={active} total={list.length} isAr={isAr} />
+          <CardBody s={current} i={active} total={list.length} isAr={isAr} lang={lang} />
         </div>
       </div>
     </div>
@@ -212,12 +226,13 @@ type CardService = {
   tags: readonly string[];
 };
 
-function CardBody({ s, i, total, isAr }: { s: CardService; i: number; total: number; isAr: boolean }) {
+function CardBody({ s, i, total, isAr, lang }: { s: CardService; i: number; total: number; isAr: boolean; lang: Lang }) {
+  const S = intlText(lang)?.serviceUi;
   const num = (n: number) => String(n + 1).padStart(2, "0");
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-black/45 px-3.5 py-1.5 text-xs font-semibold text-white">
           <Check className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={3} aria-hidden /> {s.promise}
         </span>
         <span dir="ltr" className="shrink-0 whitespace-nowrap font-serif text-sm font-bold tabular-nums text-white/60" aria-hidden>
@@ -230,7 +245,7 @@ function CardBody({ s, i, total, isAr }: { s: CardService; i: number; total: num
         </div>
         <h3 className="text-2xl md:text-3xl font-serif font-bold text-white leading-tight">{s.title}</h3>
         <p className="mt-2.5 max-w-xl text-[15px] md:text-base text-white/80 leading-relaxed">{s.desc}</p>
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label={isAr ? "لمن هذه الخدمة" : "Who it's for"}>
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={S ? S.bestFor(s.title) : isAr ? "لمن هذه الخدمة" : "Who it's for"}>
           {s.tags.map((t) => (
             <li key={t} className="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-white/85">
               {t}
@@ -239,9 +254,13 @@ function CardBody({ s, i, total, isAr }: { s: CardService; i: number; total: num
         </ul>
         <Link
           href={s.link}
-          className="mt-6 inline-flex items-center rounded-full bg-accent px-6 h-11 text-sm font-semibold text-white shadow-[0_10px_30px_-10px_rgba(232,64,74,0.7)] transition-transform hover:-translate-y-0.5"
+          className="mt-6 inline-flex items-center rounded-full bg-accent px-6 h-11 text-sm font-semibold text-white transition-transform"
         >
-          {isAr ? HOME_AR.learnMore : "Learn more"} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden />
+          {S ? S.learnMore : isAr ? HOME_AR.learnMore : "Learn more"}
+          {/* The service name for Google and screen readers (14 Dec): five links
+              that all read "Learn more" failed PageSpeed's link-text check. */}
+          <span className="sr-only">{` – ${s.title}`}</span>
+          <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden />
         </Link>
       </div>
     </>

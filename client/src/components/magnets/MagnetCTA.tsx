@@ -54,7 +54,7 @@ export function MagnetCTA({ placement, compact = false }: Props) {
       <Link href="/resources/market-report" onClick={onClick}>
         <button
           type="button"
-          className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white font-medium px-6 py-3 rounded-full text-sm transition-colors shadow-lg shadow-accent/30 hover:scale-105 transition-transform duration-200"
+          className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white font-medium px-6 py-3 rounded-full text-sm transition-colors transition-transform duration-200"
         >
           Get the free report <ArrowRight className="w-4 h-4" />
         </button>

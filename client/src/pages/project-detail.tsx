@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomerStoriesBand } from "@/components/CustomerStoryCards";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ChevronRight, MapPin, MessageCircle } from "lucide-react";
@@ -253,7 +254,7 @@ export default function ProjectDetailPage() {
                 )}
               </>
             ) : (
-              <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-primary/[0.07]">
+              <div className="rounded-2xl bg-surface p-8 text-center">
                 <p className="text-lg font-serif font-bold text-primary">{copy.emptyTitle}</p>
                 <p className="mt-2 text-muted-foreground">{copy.emptyText}</p>
               </div>
@@ -283,7 +284,7 @@ export default function ProjectDetailPage() {
                   {related.slice(0, 4).map((p) => (
                     <li key={p.name}>
                       <Link href={href(`/projects/${projectSlug(p.name)}`)} className="group relative block h-40 md:h-52 overflow-hidden rounded-2xl">
-                        <img src={p.image} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <img src={p.image} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500" />
                         <span className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-transparent" />
                         <span className="absolute inset-x-0 bottom-0 p-4">
                           <span className="block font-serif text-base md:text-lg font-bold text-white leading-tight">{isAr ? projectNameAr(p.name) : p.name}</span>
@@ -299,6 +300,8 @@ export default function ProjectDetailPage() {
             )}
           </div>
         </section>
+
+        <CustomerStoriesBand filter={{ project: project.name }} className="pt-0" />
 
         <CtaBand
           title={isAr ? `تبحث عن مكتب في ${name}؟` : `Looking for an office in ${project.name}?`}

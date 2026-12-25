@@ -3,6 +3,7 @@
 // the build script imports this file directly.
 
 import { GUIDES_HUB_AR } from "./guides-ar";
+import { TOOLS, TOOLS_HUB, toolPath } from "./tools";
 
 const SITE = "https://places-egy.com";
 
@@ -12,7 +13,17 @@ export interface StaticPageMeta {
   url: string;
 }
 
+/** The free tools (24 Dec): titles and descriptions live in lib/tools.ts. */
+const toolsMeta = (lang: "en" | "ar"): Record<string, StaticPageMeta> =>
+  Object.fromEntries(
+    [{ path: "/tools", text: TOOLS_HUB[lang] }, ...TOOLS.map((t) => ({ path: toolPath(t.slug), text: t[lang] }))].map(({ path, text }) => {
+      const p = lang === "ar" ? `/ar${path}` : path;
+      return [p, { title: text.metaTitle, description: text.description, url: `${SITE}${p}` }];
+    }),
+  );
+
 export const STATIC_PAGE_META = {
+  ...toolsMeta("en"),
   // Hub pages (2 Dec): one wording for the page, the build-time HTML and the
   // server, built around the positioning "PLACES, an office real estate broker".
   "/listings": {
@@ -24,7 +35,7 @@ export const STATIC_PAGE_META = {
   "/developers": {
     title: "Real Estate Developers in Egypt — Office Projects | PLACES",
     description:
-      "Office projects by Egypt's leading developers, from Emaar, SODIC and Marakez to Palm Hills and ORA, with the units PLACES has available now.",
+      "Egypt's real estate developers by office project and location, from Emaar Misr, ORA and LMD to MARAKEZ and The Waterway. Open a developer to see its units.",
     url: `${SITE}/developers`,
   },
   "/guides": {
@@ -70,9 +81,9 @@ export const STATIC_PAGE_META = {
     url: `${SITE}/projects`,
   },
   "/blog": {
-    title: "Cairo Office Market Blog — Insights & Guides | PLACES",
+    title: "Office Real Estate Blog for Egypt | Rents & Guides | PLACES",
     description:
-      "Articles from PLACES, an office real estate broker in Egypt, on Cairo's office market: rents, developers, buying vs renting and area comparisons.",
+      "Guides on renting and buying offices in Egypt, with rents by area, lease terms, fit-out costs and business parks in Cairo, from the brokers at PLACES.",
     url: `${SITE}/blog`,
   },
   "/services/tenant-representation": {
@@ -136,8 +147,9 @@ export const STATIC_PAGE_META = {
  * pages (useDocumentMeta) and script/prerender.ts (Arabic build-time HTML).
  */
 export const AR_PAGE_META: Record<string, StaticPageMeta> = {
+  ...toolsMeta("ar"),
   "/ar/services/tenant-representation": {
-    title: "وسيط عقاري للشركات في القاهرة | إيجار مكاتب إدارية | PLACES",
+    title: "وسيط عقاري (بروكر) لإيجار مكاتب الشركات في القاهرة | PLACES",
     description:
       "PLACES وسيط عقاري يمثل الشركات لا الملاك في إيجار المكاتب الإدارية بالقاهرة: نبحث ونقارن ونتفاوض ونراجع عقد الإيجار. الخدمة مجانية للمستأجرين.",
     url: `${SITE}/ar/services/tenant-representation`,
@@ -220,7 +232,7 @@ export const AR_PAGE_META: Record<string, StaticPageMeta> = {
     url: `${SITE}/ar/locations`,
   },
   "/ar/why-places": {
-    title: "لماذا PLACES | وسيط عقاري متخصص في المكاتب الإدارية",
+    title: "لماذا PLACES | وسيط عقاري (بروكر) للمكاتب الإدارية",
     description:
       "تعرّف على فريق PLACES، وسيط عقاري (بروكر) متخصص في المكاتب الإدارية في مصر، بيعًا وإيجارًا واستشارة في التجمع الخامس والشيخ زايد والمعادي.",
     url: `${SITE}/ar/why-places`,
@@ -287,9 +299,9 @@ export const LOCATION_META_DESCRIPTION: Record<string, { en: string; ar: string 
 
 /** Arabic blog hub (2 Dec): same positioning as the English one. */
 export const BLOG_HUB_META_AR = {
-  title: "مدونة سوق المكاتب الإدارية في القاهرة | PLACES",
+  title: "مدونة المكاتب الإدارية في مصر | الإيجار والشراء | PLACES",
   description:
-    "مقالات من PLACES، وسيط عقاري (بروكر) للمكاتب الإدارية في مصر، عن سوق المكاتب في القاهرة: الإيجارات والمطورون والشراء مقابل الإيجار ومقارنة المناطق.",
+    "أدلة لإيجار وشراء المكاتب الإدارية في مصر، تشمل الأسعار حسب المنطقة وبنود عقود الإيجار وتكاليف التشطيب ومجمعات الأعمال، من PLACES وسيطك العقاري.",
   url: "https://places-egy.com/ar/blog",
 };
 

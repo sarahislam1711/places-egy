@@ -6,7 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, Link2, Linkedin, MessageCircle } from "lucide-react";
 import DOMPurify from "dompurify";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
-import { breadcrumbSchema, blogPostingSchema } from "@/lib/schema";
+import { breadcrumbSchema, blogPostingSchema, faqSchema } from "@/lib/schema";
+import { extractBlogFaq } from "@/lib/blog-faq";
+import { blogAuthorFor, blogAuthorSchema } from "@/lib/blog-authors";
 import { BlogLangSwitcher } from "@/components/blog/BlogLangSwitcher";
 import {
   fetchPost,
@@ -26,6 +28,7 @@ import { CtaBand } from "@/components/service-page";
 import { GUIDES } from "@/lib/guides";
 import { arMinutesRead } from "@/lib/guides-ar";
 import { brandTitle } from "@/lib/meta-text";
+import { BLOG_IMG_SIZES, blogImgSrc, blogImgSrcSet, blogOgImage, isProxiedBlogImage } from "@/lib/blog-images";
 
 const BASE_URL = "https://places-egy.com";
 // FAQ section headings (English + Arabic). "Questions to ask before…" sections don't match.
@@ -39,6 +42,7 @@ const COPY = {
     minRead: "min read",
     tags: "Tags",
     writtenBy: "Written by",
+    updated: "Updated",
     authorBio:
       "Part of the PLACES advisory team — specialists in Egypt's commercial and administrative real estate market.",
     readNext: "Read next",
@@ -67,6 +71,7 @@ const COPY = {
     minRead: "دقيقة قراءة",
     tags: "الوسوم",
     writtenBy: "بقلم",
+    updated: "آخر تحديث",
     authorBio:
       "جزء من فريق PLACES الاستشاري — متخصصون في سوق العقارات التجارية والإدارية في مصر.",
     readNext: "اقرأ المزيد",
@@ -83,11 +88,11 @@ const COPY = {
     copied: "تم النسخ",
     goDeeper: "للتعمق أكثر",
     guideCta: "اقرأ الدليل",
-    inlineHeading: "بتدور على مكتب دلوقتي؟",
-    inlineBody: "ابعتلنا المنطقة والمساحة والميزانية على واتساب، ومستشار من PLACES هيبعتلك قائمة بالوحدات المتاحة.",
-    inlineWhatsapp: "ابعت طلبك على واتساب",
+    inlineHeading: "هل تبحث عن مكتب الآن؟",
+    inlineBody: "أرسل لنا المنطقة والمساحة والميزانية عبر واتساب، وسيرسل إليك مستشار من PLACES قائمة بالوحدات المتاحة.",
+    inlineWhatsapp: "أرسل طلبك عبر واتساب",
     inlineBrowse: "تصفح المكاتب المتاحة",
-    waMessage: (title: string) => `مرحباً، قرأت مقال «${title}» على مدونة PLACES وعايز مساعدة في إيجاد مكتب.`,
+    waMessage: (title: string) => `مرحباً، قرأت مقال «${title}» على مدونة PLACES وأرغب في المساعدة لإيجاد مكتب.`,
   },
 } as const;
 
@@ -157,11 +162,9 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
     const title = brandTitle(post.seo.title || post.title);
     const description = post.seo.description || stripHtml(post.excerpt);
     const url = `${BASE_URL}${basePath}/${post.slug}`;
-    const image = post.featuredImage?.url
-      ? post.featuredImage.url.startsWith("http")
-        ? post.featuredImage.url
-        : `${BASE_URL}${post.featuredImage.url}`
-      : undefined;
+    // Share card: the 1200×630 JPEG copy, same as the server-rendered page.
+    const ogSrc = blogOgImage(post.featuredImage?.url);
+    const image = ogSrc ? (ogSrc.startsWith("http") ? ogSrc : `${BASE_URL}${ogSrc}`) : undefined;
 
     const previousTitle = document.title;
     document.title = title;
@@ -222,6 +225,9 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
   const articleRef = useRef<HTMLElement | null>(null);
   // Sanitise once and give every H2 an id inside the HTML itself, so the
   // contents links survive re-renders and #section links work on load.
+  const faqs = useMemo(() => (post ? extractBlogFaq(post.content) : []), [post]);
+  const author = blogAuthorFor(post?.slug ?? "", post?.title ?? "", lang);
+  const teamHref = `${isAr ? "/ar" : ""}/why-places#team`;
   const { html, toc } = useMemo(() => {
     if (!post) return { html: "", toc: [] as TocItem[] };
     const clean = DOMPurify.sanitize(post.content);
@@ -287,13 +293,13 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
       <div className="min-h-screen flex flex-col font-sans bg-background" dir={isAr ? "rtl" : "ltr"}>
         <Navbar />
         <div className="flex-1 pt-28 md:pt-36" aria-hidden>
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid gap-10 lg:grid-cols-[1.1fr_1fr] items-center">
-            <div className="space-y-4">
-              <div className="h-6 w-40 rounded-full bg-white/80 animate-pulse" />
-              <div className="h-12 w-full rounded-xl bg-white/80 animate-pulse" />
-              <div className="h-12 w-3/4 rounded-xl bg-white/80 animate-pulse" />
+          <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+            <div className="max-w-4xl space-y-4">
+              <div className="h-6 w-40 rounded-full bg-surface animate-pulse" />
+              <div className="h-14 w-full rounded-xl bg-surface animate-pulse" />
+              <div className="h-14 w-2/3 rounded-xl bg-surface animate-pulse" />
             </div>
-            <div className="aspect-[1.91/1] rounded-3xl bg-white/80 animate-pulse" />
+            <div className="mt-10 md:mt-12 aspect-[1.91/1] rounded-2xl md:rounded-3xl bg-surface animate-pulse" />
           </div>
         </div>
         <Footer />
@@ -325,7 +331,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
               onClick={(e) => go(e, item.id, close)}
               aria-current={on ? "location" : undefined}
               className={`block rounded-lg px-3 py-2 text-sm leading-snug transition-colors ${
-                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-[#F5F0EA] hover:text-primary"
+                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-background hover:text-primary"
               }`}
             >
               {item.text}
@@ -345,7 +351,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent("share", { method: "whatsapp", content_type: "blog_post", item_id: post.slug })}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary hover:text-[#1ebe5b] transition-colors"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary hover:text-whatsapp-ink transition-colors"
           aria-label="WhatsApp"
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
@@ -381,13 +387,20 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-background" dir={isAr ? "rtl" : "ltr"}>
       <SchemaMarkup
-        schema={breadcrumbSchema([
-          { name: t.home, url: "/" },
-          { name: t.blog, url: basePath },
-          { name: post.title, url: `${basePath}/${post.slug}` },
-        ])}
+        schema={breadcrumbSchema(
+          [
+            { name: t.home, url: isAr ? "/ar" : "/" },
+            { name: t.blog, url: basePath },
+            { name: post.title, url: `${basePath}/${post.slug}` },
+          ],
+          // Same @id as the server-rendered block, so the page doesn't repeat it.
+          `https://places-egy.com${basePath}/${post.slug}#breadcrumb`,
+        )}
       />
-      <SchemaMarkup schema={blogPostingSchema(post, basePath)} />
+      {faqs.length > 0 && (
+        <SchemaMarkup schema={faqSchema(faqs, `https://places-egy.com${basePath}/${post.slug}#faq`)} />
+      )}
+      <SchemaMarkup schema={blogPostingSchema(post, basePath, blogAuthorSchema(author, lang))} />
       <Navbar />
 
       {/* Reading progress */}
@@ -399,7 +412,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
       </div>
 
       <main className="flex-1">
-        {/* Header: title on one side, the post image on the other */}
+        {/* Header: breadcrumb, then the title block, then the post image full width */}
         <section className="pt-28 md:pt-36 pb-10 md:pb-14">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
             <div className="flex items-start justify-between gap-4 mb-7">
@@ -410,34 +423,48 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
               </nav>
               <BlogLangSwitcher lang={lang} translationSlug={post.translationSlug} />
             </div>
-            <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:items-center">
-              <div>
-                <span className="flex flex-wrap items-center gap-3">
-                  <TopicPill post={post} lang={lang} />
-                  <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" aria-hidden /> {isAr ? arMinutesRead(post.readingTimeMinutes) : `${post.readingTimeMinutes} ${t.minRead}`}
-                  </span>
+            {/* 14 Dec: text first, the picture full width under it. Side by side,
+                the short wide picture floated beside a much taller title block. */}
+            <div className="max-w-4xl">
+              <span className="flex flex-wrap items-center gap-3">
+                <TopicPill post={post} lang={lang} />
+                <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5" aria-hidden /> {isAr ? arMinutesRead(post.readingTimeMinutes) : `${post.readingTimeMinutes} ${t.minRead}`}
                 </span>
-                <h1 className={`mt-5 text-3xl md:text-[2.75rem] font-bold text-primary leading-[1.1] tracking-[-0.02em] text-balance ${serif}`}>
-                  {post.title}
-                </h1>
-                {dek && <p className="mt-5 text-lg text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
-                <p className="mt-5 text-sm text-muted-foreground">
-                  {t.by} <span className="font-medium text-primary">{post.author.name}</span> · {formatPostDate(post.date)}
+              </span>
+              <h1 className={`mt-5 text-[2rem] md:text-5xl lg:text-[3.5rem] font-bold text-primary leading-[1.08] tracking-[-0.025em] text-balance ${serif}`}>
+                {post.title}
+              </h1>
+              {dek && <p className="mt-5 md:mt-6 max-w-3xl text-lg md:text-xl text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
+              <div className="mt-5 md:mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+                <img src={author.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover bg-muted" />
+                <p>
+                  {t.by}{" "}
+                  <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{author.name}</Link>
+                  {isAr ? "، " : ", "}{author.title[lang]}
+                  <br />
+                  <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
+                    <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified)}</time></>
+                  )}
                 </p>
               </div>
-              {post.featuredImage && (
-                <div className="relative aspect-[1.91/1] overflow-hidden rounded-3xl bg-muted">
-                  <img
-                    src={pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
-                    alt={post.featuredImage.alt}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </div>
-              )}
             </div>
+            {post.featuredImage && (
+              <div className="relative mt-10 md:mt-12 aspect-[1.91/1] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
+                <img
+                  src={isProxiedBlogImage(post.featuredImage.url) ? blogImgSrc(post.featuredImage.url, 1024) : pickBlogImage(post.featuredImage, "hero") ?? post.featuredImage.url}
+                  srcSet={blogImgSrcSet(post.featuredImage.url, post.featuredImage.width)}
+                  sizes={isProxiedBlogImage(post.featuredImage.url) ? BLOG_IMG_SIZES.postHero : undefined}
+                  width={post.featuredImage.width}
+                  height={post.featuredImage.height}
+                  alt={post.featuredImage.alt}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -451,7 +478,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
             {toc.length >= 3 && (
               <aside className="hidden lg:block">
                 <div className="sticky top-28 space-y-6">
-                  <nav className="rounded-2xl bg-white p-3" aria-label={t.inThis}>
+                  <nav className="rounded-2xl bg-surface p-3" aria-label={t.inThis}>
                     <p className="px-3 pt-2 pb-2 text-sm font-semibold text-primary">{t.inThis}</p>
                     {tocList()}
                   </nav>
@@ -462,7 +489,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
 
             <article ref={articleRef} className={`min-w-0 max-w-[720px] ${toc.length >= 3 ? "" : "mx-auto w-full"}`}>
               {toc.length >= 3 && (
-                <div className="lg:hidden mb-8 rounded-2xl bg-white">
+                <div className="lg:hidden mb-8 rounded-2xl bg-surface">
                   <button
                     type="button"
                     onClick={() => setTocOpen((o) => !o)}
@@ -481,9 +508,22 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                 <ArticleBody html={html} isAr={isAr} />
               </div>
 
+              {/* About the author: name and title from the team page */}
+              <div className="mt-12 flex items-start gap-4">
+                <img src={author.image} alt={author.name} width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover bg-muted" />
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-accent">{t.writtenBy}</p>
+                  <p className={`mt-1 text-lg font-bold text-primary ${serif}`}>
+                    <Link href={teamHref} className="hover:text-accent transition-colors">{author.name}</Link>
+                  </p>
+                  <p className="text-sm text-muted-foreground">{author.title[lang]}</p>
+                  <p className="mt-2 text-base text-muted-foreground leading-relaxed">{author.bio[lang]}</p>
+                </div>
+              </div>
+
               {/* Lead capture where the reader finishes. The WhatsApp text names
                   the post so leads can be traced to it. */}
-              <div className="mt-12 rounded-2xl bg-white p-6 md:p-8">
+              <div className="mt-12 rounded-2xl bg-surface p-6 md:p-8">
                 <h2 className={`text-xl md:text-2xl font-bold text-primary ${serif}`}>{t.inlineHeading}</h2>
                 <p className="mt-2 text-muted-foreground leading-relaxed">{t.inlineBody}</p>
                 <div className="mt-5 flex flex-col sm:flex-row gap-3">
@@ -492,7 +532,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackEvent("whatsapp_click", { source: "blog_post_inline", lang, post_slug: post.slug })}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold px-6 h-12 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-primary font-semibold px-6 h-12 transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden />
                     {t.inlineWhatsapp}

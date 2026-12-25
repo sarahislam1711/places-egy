@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fixBlogHtml, fixBlogText } from "../client/src/lib/blog-text-fixes";
+
+test("brand: بليسيز and Places become PLACES", () => {
+  assert.equal(fixBlogText("كيف تساعد بليسيز الشركات"), "كيف تساعد PLACES الشركات");
+  assert.equal(fixBlogText("How Places evaluates office AC systems"), "How PLACES evaluates office AC systems");
+  assert.equal(fixBlogText("At Places, we help"), "At PLACES, we help");
+  assert.equal(fixBlogText("في Places ، لا نبدأ"), "في PLACES، لا نبدأ");
+  assert.equal(fixBlogText("كيف تساعدك Places  في القرار"), "كيف تساعدك PLACES في القرار");
+});
+
+test("brand: the ordinary noun is left alone", () => {
+  assert.equal(fixBlogText("Best Places to rent in Cairo"), "Best Places to rent in Cairo");
+  assert.equal(fixBlogText("Places like Maadi"), "Places like Maadi");
+});
+
+test("brand: only text changes, never URLs or attributes", () => {
+  const html = '<a href="https://example.com/Places" title="Places">contact Places</a>';
+  assert.equal(fixBlogHtml(html), '<a href="https://example.com/Places" title="Places">contact PLACES</a>');
+});
+
+test("Arabic FAQ headings lose the س: prefix", () => {
+  assert.equal(fixBlogHtml('<h3 class="x">س: هل فترة السماح كافية؟</h3>'), '<h3 class="x">هل فترة السماح كافية؟</h3>');
+  assert.equal(fixBlogHtml("<h3><strong>س: ما هي فترة السماح؟</strong></h3>"), "<h3><strong>ما هي فترة السماح؟</strong></h3>");
+  assert.equal(fixBlogHtml("<p>س: نص عادي</p>"), "<p>س: نص عادي</p>");
+});
+
+test("published writers' notes become the links they asked for", () => {
+  const en = fixBlogHtml(
+    "<p>Beyond the rent. The existing <strong>True Office Cost / office-cost guide</strong> should be linked here once its current Places permalink is confirmed.</p>",
+  );
+  assert.match(en, /href="\/blog\/total-cost-of-office-occupancy"/);
+  assert.doesNotMatch(en, /should be linked/);
+  const ar = fixBlogHtml(
+    "<p>وهنا يجب ربط المقارنة بمقال <strong>تكلفة المكتب الحقيقية: ما وراء سعر الإيجار أو سعر المتر</strong> بمجرد استخدام الـPermalink العربي المنشور فعليًا له.</p>",
+  );
+  assert.match(ar, /href="\/ar\/blog\/تكلفة-المكتب-الحقيقية"/);
+  assert.doesNotMatch(ar, /Permalink/);
+});

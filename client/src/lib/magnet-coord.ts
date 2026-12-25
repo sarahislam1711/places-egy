@@ -18,12 +18,18 @@ const RULES: [RegExp, PagePopups][] = [
   [/^\/(contact|resources\/market-report|privacy-policy|terms-of-service|dashboard)$/, "none"],
   [/^\/ar\/contact$/, "none"],
   [/^\/guides(\/|$)/, "none"],
+  // Tools carry their own form after the result.
+  [/^\/tools(\/|$)/, "none"],
   [/^\/(ar\/)?blog(\/|$)/, "report"],
   [/^\/faqs(\/|$)/, "report"],
   [/^\/(glossary|why-places)$/, "report"],
 ];
 
 export function popupsFor(path: string): PagePopups {
+  // Chinese and Turkish pages (14 Dec): no pop-ups. The report PDF and the
+  // concierge exist only in English and Arabic, and the pages carry their own
+  // requirements form, so a page never mixes languages.
+  if (/^\/(zh|tr)(\/|$)/.test(path)) return "none";
   // Arabic pages follow the rules of their English twin (29 Nov): "/ar" → "/",
   // "/ar/why-places" → "/why-places".
   const p = (path.replace(/\/+$/, "") || "/").replace(/^\/ar(?=\/|$)/, "") || "/";

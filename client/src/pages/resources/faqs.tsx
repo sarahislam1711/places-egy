@@ -145,6 +145,7 @@ export default function FAQIndexPage() {
       />
       <SchemaMarkup schema={collectionSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="pt-32 pb-6">
@@ -164,7 +165,7 @@ export default function FAQIndexPage() {
       </section>
 
       {/* Sticky global search */}
-      <div className="sticky top-20 z-30 bg-background/95 backdrop-blur border-b border-border/40">
+      <div className="sticky top-20 z-30 bg-background border-b border-border/40">
         <div className="container mx-auto px-6 md:px-10 py-4">
           <div className="relative max-w-2xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -193,7 +194,7 @@ export default function FAQIndexPage() {
                 <Link
                   key={`${item.sectionId}-${item.slug}`}
                   href={`/faqs/${item.sectionId}#${item.slug}`}
-                  className="block p-5 rounded-2xl bg-white border border-border/40 hover:border-accent hover:shadow-md transition-all group"
+                  className="block p-5 rounded-2xl bg-surface hover:border-accent hover:shadow-md transition group"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-widest text-accent">
@@ -223,13 +224,13 @@ export default function FAQIndexPage() {
                 return (
                   <div
                     key={section.id}
-                    className="group relative flex flex-col h-full p-7 rounded-2xl bg-white border border-border/40 hover:border-primary hover:shadow-xl transition-all duration-300"
+                    className="group relative flex flex-col h-full p-7 rounded-2xl bg-surface hover:border-primary hover:shadow-xl transition duration-300"
                   >
                     <div className="flex items-center justify-between mb-4">
                       <span className="inline-flex w-10 h-10 items-center justify-center rounded-full bg-accent/10 text-accent">
                         <Icon className="w-5 h-5" />
                       </span>
-                      <span className="text-xs font-bold uppercase tracking-widest text-primary/40">
+                      <span className="text-xs font-bold uppercase tracking-widest text-primary/65">
                         {section.number.toString().padStart(2, "0")}
                       </span>
                     </div>
@@ -284,7 +285,7 @@ export default function FAQIndexPage() {
             <Link href="/contact">
               <Button
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105"
+                className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium transition"
               >
                 Talk to an advisor <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
@@ -293,6 +294,7 @@ export default function FAQIndexPage() {
         </section>
       </div>
 
+      </main>
       <Footer />
 
       <CornerSlideMagnet />

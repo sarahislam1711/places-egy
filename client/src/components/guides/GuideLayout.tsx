@@ -14,6 +14,8 @@ import { DeveloperSurveyMagnet, openDeveloperSurvey } from "@/components/magnets
 import { scrollToSection, useActiveSection, useAutoToc, useReadingProgress } from "@/lib/reading";
 import { useLang } from "@/lib/ui-text";
 import { GUIDES_AR, GUIDES_HUB_AR, GUIDE_CATEGORY_AR } from "@/lib/guides-ar";
+import { intlText } from "@/lib/intl";
+import { pathIn } from "@/lib/i18n";
 
 // Shared layout for every /guides/* page (redesigned 28 Nov). Handles:
 //   - <title>, meta description, canonical, og:* and Article + Breadcrumb JSON-LD
@@ -62,10 +64,10 @@ export function ChecklistCard({ guideSlug, className = "" }: { guideSlug?: strin
   const { isAr } = useLang();
   const A = isAr ? CARDS_AR : null;
   return (
-    <div className={`rounded-3xl bg-white p-6 md:p-8 ${className}`}>
+    <div className={`rounded-3xl bg-surface p-6 md:p-8 ${className}`}>
       <div className="flex flex-col gap-6">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+          <span className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-xs font-semibold text-accent">
             <ListChecks className="h-3.5 w-3.5" aria-hidden /> {A ? A.checklistBadge : "Free checklist · PDF"}
           </span>
           <p className="mt-3 font-serif text-2xl md:text-[1.7rem] font-bold leading-tight text-primary">
@@ -103,7 +105,7 @@ export function SurveyCard({ guideSlug, className = "" }: { guideSlug?: string; 
   const { isAr } = useLang();
   const A = isAr ? CARDS_AR : null;
   return (
-    <div className={`rounded-2xl bg-white p-5 ${className}`}>
+    <div className={`rounded-2xl bg-surface p-5 ${className}`}>
       <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent">
         <FileText className="h-5 w-5" aria-hidden />
       </span>
@@ -115,7 +117,7 @@ export function SurveyCard({ guideSlug, className = "" }: { guideSlug?: string; 
           trackEvent("developer_survey_open", { variant: "card", guide_slug: guideSlug ?? null });
           openDeveloperSurvey({ source: "card", guide_slug: guideSlug ?? null });
         }}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90 transition-colors"
+        className="mt-4 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent/90 transition-colors"
       >
         {A ? A.surveyCta : "Get the free survey"} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
       </button>
@@ -123,8 +125,8 @@ export function SurveyCard({ guideSlug, className = "" }: { guideSlug?: string; 
   );
 }
 
-const fmtDate = (iso: string, ar = false) =>
-  new Date(iso).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (iso: string, ar = false, locale?: string) =>
+  new Date(iso).toLocaleDateString(locale ? `${locale}-u-nu-latn` : ar ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /** A guide with its Arabic title, description, alt and points on /ar pages. */
 const localGuide = (g: Guide, ar: boolean): Guide => (ar && GUIDES_AR[g.slug] ? { ...g, ...GUIDES_AR[g.slug] } : g);
@@ -133,23 +135,37 @@ const localGuide = (g: Guide, ar: boolean): Guide => (ar && GUIDES_AR[g.slug] ? 
 // lib/guides-ar.ts. The checklist + survey PDFs are English-only, so their
 // cards and popup are left out on Arabic pages.
 export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
-  const { isAr, href: L } = useLang();
-  const A = isAr ? GUIDES_HUB_AR : null;
-  const guide = localGuide(guideEn, isAr);
-  const cat = (c: string) => (isAr ? GUIDE_CATEGORY_AR[c] ?? c : c);
-  const guidePath = (slug: string) => L(`/guides/${slug}`);
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish guides (pilot, 14 Dec: the broker guide only). Labels
+  // from lib/intl; the PDF cards and the "keep reading" list (English-only
+  // guides) are left out so the page stays in one language.
+  const intl = intlText(lang);
+  const G = intl?.guideUi;
+  const A = isAr ? GUIDES_HUB_AR : G ? { ...GUIDES_HUB_AR, ...G } : null;
+  // Which guide's card text: the broker guide (pilot) or a batch-2 guide.
+  const intlCard = intl ? (intl.guides as Record<string, typeof intl.brokerGuide>)[guideEn.slug] ?? intl.brokerGuide : null;
+  const guide = intlCard ? { ...guideEn, ...intlCard, learn: [...intlCard.learn] } : localGuide(guideEn, isAr);
+  const cat = (c: string) => (intlCard ? intlCard.category : isAr ? GUIDE_CATEGORY_AR[c] ?? c : c);
+  // Chinese/Turkish: the page's own address (L() falls back to English while
+  // the twin is not live, which would make the canonical point at English).
+  const guidePath = (slug: string) => (intl && slug === guideEn.slug ? pathIn(`/guides/${slug}`, lang) : L(`/guides/${slug}`));
   const contentRef = useRef<HTMLDivElement | null>(null);
   const toc = useAutoToc(contentRef);
   const active = useActiveSection(toc.map((t) => t.id));
   const progress = useReadingProgress(contentRef);
   const url = `https://places-egy.com${guidePath(guide.slug)}`;
   // Two other guides to keep reading: the next ones in the list, wrapping round.
-  const i = GUIDES.findIndex((g) => g.slug === guide.slug);
-  const more = [1, 2].map((n) => localGuide(GUIDES[(i + n) % GUIDES.length], isAr)).filter((g) => g.slug !== guide.slug);
+  // Arabic: "keep reading" only offers guides that have an Arabic version.
+  const pool = isAr ? GUIDES.filter((g) => GUIDES_AR[g.slug]) : GUIDES;
+  const i = pool.findIndex((g) => g.slug === guide.slug);
+  const more = [1, 2].map((n) => localGuide(pool[(i + n) % pool.length], isAr)).filter((g) => g.slug !== guide.slug);
 
+  // Chinese/Turkish: the same title and description as the crawler HTML
+  // (pageMeta), so the tab title doesn't change once the page has loaded.
+  const intlMeta = intl ? (intl.pageMeta as Record<string, { title: string; description: string } | undefined>)[`/guides/${guide.slug}`] : undefined;
   useDocumentMeta({
-    title: `${guide.title} | PLACES`,
-    description: guide.description,
+    title: intlMeta?.title ?? `${guide.title} | PLACES`,
+    description: intlMeta?.description ?? guide.description,
     url,
     image: guide.imageUrl,
   });
@@ -200,7 +216,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
               onClick={(e) => goToSection(e, item.id, onPick)}
               aria-current={on ? "location" : undefined}
               className={`block rounded-lg px-3 py-2 text-sm leading-snug transition-colors ${
-                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-[#F5F0EA] hover:text-primary"
+                on ? "bg-primary text-white font-semibold" : "text-primary/75 hover:bg-background hover:text-primary"
               }`}
             >
               {item.text}
@@ -220,7 +236,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
           description: guide.description,
           slug: guide.slug,
           path: guidePath(guide.slug),
-          inLanguage: isAr ? "ar" : "en",
+          inLanguage: intl ? (intl.lang === "zh" ? "zh-Hans" : "tr") : isAr ? "ar" : "en",
           datePublished: guide.publishedAt,
           dateModified: guide.updatedAt,
           imageUrl: guide.imageUrl,
@@ -231,8 +247,9 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
       />
       <SchemaMarkup
         schema={breadcrumbSchema([
-          { name: A ? A.home : "Home", url: L("/") },
-          { name: A ? A.guides : "Guides", url: L("/guides") },
+          { name: A ? A.home : "Home", url: intl ? pathIn("/", lang) : L("/") },
+          // No Chinese/Turkish guides hub yet: Home > guide.
+          ...(intl ? [] : [{ name: A ? A.guides : "Guides", url: L("/guides") }]),
           { name: guide.title, url: guidePath(guide.slug) },
         ])}
       />
@@ -245,56 +262,38 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
       </div>
 
       <main className="flex-1">
-        {/* Header */}
-        <section className="pt-28 md:pt-36 pb-10 md:pb-14">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-center">
+        {/* Header (14 Dec redesign, user): less space above the breadcrumbs,
+            which sit on the title's edge; the category pill and read time are
+            folded into one quiet line with the byline and date; "What you'll
+            learn" is a plain list under the intro instead of a black box on
+            the photo; the photo stands alone. */}
+        <section className="pt-24 md:pt-28 pb-12 md:pb-16">
+          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 lg:items-stretch">
             <div>
-              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground mb-7">
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
                 <Link href={L("/")} className="hover:text-primary transition-colors">{A ? A.home : "Home"}</Link>
-                <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden />
+                <ChevronRight className="w-3.5 h-3.5 opacity-60 rtl:rotate-180" aria-hidden />
                 <Link href={L("/guides")} className="hover:text-primary transition-colors">{A ? A.guides : "Guides"}</Link>
-                <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden />
+                <ChevronRight className="w-3.5 h-3.5 opacity-60 rtl:rotate-180" aria-hidden />
                 <span className="text-primary font-medium line-clamp-1">{cat(guide.category)}</span>
               </nav>
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="rounded-full bg-accent/10 px-3 py-1 font-semibold text-accent">{cat(guide.category)}</span>
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5" aria-hidden /> {A ? A.readTime(guide.readMinutes) : `${guide.readMinutes} min read`}
-                </span>
-              </div>
-              <h1 className="mt-5 font-serif text-3xl md:text-[2.9rem] font-bold text-primary leading-[1.08] tracking-[-0.025em] text-balance">
+              <h1 className="mt-4 font-serif text-[2.1rem] md:text-[3.1rem] font-bold text-primary leading-[1.06] tracking-[-0.03em] text-balance">
                 {guide.title}
               </h1>
-              <p className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-xl">{guide.description}</p>
-              <p className="mt-4 text-sm text-muted-foreground">
-                {A ? `بقلم مستشاري PLACES · ${showUpdated ? A.updated : "نُشر في"}` : `By PLACES advisors · ${showUpdated ? "Updated" : "Published"}`}{" "}
-                <time dateTime={showUpdated ? guide.updatedAt : guide.publishedAt}>{fmtDate(showUpdated ? guide.updatedAt : guide.publishedAt, isAr)}</time>
+              <p className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">{guide.description}</p>
+              <p className="mt-5 text-sm text-primary/60 leading-relaxed">
+                {G ? `${G.byline} · ${showUpdated ? G.updated : G.published}` : A ? `بقلم مستشاري PLACES · ${showUpdated ? A.updated : "نُشر في"}` : `By PLACES advisors · ${showUpdated ? "Updated" : "Published"}`}{" "}
+                <time dateTime={showUpdated ? guide.updatedAt : guide.publishedAt}>{fmtDate(showUpdated ? guide.updatedAt : guide.publishedAt, isAr, G?.dateLocale)}</time>
+                {" · "}
+                <span className="whitespace-nowrap">{A ? A.readTime(guide.readMinutes) : `${guide.readMinutes} min read`}</span>
               </p>
-            </div>
-
-            <div className="relative">
-              {guide.imageUrl && (
-                <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-muted">
-                  <img
-                    src={guide.imageUrl}
-                    alt={guide.imageAlt ?? ""}
-                    width={900}
-                    height={675}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              )}
               {guide.learn && guide.learn.length > 0 && (
-                <div className="relative -mt-16 mx-4 md:mx-8 rounded-2xl bg-primary p-5 md:p-6 text-white shadow-[0_24px_48px_-20px_rgba(17,17,17,0.5)]">
-                  <p className="font-serif text-lg font-bold text-white">{A ? A.youllLearn : "What you'll learn"}</p>
-                  <ul className="mt-3 space-y-2">
+                <div className="mt-8">
+                  <p className="font-serif text-base font-bold text-primary">{A ? A.youllLearn : "What you'll learn"}</p>
+                  <ul className="mt-3 space-y-2.5">
                     {guide.learn.map((l) => (
-                      <li key={l} className="flex items-start gap-2.5 text-sm text-white/85">
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/25 text-accent">
-                          <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
-                        </span>
+                      <li key={l} className="flex items-start gap-3 text-[15px] md:text-base text-primary/80 leading-snug">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.75} aria-hidden />
                         {l}
                       </li>
                     ))}
@@ -302,6 +301,20 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                 </div>
               )}
             </div>
+
+            {guide.imageUrl && (
+              <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[440px] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
+                <img
+                  src={guide.imageUrl}
+                  alt={guide.imageAlt ?? ""}
+                  width={900}
+                  height={675}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -311,11 +324,11 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
             {toc.length > 0 && (
               <aside className="hidden lg:block">
                 <div className="sticky top-28 space-y-4">
-                  <div className="rounded-2xl bg-white p-4">
+                  <div className="rounded-2xl bg-surface p-4">
                     <p className="px-3 pb-2 font-serif text-base font-bold text-primary">{A ? A.contents : "In this guide"}</p>
                     {tocList()}
                   </div>
-                  <SurveyCard guideSlug={guide.slug} />
+                  {!intl && <SurveyCard guideSlug={guide.slug} />}
                 </div>
               </aside>
             )}
@@ -323,14 +336,14 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
             <div className="min-w-0">
               {/* Phones / tablets: contents as a collapsible menu */}
               {toc.length > 0 && (
-                <div className="lg:hidden mb-8 rounded-2xl bg-white">
+                <div className="lg:hidden mb-8 rounded-2xl bg-surface">
                   <button
                     type="button"
                     onClick={() => setTocOpen((o) => !o)}
                     aria-expanded={tocOpen}
                     className="flex w-full items-center justify-between gap-3 px-5 py-4 text-start font-serif font-bold text-primary"
                   >
-                    {A ? A.contents : "In this guide"} <span className="font-sans text-sm font-normal text-muted-foreground">{A ? `${toc.length} أقسام` : `${toc.length} sections`}</span>
+                    {A ? A.contents : "In this guide"} <span className="font-sans text-sm font-normal text-muted-foreground">{G ? G.sections(toc.length) : A ? `${toc.length} أقسام` : `${toc.length} sections`}</span>
                     <ChevronDown className={`ms-auto h-5 w-5 shrink-0 transition-transform ${tocOpen ? "rotate-180" : ""}`} aria-hidden />
                   </button>
                   {tocOpen && <div className="px-2 pb-3">{tocList(() => setTocOpen(false))}</div>}
@@ -343,8 +356,8 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
               >
                 {children}
               </article>
-              <ChecklistCard guideSlug={guide.slug} className="mt-12 max-w-[720px]" />
-              <SurveyCard guideSlug={guide.slug} className="lg:hidden mt-6 max-w-[720px]" />
+              {!intl && <ChecklistCard guideSlug={guide.slug} className="mt-12 max-w-[720px]" />}
+              {!intl && <SurveyCard guideSlug={guide.slug} className="lg:hidden mt-6 max-w-[720px]" />}
             </div>
           </div>
         </section>
@@ -352,13 +365,14 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
         {/* Free advisor offer */}
         <section className="pb-14">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <TenantRepCallout variant="advice" lang={isAr ? "ar" : "en"} />
+            <TenantRepCallout variant="advice" lang={lang} />
           </div>
         </section>
 
         {/* Keep reading */}
         <section className="pb-16 md:pb-24">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+            {!intl && (<>
             <div className="flex items-end justify-between gap-4 mb-6">
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary">{A ? A.next : "Keep reading"}</h2>
               <Link href={L("/guides")} className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
@@ -371,7 +385,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                   <Link
                     href={guidePath(g.slug)}
                     onClick={() => trackEvent("guide_next_click", { from_slug: guide.slug, to_slug: g.slug })}
-                    className="group flex h-full overflow-hidden rounded-2xl bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="group flex h-full overflow-hidden rounded-2xl bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {g.imageUrl && (
                       <div className="w-[38%] shrink-0 overflow-hidden bg-muted">
@@ -380,7 +394,7 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out"
                         />
                       </div>
                     )}
@@ -396,16 +410,19 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
                 </li>
               ))}
             </ul>
+            </>)}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
+              {!intl && (
               <Link href={L("/guides")} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-accent transition-colors">
                 <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden /> {A ? A.allGuidesFull : "All PLACES guides"}
               </Link>
+              )}
               <button
                 type="button"
                 onClick={() => openCalendly("guide_footer", `guide_${guide.slug}`)}
                 className="text-muted-foreground hover:text-accent transition-colors underline decoration-dotted underline-offset-4"
               >
-                {A ? "تفضّل الحديث؟ احجز مكالمة لمدة 30 دقيقة" : "Prefer to talk? Book a 30-minute call"}
+                {G ? G.talk : A ? "تفضّل الحديث؟ احجز مكالمة لمدة 30 دقيقة" : "Prefer to talk? Book a 30-minute call"}
               </button>
             </div>
           </div>

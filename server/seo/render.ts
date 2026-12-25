@@ -4,10 +4,11 @@ import { arabicListingPageTitle } from "../../client/src/lib/listing-detail-ar";
 import { readFileSync, existsSync } from "fs";
 import path from "path";
 import { FURNISHING_OPTIONS, getEnumLabel } from "../../client/src/lib/enums";
-import { areaLabel, cleanListingTitle, listingPageTitle, listingSnippet, districtName, rentedLabel } from "../../client/src/lib/listing-text";
+import { areaLabel, cleanListingTitle, listingMetaDescription, listingPageTitle, listingSnippet, districtName, rentedLabel, wholeSentenceSnippet } from "../../client/src/lib/listing-text";
 import { extraAreaWord, outdoorAmount, totalPrice } from "../../client/src/lib/listing-pricing";
 import { rankSimilar } from "../../client/src/lib/similar-listings";
-import { LOCATION_CONTENT } from "../../client/src/lib/location-content";
+import { LOCATION_CONTENT, type WhyCard } from "../../client/src/lib/location-content";
+import { ADVISOR_PHONE_SHOWN, ADVISOR_PHONE_TEL, advisorLine, areaWhy, areaWhyHeading, hubMapHeading, hubMapLead } from "../../client/src/lib/area-why";
 import { breadcrumbSchema, faqSchema, itemListSchema, listingSchema } from "../../client/src/lib/schema";
 import {
   DEVELOPERS_WITH_OWN_FAQ,
@@ -20,6 +21,9 @@ import {
   LANDING_LOCATIONS,
   LANDING_MIN_UNITS,
   eligibleLandingPages,
+  findLanding,
+  landingHeading,
+  type LandingLocation,
   hubCopy,
   hubRows,
   landingCopy,
@@ -28,17 +32,26 @@ import {
   landingPath,
   landingRows,
   landingStats,
+  priceGuide,
+  priceGuideCopy,
+  priceGuideHtml,
   type DealSlug,
 } from "../../client/src/lib/landing-pages";
 import { landingFaqTopics, type RelatedLink } from "../../client/src/lib/landing-related";
 import { TENANT_REP_PATH, tenantRepHtml } from "../../client/src/lib/tenant-rep-cta";
 import { AR_LIVE, arabicPath, hasArabicTwin, localHref } from "../../client/src/lib/i18n";
-import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, hubCopyAr, medianLabelAr, projectLineAr } from "../../client/src/lib/landing-pages-ar";
+import { areaPhoto } from "../../client/src/lib/area-visuals";
+import { FULL_WIDTH_SIZES, GALLERY_SIZES, PAGE_HERO_SIZES, gallerySrcSet, heroSrcSet, supabaseImage } from "../../client/src/lib/image-url";
+import { LISTING_BROWSE_FIELDS } from "../../client/src/lib/listings";
+import { CAIRO_AR, FAQ_TOPIC_LABELS_AR, areaCopyAr, dealHeadingAr, guideLabelAr, hubCopyAr, medianLabelAr, perSqmCellAr, priceGuideCopyAr, projectLineAr, totalCellAr } from "../../client/src/lib/landing-pages-ar";
 import { areaLabelAr, arabicListingTitle, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, txAr } from "../../client/src/lib/listing-text-ar";
 import { HOME_AR, SERVICES_AR } from "../../client/src/lib/home-ar";
 import { beforeGuidesAr } from "../../client/src/lib/guides-ar";
 import { LOCATION_CONTENT_AR } from "../../client/src/lib/location-content-ar";
 import { developerInventoryAr } from "../../client/src/lib/developer-inventory-ar";
+import { TYPE_GUIDES, TYPE_LANDINGS, eligibleTypePages, findTypeLanding, typeAreas, typeCopy, typeCopyAr, typeLandingPath, typeMedianLabel, typeRows } from "../../client/src/lib/type-landings";
+import { GUIDES } from "../../client/src/lib/guides";
+import { GUIDES_AR } from "../../client/src/lib/guides-ar";
 
 // Service pages linked from the homepage's server render (crawlers had no
 // path from / to any service page).
@@ -150,7 +163,8 @@ function landingNav(inventory: SeoListing[], heading = "Popular searches"): stri
   if (!pages.length) return "";
   return (
     `<h2>${esc(heading)}</h2><ul>` +
-    pages.map((p) => `<li><a href="${p.path}">${esc(DEALS[p.deal].heading(p.loc.name))}</a></li>`).join("") +
+    pages.map((p) => `<li><a href="${p.path}">${esc(landingHeading(p.deal, p.loc))}</a></li>`).join("") +
+    eligibleTypePages(inventory).map((p) => `<li><a href="${p.path}">${esc(p.type.h1.en)}</a></li>`).join("") +
     "</ul>"
   );
 }
@@ -161,44 +175,101 @@ export function landingFor(l: Pick<SeoListing, "transaction_type" | "location">,
   return page ? { path: page.path, heading: DEALS[page.deal].heading(page.loc.name) } : null;
 }
 
+/** The homepage hero photo (client/src/pages/home.tsx). */
+const HOME_HERO = "/images/hero-section.jpg";
+
+/**
+ * Hero photo preload (14 Dec): the hero <img> only appears once the app's
+ * script has run, so phones found it ~1 s late (PageSpeed "LCP request
+ * discovery"). Same URL as the React <img>, so it's downloaded once.
+ */
+function preloadHero(html: string, src: string, sizes?: string): string {
+  const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  // Hero photos with phone-sized copies (22 Dec): same srcset + sizes as the
+  // <img>, so the browser preloads the one copy the page will use.
+  const srcset = sizes ? heroSrcSet(src) : undefined;
+  const set = srcset ? ` imagesrcset="${attr(srcset)}" imagesizes="${attr(sizes!)}"` : "";
+  return html.replace("</head>", () => `<link rel="preload" as="image" href="${attr(src)}"${set} fetchpriority="high"></head>`);
+}
+
+/**
+ * /listings first photo preload (22 Dec): the first card's photo is the page's
+ * largest image (PageSpeed LCP 6.7 s on phones), but it only appeared after
+ * the app had loaded every listing. Same order as the page (sortForDisplay)
+ * and same "card" file as the card's <img>, so it is downloaded once.
+ */
+function preloadFirstListingPhoto(html: string, rows: SeoListing[]): string {
+  const photo = rows[0]?.images?.find(Boolean);
+  return photo ? preloadHero(html, supabaseImage(photo, "card")) : html;
+}
+
+/**
+ * First page of /listings as JSON in the HTML (22 Dec). The page used to wait
+ * for every listing (~350 KB from Supabase) before drawing a single card; it
+ * now draws these 48 at once (client pages/listings.tsx, placeholderData) and
+ * swaps in the full list when it arrives. Only the columns the page asks
+ * Supabase for; "<" escaped so the JSON can't close the script tag.
+ */
+export const FIRST_PAGE_SCRIPT_ID = "listings-first-page";
+function embedFirstPage(html: string, rows: SeoListing[]): string {
+  const keys = LISTING_BROWSE_FIELDS.split(",");
+  const data = rows.map((r) => Object.fromEntries(keys.map((k) => [k, (r as unknown as Record<string, unknown>)[k] ?? null])));
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return html.replace("</head>", () => `<script type="application/json" id="${FIRST_PAGE_SCRIPT_ID}">${json}</script></head>`);
+}
+
+// Query keys that change which listings /listings shows first (client
+// listing-filters-url.ts). With any of them the first card is a different
+// one, so no preload. utm_*, gclid and the like don't count.
+const LISTING_FILTER_KEYS = ["transaction", "subtype", "location", "developer", "condition", "min_area", "max_area", "min_price", "max_price", "currency", "q", "project", "sort", "view"];
+export function listingsShowDefaultOrder(query: Record<string, unknown>): boolean {
+  return !LISTING_FILTER_KEYS.some((k) => k in query);
+}
+
 export async function renderLanding(dealSlug: string, locSlug: string): Promise<string | null> {
   if (!(dealSlug in DEALS)) return null;
   const deal = dealSlug as DealSlug;
-  const loc = LANDING_LOCATIONS.find((l) => l.slug === locSlug);
+  const loc = findLanding(locSlug);
   if (!loc) return null;
   const inventory = await getInventory();
-  const rows = landingRows(inventory, deal, loc.name);
+  const rows = landingRows(inventory, deal, loc);
   if (rows.length < LANDING_MIN_UNITS) return null;
 
   const copy = landingCopy(deal, loc, landingStats(rows, loc.name));
   const pagePath = landingPath(deal, loc.slug);
-  let html = injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` });
+  // Street pages (90th Street): the area they sit in, for the breadcrumb and guide link.
+  const area = loc.parent ? LANDING_LOCATIONS.find((l) => l.slug === loc.parent) ?? null : null;
+  const at = loc.at ?? `in ${loc.name}`;
+  let html = preloadHero(injectMeta(shell(), { title: copy.title, description: copy.description, url: `${SITE}${pagePath}` }), areaPhoto(loc.parent ?? loc.slug).image, PAGE_HERO_SIZES);
   html = injectJsonLd(
     html,
     breadcrumbSchema([
       { name: "Home", url: SITE },
       { name: DEALS[deal].heading("Cairo"), url: `${SITE}/${deal}` },
+      ...(area ? [{ name: landingHeading(deal, area), url: `${SITE}${landingPath(deal, area.slug)}` }] : []),
       { name: copy.h1, url: `${SITE}${pagePath}` },
     ]),
   );
   html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: pagePath, items: rows.slice(0, 48).map((l) => ({ name: listingTitle(l), url: l.path })) }));
   html = injectJsonLd(html, faqSchema(copy.faqs));
 
-  const siblings = DEALS_FOR_LOCATION(inventory, loc.name).filter((p) => p.path !== pagePath);
+  const siblings = relatedLandings(inventory, deal, loc).filter((p) => p.path !== pagePath);
   return injectBody(
     html,
     `<h1>${esc(copy.h1)}</h1>` +
       copy.intro.map((p) => `<p>${esc(p)}</p>`).join("") +
       (deal === "rent" ? tenantRepHtml("rent", esc) : "") +
-      projectsHtml(deal, loc.name, rows) +
+      projectsHtml(deal, loc.name, rows, at) +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinks(rows) +
+      whyHtml(areaWhyHeading(deal, area?.name ?? loc.name, false), areaWhy(area?.slug ?? loc.slug, deal, false), advisorLine(deal, area?.name ?? loc.name, false)) +
+      guideHtml(deal, rows, loc.name, at) +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       (siblings.length
-        ? `<h2>More offices in ${esc(loc.name)}</h2><ul>${siblings.map((p) => `<li><a href="${p.path}">${esc(DEALS[p.deal].heading(loc.name))}</a></li>`).join("")}</ul>`
+        ? `<h2>More offices in ${esc(area?.name ?? loc.name)}</h2><ul>${siblings.map((p) => `<li><a href="${p.path}">${esc(landingHeading(p.deal, p.loc))}</a></li>`).join("")}</ul>`
         : "") +
-      `<p><a href="/${deal}">${esc(DEALS[deal].heading("Cairo"))}</a> · <a href="/locations/${loc.slug}">${esc(`${loc.name} area guide: projects, developers and market overview`)}</a></p>` +
+      `<p><a href="/${deal}">${esc(DEALS[deal].heading("Cairo"))}</a> · <a href="/locations/${area?.slug ?? loc.slug}">${esc(`${area?.name ?? loc.name} area guide: projects, developers and market overview`)}</a></p>` +
       relatedList(`Questions to settle before you ${deal === "rent" ? "sign a lease" : "buy"}`, landingFaqTopics(deal)) +
       landingNav(inventory, "Other popular searches") +
       locationNav(),
@@ -232,6 +303,9 @@ export async function renderDealHub(dealSlug: string): Promise<string | null> {
       `<h2>${esc(`Latest ${copy.h1.toLowerCase().replace(/ in cairo$/, "")}`)}</h2>` +
       listingLinks(rows.slice(0, 48)) +
       `<p><a href="/listings">Browse all listings</a></p>` +
+      projectsHtml(deal, "Cairo", rows, "in Cairo") +
+      whyHtml(hubMapHeading(deal, false), undefined, advisorLine(deal, null, false), hubMapLead(false)) +
+      guideHtml(deal, rows, "Cairo") +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       landingNav(inventory, "Other popular searches") +
@@ -276,8 +350,12 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
       rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("") +
       `</ul>` +
       `<p><a href="${ar("/listings")}">تصفح كل المكاتب المتاحة</a></p>` +
+      projectsHtmlAr(deal, "Cairo", rows, CAIRO_AR) +
+      whyHtml(hubMapHeading(deal, true), undefined, advisorLine(deal, null, true), hubMapLead(true)) +
+      guideHtmlAr(deal, rows, CAIRO_AR) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
+      (deal === "rent" ? `<h2>تصفح حسب نوع المكتب</h2><ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
       `<h2>مكاتب أخرى في القاهرة</h2><ul>` +
       (Object.keys(DEALS) as DealSlug[])
         .filter((d) => d !== deal)
@@ -293,16 +371,17 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
 export async function renderLandingAr(dealSlug: string, locSlug: string): Promise<string | null> {
   if (!(dealSlug in DEALS)) return null;
   const deal = dealSlug as DealSlug;
-  const loc = LANDING_LOCATIONS.find((l) => l.slug === locSlug);
+  const loc = findLanding(locSlug);
   if (!loc) return null;
   const inventory = await getInventory();
-  const rows = landingRows(inventory, deal, loc.name);
+  const rows = landingRows(inventory, deal, loc);
   if (rows.length < LANDING_MIN_UNITS) return null;
 
   const copy = areaCopyAr(deal, loc.slug, landingStats(rows, loc.name));
   const enPath = landingPath(deal, loc.slug);
   const path = arabicPath(enPath);
   const place = areaAr(loc.slug);
+  const areaSlug = loc.parent ?? loc.slug;
   const ar = (p: string) => localHref(p, "ar");
   const live = hasArabicTwin(enPath);
   let html = injectMeta(
@@ -310,40 +389,38 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
     { title: copy.title, description: copy.description, url: `${SITE}${path}`, ...(live ? {} : { robots: "noindex, follow" }) },
     { lang: "ar" },
   );
-  html = arabicSkipNav(html);
+  html = preloadHero(arabicSkipNav(html), areaPhoto(loc.parent ?? loc.slug).image, PAGE_HERO_SIZES);
   html = injectJsonLd(
     html,
     breadcrumbSchema([
       { name: "الرئيسية", url: `${SITE}${ar("/")}` },
       { name: dealHeadingAr(deal, CAIRO_AR), url: `${SITE}${ar(`/${deal}`)}` },
+      ...(loc.parent ? [{ name: dealHeadingAr(deal, areaAr(loc.parent)), url: `${SITE}${ar(landingPath(deal, loc.parent))}` }] : []),
       { name: copy.h1, url: `${SITE}${path}` },
     ]),
   );
   html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: path, items: rows.slice(0, 48).map((l) => ({ name: arabicListingTitle(l), url: l.path })) }));
   html = injectJsonLd(html, faqSchema(copy.faqs));
 
-  const projects = landingProjects(rows, loc.name);
-  const siblings = DEALS_FOR_LOCATION(inventory, loc.name).filter((p) => p.path !== enPath);
-  const txWord = deal === "rent" ? "مكاتب للإيجار" : deal === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
+  const siblings = relatedLandings(inventory, deal, loc).filter((p) => p.path !== enPath);
   return injectBody(
     html,
     `<h1>${esc(copy.h1)}</h1>` +
       copy.intro.map((p) => `<p>${esc(p)}</p>`).join("") +
       (deal === "rent" ? tenantRepHtml("rent", esc, "ar", ar(TENANT_REP_PATH)) : "") +
-      (projects.length >= 2
-        ? `<h2>${esc(`أكثر المشروعات بها ${txWord} في ${place}`)}</h2><ul>` +
-          projects.map((p) => `<li>${esc(projectNameAr(p.name))}: ${esc(projectLineAr(deal, p.count, p.median))}</li>`).join("") +
-          `</ul>`
-        : "") +
+      projectsHtmlAr(deal, loc.name, rows, place) +
       `<h2>${esc(copy.listHeading)}</h2><ul>` +
       rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("") +
       `</ul>` +
+      whyHtml(areaWhyHeading(deal, areaAr(areaSlug), true), areaWhy(areaSlug, deal, true), advisorLine(deal, areaAr(areaSlug), true)) +
+      guideHtmlAr(deal, rows, place) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
       (siblings.length
-        ? `<h2>${esc(`مكاتب أخرى في ${place}`)}</h2><ul>${siblings.map((p) => `<li><a href="${ar(p.path)}">${esc(dealHeadingAr(p.deal, place))}</a></li>`).join("")}</ul>`
+        ? `<h2>${esc(`مكاتب أخرى في ${areaAr(areaSlug)}`)}</h2><ul>${siblings.map((p) => `<li><a href="${ar(p.path)}">${esc(dealHeadingAr(p.deal, areaAr(p.loc.slug)))}</a></li>`).join("")}</ul>`
         : "") +
-      `<p><a href="${ar(`/${deal}`)}">${esc(dealHeadingAr(deal, CAIRO_AR))}</a> · <a href="${ar(`/locations/${loc.slug}`)}">${esc(`دليل منطقة ${place}`)}</a></p>` +
+      (deal === "rent" ? `<ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
+      `<p><a href="${ar(`/${deal}`)}">${esc(dealHeadingAr(deal, CAIRO_AR))}</a> · <a href="${ar(`/locations/${areaSlug}`)}">${esc(`دليل منطقة ${areaAr(areaSlug)}`)}</a></p>` +
       `<h2>${esc(deal === "rent" ? "قبل أن توقّع عقد الإيجار" : "قبل أن تشتري")}</h2><ul>` +
       beforeGuidesAr(deal).map((t) => `<li><a href="${ar(t.path)}">${esc(t.label)}</a></li>`).join("") +
       `</ul>`,
@@ -351,15 +428,121 @@ export async function renderLandingAr(dealSlug: string, locSlug: string): Promis
   );
 }
 
+// Office-type pages (19 Dec): /rent/small-offices, /rent/furnished-offices and
+// their Arabic twins. Same copy as the React page (lib/type-landings.ts); a
+// real 404 under the minimum stock, like the area pages.
+export async function renderTypeLanding(slug: string, lang: "en" | "ar" = "en"): Promise<string | null> {
+  const type = findTypeLanding(slug);
+  if (!type) return null;
+  const inventory = await getInventory();
+  const rows = typeRows(inventory, type);
+  if (rows.length < LANDING_MIN_UNITS) return null;
+  const isAr = lang === "ar";
+  const areas = typeAreas(inventory, type);
+  const stats = landingStats(rows, "Cairo");
+  const copy = isAr ? typeCopyAr(type, stats, areas) : typeCopy(type, stats, areas);
+  const enPath = typeLandingPath(type.slug);
+  const pagePath = isAr ? arabicPath(enPath) : enPath;
+  const L = (p: string) => (isAr ? localHref(p, "ar") : p);
+  const live = !isAr || hasArabicTwin(enPath);
+  const rentHub = isAr ? dealHeadingAr("rent", CAIRO_AR) : DEALS.rent.heading("Cairo");
+  const other = TYPE_LANDINGS.find((t) => t.slug !== type.slug)!;
+  let html = injectMeta(
+    shell(),
+    { title: copy.title, description: copy.description, url: `${SITE}${pagePath}`, ...(live ? {} : { robots: "noindex, follow" }) },
+    isAr ? { lang: "ar" } : undefined,
+  );
+  if (isAr) html = arabicSkipNav(html);
+  html = injectJsonLd(
+    html,
+    breadcrumbSchema([
+      { name: isAr ? "الرئيسية" : "Home", url: `${SITE}${L("/")}` },
+      { name: rentHub, url: `${SITE}${L("/rent")}` },
+      { name: copy.h1, url: `${SITE}${pagePath}` },
+    ]),
+  );
+  const title = (l: SeoListing) => (isAr ? arabicListingTitle(l) : listingTitle(l));
+  html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: pagePath, items: rows.slice(0, 48).map((l) => ({ name: title(l), url: l.path })) }));
+  html = injectJsonLd(html, faqSchema(copy.faqs));
+  const guides = TYPE_GUIDES[type.slug]
+    .map((g) => ({ path: L(`/guides/${g}`), label: isAr ? GUIDES_AR[g]?.title : GUIDES.find((x) => x.slug === g)?.title }))
+    .filter((g) => g.label);
+  return injectBody(
+    html,
+    `<h1>${esc(copy.h1)}</h1><p>${esc(copy.intro)}</p>` +
+      (isAr ? tenantRepHtml("rent", esc, "ar", L(TENANT_REP_PATH)) : tenantRepHtml("rent", esc)) +
+      `<h2>${esc(copy.areasHeading)}</h2><ul>` +
+      areas
+        .map((a) => `<li><a href="${L(a.path)}">${esc(isAr ? dealHeadingAr("rent", areaAr(a.slug)) : DEALS.rent.heading(a.name))}</a>${a.median ? `: ${esc(typeMedianLabel(a.median, isAr))}` : ""}</li>`)
+        .join("") +
+      `</ul><h2>${esc(copy.h1)}</h2>` +
+      (isAr ? `<ul>${rows.slice(0, 48).map((l) => `<li><a href="${l.path}">${esc(arabicListingTitle(l))}</a></li>`).join("")}</ul>` : listingLinks(rows.slice(0, 48))) +
+      (isAr ? guideHtmlAr("rent", rows, CAIRO_AR) : guideHtml("rent", rows, "Cairo")) +
+      `<h2>${esc(copy.faqsHeading)}</h2>` +
+      copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
+      `<h2>${esc(isAr ? "مكاتب أخرى للإيجار" : "More offices for rent")}</h2><ul>` +
+      `<li><a href="${L(typeLandingPath(other.slug))}">${esc(isAr ? other.h1.ar : other.h1.en)}</a></li>` +
+      `<li><a href="${L("/rent")}">${esc(rentHub)}</a></li></ul>` +
+      `<h2>${esc(isAr ? "قبل أن توقّع عقد الإيجار" : "Before you sign a lease")}</h2><ul>` +
+      guides.map((g) => `<li><a href="${g.path}">${esc(g.label!)}</a></li>`).join("") +
+      `</ul>` +
+      (isAr ? "" : landingNav(inventory, "Other popular searches") + locationNav()),
+    isAr ? "ar" : "en",
+  );
+}
+
+// "Office rent prices in New Cairo" (5 Dec): same tables as <PriceGuideSection>.
+function guideHtml(deal: DealSlug, rows: SeoListing[], place: string, at?: string): string {
+  const g = priceGuide(rows);
+  return g ? priceGuideHtml(deal, g, priceGuideCopy(deal, place, at), esc) : "";
+}
+function guideHtmlAr(deal: DealSlug, rows: SeoListing[], place: string): string {
+  const g = priceGuide(rows);
+  return g ? priceGuideHtml(deal, g, priceGuideCopyAr(deal, place), esc, guideLabelAr, (n) => perSqmCellAr(deal, n), totalCellAr) : "";
+}
+
 // "Projects with the most offices for rent in New Cairo": live counts and medians.
-function projectsHtml(deal: DealSlug, locName: string, rows: SeoListing[]): string {
+function projectsHtml(deal: DealSlug, locName: string, rows: SeoListing[], at = `in ${locName}`): string {
   const projects = landingProjects(rows, locName);
   if (projects.length < 2) return "";
   const what = deal === "rent" ? "offices for rent" : deal === "buy" ? "offices for sale" : "income properties";
   return (
-    `<h2>${esc(`Projects with the most ${what} in ${locName}`)}</h2><ul>` +
-    projects.map((p) => `<li>${esc(p.name)}${p.median ? `: ${esc(medianLabel(deal, p.median))}` : ""}</li>`).join("") +
+    `<h2>${esc(`Projects with the most ${what} ${at}`)}</h2><ul>` +
+    projects
+      .map((p) => `<li>${p.page ? `<a href="${p.page}">${esc(p.name)}</a>` : esc(p.name)}${p.median ? `: ${esc(medianLabel(deal, p.median))}` : ""}</li>`)
+      .join("") +
     `</ul>`
+  );
+}
+
+/** Arabic twin of projectsHtml; links go to the Arabic project page once it is live. */
+function projectsHtmlAr(deal: DealSlug, locName: string, rows: SeoListing[], place: string): string {
+  const projects = landingProjects(rows, locName);
+  if (projects.length < 2) return "";
+  const txWord = deal === "rent" ? "مكاتب للإيجار" : deal === "buy" ? "مكاتب للبيع" : "عقارات مدرة للدخل";
+  return (
+    `<h2>${esc(`أكثر المشروعات بها ${txWord} في ${place}`)}</h2><ul>` +
+    projects
+      .map((p) => {
+        const name = esc(projectNameAr(p.name));
+        return `<li>${p.page ? `<a href="${localHref(p.page, "ar")}">${name}</a>` : name}: ${esc(projectLineAr(deal, p.count, p.median))}</li>`;
+      })
+      .join("") +
+    `</ul>`
+  );
+}
+
+// "Why companies choose New Cairo" (or the hub's map lead) and the advisor's
+// number, as on the React pages (components/AreaMapSection, 20 Dec).
+function whyHtml(heading: string, why: WhyCard | undefined, advisor: string, lead?: string): string {
+  return (
+    `<h2>${esc(heading)}</h2>` +
+    (why
+      ? `<p>${esc(`${why.stat} ${why.statLabel}`)}</p><p>${esc(why.headline)}</p><ul>${why.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`
+      : lead
+      ? `<p>${esc(lead)}</p>`
+      : "") +
+    `<p>${esc(advisor)} <a href="${ADVISOR_PHONE_TEL}">${ADVISOR_PHONE_SHOWN}</a></p>`
   );
 }
 
@@ -371,9 +554,15 @@ function relatedList(heading: string, links: RelatedLink[]): string {
 const DEALS_FOR_LOCATION = (inventory: SeoListing[], locName: string) =>
   eligibleLandingPages(inventory).filter((p) => p.loc.name === locName);
 
+/** Other deals for this place, plus (same deal) its street pages or the area a street page sits in. */
+const relatedLandings = (inventory: SeoListing[], deal: DealSlug, loc: LandingLocation) =>
+  eligibleLandingPages(inventory).filter(
+    (p) => (p.loc.slug === loc.slug && p.deal !== deal) || (p.deal === deal && (p.loc.parent === loc.slug || p.loc.slug === loc.parent)),
+  );
+
 export async function renderHome(): Promise<string> {
   const inventory = await getInventory();
-  const html = shell();
+  const html = preloadHero(shell(), HOME_HERO, FULL_WIDTH_SIZES);
   const latest = inventory.filter((l) => l.rental_status !== "rented").slice(0, 12);
   return injectBody(
     html,
@@ -401,7 +590,7 @@ export async function renderHomeAr(): Promise<string> {
     { title: HOME_AR.title, description: HOME_AR.description, url: `${SITE}/ar`, ...(live ? {} : { robots: "noindex, follow" }) },
     { lang: "ar" },
   );
-  html = arabicSkipNav(html);
+  html = preloadHero(arabicSkipNav(html), HOME_HERO, FULL_WIDTH_SIZES);
   html = injectJsonLd(html, faqSchema([...HOME_AR.faqs]));
   const latest = inventory.filter((l) => l.rental_status !== "rented").slice(0, 12);
   const areas = eligibleLandingPages(inventory);
@@ -435,7 +624,12 @@ export async function renderHomeAr(): Promise<string> {
   );
 }
 
-export async function renderListingsIndex(page: number): Promise<string | null> {
+/**
+ * defaultOrder: the URL has no filter, search or sort (listingsShowDefaultOrder),
+ * so the server knows which cards come first: their first photo is preloaded
+ * and page 1 carries its listings as JSON (embedFirstPage).
+ */
+export async function renderListingsIndex(page: number, defaultOrder = false): Promise<string | null> {
   const inventory = await getInventory();
   const pages = Math.max(1, Math.ceil(inventory.length / PAGE_SIZE));
   if (page < 1 || page > pages) return null;
@@ -453,8 +647,11 @@ export async function renderListingsIndex(page: number): Promise<string | null> 
           description: `Office listings, page ${page}: administrative offices for rent and sale in Egypt.`,
           url: `${SITE}/listings/page/${page}`,
         };
+  let head = injectMeta(base, meta);
+  if (defaultOrder) head = preloadFirstListingPhoto(head, rows);
+  if (defaultOrder && page === 1) head = embedFirstPage(head, rows);
   return injectBody(
-    injectMeta(base, meta),
+    head,
     `<h1>Office Listings in Egypt${page > 1 ? ` — Page ${page}` : ""}</h1>` +
       `<p>${esc(meta.description)}</p>` +
       listingLinks(rows) +
@@ -464,7 +661,7 @@ export async function renderListingsIndex(page: number): Promise<string | null> 
 }
 
 // The about paragraph's **bold** and ~~accent~~ markers, as plain emphasis.
-function emphasis(text: string): string {
+export function emphasis(text: string): string {
   return esc(text)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/~~([^~]+)~~/g, "<strong>$1</strong>");
@@ -641,7 +838,7 @@ export function similarListings(l: SeoListing, all: SeoListing[], limit = 6): Se
   return rankSimilar(l, all, limit);
 }
 
-function descriptionParagraphs(markdown: string): string {
+export function descriptionParagraphs(markdown: string): string {
   const paras = markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -670,8 +867,27 @@ async function listingPageTitles() {
 }
 
 /** Hands the server's title to the page, which uses it instead of recomputing (detail.tsx). */
-function withPageTitleMeta(html: string, title: string, path: string): string {
+export function withPageTitleMeta(html: string, title: string, path: string): string {
   return html.replace("</head>", `<meta name="places:page-title" content="${esc(title)}" data-path="${esc(path)}" />\n</head>`);
+}
+
+/**
+ * Listing pages (14 Dec): (1) the gallery's first photo, same srcset/sizes as
+ * the React <img>, so phones fetch the 800px file early; (2) the listing's own
+ * data as JSON (#initial-listing), so the page draws straight away instead of
+ * waiting for its Supabase query (PageSpeed: ~1 s "element render delay").
+ * The page still refreshes the data in the background.
+ */
+export function preloadListingPhoto(html: string, l: SeoListing): string {
+  const first = (l.images ?? [])[0];
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const { path: _path, ...row } = l;
+  const data = JSON.stringify(row).replace(/</g, "\\u003c");
+  const tags =
+    (first
+      ? `<link rel="preload" as="image" href="${esc(supabaseImage(first, "full"))}" imagesrcset="${esc(gallerySrcSet(first))}" imagesizes="${GALLERY_SIZES}" fetchpriority="high">`
+      : "") + `<script type="application/json" id="initial-listing">${data}</script>`;
+  return html.replace("</head>", `${tags}</head>`);
 }
 
 export async function renderListing(l: SeoListing): Promise<string> {
@@ -684,9 +900,7 @@ export async function renderListing(l: SeoListing): Promise<string> {
 
   const meta: PageMeta = {
     title: (await listingPageTitles()).en.get(l.id) ?? listingPageTitle(title, l),
-    description:
-      listingSnippet(l.description ?? "") ||
-      `${title}: ${[l.location, l.area_sqm ? `${l.area_sqm} m²` : null, formatPrice(l)].filter(Boolean).join(", ")}.`,
+    description: listingMetaDescription(l),
     url,
     image: photo,
   };
@@ -724,7 +938,7 @@ export async function renderListing(l: SeoListing): Promise<string> {
     (similar.length ? `<h2>Check out similar units</h2>${listingLinks(similar)}` : "") +
     `<p><a href="/listings">Browse all listings</a></p>`;
 
-  return withPageTitleMeta(injectBody(injectJsonLd(injectMeta(shell(), meta), listingSchema({ ...l, title })), body), meta.title, l.path);
+  return withPageTitleMeta(injectBody(injectJsonLd(preloadListingPhoto(injectMeta(shell(), meta), l), listingSchema({ ...l, title })), body), meta.title, l.path);
 }
 
 // ── Arabic listing pages (29 Nov) ───────────────────────────────────────────
@@ -815,7 +1029,7 @@ const locationNavAr = () =>
   LOCATIONS.map((l) => `<li><a href="${localHref(`/locations/${l.slug}`, "ar")}">${esc(`مكاتب في ${areaAr(l.slug)}`)}</a></li>`).join("") +
   "</ul>";
 
-export async function renderListingsIndexAr(page: number): Promise<string | null> {
+export async function renderListingsIndexAr(page: number, defaultOrder = false): Promise<string | null> {
   const inventory = await getInventory();
   const pages = Math.max(1, Math.ceil(inventory.length / PAGE_SIZE));
   if (page < 1 || page > pages) return null;
@@ -835,6 +1049,8 @@ export async function renderListingsIndexAr(page: number): Promise<string | null
       { name: "المكاتب", url },
     ]),
   );
+  if (defaultOrder) html = preloadFirstListingPhoto(html, rows);
+  if (defaultOrder && page === 1) html = embedFirstPage(html, rows);
   return injectBody(
     html,
     `<h1>${esc(LISTINGS_INDEX_AR.h1)}${page > 1 ? ` — صفحة ${page}` : ""}</h1>` +
@@ -856,7 +1072,7 @@ export async function renderListingAr(l: SeoListing): Promise<string> {
   const descriptionAr = l.description_ar?.trim() ?? "";
   const meta: PageMeta = {
     title: (await listingPageTitles()).ar.get(l.id) ?? listingPageTitleAr(l),
-    description: listingSnippet(descriptionAr) || `${title}، ${factsAr(l)}.`,
+    description: wholeSentenceSnippet(descriptionAr) || `${title}، ${factsAr(l)}.`,
     url,
     image: photo,
     ...(arabicListingsLive() ? {} : { robots: "noindex, follow" }),
@@ -904,7 +1120,7 @@ export async function renderListingAr(l: SeoListing): Promise<string> {
     ...(descriptionAr ? { description: listingSnippet(descriptionAr, 5000) } : {}),
     ...(en.image ? { image: en.image.map((i) => ({ ...i, caption: title })) } : {}),
   };
-  let html = withPageTitleMeta(arabicSkipNav(injectMeta(shell(), meta, { lang: "ar" })), meta.title, arabicListingPath(l));
+  let html = withPageTitleMeta(preloadListingPhoto(arabicSkipNav(injectMeta(shell(), meta, { lang: "ar" })), l), meta.title, arabicListingPath(l));
   html = injectJsonLd(html, schema);
   html = injectJsonLd(
     html,

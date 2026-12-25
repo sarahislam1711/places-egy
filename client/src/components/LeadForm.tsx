@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { textLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ import {
 import { detectPreferredLanguage } from "@/lib/detect-language";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
+import { intlText, placeName } from "@/lib/intl";
 import { areaAr } from "@/lib/listing-text-ar";
 
 // Field labels and messages; Arabic on /ar pages (29 Nov). Callers pass their
@@ -95,7 +97,7 @@ export function LeadForm({
   onSubmitSuccess,
 }: Props) {
   const { lang, isAr } = useLang();
-  const f = LF[lang];
+  const f = intlText(lang)?.leadForm ?? LF[textLang(lang)];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -208,7 +210,7 @@ export function LeadForm({
             id="lf-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="bg-white"
+            className="bg-white border-primary/50"
             autoComplete="name"
             required
           />
@@ -222,7 +224,7 @@ export function LeadForm({
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-white"
+            className="bg-white border-primary/50"
             autoComplete="email"
             required
           />
@@ -238,7 +240,7 @@ export function LeadForm({
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="bg-white"
+          className="bg-white border-primary/50"
           autoComplete="tel"
           placeholder="+20 100 000 0000"
           dir="ltr"
@@ -265,7 +267,7 @@ export function LeadForm({
                 }`}
                 aria-pressed={active}
               >
-                {isAr ? areaAr(slug) : label}
+                {isAr ? areaAr(slug) : intlText(lang) ? placeName(intlText(lang)!.lang, slug) : label}
               </button>
             );
           })}
@@ -283,7 +285,7 @@ export function LeadForm({
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={2000}
-          className="bg-white resize-none"
+          className="bg-white border-primary/50 resize-none"
           placeholder={messagePlaceholder ?? f.messagePlaceholder}
         />
       </div>

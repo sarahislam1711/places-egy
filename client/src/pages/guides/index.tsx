@@ -39,7 +39,7 @@ function GuideCard({ guide }: { guide: Guide }) {
   return (
     <Link
       href={L(`/guides/${guide.slug}`)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         {guide.imageUrl && (
@@ -50,7 +50,7 @@ function GuideCard({ guide }: { guide: Guide }) {
             height={400}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out"
           />
         )}
         <span className="absolute start-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary">
@@ -83,7 +83,8 @@ export default function GuidesIndexPage() {
       ? { title: A.title, description: A.description, url: "https://places-egy.com/ar/guides" }
       : STATIC_PAGE_META["/guides"],
   );
-  const guides: Guide[] = isAr ? GUIDES.map((g) => ({ ...g, ...GUIDES_AR[g.slug] })) : GUIDES;
+  // Arabic: only guides with an Arabic version (the foreign-company guide is English-only for now).
+  const guides: Guide[] = isAr ? GUIDES.filter((g) => GUIDES_AR[g.slug]).map((g) => ({ ...g, ...GUIDES_AR[g.slug] })) : GUIDES;
 
   const [filter, setFilter] = useState("all");
   const featured = guides[0];
@@ -148,7 +149,7 @@ export default function GuidesIndexPage() {
                   height={675}
                   fetchPriority="high"
                   decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out"
                 />
               )}
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" aria-hidden />

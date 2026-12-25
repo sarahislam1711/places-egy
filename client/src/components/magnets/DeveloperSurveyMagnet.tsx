@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { X, FileText, ArrowRight, Check, Loader2, ChevronDown } from "lucide-react";
+import { X, FileText, Check, Loader2, ChevronDown } from "lucide-react";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { trackEvent } from "@/lib/analytics";
 import { pageLanguage } from "@/lib/detect-language";
 
@@ -361,7 +362,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
                   key={key}
                   type="button"
                   onClick={() => pickIntent(key)}
-                  className={`text-xs font-medium px-3 py-2 rounded-full border transition-all ${
+                  className={`text-xs font-medium px-3 py-2 rounded-full border transition ${
                     intent === key
                       ? "bg-accent text-white border-accent"
                       : "bg-white text-primary border-border/60 hover:border-accent/60 hover:bg-accent/5"
@@ -466,7 +467,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
                         onClick={() =>
                           setAreaRange((cur) => (cur === key ? null : key))
                         }
-                        className={`text-[11px] font-medium px-2.5 py-1.5 rounded-full border transition-all ${
+                        className={`text-[11px] font-medium px-2.5 py-1.5 rounded-full border transition ${
                           areaRange === key
                             ? "bg-accent text-white border-accent"
                             : "bg-white text-primary border-border/60 hover:border-accent/60 hover:bg-accent/5"
@@ -526,7 +527,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
             type="button"
             onClick={submit}
             disabled={status === "sending"}
-            className="w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 text-white text-sm font-medium py-2.5 rounded-full transition-colors disabled:opacity-60"
+            className="group w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 text-white text-sm font-medium py-2.5 rounded-full transition-colors disabled:opacity-60"
           >
             {status === "sending" ? (
               <>
@@ -536,7 +537,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
             ) : (
               <>
                 {t.submit}
-                <ArrowRight className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`} />
+                <ArrowReveal className="w-4 h-4" />
               </>
             )}
           </button>
@@ -601,12 +602,10 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
                   }),
                 );
               }}
-              className="group inline-flex items-center justify-center gap-2 whitespace-nowrap w-full md:w-auto bg-accent hover:bg-accent/90 text-white text-sm font-semibold px-5 py-2.5 md:py-3 rounded-full transition-all shadow-md shadow-accent/30 hover:shadow-lg hover:shadow-accent/40 hover:-translate-y-0.5"
+              className="group inline-flex items-center justify-center gap-2 whitespace-nowrap w-full md:w-auto bg-accent hover:bg-accent/90 text-white text-sm font-semibold px-5 py-2.5 md:py-3 rounded-full transition"
             >
               {isRtl ? "احصل على ملف PDF مجانًا" : "Get the free PDF"}
-              <ArrowRight
-                className={`w-4 h-4 transition-transform group-hover:translate-x-0.5 ${isRtl ? "rotate-180" : ""}`}
-              />
+              <ArrowReveal className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -624,7 +623,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
       // where the CornerSlideMagnet (also bottom-right on other pages)
       // is not mounted. ConciergeWidget lives at top-right — no vertical
       // overlap on any viewport since concierge starts at top-20/top-24.
-      className={`fixed right-4 bottom-[calc(var(--bottom-bar-offset,4.5rem)+env(safe-area-inset-bottom))] lg:bottom-6 lg:right-6 z-40 max-w-[calc(100vw-2rem)] transition-all duration-400 ease-out ${
+      className={`fixed right-4 bottom-[calc(var(--bottom-bar-offset,4.5rem)+env(safe-area-inset-bottom))] lg:bottom-6 lg:right-6 z-40 max-w-[calc(100vw-2rem)] transition duration-400 ease-out ${
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0 pointer-events-none"
       }`}
     >
@@ -652,13 +651,9 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
         <button
           type="button"
           onClick={openForm}
-          className="group relative flex items-center gap-4 bg-primary text-white rounded-2xl shadow-2xl shadow-primary/40 ring-1 ring-accent/30 pl-4 pr-7 py-4 max-w-md hover:shadow-accent/40 hover:ring-accent/60 transition-all duration-300 hover:-translate-y-0.5"
+          className="group relative flex items-center gap-4 bg-primary text-white rounded-2xl shadow-2xl shadow-primary/40 ring-1 ring-accent/30 pl-4 pr-7 py-4 max-w-md hover:ring-accent/60 transition duration-300"
         >
           <span className="relative flex h-12 w-12 items-center justify-center shrink-0">
-            <span
-              className="absolute inline-flex h-full w-full rounded-full bg-accent/40 animate-ping"
-              aria-hidden="true"
-            />
             <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg">
               <FileText className="w-5 h-5" />
             </span>
@@ -673,9 +668,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
             </p>
             <p className="text-xs text-white/70 mt-1 inline-flex items-center gap-1 font-medium">
               {t.ctaBubble}
-              <ArrowRight
-                className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${isRtl ? "rotate-180" : ""}`}
-              />
+              <ArrowReveal className="w-3.5 h-3.5" />
             </p>
           </div>
 

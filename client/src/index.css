@@ -13,13 +13,26 @@
   --color-primary: #111111;
   --color-primary-foreground: #FFFFFF;
 
-  /* Accent: Red - Accentuating color */
-  --color-accent: #E8404A;
+  /* Accent: Red - Accentuating color. 14 Dec: #E8404A -> #C52934 (one step deeper than #C82A35 so it clears 4.5:1 on the soft panels too) so red text
+     on the beige/panels and white text on red buttons pass 4.5:1 (were 3.5 and
+     4.0). Red text on dark sections keeps the bright red (below). */
+  --color-accent: #C52934;
+  --color-accent-bright: #E8404A;
   --color-accent-foreground: #FFFFFF;
+  /* WhatsApp buttons (15 Dec): WhatsApp's own green with BLACK text (9.5:1;
+     white on #25D366 is only 2.0:1). -ink = WhatsApp teal for green icons/text
+     on light backgrounds (4.1:1 on white). */
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #1EBE5A;
+  --color-whatsapp-ink: #128C7E;
 
-  /* Backgrounds: Light #F5F0EA, Dark #111111 */
-  --color-background: #F5F0EA;
+  /* Backgrounds: Light #F8F5F1 (lighter beige since 19 Dec, was #F5F0EA), Dark #111111 */
+  --color-background: #F8F5F1;
   --color-foreground: #111111;
+
+  /* 5 Dec: soft panel tone for cards and boxes (replaces stark white boxes
+     site-wide; white stays for inputs, menus, pop-ups and modals). */
+  --color-surface: #F1ECE5;
 
   --color-card: #FFFFFF;
   --color-card-foreground: #111111;
@@ -28,7 +41,7 @@
   --color-popover-foreground: #111111;
 
   /* Secondary / Muted */
-  --color-secondary: #F5F0EA;
+  --color-secondary: #F8F5F1;
   --color-secondary-foreground: #111111;
 
   --color-muted: #e8e3dc;
@@ -48,7 +61,7 @@
   --color-chart-2: #111111;
   --color-chart-3: #555555;
   --color-chart-4: #d4cfc8;
-  --color-chart-5: #F5F0EA;
+  --color-chart-5: #F8F5F1;
 
   /* Sidebar */
   --color-sidebar: #111111;
@@ -514,14 +527,14 @@
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.9rem;
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(17, 17, 17, 0.04);
   border: 1px solid rgba(17, 17, 17, 0.08);
 }
 .guide-content thead {
-  background: #F8F5F1;
+  background: var(--color-muted);
 }
 .guide-content th {
   text-align: start;
@@ -604,7 +617,7 @@
   gap: 0.75rem;
 }
 .blog-content .blog-faq-item {
-  background: #fff;
+  background: var(--color-surface);
   border-radius: 1rem;
 }
 .blog-content .blog-faq-item > summary {
@@ -680,6 +693,47 @@
   .guide-content p.lead { font-size: 1.0625rem; } /* 18.4 → 17px */
 }
 
+/* Chinese pages: Latin text (PLACES, numbers, project names) uses the site
+   fonts served from our own domain (19 Dec; /fonts, Latin subset only, ~47 KB),
+   because Google Fonts is blocked in mainland China and the server leaves it
+   out of /zh pages. Separate family names, so only Chinese pages download
+   them. Chinese characters use the reader's own system font; no Chinese web
+   font is ever downloaded. */
+@font-face {
+  font-family: 'PLACES Jakarta';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'PLACES Figtree';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/figtree-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:lang(zh-Hans) {
+  --font-sans: 'PLACES Jakarta', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --font-serif: 'PLACES Figtree', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --font-heading: 'PLACES Figtree', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+/* The theme is "inline", so utility classes (font-sans, font-serif …) carry
+   the font names themselves, not var(); the variables above only reach rules
+   that read them. Point the classes and headings at them on Chinese pages. */
+html:lang(zh-Hans) body,
+:lang(zh-Hans) .font-sans { font-family: var(--font-sans); }
+:lang(zh-Hans) :is(h1, h2, h3, h4, h5, h6),
+:lang(zh-Hans) .font-serif,
+:lang(zh-Hans) .font-heading { font-family: var(--font-serif); }
+/* Chinese has no letter case and reads badly when spaced out or italic. */
+:lang(zh-Hans) {
+  letter-spacing: normal !important;
+  font-style: normal !important;
+}
+
 /* Arabic is a joined script: letter-spacing (tracking-*) pulls the letters of a
    word apart. Arabic pages keep normal spacing whatever the utility classes say. */
 :lang(ar) {
@@ -700,4 +754,64 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-wordmark path { animation: none; }
+}
+
+/* "Looking for an office?" pop-up (4 Dec): a slow zoom in and out every few
+   seconds so it catches the eye. Animates `scale` (not `transform`) so it
+   doesn't fight the hover lift (Tailwind's `translate`). */
+@keyframes conciergeNudge {
+  0%, 36%, 100% { scale: 1; }
+  18% { scale: 1.06; }
+}
+.concierge-nudge {
+  animation: conciergeNudge 3.2s ease-in-out 1s infinite;
+}
+.concierge-nudge:hover,
+.concierge-nudge:focus-visible {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .concierge-nudge { animation: none; }
+}
+
+/* Arrow reveal (5 Dec), on the pop-up buttons: on hover the arrow slides out
+   the way it points and a second one slides in from behind. Arabic is mirrored
+   as a whole (the icons are not rotated), so the motion follows the reading
+   direction. Use <ArrowReveal /> inside an element with the `group` class. */
+.arrow-reveal {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+[dir="rtl"] .arrow-reveal { transform: scaleX(-1); }
+.arrow-reveal > svg {
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.arrow-reveal > svg + svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transform: translateX(-160%);
+}
+.group:hover .arrow-reveal > svg:first-child,
+.group:focus-visible .arrow-reveal > svg:first-child { transform: translateX(160%); }
+.group:hover .arrow-reveal > svg + svg,
+.group:focus-visible .arrow-reveal > svg + svg { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .arrow-reveal > svg { transition: none; }
+  .group:hover .arrow-reveal > svg:first-child,
+  .group:focus-visible .arrow-reveal > svg:first-child { transform: none; }
+  .arrow-reveal > svg + svg { display: none; }
+}
+
+/* Red text on dark sections (14 Dec): the deeper red is only 3.5:1 on #111, so
+   red text inside a dark block, or inside white text over a photo (home hero),
+   keeps the bright brand red (4.7:1). */
+:is([class~="bg-primary"], [class~="bg-primary/80"], [class~="bg-primary/90"], [class~="bg-primary/95"],
+    [class~="bg-black"], [class~="bg-black/40"], [class~="bg-black/50"], [class~="bg-black/60"], [class~="bg-black/80"],
+    [class~="bg-foreground"], [class~="bg-[#111111]"], [class~="bg-[#1c1a19]"], [class~="bg-[#16161A]"],
+    [class~="text-white"])
+  :is(.text-accent, .hover\:text-accent:hover, .group:hover .group-hover\:text-accent) {
+  color: var(--color-accent-bright);
 }

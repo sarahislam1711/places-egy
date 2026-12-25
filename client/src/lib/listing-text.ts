@@ -1,6 +1,17 @@
 // Shared by the listing page, the build-time listing prerender, and the admin
 // save path. Keep free of "@/" imports: scripts and the server import it directly.
 
+/**
+ * Double quotation marks pasted into descriptions ("Now offered for rent: …")
+ * are removed everywhere a description is shown or saved (14 Dec): on save
+ * (server/routes.ts), in the server render (server/seo/data.ts) and on the
+ * listing page. Straight and curly double quotes only; Markdown is untouched.
+ */
+export function cleanListingDescription<T extends string | null | undefined>(text: T): T {
+  if (typeof text !== "string") return text;
+  return text.replace(/["\u201C\u201D\u201E\u201F]/g, "").trim() as T;
+}
+
 // Titles get pasted from WhatsApp (*bold*) or Markdown (# heading).
 export function cleanListingTitle(title: string): string {
   return title
@@ -92,6 +103,77 @@ export function listingSnippet(markdown: string, max = 155): string {
   const cut = text.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");
   return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:–—-]+$/, "") + "…";
+}
+
+/** Plain text of a Markdown description, one line. */
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|[-*+]|\d+[.)])\s+/gm, "")
+    .replace(/[*_`~>#|]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Search description that is never cut mid-sentence (22 Dec): `lead`, then
+ * whole sentences of the description while they fit in `max`. Returns "" when
+ * there is no lead and the first sentence alone is too long.
+ */
+export function wholeSentenceSnippet(markdown: string, lead = "", max = 155): string {
+  let out = lead.trim();
+  for (const sentence of plainText(markdown).split(/(?<=[.!?؟])\s+/)) {
+    if (!sentence) continue;
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length > max) break;
+    out = next;
+  }
+  return out;
+}
+
+const CONDITION_WORDS: Record<string, string> = {
+  "core-shell": "core and shell",
+  finished: "finished",
+  "semi-finished": "semi-finished",
+  "fully-finished": "fully finished",
+  furnished: "furnished",
+  serviced: "serviced",
+};
+
+/**
+ * English listing description (22 Dec): the facts first ("Office for rent in
+ * Granoy, New Cairo, 41 m², finished."), then whole sentences of the team's
+ * text that fit. No price: the page and the server format prices differently,
+ * and both must write the same description.
+ */
+export function listingMetaDescription(l: {
+  description?: string | null;
+  transaction_type?: string | null;
+  property_type?: string | null;
+  project?: string | null;
+  location?: string | null;
+  area_sqm?: number | null;
+  outdoor_area_sqm?: number | null;
+  outdoor_area_type?: string | null;
+  furnishing?: string | null;
+}): string {
+  const tx = (l.transaction_type ?? "").toLowerCase();
+  const deal = tx === "rent" ? "for rent" : "for sale";
+  const unit = l.property_type === "commercial" ? "commercial unit" : "office";
+  const kind = tx === "income-property" ? `Leased ${unit}` : unit[0].toUpperCase() + unit.slice(1);
+  const project = placeName(l.project);
+  const location = placeName(l.location);
+  const where = [project && project.toLowerCase() !== location.toLowerCase() ? project : "", location].filter(Boolean).join(", ");
+  const parts = [
+    `${kind} ${deal}${where ? ` in ${where}` : ""}`,
+    l.area_sqm ? areaLabel(l) : "",
+    CONDITION_WORDS[l.furnishing ?? ""] ?? "",
+  ].filter(Boolean);
+  const body = wholeSentenceSnippet(cleanListingDescription(l.description ?? ""), `${parts.join(", ")}.`);
+  // Room left: one line on what PLACES does for the visitor.
+  const close = tx === "rent" ? "Tenant representation with PLACES is free." : "Book a viewing with PLACES.";
+  return `${body} ${close}`.length <= 155 ? `${body} ${close}` : body;
 }
 
 // "650 m² + 350 m² roof" when the unit has an extra (outdoor/roof/terrace/garden) area,

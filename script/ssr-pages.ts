@@ -22,6 +22,16 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/guides/office-size-guide": "guides/office-size-guide",
   "/guides/office-fit-out-costs-cairo": "guides/office-fit-out-costs-cairo",
   "/guides/how-to-choose-office-broker-egypt": "guides/how-to-choose-office-broker-egypt",
+  "/guides/foreign-company-office-egypt": "guides/foreign-company-office-egypt",
+  // Free tools (24 Dec), both languages.
+  "/tools": "tools/index",
+  "/tools/office-space-calculator": "tools/office-space-calculator",
+  "/tools/salary-calculator": "tools/salary-calculator",
+  "/tools/property-sale-tax-calculator": "tools/property-sale-tax-calculator",
+  "/ar/tools": "tools/index",
+  "/ar/tools/office-space-calculator": "tools/office-space-calculator",
+  "/ar/tools/salary-calculator": "tools/salary-calculator",
+  "/ar/tools/property-sale-tax-calculator": "tools/property-sale-tax-calculator",
   "/services": "services",
   "/services/tenant-representation": "services/tenant-representation",
   "/services/primary-property": "services/primary-property",
@@ -61,10 +71,26 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/ar/guides/office-size-guide": "guides/ar/office-size-guide",
   "/ar/guides/office-fit-out-costs-cairo": "guides/ar/office-fit-out-costs-cairo",
   "/ar/guides/how-to-choose-office-broker-egypt": "guides/ar/how-to-choose-office-broker-egypt",
+  "/ar/guides/foreign-company-office-egypt": "guides/ar/foreign-company-office-egypt",
   "/ar/services/primary-property": "services/primary-property",
   "/ar/services/property-resale": "services/property-resale",
   "/ar/services/investment-consultation": "services/investment-consultation",
   "/ar/services/income-generating-property": "services/income-generating-property",
+  // Chinese and Turkish pilot (14 Dec): built in both, indexed once in ZH_LIVE / TR_LIVE.
+  "/zh/services/tenant-representation": "services/tenant-representation",
+  "/zh/contact": "contact",
+  "/zh/guides/how-to-choose-office-broker-egypt": "guides/zh/how-to-choose-office-broker-egypt",
+  "/tr/services/tenant-representation": "services/tenant-representation",
+  "/tr/contact": "contact",
+  "/tr/guides/how-to-choose-office-broker-egypt": "guides/tr/how-to-choose-office-broker-egypt",
+  "/zh/guides/office-rental-prices-cairo-2026": "guides/zh/office-rental-prices-cairo-2026",
+  "/zh/guides/how-to-rent-office-cairo": "guides/zh/how-to-rent-office-cairo",
+  "/zh/why-places": "why-places",
+  "/tr/guides/office-rental-prices-cairo-2026": "guides/tr/office-rental-prices-cairo-2026",
+  "/tr/guides/how-to-rent-office-cairo": "guides/tr/how-to-rent-office-cairo",
+  "/zh/guides/foreign-company-office-egypt": "guides/zh/foreign-company-office-egypt",
+  "/tr/guides/foreign-company-office-egypt": "guides/tr/foreign-company-office-egypt",
+  "/tr/why-places": "why-places",
   "/privacy-policy": "privacy-policy",
   "/terms-of-service": "terms-of-service",
 };
@@ -79,7 +105,10 @@ for (const f of existsSync(AR_DEV_DIR) ? readdirSync(AR_DEV_DIR) : []) {
 const MIN_WORDS = 80;
 
 function wordCount(html: string): number {
-  return html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  const text = html.replace(/<[^>]+>/g, " ");
+  // Chinese has no spaces between words: count about two characters as a word.
+  const cjk = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  return text.split(/\s+/).filter(Boolean).length + Math.round(cjk / 2);
 }
 
 export async function renderStaticPageBodies(
@@ -91,6 +120,9 @@ export async function renderStaticPageBodies(
     `import { createElement as h } from "react";\n` +
     `import { Router } from "wouter";\n` +
     `import { QueryClient, QueryClientProvider } from "@tanstack/react-query";\n` +
+    // Chinese/Turkish text: the browser loads it on demand (lib/intl/load.ts),
+    // so register both up front here or /zh and /tr bodies render in English.
+    `import "@/lib/intl/all";\n` +
     routes.map((r, i) => `import P${i} from "@/pages/${pages[r]}";`).join("\n") +
     `\nconst pages = { ${routes.map((r, i) => `${JSON.stringify(r)}: P${i}`).join(", ")} };\n` +
     `export function render(route) {\n` +

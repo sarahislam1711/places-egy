@@ -43,7 +43,7 @@ export function GuideImage({
         <figcaption className="mt-3 text-xs sm:text-sm text-primary/60 leading-relaxed italic px-1">
           {caption}
           {credit && (
-            <span className="not-italic text-primary/40">
+            <span className="not-italic text-primary/65">
               {caption ? " · " : ""}
               {credit}
             </span>
@@ -143,11 +143,11 @@ export function KeyInsight({
     // promotional magnet CTA now). Instead: subtle top border in accent,
     // slightly warmer background so it reads as a "note in the margin"
     // moment rather than a promotional block.
-    <aside className="not-prose my-6 md:my-8 rounded-2xl bg-white border border-primary/10 p-5 sm:p-6 md:p-7 shadow-sm relative overflow-hidden">
+    <aside className="not-prose my-6 md:my-8 rounded-2xl bg-surface p-5 sm:p-6 md:p-7 relative overflow-hidden">
       <div className="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-accent via-accent/70 to-accent/30" />
       <div className="flex items-start gap-2.5 mb-2">
         <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-accent/10 text-accent shrink-0 mt-0.5">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3" aria-hidden="true">
             <path d="M12 9v4" />
             <path d="M12 17h.01" />
             <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
@@ -217,7 +217,7 @@ export function PriceRangeBar({
   const span = globalMax - globalMin || 1;
 
   return (
-    <div className="not-prose my-6 md:my-8 rounded-2xl border border-border/60 bg-white p-4 sm:p-6 md:p-7 shadow-sm">
+    <div className="not-prose my-6 md:my-8 rounded-2xl bg-surface p-4 sm:p-6 md:p-7">
       <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
         <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-primary/60">
           {isAr ? "نطاق الإيجار · حسب المنطقة" : "Rental range · by district"}
@@ -264,7 +264,7 @@ export function PriceRangeBar({
 
       {/* Scale ticks */}
       <div
-        className="mt-4 flex justify-between text-[10px] font-medium text-primary/50"
+        className="mt-4 flex justify-between text-[10px] font-medium text-primary/65"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
         <span>{format(globalMin)}</span>
@@ -309,9 +309,9 @@ export function ProgressStep({
       <div className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white font-serif font-bold text-sm shadow-md shadow-primary/20">
         {n}
       </div>
-      <h4 className="font-serif text-lg font-bold text-primary leading-tight mb-2">
+      <h3 className="font-serif text-lg font-bold text-primary leading-tight mb-2">
         {title}
-      </h4>
+      </h3>
       <div className="text-base text-primary/85 leading-relaxed">
         {children}
       </div>
@@ -403,7 +403,7 @@ export function BudgetBreakdown({
   const palette = ["#E8404A", "#171717", "#4A4A4A", "#8A6C50", "#B8956B", "#6B7A88", "#A85A66"];
   const { isAr } = useLang();
   return (
-    <div className="not-prose my-6 md:my-8 rounded-2xl border border-border/60 bg-white p-4 sm:p-6 md:p-7 shadow-sm">
+    <div className="not-prose my-6 md:my-8 rounded-2xl bg-surface p-4 sm:p-6 md:p-7">
       <div className="flex items-baseline justify-between gap-3 mb-4 flex-wrap">
         <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-primary/60">
           {isAr ? "توزيع الميزانية" : "Budget breakdown"}

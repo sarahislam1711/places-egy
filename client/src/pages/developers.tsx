@@ -148,9 +148,7 @@ const DEVELOPERS: { name: string; logo: string; desc: string; slug?: string; log
   },
   {
     name: "Wealth Developments",
-    // No logo file uploaded yet (/images/wealth-developments-logo.png was a 404):
-    // the card shows the name instead. Add the file and restore the path.
-    logo: "",
+    logo: "/images/wealth-developments-logo.png",
     desc: "Egyptian developer established in 2002 by Engineer Ahmed Shaker — founder of Arkan Engineering Consulting — with three mixed-use commercial developments on New Cairo's South 90 and North 90 Streets: Elev 8, At 9, and South Gate.",
     slug: "wealth",
   },
@@ -267,6 +265,7 @@ export default function Developers() {
         })}
       />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="pt-24 md:pt-32 pb-8 md:pb-12">
@@ -291,7 +290,7 @@ export default function Developers() {
               <a
                 key={i}
                 href={dev.slug ? L(`/developers/${dev.slug}`) : `/listings?developer=${encodeURIComponent(dev.name)}`}
-                className="group relative flex flex-col h-full bg-white rounded-2xl border border-border/40 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                className="group relative flex flex-col h-full bg-surface rounded-2xl overflow-hidden hover:shadow-xl transition duration-300"
               >
                 <div className="p-6 md:p-8">
                   <div className="h-12 md:h-14 w-40 flex items-center justify-start mb-4 md:mb-6">
@@ -301,7 +300,7 @@ export default function Developers() {
                         alt={isAr ? `شعار ${dev.name}` : `${dev.name} logo`}
                         loading="lazy"
                         decoding="async"
-                        className={`max-h-full max-w-full object-contain object-left rtl:object-right grayscale group-hover:grayscale-0 transition-all duration-300 ${dev.logoClass ?? ""}`}
+                        className={`max-h-full max-w-full object-contain object-left rtl:object-right grayscale group-hover:grayscale-0 transition duration-300 ${dev.logoClass ?? ""}`}
                       />
                     ) : (
                       // Text-only fallback for developers whose logo file
@@ -339,7 +338,7 @@ export default function Developers() {
               </p>
             </div>
             <Link href={L("/contact")}>
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105 shrink-0">
+              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white px-8 h-12 text-base font-medium transition shrink-0">
                 {isAr ? "تحدث مع مستشار" : "Talk to an advisor"}
               </Button>
             </Link>
@@ -347,6 +346,7 @@ export default function Developers() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

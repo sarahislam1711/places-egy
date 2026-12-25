@@ -2,6 +2,7 @@ import { invalidateInventory } from "./seo/data";
 import { registerWpImageRoute, siteImageUrlsInJson } from "./wp-images";
 import { healthHandler } from "./health";
 import { blockingProblems, touchesCheckedFields } from "./listing-gate";
+import { copiedPhotosProblem, listingsWithPhoto, recordFingerprint, uploadFingerprint } from "./photo-fingerprint";
 import { syncListingToHotdesk, hotdeskMode, isHotdeskEligible, toHotdeskListing, hotdeskWarnings, startSweep, lastSweep, sweepIsRunning, type ListingRow } from "./hotdesk";
 import { uploadVariants } from "./image-variants";
 import { forgetListing } from "./listing-redirect";
@@ -11,7 +12,8 @@ import multer from "multer";
 import { supabaseAdmin } from "./supabase";
 import { requireAdmin, safeEqual } from "./admin-auth";
 import { strictLimiter, adminLimiter, uploadLimiter } from "./rate-limit";
-import { queueListingTranslation } from "./listing-translate";
+import { queueIntlTranslations, queueListingTranslation } from "./listing-translate";
+import { invalidateListingTranslations } from "./seo/data";
 import { listingInsertSchema, listingUpdateSchema } from "./listing-schema";
 import { dealInsertSchema, dealUpdateSchema } from "./deal-schema";
 import { clientLogoInsertSchema, clientLogoUpdateSchema } from "./client-logo-schema";
@@ -49,6 +51,7 @@ import {
 import { handleCalendlyWebhook } from "./calendly-webhook";
 import { regenerateMarketReportHandler } from "./regenerate-report";
 import { weeklyReportHandler } from "./weekly-report";
+import { cleanListingDescription } from "../client/src/lib/listing-text";
 import { getUsdEgpRate, setManualUsdEgpRate } from "./fx";
 import { nurtureFollowupsHandler } from "./nurture";
 import { registerProjectCoordsRoutes } from "./project-coords-routes";
@@ -403,7 +406,7 @@ export async function registerRoutes(
       // in the dashboard.
       void sendAdminLeadNotification({
         name: lead.name,
-        email: lead.email,
+        email: lead.email || "(not provided)",
         phone: lead.phone ?? null,
         message: lead.message ?? null,
         lead_source: lead.lead_source,
@@ -424,7 +427,10 @@ export async function registerRoutes(
       // own richer email with the promised PDF. Every other lead source
       // (contact form, price_unlock, generic magnet) gets the value-first
       // welcome with 3 recent listings embedded.
-      if (lead.magnet === "cairo_office_market_report_2026") {
+      // Viewing requests may come without an email (22 Dec): nothing to send.
+      if (!lead.email) {
+        // The team follows up by WhatsApp or phone.
+      } else if (lead.magnet === "cairo_office_market_report_2026") {
         void sendMarketReportReply({
           toEmail: lead.email,
           toName: lead.name,
@@ -1007,10 +1013,16 @@ export async function registerRoutes(
       if (!parsed.success) {
         return res.status(400).json({ message: "Invalid listing payload" });
       }
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      if (typeof parsed.data.description === "string") parsed.data.description = cleanListingDescription(parsed.data.description);
+      if (typeof parsed.data.description_ar === "string") parsed.data.description_ar = cleanListingDescription(parsed.data.description_ar);
       const problems = blockingProblems(parsed.data as any);
       if (problems.length) {
         return res.status(422).json({ message: `Listing not saved. ${problems.join(" | ")}` });
       }
+      // Same unit listed twice: 2+ photos already on another listing (server/photo-fingerprint.ts).
+      const copied = await copiedPhotosProblem(parsed.data as any, []);
+      if (copied) return res.status(409).json({ message: copied });
       const arTyped = !!(parsed.data.title_ar?.trim() || parsed.data.description_ar?.trim());
       const insertRow = arTyped
         ? { ...parsed.data, description_ar_source: "edited", description_ar_updated_at: new Date().toISOString() }
@@ -1027,6 +1039,8 @@ export async function registerRoutes(
       syncListingToHotdesk(data, data.id, "created");
       invalidateInventory();
       if (!arTyped) queueListingTranslation(data.id, invalidateInventory);
+      // Chinese + Turkish (19 Dec): noindex pages, translated after every new listing.
+      queueIntlTranslations(data.id, invalidateListingTranslations);
       res.json(data);
     },
   );
@@ -1055,6 +1069,25 @@ export async function registerRoutes(
       const parsed = listingUpdateSchema.safeParse(body);
       if (!parsed.success) {
         return res.status(400).json({ message: "Invalid listing payload" });
+      }
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      if (typeof parsed.data.description === "string") parsed.data.description = cleanListingDescription(parsed.data.description);
+      if (typeof parsed.data.description_ar === "string") parsed.data.description_ar = cleanListingDescription(parsed.data.description_ar);
+      if (Array.isArray((parsed.data as { images?: unknown }).images)) {
+        // Only photos added in this edit count, so editing an older listing never trips it.
+        const { data: current } = await supabaseAdmin.from("listings").select("images,transaction_type,area_sqm,floor").eq("id", id).single();
+        const d = parsed.data as { transaction_type?: string; images?: string[]; area_sqm?: number | null; floor?: number | null };
+        const copied = await copiedPhotosProblem(
+          {
+            id,
+            transaction_type: d.transaction_type ?? current?.transaction_type,
+            images: d.images,
+            area_sqm: "area_sqm" in d ? d.area_sqm : current?.area_sqm,
+            floor: "floor" in d ? d.floor : current?.floor,
+          },
+          (current?.images as string[] | null) ?? [],
+        );
+        if (copied) return res.status(409).json({ message: copied });
       }
       if (touchesCheckedFields(parsed.data)) {
         const { data: existing } = await supabaseAdmin.from("listings").select("*").eq("id", id).single();
@@ -1098,6 +1131,7 @@ export async function registerRoutes(
       syncListingToHotdesk(data, id, "updated");
       invalidateInventory();
       if (translateAfter) queueListingTranslation(id, invalidateInventory);
+      if (englishChanged) queueIntlTranslations(id, invalidateListingTranslations);
       res.json(data);
     },
   );
@@ -1533,8 +1567,10 @@ export async function registerRoutes(
     const apply = req.query.apply === "1";
     if (hotdeskMode() === "off") return res.status(409).json({ message: "Hotdesk sync is off (HOTDESK_SYNC_MODE)" });
     if (apply && hotdeskMode() !== "live") return res.status(409).json({ message: "Only a dry run is allowed until HOTDESK_SYNC_MODE=live" });
-    if (!startSweep({ dryRun: !apply })) return res.status(409).json({ message: "A Hotdesk check is already running", report: lastSweep() });
-    res.status(202).json({ started: true, dryRun: !apply });
+    // At most 100 new offices per run (Hotdesk's batch size); ?limit= can only lower it, and ?limit=0 (the nightly job) only updates offices already on Hotdesk.
+    const limit = req.query.limit === undefined ? NaN : Number(req.query.limit);
+    if (!startSweep({ dryRun: !apply, maxNew: Number.isFinite(limit) && limit >= 0 ? limit : undefined })) return res.status(409).json({ message: "A Hotdesk check is already running", report: lastSweep() });
+    res.status(202).json({ started: true, dryRun: !apply, maxNew: lastSweep()?.maxNew });
   });
   app.get("/api/admin/hotdesk/check", adminLimiter, cronOrAdmin, (_req: Request, res: Response) => {
     res.json({ mode: hotdeskMode(), running: sweepIsRunning(), report: lastSweep() });
@@ -1616,7 +1652,17 @@ export async function registerRoutes(
       const { data } = supabaseAdmin.storage
         .from(SUPABASE_BUCKET)
         .getPublicUrl(fileName);
-      res.json({ publicUrl: data.publicUrl });
+      // Fingerprint the photo and tell the form which listings already show it
+      // (server/photo-fingerprint.ts). Never fails the upload.
+      let alsoOn: Array<{ id: number; title: string | null }> = [];
+      try {
+        const dhash = await uploadFingerprint(file.buffer);
+        await recordFingerprint(data.publicUrl, dhash);
+        alsoOn = await listingsWithPhoto(dhash, data.publicUrl);
+      } catch (err) {
+        console.warn("[photo-fingerprint] upload fingerprint failed:", (err as Error)?.message ?? err);
+      }
+      res.json({ publicUrl: data.publicUrl, alsoOn });
     },
   );
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { X, FileText, ArrowRight } from "lucide-react";
+import { textLang } from "@/lib/i18n";
+import { X, FileText } from "lucide-react";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { LeadForm } from "@/components/LeadForm";
 import { trackEvent } from "@/lib/analytics";
 import { useLocation } from "wouter";
@@ -72,7 +74,7 @@ const RT = {
 
 export function BlogSlideUpMagnet() {
   const { lang, isAr } = useLang();
-  const T = RT[lang];
+  const T = RT[textLang(lang)];
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -134,7 +136,7 @@ export function BlogSlideUpMagnet() {
     <div
       dir={isAr ? "rtl" : "ltr"}
       lang={isAr ? "ar" : undefined}
-      className={`fixed end-4 bottom-[calc(var(--bottom-bar-offset,4.5rem)+env(safe-area-inset-bottom))] lg:bottom-6 lg:end-6 z-50 max-w-[calc(100vw-2rem)] transition-all duration-500 ease-out ${
+      className={`fixed end-4 bottom-[calc(var(--bottom-bar-offset,4.5rem)+env(safe-area-inset-bottom))] lg:bottom-6 lg:end-6 z-50 max-w-[calc(100vw-2rem)] transition duration-500 ease-out ${
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0 pointer-events-none"
       }`}
     >
@@ -172,13 +174,9 @@ export function BlogSlideUpMagnet() {
       ) : (
         <button
           onClick={open}
-          className="group relative flex items-center gap-4 bg-primary text-white rounded-2xl shadow-2xl shadow-primary/40 ring-1 ring-accent/30 px-5 py-4 md:px-6 md:py-5 max-w-md hover:shadow-accent/40 hover:ring-accent/60 transition-all duration-300 hover:-translate-y-0.5"
+          className="group relative flex items-center gap-4 bg-primary text-white rounded-2xl shadow-2xl shadow-primary/40 ring-1 ring-accent/30 px-5 py-4 md:px-6 md:py-5 max-w-md hover:ring-accent/60 transition duration-300"
         >
           <span className="relative flex h-12 w-12 items-center justify-center shrink-0">
-            <span
-              className="absolute inline-flex h-full w-full rounded-full bg-accent/40 animate-ping"
-              aria-hidden="true"
-            />
             <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg">
               <FileText className="w-5 h-5" />
             </span>
@@ -193,7 +191,7 @@ export function BlogSlideUpMagnet() {
             </p>
             <p className="text-xs text-white/70 mt-1 inline-flex items-center gap-1 font-medium">
               {T.cta}
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+              <ArrowReveal className="w-3.5 h-3.5" />
             </p>
           </div>
 

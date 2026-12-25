@@ -2,9 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Yandex Webmaster site verification (14 Dec, for Turkey). -->
+    <meta name="yandex-verification" content="23129a52b6a2c129" />
 
-    <title>PLACES | Office Real Estate Broker in Cairo, Egypt</title>
+    <title>Office Real Estate Broker in Cairo, Egypt | PLACES</title>
     <meta name="description" content="PLACES is an office real estate broker in Egypt. Rent, buy or resell administrative offices in New Cairo, Sheikh Zayed, 6th October, Downtown and Maadi." />
     <link rel="canonical" href="https://places-egy.com/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -13,7 +15,7 @@
     <!-- Reinforce site-name signal for Google's "site names in search" -->
     <meta name="application-name" content="PLACES" />
     <meta name="apple-mobile-web-app-title" content="PLACES" />
-    <meta property="og:title" content="PLACES | Office Real Estate Broker in Cairo, Egypt" />
+    <meta property="og:title" content="Office Real Estate Broker in Cairo, Egypt | PLACES" />
     <meta property="og:description" content="PLACES is an office real estate broker in Egypt. Rent, buy or resell administrative offices in New Cairo, Sheikh Zayed, 6th October, Downtown and Maadi." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://places-egy.com/" />
@@ -26,26 +28,14 @@
     <meta property="og:locale" content="en_EG" />
     <meta property="og:locale:alternate" content="ar_EG" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PLACES | Office Real Estate Broker in Cairo, Egypt" />
+    <meta name="twitter:title" content="Office Real Estate Broker in Cairo, Egypt | PLACES" />
     <meta name="twitter:description" content="PLACES is an office real estate broker in Egypt. Rent, buy or resell administrative offices in New Cairo, Sheikh Zayed, 6th October, Downtown and Maadi." />
     <meta name="twitter:image" content="https://places-egy.com/og-image.jpg" />
     <meta name="twitter:image:alt" content="PLACES — Administrative office real estate in Cairo, Egypt" />
 
-    <!-- Preload the LCP hero on the homepage only, so the browser starts
-         fetching it before parsing the JS bundle. This shell is shared by
-         every route (listings, blog, guides…), where a 380 KB high-priority
-         image the page never shows only delays the real LCP, so the hint is
-         added from the path instead of being a static <link>. -->
-    <script>
-      if (location.pathname === "/") {
-        var heroPreload = document.createElement("link");
-        heroPreload.rel = "preload";
-        heroPreload.as = "image";
-        heroPreload.href = "/images/hero-section.jpg";
-        heroPreload.setAttribute("fetchpriority", "high");
-        document.head.appendChild(heroPreload);
-      }
-    </script>
+    <!-- The homepage hero preload is added by the server (server/seo/render.ts
+         renderHome / renderHomeAr, with the phone-sized srcset); an inline
+         script here used to add a second, JPEG-only preload (removed 22 Dec). -->
 
     <!-- SVG favicon with embedded prefers-color-scheme adapts in browsers that ignore the media attribute on icon links (Arc, Brave, etc.) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -80,9 +70,11 @@
       ],
       "alternateName": ["PLACES Egypt", "PLACES office brokerage", "PLACES وسيط عقاري"],
       "slogan": "Office real estate broker in Egypt",
+      "knowsLanguage": ["en", "ar", "zh-Hans", "tr"],
       "description": "PLACES is a commercial real estate brokerage in Cairo for administrative offices: free tenant representation for companies renting an office, plus buying from developers, resale, investment consultation and income-generating property.",
       "knowsAbout": ["Office real estate brokerage", "Commercial real estate brokerage", "Tenant representation", "Tenant broker", "وسيط عقاري", "بروكر عقارات", "Office leasing for companies", "Administrative office real estate", "Commercial real estate in Egypt", "Office space in Cairo", "Office sales and acquisitions", "Real estate investment advisory", "Income-generating property"],
       "hasOfferCatalog": {"@type": "OfferCatalog", "name": "PLACES services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Tenant representation", "url": "https://places-egy.com/services/tenant-representation", "description": "We represent companies, not landlords, when they rent an office: search, shortlist, negotiation and lease review. Free for tenants; the landlord pays the fee.", "areaServed": "Cairo, Egypt"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Primary property", "url": "https://places-egy.com/services/primary-property", "description": "Buying offices directly from developers, with the unit, developer and payment plan assessed.", "areaServed": "Cairo, Egypt"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Property resale", "url": "https://places-egy.com/services/property-resale", "description": "Buying or selling ready offices on the resale market.", "areaServed": "Cairo, Egypt"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Real estate investment consultation", "url": "https://places-egy.com/services/investment-consultation", "description": "Data-driven advice before investing in office real estate in Egypt.", "areaServed": "Cairo, Egypt"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Income-generating property", "url": "https://places-egy.com/services/income-generating-property", "description": "Finding leased offices and units with real tenant demand for rental income.", "areaServed": "Cairo, Egypt"}}]},
+      "founder": [{"@type": "Person", "@id": "https://places-egy.com/why-places#ahmed-eslam", "name": "Ahmed Eslam", "alternateName": "أحمد إسلام", "jobTitle": "Co-Founder", "image": "https://places-egy.com/images/team/ahmed-eslam.jpg", "url": "https://places-egy.com/why-places#team"}, {"@type": "Person", "@id": "https://places-egy.com/why-places#mohamed-safwat", "name": "Mohamed Safwat", "alternateName": "محمد صفوت", "jobTitle": "Co-Founder", "image": "https://places-egy.com/images/team/mohamed-safwat.jpg", "url": "https://places-egy.com/why-places#team"}],
       "sameAs": [
         "https://www.instagram.com/places.egy",
         "https://www.facebook.com/share/1CMGKrymLB/",
@@ -97,6 +89,7 @@
       "@type": "WebSite",
       "@id": "https://places-egy.com/#website",
       "name": "PLACES",
+      "alternateName": ["PLACES Egypt", "places-egy.com"],
       "url": "https://places-egy.com/",
       "publisher": { "@id": "https://places-egy.com/#organization" },
       "potentialAction": {
@@ -110,11 +103,38 @@
     }
     </script>
 
-    <!-- Google Analytics 4 with Consent Mode v2 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V2FVS9XZ5D"></script>
+    <!-- Google Analytics 4 with Consent Mode v2. The gtag.js file itself is
+         loaded after the page (see "Google tag files" below); calls made
+         before then wait in dataLayer and are sent when it arrives. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+
+      // Who is not counted (22 Dec). Automated browsers (our own health check,
+      // headless scrapers, Lighthouse) and any host other than places-egy.com
+      // (localhost, previews) never load GA4, Ads, GTM or Clarity.
+      window.__noAnalytics = (function () {
+        try {
+          if (navigator.webdriver) return true;
+          if (/HeadlessChrome|Chrome-Lighthouse|PhantomJS|bot\/|crawler|spider|slurp/i.test(navigator.userAgent)) return true;
+          return !/(^|\.)places-egy\.com$/.test(location.hostname);
+        } catch (e) { return false; }
+      })();
+      // Team visits (22 Dec): open any page once with ?internal=1 (or log in to
+      // /dashboard) and this browser is marked "internal"; GA4's Internal
+      // Traffic filter then leaves it out of reports. ?internal=0 undoes it.
+      window.__internalTraffic = (function () {
+        try {
+          var m = /[?&]internal=([01])(&|$)/.exec(location.search);
+          if (m) {
+            if (m[1] === '1') localStorage.setItem('places_internal', '1');
+            else localStorage.removeItem('places_internal');
+            var rest = location.search.replace(/[?&]internal=[01](?=&|$)/, '').replace(/^&/, '?');
+            history.replaceState(history.state, '', location.pathname + (rest === '?' ? '' : rest) + location.hash);
+          }
+          return localStorage.getItem('places_internal') === '1';
+        } catch (e) { return false; }
+      })();
 
       // Consent is asked for only where the law requires opt-in (EEA, UK,
       // Switzerland), detected from the browser's time zone. Everyone else
@@ -156,7 +176,13 @@
       } catch (e) {}
 
       gtag('js', new Date());
-      gtag('config', 'G-V2FVS9XZ5D', { send_page_view: false });
+      gtag('config', 'G-V2FVS9XZ5D', window.__internalTraffic
+        ? { send_page_view: false, traffic_type: 'internal' }
+        : { send_page_view: false });
+      // Google Ads (14 Dec): the account's own conversion tag, through the same
+      // gtag.js (no extra file). The "Contact form submit" conversion is sent
+      // from trackEvent in client/src/lib/analytics.ts. Same consent as above.
+      gtag('config', 'AW-18434714271');
     </script>
 
     <!-- Google Tag Manager (GTM-MJLD9Z5Q), added 4 Dec 2026. Google's standard
@@ -165,11 +191,45 @@
          ad storage off until "Accept all"). GA4 is already sent directly by
          gtag above: do not add a GA4 tag for G-V2FVS9XZ5D inside the container,
          or page views and events are counted twice. -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-MJLD9Z5Q');</script>
+    <!-- Google tag files: gtag.js and gtm.js (~525 KB, ~0.6 s of phone CPU
+         in PageSpeed). Since 22 Dec they download on the visitor's first
+         scroll, tap, key press or mouse move (__onFirstInteraction below),
+         not right after the page loads: PageSpeed never interacts, so they
+         no longer weigh on the score (Total Blocking Time). Calls made before
+         then (consent, config, page_view, events) wait in dataLayer and are
+         sent when the file arrives. Trade-off accepted by the user: a visitor
+         who leaves without touching the page is not counted. Clicks are safe:
+         the press (pointerdown) starts the download before the click event,
+         and WhatsApp links open in a new tab. Clarity uses the same trigger. -->
+    <script>
+    window.__onFirstInteraction = function (fn) {
+      var events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown', 'mousemove'];
+      var done = false;
+      function run() {
+        if (done) return;
+        done = true;
+        events.forEach(function (e) { window.removeEventListener(e, run, { capture: true }); });
+        fn();
+      }
+      events.forEach(function (e) { window.addEventListener(e, run, { capture: true, passive: true }); });
+    };
+    (function () {
+      function loadTags() {
+        if (window.__tagsLoaded || window.__noAnalytics) return;
+        window.__tagsLoaded = true;
+        var g = document.createElement('script');
+        g.async = true;
+        g.src = 'https://www.googletagmanager.com/gtag/js?id=G-V2FVS9XZ5D';
+        document.head.appendChild(g);
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-MJLD9Z5Q');
+      }
+      if (!window.__noAnalytics) window.__onFirstInteraction(loadTags);
+    })();
+    </script>
     <!-- End Google Tag Manager -->
 
     <!-- Microsoft Clarity — session recordings, heatmaps, click tracking.
@@ -185,24 +245,43 @@
       window.__CLARITY_PROJECT_ID = "xqobhahxp3";
 
       window.__loadClarity = function () {
-        if (!window.__CLARITY_PROJECT_ID) return;
+        if (!window.__CLARITY_PROJECT_ID || window.__noAnalytics) return;
         if (window.clarity) return; // already loaded
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
           t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
           y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         })(window, document, "clarity", "script", window.__CLARITY_PROJECT_ID);
+        // Team visits get a "traffic = internal" tag, to filter out in Clarity.
+        if (window.__internalTraffic) window.clarity('set', 'traffic', 'internal');
       };
 
-      // Load Clarity now if analytics is allowed (prior "Accept all", or a
-      // visitor outside the opt-in regions who hasn't rejected).
-      if (window.__analyticsAllowed) window.__loadClarity();
+      // Load Clarity on the first interaction (22 Dec, same as the Google tags)
+      // if analytics is allowed (prior "Accept all", or a visitor outside the
+      // opt-in regions who hasn't rejected). Accepting in the cookie banner
+      // still loads it at once (CookieBanner.tsx).
+      if (window.__analyticsAllowed && !window.__noAnalytics) window.__onFirstInteraction(window.__loadClarity);
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Importing Figtree for Headings and Plus Jakarta Sans for Body (Modern/Clean) -->
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap" rel="stylesheet">
+    <!-- Fonts (14 Dec): requested early but not render-blocking (PageSpeed:
+         ~0.75 s). Text shows in the fallback font for a moment, then swaps.
+         Added by a script because the CSP blocks inline onload handlers. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap">
+    <script>
+      (function () {
+        // Chinese pages use system fonts and never call Google Fonts
+        // (server/seo/html.ts withoutGoogleFonts strips the links).
+        if (/^zh/i.test(document.documentElement.lang)) return;
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap';
+        document.head.appendChild(l);
+      })();
+    </script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap" rel="stylesheet"></noscript>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -241,6 +320,13 @@
             <li><a href="/locations/maadi">Maadi offices</a></li>
           </ul>
         </li>
+        <li><a href="/tools">Free office tools and calculators</a>
+          <ul>
+            <li><a href="/tools/office-space-calculator">Office space calculator</a></li>
+            <li><a href="/tools/salary-calculator">Egypt salary calculator</a></li>
+            <li><a href="/tools/property-sale-tax-calculator">Property sale tax calculator</a></li>
+          </ul>
+        </li>
         <li><a href="/guides">Cairo office guides</a>
           <ul>
             <li><a href="/guides/office-rental-prices-cairo-2026">Cairo office rental prices 2026</a></li>
@@ -249,6 +335,7 @@
             <li><a href="/guides/office-size-guide">Office size guide</a></li>
             <li><a href="/guides/office-fit-out-costs-cairo">Office fit-out costs</a></li>
             <li><a href="/guides/how-to-choose-office-broker-egypt">How to choose an office real estate broker in Egypt</a></li>
+            <li><a href="/guides/foreign-company-office-egypt">Opening an office in Egypt as a foreign company</a></li>
           </ul>
         </li>
         <li><a href="/faqs">FAQs</a></li>

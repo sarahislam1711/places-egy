@@ -37,6 +37,13 @@ interface ListingCardProps {
   listView?: boolean;
   /** "feature": the /listings page design (inset photo, price first, specs row). */
   variant?: "default" | "feature";
+  /**
+   * Photo loading for cards at the top of a page (22 Dec, PageSpeed "LCP
+   * request discovery"): "high" = load now at high priority (the first card,
+   * the page's largest image), "eager" = load now (the rest of the first row).
+   * Other cards stay lazy.
+   */
+  priority?: "high" | "eager";
 }
 
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000";
@@ -52,7 +59,10 @@ function DetailBlock({ icon: Icon, label, value }: { icon: LucideIcon; label: st
   );
 }
 
-export function ListingCard({ listing, compact = false, hideSubtype = false, listView = false, variant = "default" }: ListingCardProps) {
+export function ListingCard({ listing, compact = false, hideSubtype = false, listView = false, variant = "default", priority }: ListingCardProps) {
+  // Only the first photo of the gallery gets the priority; later slides load as usual.
+  const imgLoading = (shown: number) =>
+    priority && shown === 0 ? { loading: "eager" as const, fetchPriority: priority === "high" ? ("high" as const) : ("auto" as const) } : { loading: "lazy" as const };
   const images = listing.images?.length ? listing.images : [FALLBACK_IMAGE];
   const hasMultiple = images.length > 1;
   const [current, setCurrent] = useState(0);
@@ -132,25 +142,25 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
       <>
         <div
           onClick={() => setModalOpen(true)}
-          className="group flex h-44 md:h-52 bg-[#FDFBF8] rounded-2xl border border-border/40 overflow-hidden hover:shadow-[0_12px_32px_-12px_rgba(232,64,74,0.18)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+          className="group flex h-44 md:h-52 bg-[#FDFBF8] rounded-2xl border border-border/40 overflow-hidden transition duration-300 cursor-pointer"
         >
           <div className="relative w-48 md:w-64 shrink-0 self-stretch overflow-hidden">
             <img
               src={supabaseImage(images[0], "card")}
               onError={supabaseImageOnError(images[0])}
               alt={displayTitle}
-              loading="lazy"
+              {...imgLoading(0)}
               decoding="async"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
             />
             <div className="absolute top-3 left-3 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
-                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' :
+                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
                   listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
                   listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                  'bg-emerald-600'}
+                  'bg-emerald-700'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
-              `}>
+`}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (
@@ -236,24 +246,24 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 </div>
               ) : (
                 <>
-                  <img src={supabaseImage(images[modalImage], "full")} onError={supabaseImageOnError(images[modalImage])} alt={displayTitle} fetchPriority="high" decoding="async" className="w-full h-full object-cover transition-all duration-500" />
+                  <img src={supabaseImage(images[modalImage], "full")} onError={supabaseImageOnError(images[modalImage])} alt={displayTitle} fetchPriority="high" decoding="async" className="w-full h-full object-cover transition duration-500" />
                   {hasMultiple && (
                     <>
-                      <button onClick={() => setModalImage((c: number) => (c === 0 ? images.length - 1 : c - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronLeft className="w-5 h-5" /></button>
-                      <button onClick={() => setModalImage((c: number) => (c === images.length - 1 ? 0 : c + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronRight className="w-5 h-5" /></button>
+                      <button onClick={() => setModalImage((c: number) => (c === 0 ? images.length - 1 : c - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronLeft className="w-5 h-5" /></button>
+                      <button onClick={() => setModalImage((c: number) => (c === images.length - 1 ? 0 : c + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"><ChevronRight className="w-5 h-5" /></button>
                     </>
                   )}
                   {hasMultiple && (
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
                       {images.map((_: string, i: number) => (
-                        <button key={i} onClick={() => setModalImage(i)} className={`w-2 h-2 rounded-full transition-all ${i === modalImage ? "bg-white w-5" : "bg-white/50"}`} />
+                        <button key={i} onClick={() => setModalImage(i)} className={`w-2 h-2 rounded-full transition ${i === modalImage ? "bg-white w-5" : "bg-white/50"}`} />
                       ))}
                     </div>
                   )}
                 </>
               )}
               <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
-                <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' : 'bg-emerald-600'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
+                <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' : 'bg-emerald-700'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
                   {formatLabel(listing.transaction_type)}
                 </Badge>
                 {listing.rental_status === "rented" && (
@@ -304,7 +314,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               </div>
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <a href={`tel:${PHONE}`} onClick={handleCallClick}><Button className="w-full bg-primary hover:bg-primary/90 text-white"><Phone className="w-4 h-4 mr-2" /> Call Us</Button></a>
-                <a href={`https://wa.me/2${PHONE}?text=${whatsappMessage}`} target="_blank" rel="noopener noreferrer" onClick={handleWhatsappClick}><Button className="w-full bg-[#25D366] hover:bg-[#1fb855] text-white"><MessageCircle className="w-4 h-4 mr-2" /> WhatsApp</Button></a>
+                <a href={`https://wa.me/2${PHONE}?text=${whatsappMessage}`} target="_blank" rel="noopener noreferrer" onClick={handleWhatsappClick}><Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-primary"><MessageCircle className="w-4 h-4 mr-2" /> WhatsApp</Button></a>
               </div>
               <Link href={listingUrl(listing)} onClick={handleViewFullDetailsClick} className="block text-center text-sm font-medium text-primary hover:text-accent transition-colors pt-1">
                 View full details <ArrowUpRight className="inline w-3.5 h-3.5 ml-0.5" />
@@ -318,7 +328,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
   const isRent = listing.transaction_type?.toLowerCase() === "rent";
   const featureCard = (
-    <article className="group relative bg-white rounded-3xl border border-border/50 p-2 shadow-[0_8px_30px_-18px_rgba(15,23,42,0.25)] hover:shadow-[0_16px_40px_-16px_rgba(15,23,42,0.3)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+    <article className="group relative bg-surface rounded-3xl p-2 hover:shadow-[0_16px_40px_-16px_rgba(15,23,42,0.3)] transition duration-300 flex flex-col">
       <div
         className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted"
         onTouchStart={hasMultiple ? handleTouchStart : undefined}
@@ -328,12 +338,12 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           src={supabaseImage(images[current], "card")}
           onError={supabaseImageOnError(images[current])}
           alt={displayTitle}
-          loading="lazy"
+          {...imgLoading(current)}
           decoding="async"
-          className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+          className="object-cover w-full h-full transition-transform duration-500"
         />
         <div className="absolute top-3 left-3 z-10 flex flex-wrap items-start gap-1.5 max-w-[75%]">
-          <span className={`${listing.transaction_type?.toLowerCase() === "sale" ? "bg-emerald-600" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
+          <span className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-emerald-700" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
             {isRent ? "For Rent" : listing.transaction_type?.toLowerCase() === "sale" ? "For Sale" : formatLabel(listing.transaction_type)}
           </span>
           {listing.rental_status === "rented" && (
@@ -351,7 +361,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             </button>
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
               {images.slice(0, 8).map((_, i) => (
-                <span key={i} className={`h-1.5 rounded-full transition-all ${i === current ? "bg-white w-4" : "bg-white/60 w-1.5"}`} />
+                <span key={i} className={`h-1.5 rounded-full transition ${i === current ? "bg-white w-4" : "bg-white/60 w-1.5"}`} />
               ))}
             </div>
           </>
@@ -412,7 +422,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
   return (
     <>
       {variant === "feature" ? featureCard : (
-      <Card className="group overflow-hidden border-border/50 hover:shadow-[0_12px_32px_-12px_rgba(232,64,74,0.18)] hover:-translate-y-0.5 transition-all duration-300 bg-[#FDFBF8]">
+      <Card className="group overflow-hidden border-border/50 transition duration-300 bg-[#FDFBF8]">
         {/* Image Carousel */}
         <div
           className="relative aspect-[16/10] overflow-hidden"
@@ -423,9 +433,9 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             src={supabaseImage(images[current], "card")}
             onError={supabaseImageOnError(images[current])}
             alt={displayTitle}
-            loading="lazy"
+            {...imgLoading(current)}
             decoding="async"
-            className="object-cover w-full h-full transition-all duration-500 group-hover:scale-105"
+            className="object-cover w-full h-full transition duration-500"
           />
 
           <FavoriteButton listingId={listing.id} overlay />
@@ -435,14 +445,14 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               <button
                 onClick={prev}
                 aria-label="Previous image"
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/85 shadow-md backdrop-blur-sm flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={next}
                 aria-label="Next image"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/85 shadow-md backdrop-blur-sm flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center text-primary opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -450,15 +460,17 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           )}
 
           {hasMultiple && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5" aria-hidden>
               {/* Cap dots at 12 to avoid a crowded row on listings with many
-                  images. Users can still page past image #12 via the ‹ › arrows. */}
+                  images. Users can still page past image #12 via the ‹ › arrows.
+                  14 Dec: position markers only (not 6px buttons, which failed
+                  PageSpeed's tap-target check); the arrows and swiping change
+                  the photo. */}
               {images.slice(0, 12).map((_, i) => (
-                <button
+                <span
                   key={i}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrent(i); }}
-                  className={`w-1.5 h-1.5 rounded-full transition-all ${
-                    i === current ? "bg-white w-4" : "bg-white/50"
+                  className={`h-1.5 rounded-full transition ${
+                    i === current ? "bg-white w-4" : "w-1.5 bg-white/50"
                   }`}
                 />
               ))}
@@ -467,12 +479,12 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
           <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
             <Badge className={`
-              ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' :
+              ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
                 listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
                 listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                'bg-emerald-600'}
+                'bg-emerald-700'}
               uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
-            `}>
+`}>
               {formatLabel(listing.transaction_type)}
             </Badge>
             {listing.rental_status === "rented" && (
@@ -580,20 +592,20 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                   alt={displayTitle}
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full h-full object-cover transition-all duration-500"
+                  className="w-full h-full object-cover transition duration-500"
                 />
 
                 {hasMultiple && (
                   <>
                     <button
                       onClick={() => setModalImage((c) => (c === 0 ? images.length - 1 : c - 1))}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                       onClick={() => setModalImage((c) => (c === images.length - 1 ? 0 : c + 1))}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center text-white opacity-0 group-hover/modal:opacity-100 transition-opacity hover:bg-black/60"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
@@ -606,7 +618,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                       <button
                         key={i}
                         onClick={() => setModalImage(i)}
-                        className={`w-2 h-2 rounded-full transition-all ${
+                        className={`w-2 h-2 rounded-full transition ${
                           i === modalImage ? "bg-white w-5" : "bg-white/50"
                         }`}
                       />
@@ -618,12 +630,12 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
             <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
-                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-600' :
+                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
                   listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
                   listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                  'bg-emerald-600'}
+                  'bg-emerald-700'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
-              `}>
+`}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (
@@ -692,7 +704,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 rel="noopener noreferrer"
                 onClick={handleWhatsappClick}
               >
-                <Button className="w-full bg-[#25D366] hover:bg-[#1fb855] text-white">
+                <Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-primary">
                   <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
                 </Button>
               </a>

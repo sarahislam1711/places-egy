@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "../supabase";
 import { canonicalListingPath } from "../listing-redirect";
+import { cleanListingDescription } from "../../client/src/lib/listing-text";
 import type { ListingRow } from "../hotdesk";
 
 // Published inventory for server-rendered pages and the sitemap.
@@ -63,7 +64,9 @@ async function loadWith(select: string): Promise<SeoListing[]> {
       .range(from, from + 999);
     if (error) throw error;
     for (const r of data as unknown as ListingRow[]) {
-      rows.push({ ...(r as SeoListing), path: canonicalListingPath(r) });
+      // Quotation marks pasted into descriptions are dropped (14 Dec).
+      const row = r as SeoListing;
+      rows.push({ ...row, description: cleanListingDescription(row.description), description_ar: cleanListingDescription(row.description_ar), path: canonicalListingPath(r) });
     }
     if (data.length < 1000) break;
   }
@@ -107,4 +110,55 @@ export async function getListingById(id: number): Promise<SeoListing | undefined
 
 export function invalidateInventory(): void {
   cache = null;
+}
+
+// ── Chinese and Turkish listing text (19 Dec) ───────────────────────────────
+// listing_translations, one row per listing and language. Loaded whole (title
+// + description for ~1,000 listings is small) and cached like the inventory.
+
+export type IntlListingText = { title: string; description: string };
+type TranslationMaps = Record<"zh" | "tr", Map<number, IntlListingText>>;
+let translations: { at: number; maps: TranslationMaps } | null = null;
+let translationsInflight: Promise<TranslationMaps> | null = null;
+
+async function loadTranslations(): Promise<TranslationMaps> {
+  const maps: TranslationMaps = { zh: new Map(), tr: new Map() };
+  if (!supabaseAdmin) return maps;
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseAdmin
+      .from("listing_translations")
+      .select("listing_id,lang,title,description")
+      .order("listing_id")
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const r of data ?? []) {
+      if ((r.lang === "zh" || r.lang === "tr") && r.title?.trim()) {
+        maps[r.lang as "zh" | "tr"].set(r.listing_id, { title: r.title, description: cleanListingDescription(r.description) ?? "" });
+      }
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return maps;
+}
+
+/** Every listing's Chinese or Turkish text (empty map when the table is missing or fails). */
+export async function getListingTranslations(lang: "zh" | "tr"): Promise<Map<number, IntlListingText>> {
+  if (translations && Date.now() - translations.at < TTL_MS) return translations.maps[lang];
+  translationsInflight ??= loadTranslations()
+    .then((maps) => {
+      translations = { at: Date.now(), maps };
+      return maps;
+    })
+    .catch((err) => {
+      console.warn("[seo] listing translations load failed:", err?.message ?? err);
+      return translations?.maps ?? { zh: new Map(), tr: new Map() };
+    })
+    .finally(() => {
+      translationsInflight = null;
+    });
+  return (await translationsInflight)[lang];
+}
+
+export function invalidateListingTranslations(): void {
+  translations = null;
 }

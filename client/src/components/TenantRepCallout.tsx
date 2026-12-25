@@ -3,7 +3,8 @@ import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
 import { TENANT_REP_PATH, tenantRepCopy, type TenantRepVariant } from "@/lib/tenant-rep-cta";
-import { localHref } from "@/lib/i18n";
+import { localHref, type Lang } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
 
 // "Use a tenant rep" call-out for rent pages, listings, guides and FAQs.
 // Left: headline, one line, three quick points. Right: the "EGP 0" promise and
@@ -11,9 +12,13 @@ import { localHref } from "@/lib/i18n";
 // the service). Two columns only on wide screens (lg); below that the promise
 // becomes a band under the points, so nothing is squeezed or left empty.
 // Crawlers get the same message from tenantRepHtml() in the server render.
-export function TenantRepCallout({ variant = "rent", className = "", lang = "en" }: { variant?: TenantRepVariant; className?: string; lang?: "en" | "ar" }) {
-  const c = tenantRepCopy(variant, lang);
+export function TenantRepCallout({ variant = "rent", className = "", lang = "en" }: { variant?: TenantRepVariant; className?: string; lang?: Lang }) {
+  const intl = intlText(lang);
   const ar = lang === "ar";
+  // Chinese and Turkish (14 Dec): their own wording; the team's form label stays English.
+  const c = intl
+    ? { ...intl.tenantRepCallout[variant], formPage: `${tenantRepCopy(variant, "en").formPage} (${lang.toUpperCase()})` }
+    : tenantRepCopy(variant, ar ? "ar" : "en");
   return (
     <aside className={`overflow-hidden rounded-3xl bg-primary text-white ${className}`}>
       {/* grid-cols-1 = minmax(0,1fr): a wide button can no longer stretch the column past the card on phones (4 Dec). */}
@@ -36,13 +41,13 @@ export function TenantRepCallout({ variant = "rent", className = "", lang = "en"
         <div className="flex flex-col justify-center bg-white/[0.05] p-6 md:px-10 md:py-8 lg:p-10">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-center">
             <div>
-              <p className="font-serif text-4xl md:text-6xl font-bold leading-none tracking-[-0.03em] text-white">{ar ? "0 ج.م" : "EGP 0"}</p>
-              <p className="mt-2 md:mt-3 text-sm md:text-base text-white/70">{ar ? "للمستأجر. المالك هو من يدفع أتعابنا." : "for tenants. The landlord pays our fee."}</p>
+              <p className="font-serif text-4xl md:text-6xl font-bold leading-none tracking-[-0.03em] text-white">{intl ? intl.tenantRepCallout[variant].zero : ar ? "0 ج.م" : "EGP 0"}</p>
+              <p className="mt-2 md:mt-3 text-sm md:text-base text-white/70">{intl ? intl.tenantRepCallout[variant].zeroLine : ar ? "للمستأجر. المالك هو من يدفع أتعابنا." : "for tenants. The landlord pays our fee."}</p>
             </div>
             <div className="flex w-full md:w-auto flex-col items-start gap-4">
               <RequirementsTrigger config={{ intent: "rent", pageName: c.formPage }} fallbackHref="/contact">
                 <Button size="lg" className="w-full md:w-auto justify-center bg-accent hover:bg-accent/90 text-white font-semibold px-6 h-12 text-base">
-                  {ar ? "أرسل طلبك" : <><span className="md:hidden">Send your requirements</span><span className="hidden md:inline">Send us your requirements</span></>} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
+                  {intl ? intl.tenantRepCallout[variant].send : ar ? "أرسل طلبك" : <><span className="md:hidden">Send your requirements</span><span className="hidden md:inline">Send us your requirements</span></>} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
                 </Button>
               </RequirementsTrigger>
               <Link

@@ -24,6 +24,7 @@ import {
 } from "../client/src/lib/enums";
 import { cleanListingTitle, listingSnippet } from "../client/src/lib/listing-text";
 import { canonicalListingPath } from "./listing-redirect";
+import { sendAdminAlert } from "./alerts";
 import { createHash } from "node:crypto";
 import { supabaseAdmin } from "./supabase";
 
@@ -86,6 +87,15 @@ const WORKSPACE_TITLE: Record<string, string> = {
   "Downtown Cairo": "Places - Downtown Cairo",
   "Sheraton": "Places - Sheraton",
 };
+
+// Live Hotdesk: one workspace holds every office (Hotdesk's advice, Dec 2026;
+// workspaces aren't shown to guests). Set HOTDESK_WORKSPACE to its exact
+// title. Unset = one workspace per area, as on the QA server.
+function workspaceTitleFor(location: string | null | undefined): string | null {
+  if (!location || !WORKSPACE_TITLE[location]) return null;
+  const single = (process.env.HOTDESK_WORKSPACE ?? "").trim();
+  return single || WORKSPACE_TITLE[location];
+}
 
 // Hotdesk finishingType ids (from their OS app): 1 Core and Shell,
 // 2 Semi-Finished, 3 Finished, 4 Furnished.
@@ -184,13 +194,24 @@ export function hotdeskDescription(l: ListingRow): string {
   return [address && `Address: ${address}`, body].filter(Boolean).join("\n\n");
 }
 
+// The name guests see on Hotdesk: our listing title, without our number (the
+// number travels as hidden data, metaData.placesListingId). Hotdesk wants
+// names unique in a workspace; a clash gets " (2)", " (3)" at sync time.
 export function hotdeskTitle(l: Pick<ListingRow, "id" | "title">): string {
-  const suffix = ` – #${l.id}`;
-  return cleanListingTitle(l.title ?? "").slice(0, 255 - suffix.length).trim() + suffix;
+  return cleanListingTitle(l.title ?? "").slice(0, 240).trim() || `Office for rent`;
 }
 
+// Offices sent before Dec 2026 ended their name in "– #<id>"; still recognised.
 const titleIsOurs = (title: unknown, placesId: number) =>
   typeof title === "string" && title.trim().endsWith(`#${placesId}`);
+const placesIdOf = (l: Pick<HdListing, "title" | "metaData">): number | null => {
+  const meta = Number(l.metaData?.placesListingId);
+  if (Number.isInteger(meta) && meta > 0) return meta;
+  const m = /#(\d+)\s*$/.exec(typeof l.title === "string" ? l.title : "");
+  return m ? Number(m[1]) : null;
+};
+const isOurs = (l: Pick<HdListing, "title" | "metaData">, placesId: number) =>
+  placesIdOf(l) === placesId || titleIsOurs(l.title, placesId);
 
 // Everything we send for one office. Workspace, city and postcode come from
 // the workspace on Hotdesk, so they're filled in at sync time.
@@ -202,7 +223,7 @@ export function toHotdeskListing(l: ListingRow) {
     // Shown in the admin Hotdesk tab.
     title: hotdeskTitle(l),
     places_url: `${SITE}${canonicalListingPath(l)}`,
-    workspace_title: l.location ? WORKSPACE_TITLE[l.location] ?? null : null,
+    workspace_title: workspaceTitleFor(l.location),
     availability: { status: rented ? ("rented" as const) : ("available" as const) },
     photos: photos.map(hotdeskPhoto),
     // Sent to Hotdesk.
@@ -282,8 +303,9 @@ async function login(): Promise<void> {
   if (!token || !userId) throw new HotdeskError("login returned no token or user", res.status);
 }
 
-// JSON request with one automatic re-login when the token has expired.
-async function api<T = any>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
+// JSON request with one automatic re-login when the token has expired, and
+// a short wait-and-retry when Hotdesk says too many requests (429).
+async function api<T = any>(method: string, path: string, body?: unknown, retried = false, attempt = 0): Promise<T> {
   const base = apiBase();
   if (!base) throw new HotdeskError("HOTDESK_API_URL missing or not https", 0);
   if (!token) await login();
@@ -302,6 +324,15 @@ async function api<T = any>(method: string, path: string, body?: unknown, retrie
   if (res.status === 401 && !retried) {
     token = null;
     return api<T>(method, path, body, true);
+  }
+  // Too many requests: wait (Hotdesk's Retry-After, else 10/20/40 s) and try
+  // again, up to 3 times, so a busy moment doesn't count as a failure.
+  if (res.status === 429 && attempt < 3) {
+    const after = Number(res.headers.get("retry-after"));
+    const waitMs = Math.min(60_000, after > 0 ? after * 1000 : 10_000 * 2 ** attempt);
+    await res.text().catch(() => "");
+    await new Promise((r) => setTimeout(r, waitMs));
+    return api<T>(method, path, body, retried, attempt + 1);
   }
   const text = await res.text();
   if (!res.ok) throw new HotdeskError(`${method} ${path} → ${res.status}: ${text.slice(0, 300)}`, res.status);
@@ -359,24 +390,71 @@ async function hotdeskDeveloperId(placesDeveloper: string | null): Promise<numbe
 
 const idOf = (v: number | { id: number } | undefined) => (typeof v === "object" && v ? v.id : v);
 
+// All our offices on Hotdesk, by PLACES id (hidden metaData.placesListingId,
+// or the old "#<id>" name ending), plus which PLACES id holds each name.
+// Read fresh by the full check; single saves reuse it for up to 10 minutes.
+type OfficeIndex = { at: number; byPlaces: Map<number, number>; nameOwner: Map<string, number> };
+let officeIndex: OfficeIndex | null = null;
+
+async function loadOfficeIndex(fresh = false): Promise<OfficeIndex> {
+  if (!fresh && officeIndex && Date.now() - officeIndex.at < 10 * 60_000) return officeIndex;
+  if (!userId) await login();
+  const base = new URL(apiBase()!);
+  const byPlaces = new Map<number, number>();
+  const nameOwner = new Map<string, number>();
+  let path: string | null = `/listing/?owner=${userId}&limit=100`;
+  for (let page = 0; path && page < 100; page++) {
+    const r: { results: HdListing[]; next?: string | null } = await api("GET", path);
+    for (const l of r.results) {
+      const pid = placesIdOf(l);
+      if (!pid) continue;
+      byPlaces.set(pid, l.id);
+      if (typeof l.title === "string") nameOwner.set(l.title.trim().toLowerCase(), pid);
+    }
+    const next: URL | null = r.next ? new URL(r.next, base) : null;
+    path = next && next.host === base.host ? next.pathname + next.search : null;
+  }
+  officeIndex = { at: Date.now(), byPlaces, nameOwner };
+  return officeIndex;
+}
+
+// A name no other office of ours uses: the title, else "title (2)", "(3)"...
+function uniqueName(title: string, placesId: number, idx: OfficeIndex): string {
+  for (let n = 1; n < 50; n++) {
+    const name = n === 1 ? title : `${title} (${n})`;
+    const owner = idx.nameOwner.get(name.trim().toLowerCase());
+    if (owner === undefined || owner === placesId) return name;
+  }
+  return `${title} (${placesId})`;
+}
+
+function rememberName(idx: OfficeIndex, placesId: number, hotdeskId: number, name: string): void {
+  for (const [k, v] of Array.from(idx.nameOwner)) if (v === placesId) idx.nameOwner.delete(k);
+  idx.nameOwner.set(name.trim().toLowerCase(), placesId);
+  idx.byPlaces.set(placesId, hotdeskId);
+}
+
 // Our office on Hotdesk: by the saved id (checked to really be ours), else by
-// the "#<id>" at the end of its title. Null when it isn't there yet.
+// the office index. Null when it isn't there yet.
 async function findOnHotdesk(placesId: number, savedId?: number | null): Promise<HdListing | null> {
   if (!userId) await login();
-  if (savedId) {
+  const tryId = async (id: number): Promise<HdListing | null> => {
     try {
-      const l = await api<HdListing>("GET", `/listing/${savedId}/`);
-      if (titleIsOurs(l.title, placesId) && (l.owner ?? []).includes(userId!)) return l;
+      const l = await api<HdListing>("GET", `/listing/${id}/`);
+      return isOurs(l, placesId) && (l.owner ?? []).includes(userId!) ? l : null;
     } catch (e) {
-      if (!(e instanceof HotdeskError) || e.status !== 404) throw e;
+      if (e instanceof HotdeskError && e.status === 404) return null;
+      throw e;
     }
+  };
+  if (savedId) {
+    const l = await tryId(savedId);
+    if (l) return l;
   }
-  const page = await api<{ results: HdListing[] }>(
-    "GET",
-    `/listing/?owner=${userId}&title__icontains=${encodeURIComponent(`#${placesId}`)}&limit=20`,
-  );
-  const hit = page.results.find((l) => titleIsOurs(l.title, placesId));
-  return hit ? api<HdListing>("GET", `/listing/${hit.id}/`) : null;
+  const idx = await loadOfficeIndex();
+  const known = idx.byPlaces.get(placesId);
+  if (known && known !== savedId) return tryId(known);
+  return null;
 }
 
 async function uploadPhotos(hotdeskId: number, urls: string[]): Promise<void> {
@@ -429,7 +507,13 @@ async function loadListing(id: number): Promise<ListingRow | null> {
  */
 export async function syncOne(
   placesId: number,
-  opts: { persist: boolean; dryRun?: boolean; /** Tests only: pretend the listing has these values. */ testOverrides?: Partial<ListingRow> },
+  opts: {
+    persist: boolean;
+    dryRun?: boolean;
+    /** false: only update or hide offices already on Hotdesk; a new one waits for a batch run. */
+    allowCreate?: boolean;
+    /** Tests only: pretend the listing has these values. */ testOverrides?: Partial<ListingRow>;
+  },
 ): Promise<SyncResult> {
   const dry = opts.dryRun === true;
   const out = (r: SyncResult): SyncResult => (dry ? { ...r, dryRun: true } : r);
@@ -453,6 +537,9 @@ export async function syncOne(
   }
   const ws = (await ourWorkspaces()).get(p.workspace_title);
   if (!ws) return out({ action: "skipped", hotdeskId: existing?.id ?? null, notes: [`workspace "${p.workspace_title}" not found on Hotdesk`] });
+  if (!existing && opts.allowCreate === false) {
+    return out({ action: "skipped", hotdeskId: null, notes: ["not on Hotdesk yet; goes with the next batch"] });
+  }
 
   const ourRules = {
     currency: p.rules.currency,
@@ -473,8 +560,10 @@ export async function syncOne(
     postalCode: postalCode || prev?.postalCode || "00000",
   });
   const developer = await hotdeskDeveloperId(row.developer);
+  const idx = await loadOfficeIndex();
+  const name = uniqueName(p.title, row.id, idx);
   const common = {
-    title: p.title,
+    title: name,
     type: OFFICE_ROOM_TYPE,
     quickBooking: false,
     ...(p.finishingType ? { finishingType: p.finishingType } : {}),
@@ -507,12 +596,16 @@ export async function syncOne(
       ...common,
       workspace: ws.id,
       city: idOf(ws.city),
-      metaData: ourMeta,
+      // Saved without our "sent" markers until the photos are up, so an upload
+      // cut off halfway is redone by the next check instead of counted as done.
+      metaData: { ...ourMeta, placesHash: null, placesPhotos: null },
       rules: { ...ourRules, images: {}, detailedLocation: location(undefined), description: p.description },
     });
     hotdeskId = created.id;
     action = "created";
+    rememberName(idx, row.id, hotdeskId, name);
     if (p.photos.length) await uploadPhotos(hotdeskId, p.photos);
+    await api("PUT", `/listing/${hotdeskId}/`, { metaData: ourMeta });
     current = await api<HdListing>("GET", `/listing/${hotdeskId}/`);
   } else if (existing.metaData?.placesHash === placesHash && idOf(existing.workspace) === ws.id) {
     hotdeskId = existing.id;
@@ -532,6 +625,7 @@ export async function syncOne(
     // Photos: only re-upload when our first four changed.
     const before = JSON.stringify(existing.metaData?.placesPhotos ?? null);
     await api("PUT", `/listing/${hotdeskId}/`, body);
+    rememberName(idx, row.id, hotdeskId, name);
     if (before !== JSON.stringify(p.photos)) {
       await uploadPhotos(hotdeskId, p.photos);
       notes.push("photos updated");
@@ -576,18 +670,42 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
+// Errors can also be plain objects (e.g. a database error); show their message, never "[object Object]".
+const errText = (e: unknown) => {
+  if (e instanceof Error) return e.message.slice(0, 300);
+  if (e && typeof e === "object") {
+    const o = e as { message?: unknown };
+    if (typeof o.message === "string") return o.message.slice(0, 300);
+    try { return JSON.stringify(e).slice(0, 300); } catch { /* fall through */ }
+  }
+  return String(e).slice(0, 300);
+};
+
+// Hotdesk problems are e-mailed to admin@ only (user, 22 Dec 2026), at most
+// once an hour per kind; nothing is sent when everything went through.
+const HOTDESK_ALERT_TO = ["admin@places-egy.com"];
+function hotdeskAlert(key: string, subject: string, detail: string): void {
+  void sendAdminAlert(`hotdesk:${key}`, `Hotdesk: ${subject}`, detail, HOTDESK_ALERT_TO).catch(() => undefined);
+}
 
 function enqueue(placesId: number): void {
   if (waiting.has(placesId)) return;
   waiting.add(placesId);
   serial(async () => {
     waiting.delete(placesId);
-    const r = await syncOne(placesId, { persist: true });
+    // Admin saves keep offices already on Hotdesk up to date; new offices go
+    // only with the batch runs (Hotdesk approves 100 at a time), unless
+    // HOTDESK_NEW_ON_SAVE=1.
+    const r = await syncOne(placesId, { persist: true, allowCreate: process.env.HOTDESK_NEW_ON_SAVE === "1" });
     console.log(`[hotdesk] #${placesId} ${r.action}${r.hotdeskId ? ` → ${r.hotdeskId}` : ""}${r.notes.length ? ` (${r.notes.join("; ")})` : ""}`);
   }).catch((e) => {
     waiting.delete(placesId);
     console.warn(`[hotdesk] #${placesId} sync failed: ${errText(e)}`);
+    hotdeskAlert(
+      "save",
+      "a listing change did not reach Hotdesk",
+      `Listing #${placesId} was saved in the admin, but updating Hotdesk failed:\n${errText(e)}\n\nThe nightly Hotdesk check tries again automatically.`,
+    );
   });
 }
 
@@ -633,7 +751,15 @@ export type SweepReport = {
   failures: { id: number; error: string }[];
   /** Listings Hotdesk can't take yet and why (missing price, location, ...). */
   skipped: { id: number; why: string }[];
+  /** New offices left for a later run because this run hit its batch size. */
+  waiting: number;
+  maxNew: number;
 };
+
+// Hotdesk approves new offices by hand and asked for at most 100 at a time:
+// one run creates at most this many new offices; the rest wait for the next
+// run (updates to offices already on Hotdesk are never held back).
+export const MAX_NEW_PER_RUN = 100;
 
 let sweep: SweepReport | null = null;
 let sweepRunning = false;
@@ -641,22 +767,9 @@ let sweepRunning = false;
 export const lastSweep = () => sweep;
 export const sweepIsRunning = () => sweepRunning;
 
-// Our offices on Hotdesk by PLACES id (read from the "#<id>" title suffix).
+// Our offices on Hotdesk by PLACES id, read fresh.
 async function ourOfficesByPlacesId(): Promise<Map<number, number>> {
-  if (!userId) await login();
-  const base = new URL(apiBase()!);
-  const found = new Map<number, number>();
-  let path: string | null = `/listing/?owner=${userId}&limit=100`;
-  for (let page = 0; path && page < 100; page++) {
-    const r: { results: HdListing[]; next?: string | null } = await api("GET", path);
-    for (const l of r.results) {
-      const m = /#(\d+)\s*$/.exec(l.title ?? "");
-      if (m && titleIsOurs(l.title, Number(m[1]))) found.set(Number(m[1]), l.id);
-    }
-    const next: URL | null = r.next ? new URL(r.next, base) : null;
-    path = next && next.host === base.host ? next.pathname + next.search : null;
-  }
-  return found;
+  return (await loadOfficeIndex(true)).byPlaces;
 }
 
 async function rentListingIds(): Promise<number[]> {
@@ -681,7 +794,7 @@ async function rentListingIds(): Promise<number[]> {
  * `onlyIds` limits the check to some listings and `persist: false` skips
  * saving Hotdesk ids (both for tests only).
  */
-export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?: boolean }): boolean {
+export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?: boolean; maxNew?: number }): boolean {
   if (sweepRunning) return false;
   const dryRun = opts.dryRun || hotdeskMode() !== "live";
   sweepRunning = true;
@@ -695,6 +808,8 @@ export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?
     stoppedEarly: null,
     failures: [],
     skipped: [],
+    waiting: 0,
+    maxNew: Math.max(0, Math.min(MAX_NEW_PER_RUN, Math.floor(opts.maxNew ?? MAX_NEW_PER_RUN))),
   };
   sweep = report;
   void (async () => {
@@ -706,6 +821,13 @@ export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?
       report.total = ids.length;
       let failsInARow = 0;
       for (const id of ids) {
+        // Batch limit: once this run has created maxNew offices, offices not
+        // yet on Hotdesk wait for the next run (no request is made for them).
+        if (!onHotdesk.has(id) && report.counts.created >= report.maxNew) {
+          report.waiting += 1;
+          report.done += 1;
+          continue;
+        }
         try {
           const r = await serial(() => syncOne(id, { persist: !dryRun && opts.persist !== false, dryRun }));
           report.counts[r.action] += 1;
@@ -734,8 +856,21 @@ export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?
       report.finishedAt = new Date().toISOString();
       sweepRunning = false;
       const c = report.counts;
+      if (!dryRun && (report.failures.length || report.stoppedEarly)) {
+        hotdeskAlert(
+          "check",
+          report.stoppedEarly ? "the Hotdesk check stopped early" : `${report.failures.length} office(s) failed in the Hotdesk check`,
+          [
+            `Checked ${report.done} of ${report.total}: ${c.created} new, ${c.updated} updated, ${c.hidden} hidden, ${c.failed} failed.`,
+            report.stoppedEarly ? `Stopped: ${report.stoppedEarly}` : "",
+            ...report.failures.slice(0, 20).map((f) => `#${f.id}: ${f.error}`),
+            "",
+            "The next check tries these again.",
+          ].filter((l, i) => l || i > 1).join("\n"),
+        );
+      }
       console.log(
-        `[hotdesk:check] ${dryRun ? "dry run " : ""}done ${report.done}/${report.total}: ${c.created} new, ${c.updated} updated, ${c.unchanged} unchanged, ${c.hidden} hidden, ${c.skipped} skipped, ${c.failed} failed${report.stoppedEarly ? ` (stopped: ${report.stoppedEarly})` : ""}`,
+        `[hotdesk:check] ${dryRun ? "dry run " : ""}done ${report.done}/${report.total}: ${c.created} new, ${c.updated} updated, ${c.unchanged} unchanged, ${c.hidden} hidden, ${c.skipped} skipped, ${c.failed} failed, ${report.waiting} waiting for the next batch${report.stoppedEarly ? ` (stopped: ${report.stoppedEarly})` : ""}`,
       );
     }
   })();

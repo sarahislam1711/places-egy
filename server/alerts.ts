@@ -8,15 +8,16 @@ const RECIPIENTS = (process.env.ALERT_EMAILS ?? "admin@places-egy.com,mohamed.sa
 const THROTTLE_MS = 60 * 60 * 1000;
 const lastSent = new Map<string, number>();
 
-export async function sendAdminAlert(key: string, subject: string, detail: string): Promise<void> {
+// `to` sends this alert only to those addresses instead of the usual list.
+export async function sendAdminAlert(key: string, subject: string, detail: string, to?: string[]): Promise<void> {
   if (process.env.NODE_ENV !== "production") return;
   const now = Date.now();
   if (now - (lastSent.get(key) ?? 0) < THROTTLE_MS) return;
   lastSent.set(key, now);
   try {
-    for (const to of RECIPIENTS) {
+    for (const addr of to?.length ? to : RECIPIENTS) {
       await sendMail({
-        to,
+        to: addr,
         subject: `[PLACES alert] ${subject}`,
         html: `<p><strong>${escapeHtml(subject)}</strong></p><pre style="white-space:pre-wrap">${escapeHtml(detail.slice(0, 3000))}</pre><p style="color:#64748b">Sent by the site at ${new Date().toISOString()}. At most one e-mail per hour for this kind of problem.</p>`,
       });

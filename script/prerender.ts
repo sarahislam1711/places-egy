@@ -4,7 +4,9 @@ import ts from "typescript";
 import { arabicSkipNav, attr, esc, injectBody, injectMeta } from "../server/seo/html";
 import { AR_PAGE_META, LOCATION_META_DESCRIPTION, STATIC_PAGE_META } from "../client/src/lib/page-meta";
 import { GUIDES_AR } from "../client/src/lib/guides-ar";
-import { alternatesFor, hasArabicTwin } from "../client/src/lib/i18n";
+import { alternatesFor, hasArabicTwin, pathIn } from "../client/src/lib/i18n";
+import { INTL } from "../client/src/lib/intl/all";
+import { intlHeadOn } from "../server/seo/intl-head";
 import { renderDeveloperBodies } from "./ssr-developers";
 import { renderStaticPageBodies } from "./ssr-pages";
 import { TENANT_REP_FAQ_SECTIONS, tenantRepHtml } from "../client/src/lib/tenant-rep-cta";
@@ -69,6 +71,7 @@ function extractMeta(slug: string, source: string): RouteMeta | null {
 
   let title: string | undefined;
   let schemaDescription: string | undefined;
+  let metaDescription: string | undefined;
   let url: string | undefined;
   let image: string | undefined;
 
@@ -83,6 +86,7 @@ function extractMeta(slug: string, source: string): RouteMeta | null {
     ) {
       const arg = node.arguments[0];
       title = getStringProp(arg, "title") ?? title;
+      metaDescription = getStringProp(arg, "description") ?? metaDescription;
     }
 
     // const xOrganizationSchema = { name, url, logo, description }
@@ -103,12 +107,14 @@ function extractMeta(slug: string, source: string): RouteMeta | null {
   };
   visit(sf);
 
-  if (!title || !schemaDescription) return null;
+  // A search description written in useDocumentMeta wins over the schema text (22 Dec).
+  const description = metaDescription ?? schemaDescription;
+  if (!title || !description) return null;
 
   return {
     route: `/developers/${slug}`,
     title,
-    description: schemaDescription,
+    description,
     url: url ?? `${SITE}/developers/${slug}`,
     image,
   };
@@ -159,7 +165,7 @@ const INDEX_ROUTES: RouteMeta[] = [
     route: "/developers",
     title: "Real Estate Developers in Egypt — Office Projects | PLACES",
     description:
-      "PLACES works with 50+ verified office developers across Egypt — Emaar, Marakez, SODIC, Palm Hills, ORA, and more. Browse developer portfolios, projects, and available units.",
+      "Egypt's real estate developers by office project and location, from Emaar Misr, ORA and LMD to MARAKEZ and The Waterway. Open a developer to see its units.",
     url: `${SITE}/developers`,
   },
   {
@@ -798,6 +804,37 @@ export async function prerender() {
     await mkdir(path.dirname(outPath), { recursive: true });
     await writeFile(outPath, html, "utf8");
     indexWritten++;
+  }
+
+  // Chinese and Turkish pilot pages built at build time (14 Dec): tenant
+  // representation, the broker guide and contact. <html lang> zh-Hans / tr,
+  // their own meta, WebPage + breadcrumb schema with inLanguage, the body
+  // rendered from the same React pages. noindex and no hreflang until the
+  // page is in ZH_LIVE / TR_LIVE. (Home, /rent and /rent/new-cairo are
+  // rendered per request: server/seo/render-intl.ts.)
+  for (const lang of ["zh", "tr"] as const) {
+    const t = INTL[lang];
+    for (const enRoute of Object.keys(t.pageMeta) as Array<keyof typeof t.pageMeta>) {
+      if (enRoute.startsWith("/locations/")) continue; // rendered per request (render-intl.ts)
+      const route = pathIn(enRoute, lang);
+      const m = t.pageMeta[enRoute];
+      const image = enRoute.startsWith("/guides/") ? guideMetaBySlug.get(enRoute.replace(/^\/guides\//, ""))?.image : undefined;
+      // Breadcrumb JSON-LD comes from the page itself (rendered body).
+      let html = intlHeadOn(shell, lang, enRoute, { ...m, ...(image ? { image } : {}) }, []);
+      const body = pageBodies[route];
+      // Guard (14 Dec): a body rendered without the language text comes out in
+      // English (the text loads on demand in the browser). Fail the build
+      // rather than ship English crawler HTML on a Chinese/Turkish address.
+      const inLang = { test: (t: string) => (t.match(lang === "zh" ? /[\u4e00-\u9fff]/g : /[ğışçöüİĞŞÇÖÜ]/g) ?? []).length >= (lang === "zh" ? 50 : 10) };
+      const visible = (body ?? "").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
+      if (!body || !inLang.test(visible))
+        throw new Error(`[prerender] ${route}: page body missing or not in ${lang}: ${visible.replace(/\s+/g, " ").slice(0, 300)}`);
+      html = injectBody(html, body, lang);
+      const outPath = path.join(DIST, `${route}.html`);
+      await mkdir(path.dirname(outPath), { recursive: true });
+      await writeFile(outPath, html, "utf8");
+      indexWritten++;
+    }
   }
 
   // Per-guide static HTML shells — every /guides/{slug} URL now gets its

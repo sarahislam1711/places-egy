@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { INTL } from "../client/src/lib/intl/all";
 
 // Outbound email via Resend HTTP API. We moved off nodemailer + Hostinger SMTP
 // because Railway's egress blocks outbound port 465/587 and doesn't have IPv6
@@ -423,6 +424,12 @@ const LEAD_SOURCE_LABELS: Record<string, string> = {
   developer_survey_inline: "Developer survey inline card (guide page)",
   office_checklist_guide: "Office checklist card (guide page)",
   service_page_form: "Requirements form (service page)",
+  tool_office_space: "Office space calculator",
+  tool_salary: "Salary calculator",
+  tool_sale_tax: "Property sale tax calculator (wants to sell)",
+  tool_office_space_result: "Office space calculator (to see the result)",
+  tool_salary_result: "Salary calculator (to see the result)",
+  tool_sale_tax_result: "Property sale tax calculator (to see the result)",
 };
 
 const MAGNET_LABELS: Record<string, string> = {
@@ -474,6 +481,8 @@ function friendlyPageUrl(pageUrl: string): string {
   if (pageUrl === "/blog") return "Blog";
   if (pageUrl.startsWith("/guides/")) return `Guide: ${humanizeSlug(pageUrl.slice("/guides/".length))}`;
   if (pageUrl === "/guides") return "Guides hub";
+  const tool = pageUrl.match(/^\/(ar\/)?tools(?:\/(.+))?$/);
+  if (tool) return `${tool[2] ? `Tool: ${humanizeSlug(tool[2])}` : "Tools hub"}${tool[1] ? " (Arabic)" : ""}`;
   if (pageUrl.startsWith("/services/")) return `Service: ${humanizeSlug(pageUrl.slice("/services/".length))}`;
   if (pageUrl === "/services") return "Services page";
   if (pageUrl === "/contact") return "Contact page";
@@ -534,6 +543,9 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
   const pageRow = lead.page_url
     ? row("Submitted from", escapeHtml(friendlyPageUrl(lead.page_url)))
     : "";
+  // Chinese / Turkish pages (14 Dec): tell the team which language to reply in.
+  const pageLang = lead.page_url?.match(/^\/(zh|tr)(?:\/|$)/)?.[1] as "zh" | "tr" | undefined;
+  const langRow = pageLang ? row("Language", escapeHtml(INTL[pageLang].leadTag)) : "";
 
   const messageBlock = lead.message
     ? `
@@ -564,6 +576,7 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
       ${listingRow}
       ${utmRow}
       ${pageRow}
+      ${langRow}
     </table>
 
     ${messageBlock}
@@ -597,7 +610,9 @@ export async function sendAdminLeadNotification(
     to: "admin@places-egy.com",
     subject: `New lead — ${lead.name} · ${subjectTag}`,
     html,
-    replyTo: lead.email,
+    // Leads without an email (viewing requests, tool results) carry the text
+    // "(not provided)" here: never pass that as Reply-To, the provider rejects it.
+    replyTo: /^\S+@\S+\.\S+$/.test(lead.email) ? lead.email : undefined,
   });
 }
 

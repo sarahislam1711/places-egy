@@ -61,6 +61,24 @@ async function copyMapLibreShared() {
   }
 }
 
+// The app's stylesheet goes inside the HTML (14 Dec). As a separate file it
+// blocked the first paint (~0.5 s on PageSpeed's slow phone). The site is a
+// single-page app, so the HTML is downloaded once per visit and the CSS isn't
+// re-sent on in-app clicks. Runs before prerender/SSR, which copy this shell.
+async function inlineMainCss() {
+  const htmlPath = "dist/public/index.html";
+  const html = await readFile(htmlPath, "utf-8");
+  const link = html.match(/<link rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/);
+  if (!link) {
+    console.warn("[css] main stylesheet link not found; left as a file");
+    return;
+  }
+  const css = await readFile(`dist/public${link[1]}`, "utf-8");
+  if (css.includes("</style")) throw new Error("[css] stylesheet contains </style>");
+  await writeFile(htmlPath, html.replace(link[0], () => `<style>${css}</style>`));
+  console.log(`[css] inlined ${link[1]} (${Math.round(css.length / 1024)} KB)`);
+}
+
 async function buildAll() {
   await rm("dist", { recursive: true, force: true });
 
@@ -70,6 +88,7 @@ async function buildAll() {
 
   console.log("building client...");
   await viteBuild();
+  await inlineMainCss();
 
   await generateSitemap();
 

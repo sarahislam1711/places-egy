@@ -6,14 +6,17 @@ import { CornerSlideMagnet } from "@/components/magnets/CornerSlideMagnet";
 import { ClientsStrip } from "@/components/ClientsStrip";
 import { ShieldCheck, TrendingUp, Users, Award, Building2, HeartHandshake, Download, MapPin, Handshake, FileCheck2, LineChart } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
-import { aboutPageSchema, breadcrumbSchema } from "@/lib/schema";
+import { aboutPageSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { useLang } from "@/lib/ui-text";
+import { intlText } from "@/lib/intl";
+import { pathIn } from "@/lib/i18n";
+import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { AR_PAGE_META, STATIC_PAGE_META } from "@/lib/page-meta";
 
 // Arabic twin /ar/why-places (29 Nov): same page, Arabic text. Team names stay
 // as written; titles in Arabic.
-const WHY_AR = {
+export const WHY_AR = {
   home: "الرئيسية",
   crumb: "لماذا PLACES",
   eyebrow: "عن PLACES",
@@ -87,10 +90,16 @@ const STEPS_EN = [
 ];
 
 export default function WhyPlaces() {
-  const { isAr, href: L } = useLang();
-  const A = isAr ? WHY_AR : null;
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish (batch 2, 14 Dec): text from lib/intl.
+  const intl = intlText(lang);
+  const I = intl?.why ?? null;
+  const A = isAr ? WHY_AR : I;
+  const selfPath = intl ? pathIn("/why-places", lang) : isAr ? "/ar/why-places" : "/why-places";
   useDocumentMeta(
-    A
+    intl
+      ? { ...intl.pageMeta["/why-places"], url: `https://places-egy.com${selfPath}` }
+      : A
       ? AR_PAGE_META["/ar/why-places"]
       : STATIC_PAGE_META["/why-places"],
   );
@@ -134,8 +143,8 @@ export default function WhyPlaces() {
         schema={breadcrumbSchema(
           A
             ? [
-                { name: A.home, url: L("/") },
-                { name: A.crumb, url: "/ar/why-places" },
+                { name: A.home, url: intl ? pathIn("/", lang) : L("/") },
+                { name: A.crumb, url: selfPath },
               ]
             : [
                 { name: "Home", url: "/" },
@@ -146,7 +155,13 @@ export default function WhyPlaces() {
       <SchemaMarkup
         schema={
           A
-            ? { ...aboutPageSchema(), name: A.schemaName, url: "https://places-egy.com/ar/why-places", description: AR_PAGE_META["/ar/why-places"].description, inLanguage: "ar" }
+            ? {
+                ...aboutPageSchema(),
+                name: A.schemaName,
+                url: `https://places-egy.com${selfPath}`,
+                description: intl ? intl.pageMeta["/why-places"].description : AR_PAGE_META["/ar/why-places"].description,
+                inLanguage: intl ? (intl.lang === "zh" ? "zh-Hans" : "tr") : "ar",
+              }
             : aboutPageSchema()
         }
       />
@@ -228,7 +243,7 @@ export default function WhyPlaces() {
                 href={L("/guides/how-to-choose-office-broker-egypt")}
                 className="mt-6 inline-block text-sm font-semibold text-accent hover:underline"
               >
-                {A ? "كيف تختار شركة بروكر عقارات للمكاتب في مصر ←" : "How to choose an office real estate broker in Egypt →"}
+                {I ? I.brokerGuideLink : A ? "كيف تختار شركة بروكر عقارات للمكاتب في مصر ←" : "How to choose an office real estate broker in Egypt →"}
               </Link>
             </div>
           </div>
@@ -303,7 +318,7 @@ export default function WhyPlaces() {
               className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-bold uppercase tracking-widest text-accent-foreground transition-colors hover:bg-accent/90"
             >
               <Download className="h-4 w-4" />
-              {A ? A.download : "Download Company Profile"}
+              {I ? I.downloadNote : A ? A.download : "Download Company Profile"}
             </a>
           </div>
           <div className="text-center mb-12">
@@ -321,7 +336,7 @@ export default function WhyPlaces() {
             {values.map((value, i) => (
               <div
                 key={i}
-                className="bg-background p-5 rounded-xl border border-border/60 hover:shadow-lg hover:border-accent/50 transition-all duration-300 group"
+                className="bg-background p-5 rounded-xl border border-border/60 hover:shadow-lg hover:border-accent/50 transition duration-300 group"
               >
                 <div className="w-11 h-11 bg-primary/5 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors text-primary">
                   <value.icon className="w-5 h-5" />
@@ -337,7 +352,7 @@ export default function WhyPlaces() {
       </section>
 
       {/* Team */}
-      <section className="bg-secondary/30 pt-20 pb-20">
+      <section id="team" className="bg-secondary/30 pt-20 pb-20 scroll-mt-24">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-3 mb-4">
@@ -429,8 +444,19 @@ export default function WhyPlaces() {
         </div>
       </section>
 
+      {/* FAQ (Chinese/Turkish pages only) */}
+      {I && <SchemaMarkup schema={faqSchema(I.faqs)} />}
+      {I && (
+        <section className="py-8 md:py-12">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary mb-6 text-balance">{I.faqTitle}</h2>
+            <FaqAccordionList faqs={I.faqs} />
+          </div>
+        </section>
+      )}
+
       <Footer />
-      <CornerSlideMagnet />
+      {!intl && <CornerSlideMagnet />}
     </div>
   );
 }

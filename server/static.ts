@@ -107,7 +107,8 @@ export function serveStatic(app: Express) {
           }
           // Images aren't fingerprinted but rarely change. 30-day cache with
           // must-revalidate so updated files propagate within a month at most.
-          if (filePath.includes(`${path.sep}images${path.sep}`)) {
+          // Self-hosted fonts (/fonts, 19 Dec) likewise.
+          if (filePath.includes(`${path.sep}images${path.sep}`) || filePath.includes(`${path.sep}fonts${path.sep}`)) {
             res.setHeader("Cache-Control", "public, max-age=2592000, must-revalidate");
             return;
           }

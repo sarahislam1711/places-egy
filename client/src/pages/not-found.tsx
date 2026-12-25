@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { textLang } from "@/lib/i18n";
+import { intlText, placeName } from "@/lib/intl";
 import { Link, useLocation } from "wouter";
 import { Search } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -58,7 +60,7 @@ function useNoIndex(title: string) {
 
 export default function NotFound() {
   const { lang, isAr, href } = useLang();
-  const t = T404[lang];
+  const t = intlText(lang)?.notFound ?? T404[textLang(lang)];
   useNoIndex(t.title);
   const [, navigate] = useLocation();
   const [query, setQuery] = useState("");
@@ -102,7 +104,7 @@ export default function NotFound() {
           {Object.values(LOCATION_CONTENT).map((loc) => (
             <li key={loc.slug}>
               <Link href={href(`/locations/${loc.slug}`)} className="text-primary hover:text-accent underline-offset-4 hover:underline">
-                {t.officesIn(loc.slug, loc.displayName)}
+                {t.officesIn(loc.slug, intlText(lang) ? placeName(intlText(lang)!.lang, loc.slug) : loc.displayName)}
               </Link>
             </li>
           ))}

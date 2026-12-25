@@ -7,7 +7,18 @@
 // changes, but the id stays the same so old links keep working.
 
 import type { Listing } from "@/lib/supabase";
-import { slugify } from "@/lib/slugify";
+// Listing slugs must match server/listing-redirect.ts exactly (full length,
+// no 80-character cut): a shorter slug in the address bar meant every copied
+// link took one extra redirect (fixed 19 Dec). FAQ slugs keep lib/slugify.ts.
+function slugify(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 // Build the canonical URL for a given listing.
 // Falls back to `{type}-{location}-{area}sqm` if the title is empty so the

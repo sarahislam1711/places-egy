@@ -159,14 +159,14 @@ export default function ProjectsPage() {
                 const hasPage = withPages.has(slug);
                 const card = (
                 <div
-                  className={`group relative h-56 md:h-60 rounded-2xl overflow-hidden ${hasPage ? "transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5" : ""}`}
+                  className={`group relative h-56 md:h-60 rounded-2xl overflow-hidden ${hasPage ? "transition duration-300 hover:shadow-xl " : ""}`}
                 >
                   <img
                     src={project.image}
                     alt={project.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/10" />
                   <div className="relative z-10 h-full flex flex-col justify-between p-5">
@@ -243,17 +243,23 @@ export default function ProjectsPage() {
           { name: A ? A.crumb : "Projects", url: base },
         ])}
       />
-      <SchemaMarkup
-        schema={itemListSchema({
-          name: A ? A.h1 : "All Projects",
-          url: base,
-          items: PROJECTS.slice(0, 100).map((p) => ({
-            name: p.name,
-            url: `${base}?q=${encodeURIComponent(p.name)}`,
-          })),
-        })}
-      />
+      {/* 14 Dec: items link to the real project pages. They pointed at
+          "/projects?q=Name" search addresses, which Google crawled as ~100
+          duplicates of /projects ("Alternate page with proper canonical tag"). */}
+      {withPages.size > 0 && (
+        <SchemaMarkup
+          schema={itemListSchema({
+            name: A ? A.h1 : "All Projects",
+            url: base,
+            items: PROJECTS.filter((p) => withPages.has(projectSlug(p.name))).slice(0, 100).map((p) => ({
+              name: p.name,
+              url: localHref(`/projects/${projectSlug(p.name)}`, isAr ? "ar" : "en"),
+            })),
+          })}
+        />
+      )}
       <Navbar />
+      <main className="flex-1">
 
       {/* Header (4 Dec): label, title, intro and the filters in one block,
           on the page background (no separate grey strip). */}
@@ -274,7 +280,7 @@ export default function ProjectsPage() {
       {/* Filter bar */}
       <section className="pb-4">
         <div className="container mx-auto px-6 md:px-10 max-w-7xl">
-         <div className="rounded-2xl bg-white p-3 md:p-4 ring-1 ring-primary/[0.07] space-y-3">
+         <div className="rounded-2xl bg-surface p-3 md:p-4 space-y-3">
           {/* Search + clear */}
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
@@ -431,6 +437,7 @@ export default function ProjectsPage() {
         primary={{ label: A ? A.ctaButton : "Talk to an advisor", href: localHref("/contact", isAr ? "ar" : "en"), form: { intent: "rent", pageName: isAr ? "Projects (AR)" : "Projects" } }}
       />
 
+      </main>
       <Footer />
     </div>
   );

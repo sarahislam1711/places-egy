@@ -10,6 +10,8 @@ export const DETAIL_AR = {
   listings: "المكاتب",
   loading: "جارٍ التحميل",
   bookViewing: "احجز معاينة",
+  viewingNudgeTitle: "هل أعجبك هذا المكتب؟",
+  viewingNudgeText: "احجز معاينة مجانية، وسيرتب مستشار الزيارة ويرسل لك مكاتب مشابهة قريبة.",
   perMonth: " / شهريًا",
   indoor: "المساحة الداخلية",
   total: "الإجمالي",

@@ -4,24 +4,34 @@
 //   listings  — every published listing, lastmod from updated_at
 //   blog      — WordPress posts (EN + AR, hreflang pairs), lastmod from modified
 //   ar-pages  — Arabic site pages (only listed once at least one is live)
-// Every page with a live Arabic twin carries en / ar / x-default <xhtml:link>
-// alternates in both its English and Arabic entries — same source as the
+//   zh-pages, tr-pages — Chinese / Turkish site pages (same rule)
+// Every page with a live twin carries en / each live language / x-default
+// <xhtml:link> alternates in every one of its entries — same source as the
 // <head> tags (alternatesFor in client/src/lib/i18n.ts).
 import type { Express } from "express";
 import { buildPostEntries, fetchAllPosts, type WpPost } from "../../script/build-sitemap";
+import { getBlogData } from "./blog";
+import { blogImgSrc } from "../../client/src/lib/blog-images";
 import { arabicListingPath, getInventory, hasArabic } from "./data";
 import { isRedirectedPath } from "../redirects";
 import { builtFile, listingAlternates, SITE } from "./render";
 import { DEAL_SLUGS, eligibleLandingPages, hubRows, landingRows } from "../../client/src/lib/landing-pages";
+import { eligibleTypePages, typeRows } from "../../client/src/lib/type-landings";
 import { projectPageCounts } from "../../client/src/lib/project-pages";
-import { AR_LIVE, alternatesFor, arabicPath } from "../../client/src/lib/i18n";
+import { STORIES_HUB, publishedStories, storiesLive, storyPath } from "../../client/src/lib/customer-stories";
+
+// Customer Stories (5 Dec): listed only once enough stories are published (indexable).
+const storyPaths = (): string[] => (storiesLive() ? [STORIES_HUB, ...publishedStories().map(storyPath)] : []);
+import { AR_LIVE, LIVE, alternatesFor, pathIn, type TwinLang } from "../../client/src/lib/i18n";
 
 const XML_HEAD = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-const URLSET_OPEN = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
-const PARTS = ["static", "locations", "listings", "blog", "ar-pages", "listings-ar"] as const;
-// Parts in the index right now: the Arabic one only once it has pages.
-const activeParts = () =>
-  PARTS.filter((p) => (p !== "ar-pages" || AR_LIVE.length > 0) && (p !== "listings-ar" || AR_LIVE.includes("/listings")));
+const URLSET_OPEN = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
+const PARTS = ["static", "locations", "listings", "blog", "ar-pages", "listings-ar", "zh-pages", "tr-pages"] as const;
+const PAGE_PARTS: Record<string, TwinLang> = { "ar-pages": "ar", "zh-pages": "zh", "tr-pages": "tr" };
+// Parts in the index right now: a language's sitemap only once it has pages
+// (an empty sitemap in the index shows as a warning in Search Console).
+export const activeParts = () =>
+  PARTS.filter((p) => (!(p in PAGE_PARTS) || LIVE[PAGE_PARTS[p]].length > 0) && (p !== "listings-ar" || AR_LIVE.includes("/listings")));
 
 const day = (iso: string | null | undefined) => (iso ? new Date(iso).toISOString().slice(0, 10) : null);
 const url = (loc: string, lastmod: string | null, changefreq: string, priority: string) =>
@@ -43,18 +53,21 @@ function withAlternates(block: string): string {
 }
 
 /**
- * Arabic twins of the live pages, each with its en / ar / x-default links.
- * Area pages (/rent/new-cairo …) only while the English page exists (enough
- * stock), so the sitemap never lists a 404.
+ * One language's twins of the live pages, each with the full set of language
+ * links. Area pages (/rent/new-cairo …) only while the English page exists
+ * (enough stock), so the sitemap never lists a 404.
  */
-async function arPagesXml(): Promise<string> {
+async function langPagesXml(lang: TwinLang): Promise<string> {
+  const live = LIVE[lang];
   const inventory = await getInventory();
-  const liveLanding = new Set(eligibleLandingPages(inventory).map((p) => p.path));
+  const liveLanding = new Set([...eligibleLandingPages(inventory), ...eligibleTypePages(inventory)].map((p) => p.path));
   const isArea = (p: string) => /^\/(rent|buy|income-property)\/[^/]+$/.test(p);
   // Project pages (2 Dec): every project with offices listed right now.
-  const projects = AR_LIVE.includes("/projects") ? Array.from(projectPageCounts(inventory).keys()).map((slug) => `/projects/${slug}`) : [];
-  return [...AR_LIVE.filter((en) => !isArea(en) || liveLanding.has(en)), ...projects].map((en) => {
-    const block = url(`${SITE}${arabicPath(en)}`, null, "weekly", "0.8");
+  const projects = live.includes("/projects") ? Array.from(projectPageCounts(inventory).keys()).map((slug) => `/projects/${slug}`) : [];
+  // Customer Stories exist in English and Arabic only.
+  const stories = lang === "ar" ? storyPaths() : [];
+  return [...live.filter((en) => !isArea(en) || liveLanding.has(en)), ...projects, ...stories].map((en) => {
+    const block = url(`${SITE}${pathIn(en, lang)}`, null, "weekly", "0.8");
     return block.replace(/(<\/loc>\n)/, `$1${xhtmlLinks(en)}`);
   }).join("\n");
 }
@@ -103,9 +116,13 @@ async function blogXml(): Promise<string> {
     const en = enAll.filter((p) => !isRedirectedPath(`/blog/${p.slug}`));
     const enSlugs = new Map(en.map((p) => [p.id, p.slug]));
     const arSlugs = new Map(ar.map((p) => [p.id, p.slug]));
+    // Each post's picture (the same copy its page shows), for Google Images.
+    const data = await getBlogData().catch(() => null);
+    const imagesFor = (lang: "en" | "ar") =>
+      new Map((data?.[lang] ?? []).filter((p) => p.featuredImage).map((p) => [p.slug, blogImgSrc(p.featuredImage!, 1024)] as const));
     const xml = [
-      buildPostEntries(en, { lang: "en", translationSlugs: arSlugs }),
-      buildPostEntries(ar, { lang: "ar", translationSlugs: enSlugs }),
+      buildPostEntries(en, { lang: "en", translationSlugs: arSlugs, images: imagesFor("en") }),
+      buildPostEntries(ar, { lang: "ar", translationSlugs: enSlugs, images: imagesFor("ar") }),
     ].join("\n");
     blogCache = { at: Date.now(), xml };
     return xml;
@@ -124,12 +141,20 @@ async function landingXml(): Promise<string> {
   });
   // Project pages (2 Dec): only projects with offices listed right now.
   const projects = Array.from(projectPageCounts(inventory).keys()).map((slug) => url(`${SITE}/projects/${slug}`, null, "weekly", "0.8"));
-  return hubs.join("\n") + "\n" + (projects.length ? projects.join("\n") + "\n" : "") + eligibleLandingPages(inventory)
+  const stories = storyPaths().map((p) => url(`${SITE}${p}`, null, "monthly", "0.7"));
+  return hubs.join("\n") + "\n" + (projects.length ? projects.join("\n") + "\n" : "") + (stories.length ? stories.join("\n") + "\n" : "") + eligibleLandingPages(inventory)
     .map((p) => {
-      const rows = landingRows(inventory, p.deal, p.loc.name);
+      const rows = landingRows(inventory, p.deal, p.loc);
       const latest = rows.reduce<string | null>((m, l) => ((l.updated_at ?? "") > (m ?? "") ? l.updated_at : m), null);
       return url(`${SITE}${p.path}`, day(latest), "daily", "0.9");
     })
+    .concat(
+      // Office-type pages (19 Dec): small and furnished offices for rent.
+      eligibleTypePages(inventory).map((p) => {
+        const latest = typeRows(inventory, p.type).reduce<string | null>((m, l) => ((l.updated_at ?? "") > (m ?? "") ? l.updated_at : m), null);
+        return url(`${SITE}${p.path}`, day(latest), "daily", "0.8");
+      }),
+    )
     .join("\n");
 }
 
@@ -137,7 +162,7 @@ async function part(name: (typeof PARTS)[number]): Promise<string> {
   if (name === "listings") return listingsXml();
   if (name === "listings-ar") return listingsArXml();
   if (name === "blog") return blogXml();
-  if (name === "ar-pages") return arPagesXml();
+  if (name in PAGE_PARTS) return langPagesXml(PAGE_PARTS[name]);
   const { staticXml, locationXml } = staticEntries();
   const xml = name === "static" ? staticXml : [locationXml, await landingXml()].filter(Boolean).join("\n");
   return xml.replace(/<url>[\s\S]*?<\/url>/g, withAlternates);

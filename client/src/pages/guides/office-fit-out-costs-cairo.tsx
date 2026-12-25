@@ -73,6 +73,12 @@ export default function OfficeFitOutCostsCairoGuide() {
         due to constraints — see the "hidden costs" section below.
       </p>
 
+      <p>
+        These are local contractor prices. Projects built to international
+        corporate standards cost far more. Cushman &amp; Wakefield's 2026
+        guide puts Cairo at about €1,700–2,225 per m², all-in.
+      </p>
+
       <h2 id="cost-breakdown">The itemized budget, category by category</h2>
 
       <p>
@@ -186,8 +192,9 @@ export default function OfficeFitOutCostsCairoGuide() {
       </ul>
 
       <p>
-        A rough shortcut: budget <strong>EGP 25,000–45,000 per
-        employee</strong> for furniture at mid-market spec.
+        For a 30-seat office on this budget, that works out at about{" "}
+        <strong>EGP 10,500–14,000 per seat</strong>. Higher-spec chairs and
+        sit-stand desks can take it to EGP 25,000–45,000.
       </p>
 
       <h3>6. IT + AV — 8–12% of budget (~EGP 170k–250k)</h3>
@@ -356,6 +363,11 @@ export default function OfficeFitOutCostsCairoGuide() {
         <li>
           <Link href="/listings">Browse PLACES listings</Link> filtered
           to your target district and size.
+        </li>
+        <li>
+          To skip the fit-out altogether, see our{" "}
+          <Link href="/rent/furnished-offices">furnished offices for rent</Link>,
+          ready to move into.
         </li>
         <li>
           <Link href="/contact">Talk to a PLACES advisor</Link> — we

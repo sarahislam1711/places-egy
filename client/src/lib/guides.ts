@@ -67,26 +67,26 @@ export const GUIDES: Guide[] = [
     description:
       "Should your company buy or rent its Cairo office? A financial and strategic comparison with real 2026 numbers, the break-even point and when each option wins.",
     excerpt:
-      "The 5-year break-even math with real 2026 Cairo numbers, plus the four situations where owning wins outright and the three where renting is the obvious choice.",
+      "The break-even math with real 2026 Cairo numbers, plus the four situations where owning wins outright and the three where renting is the obvious choice.",
     category: "Buying",
     readMinutes: 10,
     publishedAt: "2026-08-20",
-    updatedAt: "2026-08-20",
+    updatedAt: "2026-12-24",
     imageUrl: "/images/hero-main.jpg",
     imageAlt: "A glass office tower",
-    learn: ["The 5-year break-even, with 2026 numbers", "When buying wins, and when renting does", "The hybrid option many companies miss"],
+    learn: ["Five-year costs and the break-even point", "When buying wins, and when renting does", "The hybrid option many companies miss"],
   },
   {
     slug: "office-size-guide",
-    title: "How Much Office Space Do You Need per Employee?",
+    title: "How Much Office Space per Employee? 9 to 13 m²",
     description:
-      "The 2026 office-size calculator: how many square meters your business actually needs based on headcount, hybrid working, and role mix — with a downloadable sizing table.",
+      "Plan on 9 m² per employee in an open-plan office, or 13 m² with private offices. See space per seat, a 30-person example and the hybrid saving.",
     excerpt:
       "Standard formulas give the wrong answer for Egyptian offices. Here's the sizing table PLACES uses with real clients — by role type, meeting-room mix, and hybrid ratio.",
     category: "Planning",
     readMinutes: 8,
     publishedAt: "2026-08-20",
-    updatedAt: "2026-08-20",
+    updatedAt: "2026-12-24",
     imageUrl: "/images/admin%202.jpg",
     imageAlt: "A small private office with two workstations",
     learn: ["The formula for m\u00b2 per person", "Room for meetings, amenities and circulation", "A worked example for a 30-person office"],
@@ -101,7 +101,7 @@ export const GUIDES: Guide[] = [
     category: "Costs",
     readMinutes: 11,
     publishedAt: "2026-08-20",
-    updatedAt: "2026-08-20",
+    updatedAt: "2026-12-24",
     imageUrl: "/images/general-office.jpg",
     imageAlt: "A fitted-out open-plan office with glass partitions",
     learn: ["Costs for three finish levels", "The itemised budget by category", "How long a fit-out really takes"],
@@ -120,6 +120,21 @@ export const GUIDES: Guide[] = [
     imageUrl: "/images/investment-consultation.jpg",
     imageAlt: "An adviser and a client reviewing figures at a desk",
     learn: ["Who pays the broker in Egypt", "8 questions to ask before you hire one", "The red flags to walk away from"],
+  },
+  {
+    slug: "foreign-company-office-egypt",
+    title: "Opening an Office in Egypt as a Foreign Company",
+    description:
+      "What a foreign company needs to rent an office in Egypt: the lease for GAFI registration, admin licensing, USD or EGP rent, lease terms and the timeline.",
+    excerpt:
+      "The office side of setting up in Egypt: the lease GAFI asks for, admin versus commercial units, renting in US dollars, the terms to check and how long it takes.",
+    category: "Planning",
+    readMinutes: 6,
+    publishedAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+    imageUrl: "/images/cairo-business-park.webp",
+    imageAlt: "Office buildings at Cairo Business Park, New Cairo",
+    learn: ["What GAFI asks for about your office", "Renting in US dollars or Egyptian pounds", "The timeline from search to move-in"],
   },
 ];
 

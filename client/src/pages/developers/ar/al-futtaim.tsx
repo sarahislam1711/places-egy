@@ -86,6 +86,7 @@ export default function AlFuttaimPageAr() {
       />
       <SchemaMarkup schema={alFuttaimOrganizationSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="relative h-[45vh] md:h-[60vh] pt-28 md:pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-between">
@@ -120,7 +121,7 @@ export default function AlFuttaimPageAr() {
           <a href="#projects">
             <Button
               size="lg"
-              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base shadow-xl shadow-accent/30 transition-all hover:scale-105"
+              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base transition"
             >
               تصفح المشروعات <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
             </Button>
@@ -217,14 +218,14 @@ export default function AlFuttaimPageAr() {
               <Link
                 key={i}
                 href={localHref(`/listings?developer=${project.developer}`, "ar")}
-                className="group relative h-80 rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 block"
+                className="group relative h-80 rounded-2xl overflow-hidden hover:shadow-xl transition duration-300 block"
               >
                 <img
                   src={project.image}
                   alt={project.name}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/10" />
                 <div className="relative z-10 h-full flex flex-col justify-between p-6">
@@ -272,7 +273,7 @@ export default function AlFuttaimPageAr() {
                   key={dev.name}
                   href={dev.slug ? localHref(`/developers/${dev.slug}`, "ar") : localHref(`/listings?developer=${encodeURIComponent(dev.name)}`, "ar")}
                   aria-label={`عرض ${nameAr}`}
-                  className="group flex items-center justify-center h-14 md:h-16 transition-transform hover:scale-105"
+                  className="group flex items-center justify-center h-14 md:h-16 transition-transform"
                 >
                   <img
                     src={dev.logo}
@@ -304,7 +305,7 @@ export default function AlFuttaimPageAr() {
             <Link href={localHref("/contact", "ar")}>
               <Button
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105"
+                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium transition"
               >
                 استفسر الآن <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
               </Button>
@@ -313,6 +314,7 @@ export default function AlFuttaimPageAr() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

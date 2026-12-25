@@ -4,12 +4,12 @@
 // hubs) showed only ~120 words of menu and footer because their content was
 // rendered in the browser only; this keeps that from quietly coming back.
 
-import { AR_LIVE, alternatesFor, arabicPath } from "../client/src/lib/i18n";
+import { LANG_INFO, LIVE, TWIN_LANGS, alternatesFor, liveLangs, pathIn } from "../client/src/lib/i18n";
 
 const SITE = "https://places-egy.com";
 const UA = "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)";
-// sitemap-ar-pages.xml 404s until the first Arabic page is live; skipped then.
-const SITEMAPS = ["/sitemap-static.xml", "/sitemap-locations.xml", "/sitemap-blog.xml", "/sitemap-ar-pages.xml"];
+// A language's sitemap 404s until its first page is live; skipped then.
+const SITEMAPS = ["/sitemap-static.xml", "/sitemap-locations.xml", "/sitemap-blog.xml", "/sitemap-ar-pages.xml", "/sitemap-zh-pages.xml", "/sitemap-tr-pages.xml"];
 /** Fewer words than this (menu + footer alone are ~120) means the content isn't in the HTML. /contact (~210) and /services (~260) are short by design. */
 export const MIN_CRAWLER_WORDS = 200;
 const CONCURRENCY = 8;
@@ -18,7 +18,7 @@ const DEADLINE_MS = 20_000;
 export interface CrawlerViewResult {
   checked: number;
   thin: Array<{ path: string; words: number; status: number }>;
-  /** English/Arabic page pairs whose hreflang setup is wrong (Arabic site, 28 Nov). */
+  /** Pages with twins in other languages (Arabic, Chinese, Turkish) whose hreflang setup is wrong. `pairs` = English pages that have at least one twin. */
   hreflang: { pairs: number; issues: Array<{ path: string; problem: string }> };
   /** True when the time limit cut the run short (results are partial). */
   partial: boolean;
@@ -40,9 +40,9 @@ export function visibleWords(html: string): number {
 }
 
 /**
- * For every page with a live Arabic twin: both pages load (200), carry exactly
- * the en / ar / x-default links from alternatesFor(), are canonical to
- * themselves, and the Arabic one says lang="ar" dir="rtl" in its first HTML.
+ * For every page with a live twin in any language: every version loads (200),
+ * carries exactly the links from alternatesFor(), is canonical to itself, and
+ * says its own language on <html> in the first HTML (Arabic also dir="rtl").
  */
 async function checkHreflangPairs(): Promise<CrawlerViewResult["hreflang"]> {
   const issues: Array<{ path: string; problem: string }> = [];
@@ -50,9 +50,11 @@ async function checkHreflangPairs(): Promise<CrawlerViewResult["hreflang"]> {
     Array.from(html.matchAll(/<link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"/g))
       .map((m) => `${m[1]} ${m[2]}`)
       .sort();
-  for (const en of AR_LIVE) {
+  const paired = Array.from(new Set(TWIN_LANGS.flatMap((l) => LIVE[l])));
+  for (const en of paired) {
     const expected = alternatesFor(en, SITE).map((a) => `${a.hreflang} ${a.url}`).sort();
-    for (const path of [en, arabicPath(en)]) {
+    for (const lang of ["en" as const, ...liveLangs(en)]) {
+      const path = pathIn(en, lang);
       try {
         const { status, text } = await get(base() + path);
         if (status !== 200) {
@@ -63,13 +65,14 @@ async function checkHreflangPairs(): Promise<CrawlerViewResult["hreflang"]> {
         if (got.join("|") !== expected.join("|")) issues.push({ path, problem: "hreflang links missing or wrong" });
         const canonical = text.match(/<link\s+rel="canonical"\s+href="([^"]+)"/)?.[1];
         if (canonical !== `${SITE}${path}`) issues.push({ path, problem: `canonical is ${canonical ?? "missing"}` });
-        if (path.startsWith("/ar") && !/<html[^>]*lang="ar"[^>]*dir="rtl"/.test(text)) issues.push({ path, problem: 'missing lang="ar" dir="rtl"' });
+        if (lang === "ar" && !/<html[^>]*lang="ar"[^>]*dir="rtl"/.test(text)) issues.push({ path, problem: 'missing lang="ar" dir="rtl"' });
+        if (lang !== "en" && lang !== "ar" && !new RegExp(`<html[^>]*lang="${LANG_INFO[lang].htmlLang}"`).test(text)) issues.push({ path, problem: `missing lang="${LANG_INFO[lang].htmlLang}"` });
       } catch {
         issues.push({ path, problem: "did not load" });
       }
     }
   }
-  return { pairs: AR_LIVE.length, issues };
+  return { pairs: paired.length, issues };
 }
 
 export async function checkCrawlerView(): Promise<CrawlerViewResult | null> {

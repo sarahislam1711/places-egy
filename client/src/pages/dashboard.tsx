@@ -31,7 +31,7 @@ import { humanizeError } from "@/lib/error-messages";
 
 import { adminFetch } from "@/lib/admin-fetch";
 import { rentedLabel } from "@/lib/listing-text";
-import { listingIssues, suggestedTitle } from "@/lib/listing-checks";
+import { listingIssues, suggestedTitle, titleGaps, TITLE_EXAMPLE } from "@/lib/listing-checks";
 
 import {
   DEVELOPER_OPTIONS,
@@ -45,6 +45,7 @@ import {
   type EnumOption,
 } from "@/lib/enums";
 import { CURRENCY_OPTIONS, listingCurrency } from "@/lib/currency";
+import { markInternalTraffic } from "@/lib/analytics";
 
 // Dropdown options — single source of truth lives in lib/enums.ts so the admin
 // dropdowns, filter sidebars, and display labels all stay in lockstep.
@@ -138,6 +139,8 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
       });
       if (res.ok) {
         sessionStorage.setItem("admin_password", password);
+        // Whoever logs in to the admin is the team: leave this browser out of GA4.
+        markInternalTraffic();
         onLogin();
       } else {
         setError(true);
@@ -293,16 +296,37 @@ function ListingFormDialog({
   const queryClient = useQueryClient();
   const [form, setForm] = useState<ListingForm>(EMPTY_FORM);
   const [uploading, setUploading] = useState(false);
+  // Titles are written by the form, not typed (4 Dec): the same unit can't come
+  // in twice under two spellings. New listings are always auto; an existing
+  // listing is auto when its title already matches the format, otherwise it
+  // keeps its old title (and URL) until someone clicks "Use the standard title".
+  const [autoTitle, setAutoTitle] = useState(true);
+  const builtTitle = suggestedTitle(form);
+  const shownTitle = autoTitle ? builtTitle : form.title;
+  const gaps = autoTitle ? titleGaps(form) : [];
   const [issuesChecked, setIssuesChecked] = useState(false);
-  const issues = useMemo(() => listingIssues(form), [form]);
+  const issues = useMemo(() => listingIssues({ ...form, title: shownTitle }), [form, shownTitle]);
   // New listings only: editing an existing copy shouldn't nag on every save.
-  const sameUnit = useMemo(() => (form.id ? [] : sameUnitMatches(form, existing)), [form, existing]);
+  // A new listing whose written title matches another listing's counts too:
+  // same deal, project, size and finishing is almost always the same unit.
+  const sameUnit = useMemo(() => {
+    if (form.id) return [];
+    const key = titleKey(shownTitle);
+    const byTitle = key ? existing.filter((l) => titleKey(l.title) === key) : [];
+    const byFields = sameUnitMatches(form, existing);
+    return [...byFields, ...byTitle.filter((l) => !byFields.some((m) => m.id === l.id))];
+  }, [form, existing, shownTitle]);
   const [differentUnit, setDifferentUnit] = useState(false);
+  // Photos just uploaded that look the same as photos of other listings
+  // (server fingerprints, 4 Dec). 2+ from one listing = the save is refused.
+  const [photoTwins, setPhotoTwins] = useState<Record<number, { title: string | null; photos: number }>>({});
   const blocking = issues.filter((i) => i.severity === "block");
 
   useEffect(() => {
     setIssuesChecked(false);
     setDifferentUnit(false);
+    setAutoTitle(!listing || !listing.title?.trim() || listing.title.trim() === suggestedTitle(listing));
+    setPhotoTwins({});
     if (listing) {
       setForm(listing);
     } else {
@@ -362,11 +386,19 @@ function ListingFormDialog({
       const fd = new FormData();
       fd.append("file", file);
       try {
-        const { publicUrl } = await adminFetch("/api/admin/listings-images", {
+        const { publicUrl, alsoOn } = await adminFetch("/api/admin/listings-images", {
           method: "POST",
           body: fd,
         });
         if (publicUrl) newUrls.push(publicUrl);
+        const twins = ((alsoOn ?? []) as Array<{ id: number; title: string | null }>).filter((t) => t.id !== form.id);
+        if (twins.length) {
+          setPhotoTwins((prev) => {
+            const next = { ...prev };
+            for (const t of twins) next[t.id] = { title: t.title, photos: (next[t.id]?.photos ?? 0) + 1 };
+            return next;
+          });
+        }
       } catch (err) {
         console.error("Upload failed:", err);
         failed.push(file.name);
@@ -408,26 +440,39 @@ function ListingFormDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-1.5">
-              <Label className="text-sm font-medium text-primary">Title <span className="text-accent">*</span></Label>
-              <div className="flex gap-2">
-                <Input value={form.title} onChange={(e) => set("title", e.target.value)} className="bg-white" />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="shrink-0"
-                  onClick={() => set("title", suggestedTitle(form))}
-                  title={`Build the title from the fields: ${suggestedTitle(form)}`}
-                >
-                  Generate title
-                </Button>
+              <Label className="text-sm font-medium text-primary">Title (written for you from the fields below)</Label>
+              <div
+                className="min-h-10 rounded-md border border-input bg-muted/40 px-3 py-2 text-sm text-primary"
+                aria-live="polite"
+                data-testid="listing-title"
+              >
+                {(autoTitle ? form.transaction_type && shownTitle : shownTitle) || <span className="text-muted-foreground">Fill in the fields below</span>}
               </div>
+              <p className="text-xs text-muted-foreground">
+                Format: <span className="font-medium">Office for Rent / Office for Sale / Income Property for Sale in [Project] – [Area] SQM | [Finishing]</span>
+                <br />
+                Example: <span className="font-medium">{TITLE_EXAMPLE}</span>. To change the title, change the Transaction Type, Project, Area or Furnishing.
+              </p>
+              {!autoTitle && (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1.5">
+                  <span>This listing has an older title. The standard one would be: <span className="font-medium">{builtTitle}</span></span>
+                  <Button type="button" size="sm" variant="outline" className="h-7" onClick={() => setAutoTitle(true)}>
+                    Use the standard title
+                  </Button>
+                </div>
+              )}
+              {gaps.length > 0 && (
+                <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-md px-2.5 py-1.5">
+                  To write the title, fill in: {gaps.join(", ")}.
+                </p>
+              )}
               {(() => {
-                const key = titleKey(form.title);
+                const key = titleKey(shownTitle);
                 const matches = key ? existing.filter((l) => l.id !== form.id && titleKey(l.title) === key) : [];
                 return matches.length > 0 ? (
                   <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1.5">
                     Another listing already has this title ({matches.map((m) => `#${m.id}`).join(", ")}).
-                    If it's a different unit, make the title more specific; if it's the same unit, edit that one instead.
+                    If it's the same unit, edit that one instead of adding it again.
                   </p>
                 ) : null;
               })()}
@@ -494,7 +539,7 @@ function ListingFormDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-primary">Project</Label>
+              <Label className="text-sm font-medium text-primary">Project / building (used in the title)</Label>
               <Input value={form.project} onChange={(e) => set("project", e.target.value)} className="bg-white" />
             </div>
 
@@ -678,6 +723,27 @@ function ListingFormDialog({
                   onChange={(e) => e.target.files && uploadImages(e.target.files)}
                 />
               </label>
+              {Object.keys(photoTwins).length > 0 && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                  <p className="text-sm font-semibold">Some of these photos are already on other listings</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {Object.entries(photoTwins)
+                      .sort((a, b) => b[1].photos - a[1].photos)
+                      .slice(0, 5)
+                      .map(([id, t]) => (
+                        <li key={id}>
+                          <a href={`/listings/${id}`} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                            #{id} {t.title}
+                          </a>{" "}
+                          · {t.photos} photo{t.photos === 1 ? "" : "s"}
+                        </li>
+                      ))}
+                  </ul>
+                  <p className="mt-1">
+                    Fine for building photos shared by units of the same building. But if it is the same unit, edit that listing instead: a copy (2+ of the same photos, same size and deal type, not a different floor) can't be saved.
+                  </p>
+                </div>
+              )}
               {(form.images || []).length > 0 && (
                 <>
                   <p className="text-xs text-muted-foreground">
@@ -748,7 +814,7 @@ function ListingFormDialog({
           {sameUnit.length > 0 && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-semibold">This may be a unit that's already listed</p>
-              <p className="mt-1 text-xs">Same project, deal type, size and floor (or the same photo) as:</p>
+              <p className="mt-1 text-xs">Same title, the same project, deal type, size and floor, or the same photo as:</p>
               <ul className="mt-2 space-y-1 text-xs">
                 {sameUnit.slice(0, 5).map((m) => (
                   <li key={m.id}>
@@ -773,10 +839,11 @@ function ListingFormDialog({
               Cancel
             </Button>
             <Button
-              onClick={() => saveMutation.mutate(form)}
+              onClick={() => saveMutation.mutate(autoTitle ? { ...form, title: builtTitle } : form)}
               disabled={
                 saveMutation.isPending ||
-                !form.title.trim() ||
+                !shownTitle.trim() ||
+                gaps.length > 0 ||
                 form.price == null ||
                 blocking.length > 0 ||
                 (issues.length > 0 && !issuesChecked) ||
@@ -840,10 +907,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       : byDeal;
     const q = search.trim().toLowerCase();
     if (!q) return base;
-    // "423" or "#423" matches that listing ID exactly, ahead of text matches.
-    const idQuery = q.replace(/^#/, "");
+    // "423" or "#423" matches that listing ID exactly, ahead of text matches;
+    // a Hotdesk listing number (from a Hotdesk lead email, also "HD 281715")
+    // finds the listing it belongs to.
+    const idQuery = q.replace(/^#/, "").replace(/^hd\s*/, "");
     if (/^\d+$/.test(idQuery)) {
-      const exact = base.filter((l) => String(l.id) === idQuery);
+      const exact = base.filter((l) => String(l.id) === idQuery || String(l.hotdesk_listing_id ?? "") === idQuery);
       if (exact.length > 0) return exact;
     }
     const terms = q.split(/\s+/);
@@ -987,7 +1056,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => e.key === "Escape" && setSearch("")}
-                  placeholder="Search by ID, title, location, developer…"
+                  placeholder="Search by ID, Hotdesk number, title, location…"
                   aria-label="Search listings"
                   className="pl-9 pr-9 bg-white"
                 />
@@ -1089,6 +1158,11 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                       <tr key={listing.id} className="border-b border-border/20 hover:bg-primary/[0.02] transition-colors">
                         <td className="px-3 py-3 text-[11px] font-mono text-muted-foreground tabular-nums">
                           {listing.id}
+                          {listing.hotdesk_listing_id ? (
+                            <span className="block text-[10px] text-muted-foreground" title="Hotdesk listing number (shown in Hotdesk lead emails)">
+                              HD {listing.hotdesk_listing_id}
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-4 py-3 font-medium text-primary max-w-[280px] truncate">
                           {listing.is_test && (

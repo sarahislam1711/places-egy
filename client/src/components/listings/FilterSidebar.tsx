@@ -231,7 +231,7 @@ export function FilterSidebar({ filters, setFilters, listings, className }: Filt
             <button
               key={type}
               onClick={() => setTransactionType(type)}
-              className={`flex-1 min-w-20 text-sm font-medium py-2 px-2 rounded-full transition-all whitespace-nowrap ${
+              className={`flex-1 min-w-20 text-sm font-medium py-2 px-2 rounded-full transition whitespace-nowrap ${
                 filters.transactionType === type
                   ? "bg-primary text-white shadow-sm"
                   : "text-muted-foreground hover:text-primary"
@@ -256,7 +256,7 @@ export function FilterSidebar({ filters, setFilters, listings, className }: Filt
                 key={opt}
                 type="button"
                 onClick={() => toggleSubtype(opt)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
+                className={`text-xs font-medium px-3 py-1.5 rounded-full border transition ${
                   isSelected
                     ? "bg-primary text-white border-primary shadow-sm"
                     : "bg-white text-foreground/70 border-border hover:border-accent hover:text-accent"
@@ -346,7 +346,7 @@ export function FilterSidebar({ filters, setFilters, listings, className }: Filt
                 key={opt.value}
                 type="button"
                 onClick={() => toggleFurnishing(opt.value)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
+                className={`text-xs font-medium px-3 py-1.5 rounded-full border transition ${
                   isSelected
                     ? "bg-primary text-white border-primary shadow-sm"
                     : "bg-white text-foreground/70 border-border hover:border-accent hover:text-accent"

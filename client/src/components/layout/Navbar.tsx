@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useHeroLogoBig } from "@/lib/hero-logo";
-import { Menu, X, Building2, TrendingUp, Handshake, Repeat, Coins, MessageCircle, ChevronDown, ArrowRight, Newspaper, HelpCircle, BookOpen, Compass, Sparkles, Key } from "lucide-react";
+import { Menu, X, Building2, TrendingUp, Handshake, Repeat, Coins, MessageCircle, Calculator, ChevronDown, ArrowRight, Newspaper, HelpCircle, BookOpen, Compass, Sparkles, Key, Quote } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
@@ -13,15 +13,19 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
+import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { NavbarFavoriteButton } from "@/components/NavbarFavoriteButton";
 import { LanguagePicker, LanguagePickerInline } from "@/components/layout/LanguagePicker";
 import { useLang } from "@/lib/ui-text";
 import { englishPath } from "@/lib/i18n";
+import { STORIES_HUB, storiesLive } from "@/lib/customer-stories";
 
 // Titles come from UI (lib/ui-text.ts) so the menu follows the page language.
 const RESOURCES = [
   { key: "blog", href: "/blog", icon: Newspaper },
   { key: "guides", href: "/guides", icon: Compass },
+  { key: "tools", href: "/tools", icon: Calculator },
+  { key: "stories", href: STORIES_HUB, icon: Quote },
   { key: "faqs", href: "/faqs", icon: HelpCircle },
   { key: "glossary", href: "/glossary", icon: BookOpen },
 ] as const;
@@ -90,9 +94,13 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [location] = useLocation();
   const [openMobileSection, setOpenMobileSection] = useState<string | null>(null);
-  const { t, href, isAr } = useLang();
+  const { t, href, isAr, lang } = useLang();
   // No Arabic FAQ section or glossary (29 Nov): Arabic menus leave them out.
-  const resources = isAr ? RESOURCES.filter((r) => r.key !== "faqs" && r.key !== "glossary") : RESOURCES;
+  // Customer Stories (5 Dec): in the menu only once enough stories are live
+  // (always in the local preview).
+  const resources = RESOURCES.filter(
+    (r) => !(isAr && (r.key === "faqs" || r.key === "glossary")) && (r.key !== "stories" || storiesLive(import.meta.env.DEV)),
+  );
   // Menu text: Arabic gets its own size and weight (Cairo reads larger than
   // Plus Jakarta at the same px; semibold is how Arabic menus usually look).
   const navText = isAr ? "text-[15px] font-semibold px-2 xl:px-3" : "text-[15px] font-medium px-2 xl:px-3";
@@ -116,7 +124,9 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
   // sections get a light bar with dark text, dark bands and photos the dark
   // bar. Re-checked on scroll, resize, route change and as content loads.
   const headerRef = useRef<HTMLElement | null>(null);
-  const [tone, setTone] = useState<Tone>("dark");
+  // Pages without a photo header open on the beige: start light so the bar
+  // matches the page from the first frame instead of fading from dark (19 Dec).
+  const [tone, setTone] = useState<Tone>(hasHero ? "dark" : "light");
   useEffect(() => {
     // Throttled to one check per 80 ms while scrolling.
     let pending = 0;
@@ -161,14 +171,14 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
 
   return (
     <header ref={headerRef} data-tone={light ? "light" : "dark"} className={cn(
-      "group/nav fixed top-0 w-full transition-all duration-500",
+      "group/nav fixed top-0 w-full transition duration-500",
       light ? "text-primary" : "text-white",
       // Open phone menu sits above the corner popups (also z-50).
       isMobileMenuOpen ? "z-[60]" : "z-50",
       useSolid
         ? // No line or shadow under the bar (3 Dec): it blends into the page as you scroll.
           light
-          ? "bg-background/90 backdrop-blur-xl border-b border-transparent"
+          ? "bg-background/95 backdrop-blur-xl border-b border-transparent"
           : "bg-primary/90 backdrop-blur-xl border-b border-transparent"
         : "bg-transparent border-b border-transparent"
     )}>
@@ -258,8 +268,12 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
             </Button>
           </Link>
           <Link href={href("/listings")}>
-            <Button size="sm" className={cn("rounded-full px-4 h-9 text-sm bg-accent hover:bg-accent/90 text-primary shadow-lg shadow-accent/20", isAr ? "font-semibold" : "font-medium")}>
+            {/* The main CTA (14 Dec): bright brand red with black text (4.7:1;
+                the deeper red used elsewhere is only 3.4:1 with black text),
+                a soft red glow and the arrow reveal, so it stands out in the bar. */}
+            <Button size="sm" className="group rounded-full ps-5 pe-4 h-10 gap-2 text-sm font-semibold bg-accent-bright hover:bg-accent-bright/90 text-primary shadow-[0_8px_22px_-8px_rgba(232,64,74,0.75)] ring-1 ring-accent-bright/40 transition duration-300 hover:shadow-[0_10px_26px_-8px_rgba(232,64,74,0.9)]">
               {t.browseListings}
+              <ArrowReveal className="h-4 w-4" />
             </Button>
           </Link>
           <NavbarFavoriteButton />
@@ -282,7 +296,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
         <div className="lg:hidden absolute top-20 left-0 w-full bg-primary border-b border-white/10 shadow-xl py-4 px-4 flex flex-col gap-2 animate-in slide-in-from-top-5 text-white h-[calc(100vh-5rem)] overflow-y-auto pb-20">
           {/* Browse Listings — primary CTA at top */}
           <Link href={href("/listings")} onClick={closeMobile}>
-            <Button className="w-full bg-accent text-primary hover:bg-accent/90 font-semibold py-4 text-sm">
+            <Button className="w-full bg-accent-bright text-primary hover:bg-accent-bright/90 font-semibold py-4 text-sm">
               {t.browseListings}
             </Button>
           </Link>
@@ -327,6 +341,11 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
                     </Link>
                   );
                 })}
+                {typeMenuLinks(lang).map((l) => (
+                  <Link key={l.href} href={href(l.href)} onClick={closeMobile} className="py-2.5 px-2 text-sm font-semibold text-white hover:text-accent transition-colors">
+                    {l.label}
+                  </Link>
+                ))}
                 <Link href={href("/admin")} onClick={closeMobile} className="text-xs font-semibold text-accent hover:text-accent/80 ps-2 mt-2 inline-flex items-center gap-1">{t.viewAllAdmin} <ArrowRight className="w-3 h-3 rtl:rotate-180" /></Link>
               </div>
             )}
@@ -431,6 +450,16 @@ const ADMIN_SUBTYPES = [
   { key: "primary", href: "/services/primary-property", icon: Sparkles },
 ] as const;
 
+// Office-type pages (19 Dec), under the four cards. English and Arabic only.
+function typeMenuLinks(lang: string): Array<{ href: string; label: string }> {
+  if (lang !== "en" && lang !== "ar") return [];
+  const ar = lang === "ar";
+  return [
+    { href: "/rent/small-offices", label: ar ? "مكاتب صغيرة للإيجار" : "Small offices for rent" },
+    { href: "/rent/furnished-offices", label: ar ? "مكاتب مفروشة للإيجار" : "Furnished offices for rent" },
+  ];
+}
+
 // Intent-first 2x2 grid dropdown. Each cell is a fast-decision card: an
 // icon in an accent-tinted circle, a bold intent label, a one-line
 // clarifier. Cards get an accent border + subtle lift on hover so users
@@ -458,9 +487,10 @@ const ADMIN_SUBTYPES = [
 // tint. The header row and footer link have their own faint separators
 // so the eye reads: [heading] → [choices] → [browse everything].
 function AdminOfficesMenuContent() {
-  const { t, href } = useLang();
+  const { t, href, lang } = useLang();
+  const types = typeMenuLinks(lang);
   return (
-    <div className="w-92 bg-[#F8F5F1] p-4 rounded-md">
+    <div className="w-92 bg-background p-4 rounded-md">
       {/* Eyebrow — anchors what the visitor is looking at */}
       <p className="text-[10px] font-bold uppercase tracking-widest text-accent mb-3">
         {t.lookingFor}
@@ -473,13 +503,13 @@ function AdminOfficesMenuContent() {
             <Link
               key={item.href}
               href={href(item.href)}
-              className="group flex flex-col select-none rounded-lg no-underline outline-none bg-white border border-border/40 px-3 py-3 transition-all hover:border-accent/60 hover:bg-accent/[0.03] hover:-translate-y-0.5 hover:shadow-sm focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+              className="group/card flex flex-col select-none rounded-lg no-underline outline-none bg-white border border-border/40 px-3 py-3 transition hover:border-accent/60 hover:bg-accent/[0.03] hover:shadow-sm focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/10 text-accent shrink-0 transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/10 text-accent shrink-0 transition-colors group-hover/card:bg-accent group-hover/card:text-accent-foreground">
                   <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
                 </div>
-                <div className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors leading-none">
+                <div className="text-sm font-semibold text-foreground leading-none">
                   {text.title}
                 </div>
               </div>
@@ -490,13 +520,27 @@ function AdminOfficesMenuContent() {
           );
         })}
       </div>
+      {types.length > 0 && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {types.map((l) => (
+            <Link
+              key={l.href}
+              href={href(l.href)}
+              className="group/type flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-primary hover:text-accent transition-colors"
+            >
+              <span>{l.label}</span>
+              <ArrowRight className="w-3 h-3 shrink-0 text-accent transition-transform group-hover/type:translate-x-0.5 rtl:rotate-180 rtl:group-hover/type:-translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="mt-3 pt-3 border-t border-primary/10">
         <Link
           href={href("/admin")}
-          className="group flex items-center justify-between px-1 py-1 text-xs font-semibold text-primary hover:text-accent transition-colors"
+          className="group/all flex items-center justify-between px-1 py-1 text-xs font-semibold text-primary hover:text-accent transition-colors"
         >
           <span>{t.viewAllAdmin}</span>
-          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/all:translate-x-0.5 rtl:rotate-180 rtl:group-hover/all:-translate-x-0.5" />
         </Link>
       </div>
     </div>

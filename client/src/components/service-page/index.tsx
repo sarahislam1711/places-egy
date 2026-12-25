@@ -8,10 +8,12 @@ import { Link } from "wouter";
 import { useLang } from "@/lib/ui-text";
 import { SERVICES_AR } from "@/lib/home-ar";
 import { localHref } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
 import { ArrowRight, Check, ChevronRight, MessageCircle, Phone, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { RequirementsTrigger, type RequirementsFormConfig } from "@/components/RequirementsForm";
+import { PAGE_HERO_SIZES, heroSrcSet } from "@/lib/image-url";
 
 const PHONE_DISPLAY = "+20 106 361 8217";
 const PHONE_TEL = "+201063618217";
@@ -76,7 +78,8 @@ export function ServiceHero({
   /** Three short facts under the actions. */
   points: string[];
 }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <section className="pt-28 md:pt-36 pb-16 md:pb-24">
       <div className="container mx-auto px-6 md:px-10 max-w-6xl grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
@@ -100,7 +103,7 @@ export function ServiceHero({
           {/* data-cta-row: the phone bottom bar hides while these buttons are on screen. */}
           <div data-cta-row className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
             <PrimaryAction primary={primary}>
-              <Button size="lg" className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base shadow-[0_10px_30px_-10px_rgba(232,64,74,0.6)] transition-transform hover:-translate-y-0.5">
+              <Button size="lg" className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base transition-transform">
                 {primary.label} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
               </Button>
             </PrimaryAction>
@@ -108,10 +111,10 @@ export function ServiceHero({
               asChild
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base transition-transform hover:-translate-y-0.5"
+              className="w-full sm:w-auto bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base transition-transform"
             >
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="w-4 h-4" /> {isAr ? "راسلنا على واتساب" : "WhatsApp us"}
+                <MessageCircle className="w-4 h-4" /> {S ? S.whatsappUs : isAr ? "راسلنا على واتساب" : "WhatsApp us"}
               </a>
             </Button>
           </div>
@@ -129,6 +132,8 @@ export function ServiceHero({
           <div className="aspect-[4/3] lg:aspect-[4/5] max-h-[560px] w-full overflow-hidden rounded-2xl bg-muted">
             <img
               src={image}
+              srcSet={heroSrcSet(image)}
+              sizes={PAGE_HERO_SIZES}
               alt={imageAlt}
               width={800}
               height={1000}
@@ -228,7 +233,8 @@ export function ComparisonTable({
   themLabel: string;
   rows: { label: string; us: string; them: string }[];
 }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <>
       {/* The PLACES side is the one to pick (28 Nov): red header with a
@@ -236,7 +242,7 @@ export function ComparisonTable({
           filled ticks; the other side stays muted. */}
       <div className="md:hidden space-y-3">
         {rows.map((r) => (
-          <div key={r.label} className="overflow-hidden rounded-2xl bg-white">
+          <div key={r.label} className="overflow-hidden rounded-2xl bg-surface">
             <h3 className="px-5 pt-4 pb-3 font-bold text-primary">{r.label}</h3>
             <p className="flex items-start gap-2.5 border-s-4 border-accent bg-accent/[0.07] px-4 py-3 text-sm text-primary">
               <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-white">
@@ -251,18 +257,18 @@ export function ComparisonTable({
           </div>
         ))}
       </div>
-      <div className="hidden md:block overflow-hidden rounded-2xl bg-white">
+      <div className="hidden md:block overflow-hidden rounded-2xl bg-surface">
         <table className="w-full text-[15px]">
           <thead>
             <tr>
-              <th className="px-5 py-4 w-[24%]" scope="col"><span className="sr-only">{isAr ? "وجه المقارنة" : "Compared on"}</span></th>
+              <th className="px-5 py-4 w-[24%]" scope="col"><span className="sr-only">{S ? S.comparedOn : isAr ? "وجه المقارنة" : "Compared on"}</span></th>
               <th className="px-5 py-4 text-start bg-accent text-white" scope="col">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-serif text-lg font-bold">{usLabel}</span>
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{isAr ? "الأفضل لك" : "Best for you"}</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{S ? S.bestForYou : isAr ? "الأفضل لك" : "Best for you"}</span>
                 </span>
               </th>
-              <th className="px-5 py-4 text-start font-serif text-lg font-bold text-primary/55" scope="col">{themLabel}</th>
+              <th className="px-5 py-4 text-start font-serif text-lg font-bold text-primary/65" scope="col">{themLabel}</th>
             </tr>
           </thead>
           <tbody>
@@ -315,17 +321,18 @@ export function LinkGrid({ items }: { items: { href: string; title: string; desc
 
 /** Dark "question not here? talk to an advisor" card. */
 function AdvisorPanel({ className = "" }: { className?: string }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <div className={`rounded-2xl bg-primary text-white p-7 ${className}`}>
-      <p className="text-lg font-serif font-bold">{isAr ? "لديك سؤال غير موجود هنا؟" : "Have a question that isn't here?"}</p>
-      <p className="mt-2 text-sm text-white/75 leading-relaxed">{isAr ? "تحدث مع أحد مستشارينا وسنرد عليك." : "Talk to an advisor. We'll answer it, no commitment."}</p>
+      <p className="text-lg font-serif font-bold">{S ? S.questionTitle : isAr ? "لديك سؤال غير موجود هنا؟" : "Have a question that isn't here?"}</p>
+      <p className="mt-2 text-sm text-white/75 leading-relaxed">{S ? S.questionText : isAr ? "تحدث مع أحد مستشارينا وسنرد عليك." : "Talk to an advisor. We'll answer it, no commitment."}</p>
       <div className="mt-5 flex flex-col gap-2">
         <a href={`tel:${PHONE_TEL}`} className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-accent transition-colors">
           <Phone className="w-4 h-4" /> <span dir="ltr">{PHONE_DISPLAY}</span>
         </a>
         <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-accent transition-colors">
-          <MessageCircle className="w-4 h-4" /> {isAr ? "واتساب" : "WhatsApp"}
+          <MessageCircle className="w-4 h-4" /> {S ? S.whatsapp : isAr ? "واتساب" : "WhatsApp"}
         </a>
       </div>
     </div>
@@ -373,7 +380,8 @@ function PrimaryAction({ primary, children }: { primary: { href: string; form?: 
 }
 
 export function CtaBand({ title, text, primary }: { title: string; text: string; primary: { label: string; href: string; form?: RequirementsFormConfig } }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <section className="bg-primary text-white">
       <div className="container mx-auto px-6 md:px-10 max-w-6xl py-16 md:py-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
@@ -394,7 +402,7 @@ export function CtaBand({ title, text, primary }: { title: string; text: string;
             className="w-full sm:w-auto bg-transparent text-white border-white/30 hover:border-white/70 font-semibold px-7 h-13 text-base"
           >
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="w-4 h-4" /> {isAr ? "واتساب" : "WhatsApp"}
+              <MessageCircle className="w-4 h-4" /> {S ? S.whatsapp : isAr ? "واتساب" : "WhatsApp"}
             </a>
           </Button>
         </div>
@@ -419,7 +427,8 @@ export interface Audience {
  * inactive ones are only hidden), so crawlers read all of them.
  */
 export function AudienceTabs({ items, label }: { items: Audience[]; label: string }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   const [active, setActive] = useState(0);
   const base = useId();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -493,10 +502,10 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               role="tabpanel"
               aria-labelledby={`${base}-tab-${i}`}
               aria-roledescription="slide"
-              aria-label={isAr ? `${i + 1} من ${items.length}: ${it.title}` : `${i + 1} of ${items.length}: ${it.title}`}
+              aria-label={S ? S.ofN(i + 1, items.length, it.title) : isAr ? `${i + 1} من ${items.length}: ${it.title}` : `${i + 1} of ${items.length}: ${it.title}`}
               className={`flex w-[84%] sm:w-[60%] shrink-0 snap-start lg:w-auto lg:h-full ${i === active ? "" : "lg:hidden"}`}
             >
-              <div className="flex w-full flex-col overflow-hidden rounded-2xl bg-white lg:grid lg:grid-cols-[0.95fr_1.05fr] lg:min-h-[17rem]">
+              <div className="flex w-full flex-col overflow-hidden rounded-2xl bg-surface lg:grid lg:grid-cols-[0.95fr_1.05fr] lg:min-h-[17rem]">
                 <div className="relative aspect-[16/10] lg:aspect-auto bg-muted overflow-hidden">
                   <img src={it.image} alt={it.imageAlt} width={960} height={540} loading="lazy" decoding="async" className="w-full h-full object-cover lg:absolute lg:inset-0" />
                 </div>
@@ -523,9 +532,9 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
                 key={it.title}
                 type="button"
                 onClick={() => slideTo(i)}
-                aria-label={isAr ? `عرض: ${it.title}` : `Show ${it.title}`}
+                aria-label={S ? S.show(it.title) : isAr ? `عرض: ${it.title}` : `Show ${it.title}`}
                 aria-current={i === active}
-                className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-primary" : "w-2 bg-primary/25"}`}
+                className={`h-2 rounded-full transition ${i === active ? "w-6 bg-primary" : "w-2 bg-primary/25"}`}
               />
             ))}
           </div>
@@ -534,7 +543,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               type="button"
               onClick={() => slideTo(active - 1)}
               disabled={active === 0}
-              aria-label={isAr ? "السابق" : "Previous"}
+              aria-label={S ? S.prev : isAr ? "السابق" : "Previous"}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-white text-primary transition-opacity disabled:opacity-35"
             >
               <ArrowRight className="w-4 h-4 rotate-180 rtl:rotate-0" aria-hidden />
@@ -543,7 +552,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               type="button"
               onClick={() => slideTo(active + 1)}
               disabled={active === items.length - 1}
-              aria-label={isAr ? "التالي" : "Next"}
+              aria-label={S ? S.next : isAr ? "التالي" : "Next"}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition-opacity disabled:opacity-35"
             >
               <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden />
@@ -566,14 +575,15 @@ export interface ServiceCardItem {
 
 /** Photo-led service cards; the first card is the featured one (wider on desktop). */
 export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {items.map((s, i) => (
         <Link
           key={s.href}
           href={s.href}
-          className={`group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_-20px_rgba(17,17,17,0.35)] transition-shadow hover:shadow-[0_20px_44px_-20px_rgba(17,17,17,0.45)] ${
+          className={`group flex flex-col overflow-hidden rounded-2xl bg-surface transition-shadow hover:shadow-[0_20px_44px_-20px_rgba(17,17,17,0.45)] ${
             i === 0 ? "sm:col-span-2 lg:col-span-2" : ""
           }`}
         >
@@ -585,14 +595,14 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
               height={600}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className="w-full h-full object-cover transition-transform duration-500 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/15 to-transparent" aria-hidden />
             <h3 className="absolute left-5 right-5 bottom-4 text-2xl md:text-[1.7rem] font-serif font-bold text-white leading-tight">{s.name}</h3>
           </div>
           <div className="flex flex-1 flex-col p-5">
             <p className="text-[15px] text-primary/80 leading-relaxed">{s.desc}</p>
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label={isAr ? `${s.name} مناسبة لـ` : `${s.name} is best for`}>
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label={S ? S.bestFor(s.name) : isAr ? `${s.name} مناسبة لـ` : `${s.name} is best for`}>
               {s.tags.map((t) => (
                 <li key={t} className="rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary">
                   {t}
@@ -600,7 +610,7 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
               ))}
             </ul>
             <span className="mt-auto pt-4 inline-flex items-center text-accent font-semibold">
-              {isAr ? "اعرف المزيد" : "Learn more"} <ArrowRight className="ms-2 w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+              {S ? S.learnMore : isAr ? "اعرف المزيد" : "Learn more"} <ArrowRight className="ms-2 w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
             </span>
           </div>
         </Link>
@@ -609,9 +619,54 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
   );
 }
 
-// Client logos live in their own small file so the homepage can use them
-// without pulling in this whole module.
-export { ClientLogoStrip } from "@/components/ClientLogoStrip";
+// Well-known client logos (static files, so they're in the crawler HTML with
+// the company name as alt text). Checked visually 2026-11-25.
+const CLIENT_LOGOS: { name: string; src: string }[] = [
+  { name: "Bosch", src: "/images/clients/bosch.png" },
+  { name: "Henkel", src: "/images/clients/henkel.png" },
+  { name: "Bupa", src: "/images/clients/bupa.png" },
+  { name: "OPPO", src: "/images/clients/oppo.png" },
+  { name: "AXA", src: "/images/clients/axa.png" },
+  { name: "Crédit Agricole", src: "/images/clients/credit-agricole.png" },
+  { name: "talabat", src: "/images/clients/talabat.png" },
+  { name: "Informa", src: "/images/clients/informa.png" },
+  { name: "Knauf", src: "/images/clients/knauf.png" },
+  { name: "IWG", src: "/images/clients/iwg.png" },
+  { name: "ACWA Power", src: "/images/clients/acwa-power.png" },
+  { name: "TMF Group", src: "/images/clients/tmf-group.png" },
+];
+
+/** "Companies we've placed": a grid of client logos with a link to the full list. */
+export function ClientLogoStrip({ title }: { title?: string }) {
+  const { isAr, href } = useLang();
+  return (
+    <div className="rounded-2xl bg-background p-7 md:p-9">
+      <h2 className="text-3xl md:text-[2.75rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-balance text-primary mb-8 md:mb-10">{title ?? (isAr ? "عملاء نعتز بهم" : "Companies we've placed")}</h2>
+      <ul className="grid grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
+        {CLIENT_LOGOS.map((c) => (
+          <li key={c.name} className="flex h-16 md:h-24 items-center justify-center px-1.5 md:px-3">
+            <img
+              src={c.src}
+              alt={c.name}
+              width={250}
+              height={100}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-contain"
+            />
+          </li>
+        ))}
+      </ul>
+      <Link
+        href={href("/why-places")}
+        aria-label={isAr ? "كل عملائنا" : "See all clients"}
+        className="group mt-5 inline-flex items-center text-sm text-accent font-semibold hover:underline"
+      >
+        {isAr ? "عرض الكل" : "See all"} <ArrowRight className="ms-1 w-3.5 h-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+      </Link>
+    </div>
+  );
+}
 
 export interface AreaTile {
   href: string;
@@ -632,7 +687,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
           <li key={a.href} className="flex">
             <Link
               href={a.href}
-              className="group relative flex w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-[#F5F0EA] p-4 md:p-5 min-h-[7rem] md:min-h-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="group relative flex w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-background p-4 md:p-5 min-h-[7rem] md:min-h-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <img
                 src={a.image}
@@ -640,7 +695,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
                 aria-hidden
                 loading="lazy"
                 decoding="async"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-[0.38]"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:opacity-[0.38]"
               />
               <span className="relative flex items-start justify-between gap-2">
                 <span className="text-lg md:text-xl font-serif font-bold leading-tight text-primary">{a.name}</span>
@@ -657,7 +712,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
     <ul className={`grid grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-3 md:gap-5`}>
       {items.map((a) => (
         <li key={a.href} className="flex">
-          <Link href={a.href} className="group flex w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_-22px_rgba(17,17,17,0.4)]">
+          <Link href={a.href} className="group flex w-full flex-col overflow-hidden rounded-2xl bg-surface">
             <div className="relative aspect-[4/3] overflow-hidden bg-muted">
               <img
                 src={a.image}
@@ -666,7 +721,7 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
                 height={450}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                className="w-full h-full object-cover transition-transform duration-500 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/10 to-transparent" aria-hidden />
               <span className="absolute left-3 right-3 bottom-3 md:left-5 md:bottom-4 flex items-end justify-between gap-2">
@@ -707,9 +762,19 @@ const SERVICE_LINES_AR: Record<string, { line: string; imageAlt: string }> = {
 };
 
 export function RelatedServices({ current, order }: { current: string; order?: string[] }) {
-  const { isAr } = useLang();
+  const { isAr, lang } = useLang();
+  const S = intlText(lang)?.serviceUi;
+  const intl = intlText(lang);
   const tiles = SERVICE_TILES.filter((t) => t.href !== current).map((t) =>
-    isAr
+    intl
+      ? {
+          ...t,
+          href: localHref(t.href, intl.lang),
+          name: intl.services.find((sv) => sv.href === t.href)?.title ?? t.name,
+          ...intl.serviceHeroes[t.href],
+          key: t.href,
+        }
+      : isAr
       ? {
           ...t,
           href: localHref(t.href, "ar"),

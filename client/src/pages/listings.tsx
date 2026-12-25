@@ -35,6 +35,30 @@ import {
 
 // Matches the server-rendered /listings/page/N pages (server/seo/render.ts).
 const PAGE_SIZE = 48;
+// The first photo is the page's largest image (PageSpeed LCP): load it at
+// high priority, and the rest of the first desktop row (4 cards) right away.
+// The server preloads the same first photo (server/seo/render.ts).
+/**
+ * The first page of listings the server put in the HTML (server/seo/render.ts
+ * embedFirstPage, 22 Dec): shown at once while the full list downloads, so the
+ * first cards no longer wait for ~350 KB from Supabase. The page removes it
+ * once it is on screen (not while rendering: React may start a first render
+ * over, which then found nothing and drew the skeleton), so a later visit in
+ * the same tab never shows it stale.
+ */
+const FIRST_PAGE_ID = "listings-first-page";
+function readFirstPage(): Listing[] | undefined {
+  if (typeof document === "undefined") return undefined;
+  const el = document.getElementById(FIRST_PAGE_ID);
+  if (!el) return undefined;
+  try {
+    const rows = JSON.parse(el.textContent || "");
+    return Array.isArray(rows) && rows.length ? (rows as Listing[]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const cardPriority = (i: number): "high" | "eager" | undefined => (i === 0 ? "high" : i < 4 ? "eager" : undefined);
 
 const SORT_LABELS: Record<SortOption, string> = {
   "newest": "Newest First",
@@ -141,8 +165,15 @@ export default function ListingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, searchQuery, sortBy, viewMode]);
 
-  const { data: listings = [], isLoading, error } = useQuery<Listing[]>({
+  // Only for the plain first page: with filters, a search or another page the
+  // server's first 48 aren't what this view shows (the server leaves it out then).
+  const [firstPage] = useState(() =>
+    !routeParams.page && buildListingsSearch(initial) === "" ? readFirstPage() : undefined,
+  );
+  useEffect(() => document.getElementById(FIRST_PAGE_ID)?.remove(), []);
+  const { data: listings = [], isLoading, isPlaceholderData, error } = useQuery<Listing[]>({
     queryKey: ["listings"],
+    placeholderData: firstPage,
     // Serve cached data instantly on revisit; refetch in the background after
     // 60s. gcTime keeps the cache alive for 5 minutes after the page unmounts
     // so navigating away and back is instant.
@@ -268,8 +299,8 @@ export default function ListingsPage() {
   const pagedListings = sortedListings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   // Filters can shrink the result set below the current page.
   useEffect(() => {
-    if (!isLoading && page > pageCount) navigate(listingsBase + window.location.search, { replace: true });
-  }, [isLoading, page, pageCount, navigate, listingsBase]);
+    if (!isLoading && !isPlaceholderData && page > pageCount) navigate(listingsBase + window.location.search, { replace: true });
+  }, [isLoading, isPlaceholderData, page, pageCount, navigate, listingsBase]);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [page]);
@@ -495,7 +526,7 @@ export default function ListingsPage() {
                 className="inline-flex items-center gap-1.5 text-xs font-medium bg-white border border-border/60 text-primary px-3 py-1.5 rounded-full hover:border-accent hover:text-accent transition-colors"
               >
                 {chip.label}
-                <span className="text-primary/40">×</span>
+                <span className="text-primary/60">×</span>
               </button>
             ))}
           </div>
@@ -518,7 +549,7 @@ export default function ListingsPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="rounded-3xl border border-border/40 bg-white p-2 animate-pulse">
+              <div key={i} className="rounded-3xl bg-surface p-2 animate-pulse">
                 <div className="aspect-[4/3] bg-muted rounded-2xl" />
                 <div className="p-3 space-y-3">
                   <div className="h-6 w-1/2 bg-muted rounded" />
@@ -537,26 +568,27 @@ export default function ListingsPage() {
           <>
             {resultsView === "grid" ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {pagedListings.map((listing) =>
-                  isAr ? <ListingCardAr key={listing.id} listing={listing} /> : <ListingCard key={listing.id} listing={listing} variant="feature" />,
+                {pagedListings.map((listing, i) =>
+                  isAr ? <ListingCardAr key={listing.id} listing={listing} priority={cardPriority(i)} /> : <ListingCard key={listing.id} listing={listing} variant="feature" priority={cardPriority(i)} />,
                 )}
               </div>
             ) : isAr ? (
               // The Arabic card has no list variant: the list view shows the
               // same cards one per row.
               <div className="space-y-3">
-                {pagedListings.map((listing) => (
-                  <ListingCardAr key={listing.id} listing={listing} />
+                {pagedListings.map((listing, i) => (
+                  <ListingCardAr key={listing.id} listing={listing} priority={cardPriority(i)} />
                 ))}
               </div>
             ) : (
               <div className="space-y-3">
-                {pagedListings.map((listing) => (
-                  <ListingCard key={listing.id} listing={listing} listView />
+                {pagedListings.map((listing, i) => (
+                  <ListingCard key={listing.id} listing={listing} listView priority={cardPriority(i)} />
                 ))}
               </div>
             )}
-            <Pagination page={page} pageCount={pageCount} search={search} base={listingsBase} ar={isAr} />
+            {/* The page count is only known once the full list is in. */}
+            {!isPlaceholderData && <Pagination page={page} pageCount={pageCount} search={search} base={listingsBase} ar={isAr} />}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-center">

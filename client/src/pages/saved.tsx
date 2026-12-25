@@ -200,7 +200,7 @@ export default function SavedListingsPage() {
           </div>
 
           {favoriteIds.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-border/40 p-12 text-center">
+            <div className="bg-surface rounded-2xl p-12 text-center">
               <Heart className="w-12 h-12 text-primary/20 mx-auto mb-4" />
               <p className="text-muted-foreground mb-6">
                 {A ? A.empty : "Your saved list is empty."}
@@ -233,7 +233,7 @@ export default function SavedListingsPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={handleWhatsappClick}
-                      className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1fb855] text-white font-medium px-5 py-3 rounded-full text-sm sm:shrink-0"
+                      className="inline-flex items-center justify-center gap-2 bg-whatsapp hover:bg-whatsapp-hover text-primary font-medium px-5 py-3 rounded-full text-sm sm:shrink-0"
                     >
                       <MessageCircle className="w-4 h-4" />
                       {A ? A.whatsapp : "Send on WhatsApp"}

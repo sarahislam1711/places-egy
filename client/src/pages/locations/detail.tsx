@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomerStoriesBand } from "@/components/CustomerStoryCards";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/layout/Navbar";
@@ -40,10 +41,15 @@ import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { LOCATION_CONTENT_AR } from "@/lib/location-content-ar";
 import { useLang } from "@/lib/ui-text";
 import { areaAr, projectLocationAr, subtypeAr } from "@/lib/listing-text-ar";
+import { intlText, placeName as placeNameIntl, subtypeIntl } from "@/lib/intl";
+import { builtInIntl, pathIn } from "@/lib/i18n";
+import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
+import { FaqAccordionList } from "@/components/FaqAccordionList";
+import { FULL_WIDTH_SIZES, heroSrcSet } from "@/lib/image-url";
 
 // Arabic area guides (/ar/locations/{slug}, 29 Nov): same template, Arabic
 // content from lib/location-content-ar.ts, Arabic labels below.
-const LOC_AR = {
+export const LOC_AR = {
   home: "الرئيسية",
   locations: "المناطق",
   tabs: { rent: "للإيجار", sale: "للبيع", "income-property": "عقارات مدرة للدخل" } as Record<string, string>,
@@ -114,8 +120,11 @@ function propertyTypeIcon(_type: string): LucideIcon {
 
 export default function LocationDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const { isAr, href: L } = useLang();
-  const A = isAr ? LOC_AR : null;
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish (batch 2, 14 Dec): New Cairo only, labels and content
+  // from lib/intl; other areas under /zh, /tr are 404s.
+  const intl = intlText(lang);
+  const A = isAr ? LOC_AR : intl ? intl.location : null;
   // Wait one frame for wouter's params to settle before deciding this is a
   // 404. Without this guard the component would flash <NotFound /> for a
   // frame when it renders before the router has populated `slug`, which
@@ -123,11 +132,14 @@ export default function LocationDetail() {
   // render a matched cream background while we wait, then render either
   // the real content or NotFound depending on whether the slug matched.
   const contentEn = slug ? LOCATION_CONTENT[slug] : undefined;
-  const ar = isAr && slug ? LOCATION_CONTENT_AR[slug] : undefined;
+  const ar = isAr && slug ? LOCATION_CONTENT_AR[slug] : intl && slug === "new-cairo" ? intl.newCairo : undefined;
   const content = contentEn && ar ? { ...contentEn, ...ar } : contentEn;
   // Shown name: Arabic area name on /ar pages (the data's displayName stays the
   // English value used to query listings).
-  const placeName = content ? (isAr ? areaAr(content.slug) : content.displayName) : "";
+  const placeName = content ? (intl ? placeNameIntl(intl.lang, content.slug) : isAr ? areaAr(content.slug) : content.displayName) : "";
+  // The page's own address (L() falls back to English while a twin isn't live).
+  const selfPath = content ? (intl ? pathIn(`/locations/${content.slug}`, lang) : L(`/locations/${content.slug}`)) : "";
+  const intlMeta = intl && content?.slug === "new-cairo" ? intl.pageMeta["/locations/new-cairo"] : null;
   if (!slug) {
     return <div className="min-h-screen w-full bg-background" aria-hidden />;
   }
@@ -138,15 +150,19 @@ export default function LocationDetail() {
   // (invalid slug hits the NotFound fallback below).
   useDocumentMeta({
     title: content
-      ? A
+      ? intlMeta
+        ? intlMeta.title
+        : A
         ? A.title(placeName)
         : `Offices in ${content.displayName} — Projects & Prices | PLACES`
       : "Location — PLACES",
     description: content
-      ? LOCATION_META_DESCRIPTION[content.slug]?.[A ? "ar" : "en"] ?? content.subtitle
+      ? intlMeta
+        ? intlMeta.description
+        : LOCATION_META_DESCRIPTION[content.slug]?.[A ? "ar" : "en"] ?? content.subtitle
       : "Browse admin offices across Egypt's top business districts.",
     url: content
-      ? `https://places-egy.com${L(`/locations/${content.slug}`)}`
+      ? `https://places-egy.com${selfPath}`
       : "https://places-egy.com/locations",
   });
 
@@ -269,7 +285,7 @@ export default function LocationDetail() {
   const [unitTab, setUnitTab] = useState<string | null>(null);
   const activeTab = unitTabs.find((t) => t.tx === unitTab) ?? unitTabs[0];
 
-  if (!content) return <NotFound />;
+  if (!content || (intl && !builtInIntl(selfPath))) return <NotFound />;
 
   const listingsHref = A ? L("/rent") : `/listings?location=${content.slug}`;
 
@@ -277,25 +293,30 @@ export default function LocationDetail() {
     <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : undefined}>
       <SchemaMarkup
         schema={breadcrumbSchema([
-          { name: A ? A.home : "Home", url: L("/") },
-          { name: A ? A.locations : "Locations", url: L("/locations") },
-          { name: placeName, url: L(`/locations/${content.slug}`) },
+          { name: A ? A.home : "Home", url: intl ? pathIn("/", lang) : L("/") },
+          // No Chinese/Turkish locations hub yet: Home > area.
+          ...(intl ? [] : [{ name: A ? A.locations : "Locations", url: L("/locations") }]),
+          { name: placeName, url: selfPath },
         ])}
       />
       <SchemaMarkup
         schema={placeSchema({
           name: placeName,
           description: content.subtitle,
-          url: L(`/locations/${content.slug}`),
+          url: selfPath,
         })}
       />
       <Navbar />
 
+      {/* Main landmark (Lighthouse 14 Dec: location pages had none). */}
+      <main className="flex-1">
       {/* Hero */}
       <section className="relative min-h-[55vh] md:min-h-[65vh] pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-end">
         <div className="absolute inset-0 z-0">
           <img
             src={content.heroImage}
+            srcSet={heroSrcSet(content.heroImage)}
+            sizes={FULL_WIDTH_SIZES}
             alt={ar ? ar.heroAlt : `${content.displayName} business district`}
             fetchPriority="high"
             decoding="async"
@@ -324,7 +345,7 @@ export default function LocationDetail() {
           <a href={unitTabs.length > 0 ? "#available-units" : listingsHref}>
             <Button
               size="lg"
-              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base shadow-xl shadow-accent/30 transition-all hover:scale-105"
+              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base transition"
             >
               {A ? A.browse(placeName) : `Browse available units in ${content.displayName}`}{" "}
               <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
@@ -391,7 +412,7 @@ export default function LocationDetail() {
                     role="tab"
                     aria-selected={t.tx === activeTab.tx}
                     onClick={() => setUnitTab(t.tx)}
-                    className={`min-h-11 text-sm font-medium px-4 py-2 rounded-full border transition-all ${
+                    className={`min-h-11 text-sm font-medium px-4 py-2 rounded-full border transition ${
                       t.tx === activeTab.tx
                         ? "bg-primary text-white border-primary shadow-sm"
                         : "bg-white text-foreground/70 border-border hover:border-accent hover:text-accent"
@@ -404,7 +425,7 @@ export default function LocationDetail() {
             )}
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
               {(newestByDeal[activeTab.tx] ?? []).map((listing) => (
-                isAr ? <ListingCardAr key={listing.id} listing={listing} /> : <ListingCard key={listing.id} listing={listing} compact hideSubtype />
+                intl ? <ListingCardIntl key={listing.id} listing={listing} lang={intl.lang} /> : isAr ? <ListingCardAr key={listing.id} listing={listing} /> : <ListingCard key={listing.id} listing={listing} compact hideSubtype />
               ))}
             </div>
             <Link
@@ -434,7 +455,7 @@ export default function LocationDetail() {
                 <button
                   onClick={() => setDeveloperFilter("All")}
                   className={`text-sm font-medium px-4 py-2 rounded-full transition-colors ${
-                    developerFilter === "All"
+                    developerFilter ==="All"
                       ? "bg-primary text-white"
                       : "bg-white text-primary border border-border/60 hover:border-primary"
                   }`}
@@ -487,7 +508,7 @@ export default function LocationDetail() {
                         </h3>
                         <div className="flex items-center gap-1.5 text-sm text-white/80">
                           <MapPin className="w-3.5 h-3.5 text-accent" />
-                          {A ? projectLocationAr(project.location) : project.location}
+                          {intl ? project.location.split("·").map((s) => placeNameIntl(intl.lang, s.trim())).join(" · ") : A ? projectLocationAr(project.location) : project.location}
                         </div>
                       </div>
                     </div>
@@ -599,7 +620,7 @@ export default function LocationDetail() {
                         ? L(`/admin/${subtype}`)
                         : `/listings?location=${content.slug}&type=${encodeURIComponent(property_type)}&subtype=${encodeURIComponent(subtype)}`
                     }
-                    className="group flex items-center gap-4 bg-white rounded-xl border border-border/40 border-s-4 border-s-accent px-5 py-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                    className="group flex items-center gap-4 bg-surface rounded-xl border-s-4 border-s-accent px-5 py-4 hover:shadow-md transition duration-300"
                   >
                     <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center text-accent shrink-0">
                       <Icon className="w-5 h-5" />
@@ -609,10 +630,10 @@ export default function LocationDetail() {
                         {A ? (property_type === "admin" ? A.admin : formatLabel(property_type)) : formatLabel(property_type)}
                       </span>
                       <span className="block text-base font-serif font-bold text-primary truncate">
-                        {A ? subtypeAr(subtype) || formatLabel(subtype) : formatLabel(subtype)}
+                        {intl ? subtypeIntl(intl.lang, subtype) || formatLabel(subtype) : A ? subtypeAr(subtype) || formatLabel(subtype) : formatLabel(subtype)}
                       </span>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition shrink-0" />
                   </a>
                 );
               })}
@@ -624,9 +645,19 @@ export default function LocationDetail() {
       {/* Tenant representation */}
       <section className="py-8">
         <div className="container mx-auto px-6 md:px-10">
-          <TenantRepCallout variant="rent" lang={isAr ? "ar" : "en"} />
+          <TenantRepCallout variant="rent" lang={lang} />
         </div>
       </section>
+
+      {/* FAQ (Chinese/Turkish only; FAQPage JSON-LD comes from the server render) */}
+      {intl && content.slug === "new-cairo" && (
+        <section className="py-8">
+          <div className="container mx-auto px-6 md:px-10 max-w-4xl">
+            <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary mb-6 text-balance">{intl.location.faqTitle(placeName)}</h2>
+            <FaqAccordionList faqs={intl.newCairo.faqs} />
+          </div>
+        </section>
+      )}
 
       {/* Final CTA */}
       <section className="py-8">
@@ -642,7 +673,7 @@ export default function LocationDetail() {
             <Link href={L("/contact")}>
               <Button
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105"
+                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium transition"
               >
                 {A ? A.speak : "Speak with a PLACES advisor"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
               </Button>
@@ -650,6 +681,9 @@ export default function LocationDetail() {
           </div>
         </div>
       </section>
+
+      {!intl && <CustomerStoriesBand filter={{ area: content.slug }} />}
+      </main>
 
       <Footer />
     </div>

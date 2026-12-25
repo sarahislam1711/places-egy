@@ -1,8 +1,9 @@
 import { Link } from "wouter";
 import { COMPANY_PROFILE_DOWNLOAD_NAME, COMPANY_PROFILE_HREF } from "@/lib/company-profile";
-import { Facebook, Instagram, Linkedin, Phone, Mail, MessageCircle } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Phone, Mail, MessageCircle, FileText } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
+import { STORIES_HUB, storiesLive } from "@/lib/customer-stories";
 
 const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com/places.egy", icon: Instagram },
@@ -26,7 +27,8 @@ const EMAIL = "admin@places-egy.com";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h4 className="font-serif text-base font-semibold text-accent">{children}</h4>
+    // h2 (14 Dec): h4 straight after the page's h2s skipped a level (PageSpeed heading order).
+    <h2 className="font-serif text-base font-semibold text-accent">{children}</h2>
   );
 }
 
@@ -35,9 +37,10 @@ function SubHeading({ children }: { children: React.ReactNode }) {
   // needs a larger size to stay readable.
   const { isAr } = useLang();
   return (
-    <h5 className={isAr ? "text-[13px] font-semibold text-white/55 mt-5 mb-2" : "text-[11px] font-bold uppercase tracking-widest text-white/50 mt-5 mb-2"}>
+    // h3 (14 Dec): h5 under the footer's h2 skipped levels (PageSpeed heading order).
+    <h3 className={isAr ? "text-[13px] font-semibold text-white/55 mt-5 mb-2" : "text-[11px] font-bold uppercase tracking-widest text-white/50 mt-5 mb-2"}>
       {children}
-    </h5>
+    </h3>
   );
 }
 
@@ -58,8 +61,10 @@ function trackFooterOutbound(channel: string) {
 }
 
 export function Footer() {
-  const { t: ui, href, isAr } = useLang();
+  const { t: ui, href, isAr, lang } = useLang();
   const t = ui.footer;
+  // Chinese and Turkish pages: the blog exists in English and Arabic only.
+  const intl = lang === "zh" || lang === "tr";
   // Phones: extra bottom space so the last row clears the fixed WhatsApp /
   // Browse bar and the round help button above it
   // (MobileBottomBar sets --bottom-bar-offset).
@@ -68,7 +73,9 @@ export function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 mb-12">
           {/* PLACES — brand + contact */}
-          <div className="space-y-4 sm:col-span-2 lg:col-span-2">
+          {/* data-nosnippet: Google was building search snippets from this
+              block (tagline + email + phone) instead of the page description. */}
+          <div className="space-y-4 sm:col-span-2 lg:col-span-2" data-nosnippet>
             <img src="/images/places-logo.png" alt="PLACES" loading="lazy" decoding="async" className="h-12 w-auto brightness-0 invert" />
             <p className="text-gray-300 text-sm leading-relaxed max-w-xs">
               {t.tagline}
@@ -156,6 +163,13 @@ export function Footer() {
               <li><Link href={href("/buy/new-cairo")} className="hover:text-white transition-colors">{t.buyNewCairo}</Link></li>
               <li><Link href={href("/income-property/new-cairo")} className="hover:text-white transition-colors">{t.incomeNewCairo}</Link></li>
               <li><Link href={href("/rent/sheikh-zayed")} className="hover:text-white transition-colors">{t.rentZayed}</Link></li>
+              {/* Office-type pages (19 Dec): English and Arabic only. */}
+              {!intl && (
+                <>
+                  <li><Link href={href("/rent/small-offices")} className="hover:text-white transition-colors">{isAr ? "مكاتب صغيرة للإيجار" : "Small offices for rent"}</Link></li>
+                  <li><Link href={href("/rent/furnished-offices")} className="hover:text-white transition-colors">{isAr ? "مكاتب مفروشة للإيجار" : "Furnished offices for rent"}</Link></li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -175,9 +189,9 @@ export function Footer() {
             <div className="mt-4">
               <Link
                 href={href("/resources/market-report")}
-                className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full shadow-lg shadow-accent/20 transition-all hover:scale-105"
+                className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full transition"
               >
-                📄 {t.marketReport}
+                <FileText className="h-3.5 w-3.5" aria-hidden /> {t.marketReport}
               </Link>
             </div>
           </div>
@@ -193,8 +207,10 @@ export function Footer() {
             <SubHeading>{t.resources}</SubHeading>
             <ul className="space-y-2 text-sm text-gray-300">
               <li><Link href={isAr ? "/ar/blog" : "/blog"} className="hover:text-white transition-colors">{t.blog}</Link></li>
-              <li><Link href={isAr ? "/blog" : "/ar/blog"} lang={isAr ? "en" : "ar"} className="hover:text-white transition-colors">{t.otherBlog}</Link></li>
+              {!intl && <li><Link href={isAr ? "/blog" : "/ar/blog"} lang={isAr ? "en" : "ar"} className="hover:text-white transition-colors">{t.otherBlog}</Link></li>}
               <li><Link href={href("/guides")} className="hover:text-white transition-colors">{t.guides}</Link></li>
+              <li><Link href={href("/tools")} className="hover:text-white transition-colors">{ui.resourcesItems.tools}</Link></li>
+              {storiesLive(import.meta.env.DEV) && <li><Link href={href(STORIES_HUB)} className="hover:text-white transition-colors">{t.stories}</Link></li>}
               {!isAr && <li><Link href={href("/faqs")} className="hover:text-white transition-colors">{t.faqs}</Link></li>}
               {!isAr && <li><Link href={href("/glossary")} className="hover:text-white transition-colors">{t.glossary}</Link></li>}
             </ul>

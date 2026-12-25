@@ -3,22 +3,21 @@ import { useEffect, useLayoutEffect, lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MobileBottomBar } from "@/components/layout/MobileBottomBar";
 import { BookMeetingFloat } from "@/components/BookMeetingFloat";
-import { SignupGateModal } from "@/components/SignupGateModal";
+import { SignupGate } from "@/components/SignupGate";
 import { ConciergeWidget } from "@/components/magnets/ConciergeWidget";
 import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
-import { alternatesFor, langOfPath } from "@/lib/i18n";
+import { LANG_INFO, alternatesFor, langOfPath } from "@/lib/i18n";
 
-// Eager imports — Home loads on first paint, NotFound is imported as a
+// Home is its own chunk, fetched before the first render on home addresses
+// (main.tsx), so the other pages don't download it. NotFound is imported as a
 // component by faqs-section + locations/detail (React.lazy can't be used
 // when the result is rendered as <NotFound /> instead of routed).
-import Home from "@/pages/home";
+import { HomePage as Home } from "@/lib/home-page";
 import NotFound from "@/pages/not-found";
 
 // All other pages are code-split — each becomes its own chunk loaded on demand.
@@ -30,6 +29,10 @@ const FAQSectionPage = lazy(() => import("@/pages/resources/faqs-section"));
 const BlogIndexPage = lazy(() => import("@/pages/resources/blog"));
 const BlogPostPage = lazy(() => import("@/pages/resources/blog-post"));
 const MarketReportPage = lazy(() => import("@/pages/resources/market-report"));
+const ToolsIndexPage = lazy(() => import("@/pages/tools/index"));
+const ToolsOfficeSpacePage = lazy(() => import("@/pages/tools/office-space-calculator"));
+const ToolsSalaryPage = lazy(() => import("@/pages/tools/salary-calculator"));
+const ToolsSaleTaxPage = lazy(() => import("@/pages/tools/property-sale-tax-calculator"));
 const GuidesIndexPage = lazy(() => import("@/pages/guides/index"));
 const GuideRentalPricesPage = lazy(() => import("@/pages/guides/office-rental-prices-cairo-2026"));
 const GuideHowToRentPage = lazy(() => import("@/pages/guides/how-to-rent-office-cairo"));
@@ -37,6 +40,7 @@ const GuideBuyVsRentPage = lazy(() => import("@/pages/guides/buy-vs-rent-office-
 const GuideSizePage = lazy(() => import("@/pages/guides/office-size-guide"));
 const GuideFitOutPage = lazy(() => import("@/pages/guides/office-fit-out-costs-cairo"));
 const GuideBrokerPage = lazy(() => import("@/pages/guides/how-to-choose-office-broker-egypt"));
+const GuideForeignCompanyPage = lazy(() => import("@/pages/guides/foreign-company-office-egypt"));
 // Arabic guides (29 Nov): same layout, translated bodies.
 const GuideRentalPricesPageAr = lazy(() => import("@/pages/guides/ar/office-rental-prices-cairo-2026"));
 const GuideHowToRentPageAr = lazy(() => import("@/pages/guides/ar/how-to-rent-office-cairo"));
@@ -44,6 +48,16 @@ const GuideBuyVsRentPageAr = lazy(() => import("@/pages/guides/ar/buy-vs-rent-of
 const GuideSizePageAr = lazy(() => import("@/pages/guides/ar/office-size-guide"));
 const GuideFitOutPageAr = lazy(() => import("@/pages/guides/ar/office-fit-out-costs-cairo"));
 const GuideBrokerPageAr = lazy(() => import("@/pages/guides/ar/how-to-choose-office-broker-egypt"));
+const GuideForeignCompanyPageAr = lazy(() => import("@/pages/guides/ar/foreign-company-office-egypt"));
+// Chinese and Turkish broker guides (pilot, 14 Dec).
+const GuideBrokerPageZh = lazy(() => import("@/pages/guides/zh/how-to-choose-office-broker-egypt"));
+const GuideBrokerPageTr = lazy(() => import("@/pages/guides/tr/how-to-choose-office-broker-egypt"));
+const GuideRentalPricesPageZh = lazy(() => import("@/pages/guides/zh/office-rental-prices-cairo-2026"));
+const GuideHowToRentPageZh = lazy(() => import("@/pages/guides/zh/how-to-rent-office-cairo"));
+const GuideRentalPricesPageTr = lazy(() => import("@/pages/guides/tr/office-rental-prices-cairo-2026"));
+const GuideHowToRentPageTr = lazy(() => import("@/pages/guides/tr/how-to-rent-office-cairo"));
+const GuideForeignCompanyPageZh = lazy(() => import("@/pages/guides/zh/foreign-company-office-egypt"));
+const GuideForeignCompanyPageTr = lazy(() => import("@/pages/guides/tr/foreign-company-office-egypt"));
 const SavedListingsPage = lazy(() => import("@/pages/saved"));
 const PrivacyPolicyAr = lazy(() => import("@/pages/privacy-policy-ar"));
 const TermsOfServiceAr = lazy(() => import("@/pages/terms-of-service-ar"));
@@ -97,6 +111,8 @@ const WealthPage = lazy(() => import("@/pages/developers/wealth"));
 const Locations = lazy(() => import("@/pages/locations"));
 const ProjectsPage = lazy(() => import("@/pages/projects"));
 const ProjectDetailPage = lazy(() => import("@/pages/project-detail"));
+const CustomerStoriesPage = lazy(() => import("@/pages/resources/customer-stories"));
+const CustomerStoryPage = lazy(() => import("@/pages/resources/customer-story"));
 const LocationDetail = lazy(() => import("@/pages/locations/detail"));
 // Arabic office-type pages (29 Nov).
 const AdminOfficesAr = lazy(() => import("@/pages/admin/ar/index"));
@@ -141,6 +157,7 @@ const DevUpwydeAr = lazy(() => import("@/pages/developers/ar/upwyde"));
 const DevWealthAr = lazy(() => import("@/pages/developers/ar/wealth"));
 const LandingPage = lazy(() => import("@/pages/landing"));
 const DealHubPage = lazy(() => import("@/pages/deal-hub"));
+const TypeLandingPage = lazy(() => import("@/pages/type-landing"));
 const AdminPage = lazy(() => import("@/pages/dashboard"));
 const PrivacyPolicy = lazy(() => import("@/pages/privacy-policy"));
 const TermsOfService = lazy(() => import("@/pages/terms-of-service"));
@@ -265,8 +282,23 @@ function LanguageTags() {
   useEffect(() => {
     const path = location.split("?")[0].split("#")[0];
     const lang = langOfPath(path);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.lang = LANG_INFO[lang].htmlLang;
+    document.documentElement.dir = LANG_INFO[lang].dir;
+    // Arabic / Chinese / Turkish pages: no browser machine translation (same
+    // as the server render, server/seo/html.ts); English pages may be translated.
+    let noTranslate = document.head.querySelector<HTMLMetaElement>('meta[name="google"][content="notranslate"]');
+    if (lang === "en") {
+      document.documentElement.removeAttribute("translate");
+      noTranslate?.remove();
+    } else {
+      document.documentElement.setAttribute("translate", "no");
+      if (!noTranslate) {
+        noTranslate = document.createElement("meta");
+        noTranslate.name = "google";
+        noTranslate.content = "notranslate";
+        document.head.appendChild(noTranslate);
+      }
+    }
 
     // Our own tags never carry over to the next page.
     document.head.querySelectorAll('link[rel="alternate"][data-i18n]').forEach((el) => el.remove());
@@ -335,6 +367,8 @@ function Router() {
       <Route path="/faqs" component={FAQIndexPage} />
       <Route path="/faqs/:slug" component={FAQSectionPage} />
       <Route path="/resources/market-report" component={MarketReportPage} />
+      <Route path="/customer-stories" component={CustomerStoriesPage} />
+      <Route path="/customer-stories/:slug" component={CustomerStoryPage} />
       {/* Guides — long-form evergreen SEO content. Hub + 5 initial guides.
           Note: index route must be listed AFTER specific /guides/:slug
           routes so wouter matches the specific ones first. */}
@@ -344,7 +378,12 @@ function Router() {
       <Route path="/guides/office-size-guide" component={GuideSizePage} />
       <Route path="/guides/office-fit-out-costs-cairo" component={GuideFitOutPage} />
       <Route path="/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPage} />
+      <Route path="/guides/foreign-company-office-egypt" component={GuideForeignCompanyPage} />
       <Route path="/guides" component={GuidesIndexPage} />
+      <Route path="/tools" component={ToolsIndexPage} />
+      <Route path="/tools/office-space-calculator" component={ToolsOfficeSpacePage} />
+      <Route path="/tools/salary-calculator" component={ToolsSalaryPage} />
+      <Route path="/tools/property-sale-tax-calculator" component={ToolsSaleTaxPage} />
       <Route path="/saved" component={SavedListingsPage} />
       <Route path="/blog">{() => <BlogIndexPage />}</Route>
       {/* Category filter — must come BEFORE /blog/:slug so wouter doesn't
@@ -408,6 +447,10 @@ function Router() {
       <Route path="/ar/services/income-generating-property" component={IncomeGeneratingProperty} />
       <Route path="/ar/contact" component={Contact} />
       <Route path="/ar/guides" component={GuidesIndexPage} />
+      <Route path="/ar/tools" component={ToolsIndexPage} />
+      <Route path="/ar/tools/office-space-calculator" component={ToolsOfficeSpacePage} />
+      <Route path="/ar/tools/salary-calculator" component={ToolsSalaryPage} />
+      <Route path="/ar/tools/property-sale-tax-calculator" component={ToolsSaleTaxPage} />
       <Route path="/ar/why-places" component={WhyPlaces} />
       <Route path="/ar/admin" component={AdminOfficesAr} />
       <Route path="/ar/admin/business-park" component={BusinessParkAr} />
@@ -453,6 +496,8 @@ function Router() {
       <Route path="/ar/locations" component={Locations} />
       <Route path="/ar/locations/:slug" component={LocationDetail} />
       <Route path="/ar/resources/market-report" component={MarketReportPage} />
+      <Route path="/ar/customer-stories" component={CustomerStoriesPage} />
+      <Route path="/ar/customer-stories/:slug" component={CustomerStoryPage} />
       <Route path="/ar/saved" component={SavedListingsPage} />
       <Route path="/ar/privacy-policy" component={PrivacyPolicyAr} />
       <Route path="/ar/terms-of-service" component={TermsOfServiceAr} />
@@ -462,12 +507,48 @@ function Router() {
       <Route path="/ar/guides/office-size-guide" component={GuideSizePageAr} />
       <Route path="/ar/guides/office-fit-out-costs-cairo" component={GuideFitOutPageAr} />
       <Route path="/ar/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageAr} />
+      <Route path="/ar/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageAr} />
       <Route path="/ar/rent" component={DealHubPage} />
       <Route path="/ar/buy" component={DealHubPage} />
       <Route path="/ar/income-property" component={DealHubPage} />
+      {/* Office-type pages (19 Dec), before the area-page pattern. */}
+      <Route path="/ar/rent/small-offices" component={TypeLandingPage} />
+      <Route path="/ar/rent/furnished-offices" component={TypeLandingPage} />
       <Route path="/ar/rent/:location" component={LandingPage} />
       <Route path="/ar/buy/:location" component={LandingPage} />
       <Route path="/ar/income-property/:location" component={LandingPage} />
+      {/* Chinese and Turkish pilot (14 Dec): the pages in INTL_PAGES (i18n.ts),
+          same components and English slugs, text from lib/intl. Noindex
+          until listed in ZH_LIVE / TR_LIVE. */}
+      <Route path="/zh" component={Home} />
+      <Route path="/zh/rent" component={DealHubPage} />
+      <Route path="/zh/rent/:location" component={LandingPage} />
+      <Route path="/zh/services/tenant-representation" component={TenantRepresentationPage} />
+      <Route path="/zh/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageZh} />
+      <Route path="/zh/contact" component={Contact} />
+      <Route path="/zh/buy" component={DealHubPage} />
+      <Route path="/zh/guides/office-rental-prices-cairo-2026" component={GuideRentalPricesPageZh} />
+      <Route path="/zh/guides/how-to-rent-office-cairo" component={GuideHowToRentPageZh} />
+      <Route path="/zh/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageZh} />
+      <Route path="/zh/locations/:slug" component={LocationDetail} />
+      <Route path="/zh/why-places" component={WhyPlaces} />
+      {/* Listing pages (19 Dec): noindex, machine-translated text. */}
+      <Route path="/zh/listings/:idSlug" component={ListingDetailPage} />
+      <Route path="/tr" component={Home} />
+      <Route path="/tr/rent" component={DealHubPage} />
+      <Route path="/tr/rent/:location" component={LandingPage} />
+      <Route path="/tr/services/tenant-representation" component={TenantRepresentationPage} />
+      <Route path="/tr/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageTr} />
+      <Route path="/tr/contact" component={Contact} />
+      <Route path="/tr/buy" component={DealHubPage} />
+      <Route path="/tr/guides/office-rental-prices-cairo-2026" component={GuideRentalPricesPageTr} />
+      <Route path="/tr/guides/how-to-rent-office-cairo" component={GuideHowToRentPageTr} />
+      <Route path="/tr/guides/foreign-company-office-egypt" component={GuideForeignCompanyPageTr} />
+      <Route path="/tr/locations/:slug" component={LocationDetail} />
+      <Route path="/tr/listings/:idSlug" component={ListingDetailPage} />
+      <Route path="/tr/why-places" component={WhyPlaces} />
+      <Route path="/rent/small-offices" component={TypeLandingPage} />
+      <Route path="/rent/furnished-offices" component={TypeLandingPage} />
       <Route path="/rent/:location" component={LandingPage} />
       <Route path="/buy/:location" component={LandingPage} />
       <Route path="/income-property/:location" component={LandingPage} />
@@ -497,26 +578,23 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <SchemaMarkup schema={organizationSchema} />
-        <SchemaMarkup schema={websiteSchema} />
-        <Toaster />
-        <ScrollToTop />
-        <CanonicalTag />
-        <LanguageTags />
-        <PageViewTracker />
-        <OutboundClickTracker />
-        <Router />
-        <MobileBottomBar />
-        {/* Book-a-meeting float HIDDEN 2026-08-17 per user request.
-            Component + build code intentionally kept in the codebase
-            (client/src/components/BookMeetingFloat.tsx). To re-enable,
-            uncomment the line below. */}
-        {/* <BookMeetingFloat /> */}
-        <SignupGateModal />
-        <ConciergeWidget />
-        <CookieBanner />
-      </TooltipProvider>
+      <SchemaMarkup schema={organizationSchema} />
+      <SchemaMarkup schema={websiteSchema} />
+      <ScrollToTop />
+      <CanonicalTag />
+      <LanguageTags />
+      <PageViewTracker />
+      <OutboundClickTracker />
+      <Router />
+      <MobileBottomBar />
+      {/* Book-a-meeting float HIDDEN 2026-08-17 per user request.
+          Component + build code intentionally kept in the codebase
+          (client/src/components/BookMeetingFloat.tsx). To re-enable,
+          uncomment the line below. */}
+      {/* <BookMeetingFloat /> */}
+      <SignupGate />
+      <ConciergeWidget />
+      <CookieBanner />
     </QueryClientProvider>
   );
 }

@@ -11,11 +11,15 @@ export interface PageMeta {
   image?: string;
   /** Describes `image` for screen readers in share cards. */
   imageAlt?: string;
+  /** Pixel size of `image`, when known (written as og:image:width/height). */
+  imageWidth?: number;
+  imageHeight?: number;
   /** e.g. "noindex, follow". Omit to keep the shell's default. */
   robots?: string;
 }
 
-import { localHref } from "../../client/src/lib/i18n";
+import { LANG_INFO, localHref, type Lang } from "../../client/src/lib/i18n";
+import { INTL, type IntlLang } from "../../client/src/lib/intl/all";
 import { clampDescription } from "../../client/src/lib/meta-text";
 import { pageImageFor } from "../../client/src/lib/page-meta";
 
@@ -34,7 +38,7 @@ const swap = (html: string, re: RegExp, value: string) => html.replace(re, () =>
 export function injectMeta(
   shell: string,
   meta: PageMeta,
-  opts: { lang?: "en" | "ar"; alternates?: Array<{ hreflang: string; url: string }> } = {},
+  opts: { lang?: Lang; alternates?: Array<{ hreflang: string; url: string }> } = {},
 ): string {
   let html = shell;
   const t = attr(meta.title);
@@ -69,6 +73,12 @@ export function injectMeta(
     html = swap(html, /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${attr(meta.image)}" />`);
     // The fixed size/type of the default card don't describe another picture.
     html = html.replace(/\s*<meta\s+property="og:image:(?:type|width|height)"\s+content="[^"]*"\s*\/>/g, "");
+    if (meta.imageWidth && meta.imageHeight) {
+      html = html.replace(
+        /(<meta\s+property="og:image:secure_url"\s+content="[^"]*"\s*\/>)/,
+        `$1\n    <meta property="og:image:width" content="${meta.imageWidth}" />\n    <meta property="og:image:height" content="${meta.imageHeight}" />`,
+      );
+    }
     if (meta.imageAlt) {
       html = swap(html, /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/, `<meta property="og:image:alt" content="${attr(meta.imageAlt)}" />`);
       html = swap(html, /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${attr(meta.imageAlt)}" />`);
@@ -78,13 +88,24 @@ export function injectMeta(
     html = swap(html, /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/, `<meta name="robots" content="${attr(meta.robots)}" />`);
   }
 
-  // Arabic pages: RTL and ar_EG locale from the first byte.
-  if (opts.lang === "ar") {
-    html = swap(html, /<html\b[^>]*>/i, `<html lang="ar" dir="rtl">`);
+  // Translated pages: language, direction and locale from the first byte
+  // (Arabic: lang="ar" dir="rtl"; Chinese: lang="zh-Hans"; Turkish: lang="tr").
+  if (opts.lang && opts.lang !== "en") {
+    const info = LANG_INFO[opts.lang];
+    // translate="no" + the google notranslate meta (14 Dec): Chrome set to
+    // "always translate Arabic" turned these pages into English inside a
+    // right-to-left layout, which looked broken. Every page here has an English
+    // twin one click away, so browsers shouldn't machine-translate it.
+    html = swap(html, /<html\b[^>]*>/i, info.dir === "rtl" ? `<html lang="${info.htmlLang}" dir="rtl" translate="no">` : `<html lang="${info.htmlLang}" translate="no">`);
+    html = swap(html, /<\/head>/i, `<meta name="google" content="notranslate" />\n</head>`);
     html = /og:locale/i.test(html)
-      ? swap(html, /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i, `<meta property="og:locale" content="ar_EG" />`)
-      : swap(html, /<\/head>/i, `<meta property="og:locale" content="ar_EG" />\n</head>`);
+      ? swap(html, /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/i, `<meta property="og:locale" content="${info.ogLocale}" />`)
+      : swap(html, /<\/head>/i, `<meta property="og:locale" content="${info.ogLocale}" />\n</head>`);
   }
+  // Chinese pages never ask Google Fonts for anything: it is blocked in
+  // mainland China and a stalled stylesheet holds up the whole page. Chinese
+  // text uses the reader's system fonts (index.css).
+  if (opts.lang === "zh") html = withoutGoogleFonts(html);
 
   if (opts.alternates?.length) {
     const tags = opts.alternates
@@ -93,6 +114,11 @@ export function injectMeta(
     html = swap(html, /<\/head>/i, `${tags}\n</head>`);
   }
   return html;
+}
+
+/** Drop the Google Fonts preconnects and stylesheet from a page's head. */
+export function withoutGoogleFonts(html: string): string {
+  return html.replace(/[ \t]*<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*\n?/gi, "");
 }
 
 /**
@@ -123,6 +149,7 @@ export function arabicSkipNav(html: string): string {
     [localHref("/services", "ar"), "الخدمات"],
     ["/ar/blog", "المدونة"],
     [localHref("/guides", "ar"), "أدلة المكاتب الإدارية"],
+    [localHref("/tools", "ar"), "أدوات وحاسبات مجانية"],
     [localHref("/resources/market-report", "ar"), "تقرير سوق المكاتب"],
     [localHref("/why-places", "ar"), "لماذا PLACES، وسيط عقاري متخصص"],
     [localHref("/contact", "ar"), "تواصل معنا"],
@@ -136,6 +163,38 @@ export function arabicSkipNav(html: string): string {
   return html.replace(/<nav\s+aria-label="Site navigation"[\s\S]*?<\/nav>/, () => nav);
 }
 
+/**
+ * Chinese and Turkish pages (14 Dec): the same swap as arabicSkipNav, labels
+ * from lib/intl. Links go to the English pages until their twins are live.
+ */
+export function intlSkipNav(html: string, lang: IntlLang): string {
+  const t = INTL[lang];
+  const nav =
+    `<nav aria-label="${attr(t.skipToContent)}" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">` +
+    `<h2>${esc(`PLACES ${t.home.heroEyebrow}`)}</h2><ul>` +
+    intlNavLinks(lang).map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("") +
+    `</ul></nav>`;
+  return html.replace(/<nav\s+aria-label="Site navigation"[\s\S]*?<\/nav>/, () => nav);
+}
+
+function intlNavLinks(lang: IntlLang): Array<[string, string]> {
+  const t = INTL[lang];
+  const L = (p: string) => localHref(p, lang);
+  return [
+    [L("/"), t.dealPages.home],
+    [L("/rent"), t.dealPages.heading("rent", t.places.cairo)],
+    [L("/buy"), t.dealPages.heading("buy", t.places.cairo)],
+    [L("/locations/new-cairo"), t.places["new-cairo"]],
+    [L("/services/tenant-representation"), t.ui.servicesItems.tenantRep],
+    [L("/guides/how-to-choose-office-broker-egypt"), t.brokerGuide.title],
+    [L("/guides/office-rental-prices-cairo-2026"), t.guides["office-rental-prices-cairo-2026"].title],
+    [L("/guides/how-to-rent-office-cairo"), t.guides["how-to-rent-office-cairo"].title],
+    [L("/why-places"), t.why.h1],
+    [L("/listings"), t.ui.browseListings],
+    [L("/contact"), t.ui.contact],
+  ];
+}
+
 export function injectJsonLd(html: string, jsonLd: unknown): string {
   const encoded = JSON.stringify(jsonLd).replace(/<\/script/gi, "<\\/script");
   return swap(html, /<\/head>/i, `<script type="application/ld+json">${encoded}</script>\n</head>`);
@@ -146,7 +205,7 @@ const NAV_LINKS = {
     ["/", "Home"], ["/listings", "Office listings"],
     ["/rent", "Offices for rent"], ["/buy", "Offices for sale"], ["/income-property", "Income properties"],
     ["/services", "Services"], ["/locations", "Locations"],
-    ["/developers", "Developers"], ["/guides", "Guides"], ["/blog", "Blog"],
+    ["/developers", "Developers"], ["/guides", "Guides"], ["/tools", "Free tools"], ["/blog", "Blog"],
     ["/faqs", "FAQs"], ["/ar/blog", "Arabic blog"], ["/contact", "Contact"],
   ],
   ar: [
@@ -158,10 +217,13 @@ const PRERENDER_HEAD =
   `<script>document.documentElement.classList.add("js")</script>` +
   `<style>.js #prerender{display:none}</style>`;
 
-export function injectBody(html: string, inner: string, lang: "en" | "ar" = "en"): string {
+export function injectBody(html: string, inner: string, lang: Lang = "en"): string {
   // Arabic pages link to the Arabic twin wherever one is live.
   const link = (href: string) => (lang === "ar" && !href.startsWith("/ar") ? localHref(href, "ar") : href);
-  const nav = NAV_LINKS[lang].map(([href, label]) => `<li><a href="${link(href)}">${esc(label)}</a></li>`).join("");
+  const nav =
+    lang === "zh" || lang === "tr"
+      ? intlNavLinks(lang).map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("")
+      : NAV_LINKS[lang].map(([href, label]) => `<li><a href="${link(href)}">${esc(label)}</a></li>`).join("");
   const block =
     `<div id="prerender" dir="${lang === "ar" ? "rtl" : "ltr"}" class="container mx-auto px-5 md:px-10 max-w-3xl py-16">` +
     `${inner}<nav><ul>${nav}</ul></nav></div>`;

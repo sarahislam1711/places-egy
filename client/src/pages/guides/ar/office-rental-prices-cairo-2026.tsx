@@ -124,7 +124,7 @@ export default function OfficeRentalPricesGuideAr() {
         </table>
       </div>
 
-      <p style={{ fontSize: "0.85rem", color: "#64748B" }}>
+      <p className="text-sm text-muted-foreground">
         تعكس النطاقات أسعار الإيجار المطلوبة في الربع الثالث من 2026 للمساحات
         الإدارية (كور آند شل أو بتشطيب بسيط). أما المكاتب المخدومة فتُؤجَّر
         بعلاوة تتراوح بين 40-70% فوق الحد الأعلى لهذه النطاقات.

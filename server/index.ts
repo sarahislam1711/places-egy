@@ -36,6 +36,12 @@ if (process.env.NODE_ENV === "production") {
             "https://*.clarity.ms",
             "https://static.cloudflareinsights.com",
             "https://assets.calendly.com",
+            // Google Ads tags loaded by GTM (conversions, remarketing), 14 Dec:
+            // PageSpeed showed GTM's ads requests blocked by this policy.
+            "https://www.googleadservices.com",
+            "https://googleads.g.doubleclick.net",
+            "https://pagead2.googlesyndication.com",
+            "https://www.google.com",
           ],
           "connect-src": [
             "'self'",
@@ -55,6 +61,12 @@ if (process.env.NODE_ENV === "production") {
             "https://*.clarity.ms",
             "https://calendly.com",
             "https://*.calendly.com",
+            // Google Ads (see script-src).
+            "https://pagead2.googlesyndication.com",
+            "https://www.googleadservices.com",
+            "https://googleads.g.doubleclick.net",
+            "https://*.doubleclick.net",
+            "https://www.google.com",
           ],
           "worker-src": ["'self'", "blob:"],
           "img-src": ["'self'", "data:", "blob:", "https:"],
@@ -66,7 +78,7 @@ if (process.env.NODE_ENV === "production") {
           ],
           "font-src": ["'self'", "https://fonts.gstatic.com", "data:"],
           // googletagmanager.com: GTM's noscript frame and its Preview/debug mode.
-          "frame-src": ["'self'", "https://calendly.com", "https://*.calendly.com", "https://www.googletagmanager.com", "https://tagassistant.google.com"],
+          "frame-src": ["'self'", "https://calendly.com", "https://*.calendly.com", "https://www.googletagmanager.com", "https://tagassistant.google.com", "https://td.doubleclick.net", "https://*.doubleclick.net"],
           "frame-ancestors": ["'none'"],
         },
       },

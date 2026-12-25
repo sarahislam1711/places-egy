@@ -1,4 +1,5 @@
-import { LOCATION_CONTENT } from "@/lib/location-content";
+// Relative import (14 Dec): the server render imports this file too.
+import { LOCATION_CONTENT } from "./location-content";
 
 // One photo per area for tiles and cards (tenant rep "Areas we cover", the
 // /rent /buy /income-property area grid). Each area page's hero, except two

@@ -60,8 +60,9 @@ export default function MarakezPage() {
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.type === filter);
 
   useDocumentMeta({
-    title: "MARAKEZ Projects & Offices in Egypt | PLACES",
-    description: marakezOrganizationSchema.description,
+    title: "MARAKEZ Egypt — District 5 and Mindhaus Offices | PLACES",
+    description:
+      "MARAKEZ, the Egyptian arm of Fawaz Al Hokair Group, builds District 5 on the Cairo-Sokhna Highway, New Cairo, home to Mindhaus offices. Browse its units.",
     url: marakezOrganizationSchema.url,
     image: marakezOrganizationSchema.logo,
   });
@@ -77,6 +78,7 @@ export default function MarakezPage() {
       />
       <SchemaMarkup schema={marakezOrganizationSchema} />
       <Navbar />
+      <main className="flex-1">
 
       {/* Hero */}
       <section className="relative h-[45vh] md:h-[60vh] pt-28 md:pt-32 pb-12 md:pb-16 overflow-hidden flex flex-col justify-between">
@@ -111,7 +113,7 @@ export default function MarakezPage() {
           <a href="#projects">
             <Button
               size="lg"
-              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base shadow-xl shadow-accent/30 transition-all hover:scale-105"
+              className="bg-accent hover:bg-accent/90 text-white font-bold px-8 h-12 text-base transition"
             >
               Browse Projects <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
@@ -233,14 +235,14 @@ export default function MarakezPage() {
               <Link
                 key={i}
                 href={`/listings?developer=${project.developer}`}
-                className="group relative h-80 rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 block"
+                className="group relative h-80 rounded-2xl overflow-hidden hover:shadow-xl transition duration-300 block"
               >
                 <img
                   src={project.image}
                   alt={project.name}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/10" />
                 <div className="relative z-10 h-full flex flex-col justify-between p-6">
@@ -286,7 +288,7 @@ export default function MarakezPage() {
                 key={dev.name}
                 href={dev.slug ? `/developers/${dev.slug}` : `/listings?developer=${encodeURIComponent(dev.name)}`}
                 aria-label={`View ${dev.name}`}
-                className="group flex items-center justify-center h-14 md:h-16 transition-transform hover:scale-105"
+                className="group flex items-center justify-center h-14 md:h-16 transition-transform"
               >
                 <img
                   src={dev.logo}
@@ -317,7 +319,7 @@ export default function MarakezPage() {
             <Link href="/contact">
               <Button
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium shadow-lg shadow-accent/30 transition-all hover:scale-105"
+                className="bg-accent hover:bg-accent/90 text-white px-6 md:px-10 h-12 md:h-14 text-base md:text-lg font-medium transition"
               >
                 Enquire Now <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
@@ -326,6 +328,7 @@ export default function MarakezPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

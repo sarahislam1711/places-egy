@@ -1,7 +1,9 @@
 import { useLocation } from "wouter";
-import { langOfPath, localHref, twinPath, type Lang } from "@/lib/i18n";
+import { langOfPath, localHref, textLang, twinPath, type Lang } from "@/lib/i18n";
+import { intlText } from "@/lib/intl";
 
 // Site chrome text (menu, footer, phone bottom bar) in English and Arabic.
+// Chinese and Turkish text: lib/intl/zh.ts and tr.ts (`ui`, same keys).
 // Arabic: professional Egyptian business Arabic; the brand stays "PLACES" in
 // Latin letters; Western digits.
 
@@ -21,7 +23,7 @@ export const UI = {
     viewAllAdmin: "View all admin offices",
     switchTo: "العربية",
     switchToLabel: "اقرأ هذه الصفحة بالعربية",
-    resourcesItems: { blog: "Blog", guides: "Guides", faqs: "FAQs", glossary: "Glossary" },
+    resourcesItems: { blog: "Blog", guides: "Guides", tools: "Free tools", stories: "Customer Stories", faqs: "FAQs", glossary: "Glossary" },
     servicesItems: {
       tenantRep: "Tenant Representation",
       primary: "Primary Property",
@@ -59,6 +61,7 @@ export const UI = {
       blog: "Blog",
       otherBlog: "Arabic blog",
       guides: "Guides",
+      stories: "Customer Stories",
       faqs: "FAQs",
       glossary: "Glossary",
       rights: "All rights reserved.",
@@ -66,7 +69,7 @@ export const UI = {
       terms: "Terms of Service",
       on: (name: string) => `PLACES on ${name}`,
     },
-    bar: { browse: "Browse", call: "Call", whatsapp: "WhatsApp" },
+    bar: { browse: "Browse", call: "Call", whatsapp: "WhatsApp", viewing: "Viewing" },
   },
   ar: {
     adminOffices: "المكاتب الإدارية",
@@ -83,7 +86,7 @@ export const UI = {
     viewAllAdmin: "كل المكاتب الإدارية",
     switchTo: "English",
     switchToLabel: "Read this page in English",
-    resourcesItems: { blog: "المدونة", guides: "الأدلة", faqs: "الأسئلة الشائعة", glossary: "قاموس المصطلحات" },
+    resourcesItems: { blog: "المدونة", guides: "الأدلة", tools: "أدوات مجانية", stories: "قصص العملاء", faqs: "الأسئلة الشائعة", glossary: "قاموس المصطلحات" },
     servicesItems: {
       tenantRep: "وسيط عقاري للشركات",
       primary: "الشراء من المطور",
@@ -121,6 +124,7 @@ export const UI = {
       blog: "المدونة",
       otherBlog: "المدونة بالإنجليزية",
       guides: "الأدلة",
+      stories: "قصص العملاء",
       faqs: "الأسئلة الشائعة",
       glossary: "قاموس المصطلحات",
       rights: "جميع الحقوق محفوظة",
@@ -128,7 +132,7 @@ export const UI = {
       terms: "شروط الاستخدام",
       on: (name: string) => `PLACES على ${name}`,
     },
-    bar: { browse: "تصفح", call: "اتصل", whatsapp: "واتساب" },
+    bar: { browse: "تصفح", call: "اتصل", whatsapp: "واتساب", viewing: "معاينة" },
   },
 } as const;
 
@@ -144,7 +148,7 @@ export function useLang() {
   return {
     lang,
     isAr: lang === "ar",
-    t: UI[lang],
+    t: intlText(lang)?.ui ?? UI[textLang(lang)],
     href: (enPath: string) => localHref(enPath, lang),
     twin: twinPath(path),
   };

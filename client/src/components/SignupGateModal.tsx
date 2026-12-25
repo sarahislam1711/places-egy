@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { textLang } from "@/lib/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Heart, Loader2, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,12 +68,16 @@ const SG = {
 // session and returns existed:true — we still merge/add the current favorites
 // so the visitor doesn't lose their intent.
 
-export function SignupGateModal() {
+export type SignupRequest = { pendingListingId?: number };
+
+// Downloaded and mounted by SignupGate.tsx on the first request, which it
+// passes as `initial`; later requests arrive through the event bus.
+export default function SignupGateModal({ initial }: { initial: SignupRequest }) {
   const qc = useQueryClient();
   const { lang, isAr } = useLang();
-  const T = SG[lang];
-  const [open, setOpen] = useState(false);
-  const [pendingListingId, setPendingListingId] = useState<number | undefined>();
+  const T = SG[textLang(lang)];
+  const [open, setOpen] = useState(true);
+  const [pendingListingId, setPendingListingId] = useState<number | undefined>(initial.pendingListingId);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -163,7 +168,7 @@ export function SignupGateModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-primary/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-primary/70"
       onClick={() => setOpen(false)}
     >
       <div

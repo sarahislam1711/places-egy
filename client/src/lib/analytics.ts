@@ -14,11 +14,46 @@ function getGtag(): GtagFn | undefined {
   return (window as unknown as { gtag?: GtagFn }).gtag;
 }
 
+// Google Ads "Contact form submit" conversion (14 Dec): AW-18434714271 is
+// configured in client/index.html. Sent with every contact_form_submit (the
+// contact form and the requirements form), so the forms need no extra code.
+// In Google Ads, the GA4-imported contact_form_submit action should be
+// Secondary, or each enquiry counts twice.
+const ADS_CONVERSIONS: Record<string, string> = {
+  contact_form_submit: "AW-18434714271/VfQJCJGOsskdEJ_VrdZE",
+};
+
+// Leads (the GA4 key events). In Clarity, a session with one of these is
+// always kept in full ("upgrade"), so every lead's recording can be watched.
+const LEAD_EVENTS = new Set([
+  "whatsapp_click", "call_click", "contact_form_submit", "viewing_request_submit",
+  "book_meeting_click", "concierge_submitted",
+]);
+
+type ClarityFn = (...args: unknown[]) => void;
+
 export function trackEvent(name: string, params: Record<string, unknown> = {}): void {
   const gtag = getGtag();
   if (typeof gtag === "function") {
     gtag("event", name, params);
+    const sendTo = ADS_CONVERSIONS[name];
+    if (sendTo) gtag("event", "conversion", { send_to: sendTo });
   }
+  // Same event name in Clarity (22 Dec), so recordings, heatmaps and Clarity
+  // funnels can be filtered by it ("sessions with a whatsapp_click").
+  const clarity = typeof window === "undefined" ? undefined : (window as unknown as { clarity?: ClarityFn }).clarity;
+  if (typeof clarity === "function") {
+    clarity("event", name);
+    if (LEAD_EVENTS.has(name)) clarity("upgrade", name);
+  }
+}
+
+/** Marks this browser as a team member's (22 Dec): GA4 "internal" traffic, Clarity tag. */
+export function markInternalTraffic(): void {
+  if (typeof window === "undefined") return;
+  try { localStorage.setItem("places_internal", "1"); } catch { /* private mode */ }
+  getGtag()?.("set", { traffic_type: "internal" });
+  (window as unknown as { clarity?: ClarityFn }).clarity?.("set", "traffic", "internal");
 }
 
 // Source labels for click events — keeps GA4 reports consistent so you can
