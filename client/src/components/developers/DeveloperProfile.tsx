@@ -1,3 +1,4 @@
+import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { DEVELOPER_PROFILES, type ProfileLang } from "@/lib/developer-profiles";
 
 /**
@@ -25,13 +26,10 @@ export function DeveloperProfile({ slug, lang = "en" }: { slug: string; lang?: P
           ))}
         </dl>
 
-        <div className="grid md:grid-cols-2 gap-x-10 gap-y-8 max-w-5xl">
-          {t.qa.map((item) => (
-            <div key={item.q}>
-              <h3 className={`text-lg md:text-xl ${serif} font-bold text-primary text-balance mb-2`}>{item.q}</h3>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed">{item.a}</p>
-            </div>
-          ))}
+        {/* Questions as toggles (user, 25 Dec), same list as the FAQ and area
+            pages; answers stay in the HTML for crawlers (native details). */}
+        <div className="max-w-4xl">
+          <FaqAccordionList faqs={t.qa.map((item) => ({ question: item.q, answer: item.a }))} />
         </div>
 
         <div className="mt-10 text-sm text-primary/60">
