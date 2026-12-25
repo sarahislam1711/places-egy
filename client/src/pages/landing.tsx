@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useMemo, useState } from "react";
 import { CustomerStoriesBand } from "@/components/CustomerStoryCards";
 import { Link, useLocation, useParams } from "wouter";
@@ -366,9 +367,9 @@ export default function LandingPage() {
                 </span>
               </Link>
               <ul className="flex flex-col gap-2">
-                {siblings.map((p) => (
+                {siblings.map((p, i) => (
                   <li key={p.path}>
-                    <Link href={L(p.path)} className="group flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
+                    <Link href={L(p.path)} className={`group flex items-center justify-between gap-3 rounded-xl ${tint(i)} px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors`}>
                       <span>
                         {intl ? D!.heading(p.deal, placeName(intl.lang, p.loc.slug)) : isAr ? dealHeadingAr(p.deal, areaAr(p.loc.slug)) : landingHeading(p.deal, p.loc)}
                       </span>
@@ -379,16 +380,16 @@ export default function LandingPage() {
                 {/* Office-type pages (19 Dec), rent only, EN + AR. */}
                 {dealSlug === "rent" &&
                   !intl &&
-                  TYPE_LANDINGS.map((t) => (
+                  TYPE_LANDINGS.map((t, i) => (
                     <li key={t.slug}>
-                      <Link href={L(typeLandingPath(t.slug))} className="group flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
+                      <Link href={L(typeLandingPath(t.slug))} className={`group flex items-center justify-between gap-3 rounded-xl ${tint(siblings.length + i)} px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors`}>
                         <span>{isAr ? t.h1.ar : t.h1.en}</span>
                         <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
                       </Link>
                     </li>
                   ))}
                 <li>
-                  <Link href={L(`/${dealSlug}`)} className="group flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
+                  <Link href={L(`/${dealSlug}`)} className={`group flex items-center justify-between gap-3 rounded-xl ${tint(2)} px-4 py-3 text-base font-semibold text-primary hover:text-accent transition-colors`}>
                     <span>{T ? T.allAreas : `${deal.heading("Cairo")}, all areas`}</span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
                   </Link>

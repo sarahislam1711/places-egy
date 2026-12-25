@@ -3,6 +3,7 @@
 // numbered process → comparison → FAQs beside an advisor panel → CTA band.
 // Everything renders without data, so the build-time crawler render
 // (script/ssr-pages.ts) carries the full text.
+import { tint } from "@/lib/tints";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useLang } from "@/lib/ui-text";
@@ -177,7 +178,7 @@ export function IntroSplit({ title, cardTitle, items, children }: { title: strin
       <h2 className="max-w-4xl text-3xl md:text-[2.75rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-balance text-primary">{title}</h2>
       <div className="mt-8 md:mt-10 grid lg:grid-cols-2 gap-8 lg:gap-14 items-stretch">
         <div className="space-y-5 text-lg text-muted-foreground leading-relaxed lg:self-center">{children}</div>
-        <div className="flex flex-col justify-center rounded-2xl bg-background p-7 md:p-9">
+        <div className="flex flex-col justify-center rounded-2xl bg-tint-sand p-7 md:p-9">
           <h3 className="font-serif text-xl md:text-2xl font-bold leading-snug text-primary">{cardTitle}</h3>
           <div className="mt-5">
             <Checklist items={items} />
@@ -209,9 +210,9 @@ export function StepList({ steps }: { steps: { title: string; desc: string }[] }
   // Four steps: one row of 4 on desktop, 2 x 2 on tablets (never 3 + 1 alone).
   const cols = steps.length % 4 === 0 ? "sm:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3";
   return (
-    <ol className={`grid ${cols} gap-x-8`}>
+    <ol className={`grid ${cols} gap-4`}>
       {steps.map((s, i) => (
-        <li key={s.title} className="relative py-6 border-t border-primary/10">
+        <li key={s.title} className={`rounded-2xl p-6 ${tint(i, steps.length % 4 === 0 ? 4 : 3)}`}>
           <span className="block text-4xl font-serif font-bold text-accent/90 leading-none tabular-nums" aria-hidden>
             {i + 1}
           </span>
@@ -301,12 +302,12 @@ export function ComparisonTable({
 /** Link rows (areas, related pages): title + one line, arrow on hover. */
 export function LinkGrid({ items }: { items: { href: string; title: string; desc: string }[] }) {
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10">
-      {items.map((a) => (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {items.map((a, i) => (
         <Link
           key={a.href}
           href={a.href}
-          className="group flex items-start justify-between gap-4 py-6 border-t border-primary/10"
+          className={`group flex items-start justify-between gap-4 rounded-2xl p-6 ${tint(i)}`}
         >
           <span>
             <span className="block text-lg font-serif font-bold text-primary group-hover:text-accent transition-colors">{a.title}</span>
@@ -505,7 +506,7 @@ export function AudienceTabs({ items, label }: { items: Audience[]; label: strin
               aria-label={S ? S.ofN(i + 1, items.length, it.title) : isAr ? `${i + 1} من ${items.length}: ${it.title}` : `${i + 1} of ${items.length}: ${it.title}`}
               className={`flex w-[84%] sm:w-[60%] shrink-0 snap-start lg:w-auto lg:h-full ${i === active ? "" : "lg:hidden"}`}
             >
-              <div className="flex w-full flex-col overflow-hidden rounded-2xl bg-surface lg:grid lg:grid-cols-[0.95fr_1.05fr] lg:min-h-[17rem]">
+              <div className={`flex w-full flex-col overflow-hidden rounded-2xl ${tint(i)} lg:grid lg:grid-cols-[0.95fr_1.05fr] lg:min-h-[17rem]`}>
                 <div className="relative aspect-[16/10] lg:aspect-auto bg-muted overflow-hidden">
                   <img src={it.image} alt={it.imageAlt} width={960} height={540} loading="lazy" decoding="async" className="w-full h-full object-cover lg:absolute lg:inset-0" />
                 </div>
@@ -583,7 +584,7 @@ export function ServiceCards({ items }: { items: ServiceCardItem[] }) {
         <Link
           key={s.href}
           href={s.href}
-          className={`group flex flex-col overflow-hidden rounded-2xl bg-surface transition-shadow hover:shadow-[0_20px_44px_-20px_rgba(17,17,17,0.45)] ${
+          className={`group flex flex-col overflow-hidden rounded-2xl ${tint(i)} transition-shadow hover:shadow-[0_20px_44px_-20px_rgba(17,17,17,0.45)] ${
             i === 0 ? "sm:col-span-2 lg:col-span-2" : ""
           }`}
         >
@@ -683,11 +684,11 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
   if (slim) {
     return (
       <ul className={`grid auto-rows-fr grid-cols-1 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-3 md:gap-4`}>
-        {items.map((a) => (
+        {items.map((a, i) => (
           <li key={a.href} className="flex">
             <Link
               href={a.href}
-              className="group relative flex w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-background p-4 md:p-5 min-h-[7rem] md:min-h-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={`group relative flex w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl ${tint(i, columns)} p-4 md:p-5 min-h-[7rem] md:min-h-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
             >
               <img
                 src={a.image}
@@ -710,9 +711,9 @@ export function AreaTiles({ items, columns = 3, slim = false }: { items: AreaTil
   }
   return (
     <ul className={`grid grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-3 md:gap-5`}>
-      {items.map((a) => (
+      {items.map((a, i) => (
         <li key={a.href} className="flex">
-          <Link href={a.href} className="group flex w-full flex-col overflow-hidden rounded-2xl bg-surface">
+          <Link href={a.href} className={`group flex w-full flex-col overflow-hidden rounded-2xl ${tint(i, columns)}`}>
             <div className="relative aspect-[4/3] overflow-hidden bg-muted">
               <img
                 src={a.image}

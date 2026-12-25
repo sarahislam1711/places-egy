@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -207,11 +208,11 @@ export default function DealHubPage() {
           </h2>
           {copyAr || copyIntl ? (
             <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
-              {(copyAr ?? copyIntl)!.areas.map((a) => (
+              {(copyAr ?? copyIntl)!.areas.map((a, i) => (
                 <li key={a.slug} className="flex">
                   <Link
                     href={L(a.path)}
-                    className="group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-surface p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className={`group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl ${tint(i)} p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
                   >
                     <img
                       src={areaPhoto(a.slug).image}
@@ -235,7 +236,7 @@ export default function DealHubPage() {
             </ul>
           ) : !isAr && !intl && copy ? (
             <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
-              {copy.areas.map((a) => {
+              {copy.areas.map((a, i) => {
                 const photo = areaPhoto(a.loc.slug);
                 const rent = DEALS[dealSlug].tx === "rent";
                 // "Offices for rent" / "Income properties": no counts (29 Nov).
@@ -246,7 +247,7 @@ export default function DealHubPage() {
                         project cards on the area pages). */}
                     <Link
                       href={a.path}
-                      className="group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-surface p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className={`group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl ${tint(i)} p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
                     >
                       <img
                         src={photo.image}
@@ -432,11 +433,11 @@ export default function DealHubPage() {
             {[
               ...(Object.keys(DEALS) as DealSlug[]).filter((d) => d !== dealSlug).map((d) => ({ href: L(`/${d}`), label: intl ? intl.dealPages.heading(d, cairo) : isAr ? dealHeadingAr(d, CAIRO_AR) : DEALS[d].heading("Cairo") })),
               { href: L("/listings"), label: T ? T.allListings : "All office listings" },
-            ].map((l) => (
+            ].map((l, i) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="group flex h-full items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4 text-base font-semibold text-primary hover:text-accent transition-colors"
+                  className={`group flex h-full items-center justify-between gap-3 rounded-xl ${tint(i)} px-5 py-4 text-base font-semibold text-primary hover:text-accent transition-colors`}
                 >
                   <span>{l.label}</span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />

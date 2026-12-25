@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useMemo, useState } from "react";
 import { CustomerStoriesBand } from "@/components/CustomerStoryCards";
 import { Link, useParams } from "wouter";
@@ -610,7 +611,7 @@ export default function LocationDetail() {
               </h2>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {propertyTypes.map(({ property_type, subtype }) => {
+              {propertyTypes.map(({ property_type, subtype }, i) => {
                 const Icon = propertyTypeIcon(property_type);
                 return (
                   <a
@@ -620,7 +621,7 @@ export default function LocationDetail() {
                         ? L(`/admin/${subtype}`)
                         : `/listings?location=${content.slug}&type=${encodeURIComponent(property_type)}&subtype=${encodeURIComponent(subtype)}`
                     }
-                    className="group flex items-center gap-4 bg-surface rounded-xl border-s-4 border-s-accent px-5 py-4 hover:shadow-md transition duration-300"
+                    className={`group flex items-center gap-4 ${tint(i)} rounded-xl border-s-4 border-s-accent px-5 py-4 hover:shadow-md transition duration-300`}
                   >
                     <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center text-accent shrink-0">
                       <Icon className="w-5 h-5" />

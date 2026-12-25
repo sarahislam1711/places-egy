@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -262,18 +263,18 @@ export default function Contact() {
             {A ? A.selfTitle : "Not ready to talk yet?"}
           </h2>
           <p className="text-muted-foreground mb-6">{A ? A.selfText : "Look around first. We'll be here when you're ready."}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               { href: browseHref, icon: Search, title: A ? A.browse : "Browse available offices", text: A ? A.browseText : "Rent and sale, all six districts" },
               { href: L("/guides/how-to-choose-office-broker-egypt"), icon: BookOpen, title: A ? A.guideTitle : "How to choose an office broker", text: A ? A.guideText : "Who pays, what to ask, red flags" },
               A
                 ? { href: L("/guides"), icon: HelpCircle, title: A.guidesTitle, text: A.guidesText }
                 : { href: "/faqs", icon: HelpCircle, title: "Read the FAQs", text: "Renting, buying and investing" },
-            ].map((c) => (
+            ].map((c, i) => (
               <Link
                 key={c.title}
                 href={c.href}
-                className="group flex items-start gap-4 border-t-2 border-primary pt-5 transition-colors hover:border-accent"
+                className={`group flex items-start gap-4 rounded-2xl p-5 ${tint(i)}`}
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
                   <c.icon className="h-5 w-5" aria-hidden />

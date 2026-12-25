@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, ChevronRight, LayoutGrid } from "lucide-react";
@@ -212,11 +213,11 @@ export function ToolPage({ slug, inputs, result, carry, gated = true, children }
           <div className="container mx-auto max-w-6xl px-6 md:px-10">
             <h2 className="mb-6 font-serif text-2xl font-bold text-primary md:text-3xl">{isAr ? "الخطوة التالية" : "What to work out next"}</h2>
             <ul className="grid gap-5 md:grid-cols-2">
-              {tool.next.map((s) => {
+              {tool.next.map((s, i) => {
                 const ot = isAr ? findTool(s).ar : findTool(s).en;
                 return (
                   <li key={s}>
-                    <Link href={toolHref(s)} className="group flex h-full items-start justify-between gap-6 rounded-2xl bg-surface p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <Link href={toolHref(s)} className={`group flex h-full items-start justify-between gap-6 rounded-2xl ${tint(i)} p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}>
                       <span>
                         <span className="block font-serif text-lg font-bold text-primary transition-colors group-hover:text-accent md:text-xl">{ot.name}</span>
                         <span className="mt-2 block leading-relaxed text-muted-foreground">{ot.card}</span>

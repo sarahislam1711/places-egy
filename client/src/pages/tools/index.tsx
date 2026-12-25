@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { Link } from "wouter";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -11,9 +12,6 @@ import { useLang } from "@/lib/ui-text";
 import { TOOLS, TOOLS_HUB, TOOL_GROUPS, toolPath } from "@/lib/tools";
 
 const SITE = "https://places-egy.com";
-
-/** Card colours: soft red, sand and stone, shifted by one in each section. */
-const TINTS = ["bg-tint-rose", "bg-tint-sand", "bg-tint-stone"];
 
 const T = {
   en: {
@@ -98,7 +96,7 @@ export default function ToolsIndexPage() {
                       <li key={tool.slug} className={wide ? "md:col-span-2" : ""}>
                         <Link
                           href={L(toolPath(tool.slug))}
-                          className={`group flex h-full flex-col justify-between gap-8 rounded-3xl p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:p-7 ${wide ? "md:flex-row md:items-end" : "md:min-h-72"} ${TINTS[(gi + i) % TINTS.length]}`}
+                          className={`group flex h-full flex-col justify-between gap-8 rounded-3xl p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:p-7 ${wide ? "md:flex-row md:items-end" : "md:min-h-72"} ${tint(gi * 3 + i)}`}
                         >
                           <span className={wide ? "block md:max-w-sm md:self-start" : "block"}>
                             <h3 className="font-serif text-xl font-bold leading-snug text-primary md:text-2xl">
