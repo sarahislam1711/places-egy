@@ -149,7 +149,7 @@ export function arabicSkipNav(html: string): string {
     [localHref("/services", "ar"), "الخدمات"],
     ["/ar/blog", "المدونة"],
     [localHref("/guides", "ar"), "أدلة المكاتب الإدارية"],
-    [localHref("/tools", "ar"), "أدوات وحاسبات مجانية"],
+    [localHref("/tools", "ar"), "الأدوات"],
     [localHref("/resources/market-report", "ar"), "تقرير سوق المكاتب"],
     [localHref("/why-places", "ar"), "لماذا PLACES، وسيط عقاري متخصص"],
     [localHref("/contact", "ar"), "تواصل معنا"],
@@ -205,7 +205,7 @@ const NAV_LINKS = {
     ["/", "Home"], ["/listings", "Office listings"],
     ["/rent", "Offices for rent"], ["/buy", "Offices for sale"], ["/income-property", "Income properties"],
     ["/services", "Services"], ["/locations", "Locations"],
-    ["/developers", "Developers"], ["/guides", "Guides"], ["/tools", "Free tools"], ["/blog", "Blog"],
+    ["/developers", "Developers"], ["/guides", "Guides"], ["/tools", "Tools"], ["/blog", "Blog"],
     ["/faqs", "FAQs"], ["/ar/blog", "Arabic blog"], ["/contact", "Contact"],
   ],
   ar: [
