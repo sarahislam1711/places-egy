@@ -45,16 +45,14 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     };
 
   app.get(["/", "/index.html"], send(() => renderHome()));
-  // The Arabic glossary was dropped (29 Nov); its address goes to the Arabic guides.
-  app.get("/ar/glossary", (_req, res) => res.redirect(301, "/ar/guides"));
   // Arabic home (29 Nov).
   app.get("/ar", send(() => renderHomeAr()));
   // Cloudflare's page rule rewrites /listings to /listings/index.html at the edge.
   app.get(["/listings", "/listings/index.html"], send((req) => renderListingsIndex(1, listingsShowDefaultOrder(req.query))));
+  // Page 1 never gets here: redirects.ts sends it to /listings.
   app.get("/listings/page/:n", (req, res, next) => {
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || String(n) !== req.params.n) return next();
-    if (n === 1) return res.redirect(301, "/listings");
     return send((r) => renderListingsIndex(n, listingsShowDefaultOrder(r.query)))(req, res, next);
   });
   // listing-redirect.ts runs first: unknown ids and non-canonical slugs never get here.
@@ -73,7 +71,6 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
   app.get("/ar/listings/page/:n", (req, res, next) => {
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || String(n) !== req.params.n) return next();
-    if (n === 1) return res.redirect(301, "/ar/listings");
     return send((r) => renderListingsIndexAr(n, listingsShowDefaultOrder(r.query)))(req, res, next);
   });
   app.get(
