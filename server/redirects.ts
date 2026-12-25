@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import { isBlogCategory } from "./seo/known-routes";
 
 const BLOG_SLUG_TTL_MS = 10 * 60 * 1000;
 type BlogSlugs = {
@@ -306,14 +307,15 @@ const RETIRED_CATEGORIES = new Set([
   "أدلة",
 ]);
 
-function categoryRedirect(path: string, query: string): string | undefined {
-  const m = path.match(/^(\/ar)?\/blog(?:\/category\/(.+))?$/);
+async function categoryRedirect(path: string, query: string): Promise<string | undefined> {
+  const m = path.match(/^(\/ar)?\/blog(?:(\/category)(?:\/(.+))?)?$/);
   if (!m) return undefined;
   const base = `${m[1] ?? ""}/blog`;
+  if (m[2] && !m[3]) return base; // /blog/category without a category
   let category: string;
-  if (m[2]) {
+  if (m[3]) {
     try {
-      category = decodeURIComponent(m[2]);
+      category = decodeURIComponent(m[3]);
     } catch {
       return undefined;
     }
@@ -326,8 +328,10 @@ function categoryRedirect(path: string, query: string): string | undefined {
   const lower = category.toLowerCase();
   if (RETIRED_CATEGORIES.has(lower) || /^uncategori[sz]ed-/.test(lower)) {
     category = m[1] ? "المكاتب-الإدارية" : "admin-offices";
-  } else if (m[2]) {
+  } else if (m[3]) {
     return undefined; // already a clean category URL
+  } else if (!category.trim() || !(await isBlogCategory(category))) {
+    return base; // ?category= left empty or naming no real category: the blog, not a 404
   }
   return `${base}/category/${encodeURIComponent(category)}`;
 }
@@ -345,7 +349,7 @@ async function nextStep({ path, query }: Location): Promise<Location | undefined
   }
 
   // The category moves from the query string into the path, so the query goes.
-  const category = categoryRedirect(bare, query);
+  const category = await categoryRedirect(bare, query);
   if (category) return { path: category, query: "" };
 
   const post = bare.match(/^(\/ar)?\/blog\/([^/]+)$/);

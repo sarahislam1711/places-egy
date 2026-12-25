@@ -3,6 +3,7 @@ import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl
 import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderTypeLanding, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, listingsShowDefaultOrder, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
+import { isBlogCategory } from "./known-routes";
 import { registerSitemapRoutes } from "./sitemap";
 import { renderStoriesHub, renderStory } from "./customer-stories";
 import { ensureAlternates } from "./html";
@@ -116,6 +117,14 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     });
   app.get(["/blog", "/blog/index.html"], blogHub("en"));
   app.get(["/ar/blog", "/ar/blog/index.html"], blogHub("ar"));
+  // Category pages show the same posts as the hub, so they carry the hub's title
+  // and canonical (not the homepage's). Unknown categories stay a real 404.
+  for (const [route, lang] of [["/blog/category/:category", "en"], ["/ar/blog/category/:category", "ar"]] as const) {
+    app.get(route, async (req, res, next) => {
+      if (!(await isBlogCategory(String(req.params.category)))) return next();
+      return blogHub(lang)(req, res, next);
+    });
+  }
   app.get("/blog/:slug", blogPost("en"));
   app.get("/ar/blog/:slug", blogPost("ar"));
   app.get("/locations/:slug", send((req) => renderLocation(String(req.params.slug))));

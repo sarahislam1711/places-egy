@@ -22,6 +22,9 @@ const LISTING_73 = {
 };
 globalThis.fetch = (async (input: string | URL | Request) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
+  if (url.hostname === "wp.test" && url.pathname.endsWith("/categories")) {
+    return Response.json([{ slug: "admin-offices" }, { slug: encodeURIComponent("المكاتب-الإدارية") }]);
+  }
   if (url.hostname === "wp.test") return Response.json(url.searchParams.get("lang") === "ar" ? POSTS.ar : POSTS.en);
   if (url.hostname === "db.test" && url.pathname.endsWith("/listings")) {
     return Response.json(url.searchParams.get("id") === "eq.73" ? [LISTING_73] : []);
@@ -87,7 +90,16 @@ test("moved sections, retired categories and trailing slashes take one hop", asy
     "/blog/category/uncategorized/": en,
     "/blog/category/uncategorized-en": en,
     "/blog/?category=guides": en,
-    "/blog?category=market-news": "/blog/category/market-news",
+    "/blog?category=admin-offices": en,
+    // No category, or one that doesn't exist: the blog, never a missing page.
+    "/blog?category=": "/blog",
+    "/blog/?category=": "/blog",
+    "/blog?category=no-such-category": "/blog",
+    "/blog/category": "/blog",
+    "/blog/category/": "/blog",
+    "/resources/blog?category=": "/blog",
+    "/ar/blog?category=": "/ar/blog",
+    "/ar/blog/category/": "/ar/blog",
     "/resources/blog?category=guides": en,
     "/resources/blog/?category=guides": en,
     "/resources/blog/category/guides/": en,

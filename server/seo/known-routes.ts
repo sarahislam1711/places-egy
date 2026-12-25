@@ -41,6 +41,12 @@ const decode = (s: string) => {
   }
 };
 
+/** Whether the blog has this category; true when WordPress can't say. */
+export async function isBlogCategory(slug: string): Promise<boolean> {
+  const slugs = await blogCategories();
+  return slugs.size === 0 || slugs.has(slug.toLowerCase());
+}
+
 /** null = route list unavailable, so callers should fail open (serve 200). */
 export async function isKnownRoute(rawPath: string): Promise<boolean | null> {
   if (!exact) return null;
