@@ -377,7 +377,20 @@ export function renderBlogHub(shell: string, lang: BlogLang, data: BlogData): st
       )
       .join("") +
     `</ul>`;
-  return injectBody(html, `<h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${otherHub}${list}`, lang);
+  return injectBody(preloadFeaturedPhoto(html, data[lang][0]), `<h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${otherHub}${list}`, lang);
+}
+
+/**
+ * Blog hub photo preload (25 Dec): the newest post's photo is the page's
+ * biggest element (PageSpeed LCP), but the browser only found it once the
+ * app's script had run (2.7 s "resource load delay" on phones). Same src,
+ * srcset and sizes as FeaturedPost's <img>, so the one copy is downloaded once.
+ */
+function preloadFeaturedPhoto(html: string, p: BlogPostMeta | undefined): string {
+  if (!p?.featuredImage) return html;
+  const srcset = blogImgSrcSet(p.featuredImage, p.featuredWidth ?? undefined);
+  const set = srcset ? ` imagesrcset="${attr(srcset)}" imagesizes="${attr(BLOG_IMG_SIZES.featured)}"` : "";
+  return html.replace("</head>", () => `<link rel="preload" as="image" href="${attr(blogImgSrc(p.featuredImage!))}"${set} fetchpriority="high"></head>`);
 }
 
 // ---------- live data for the server ----------
