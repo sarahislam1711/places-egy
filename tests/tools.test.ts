@@ -1,8 +1,8 @@
 // Run: npm test. Free tools (24 Dec): the maths and the house rules on titles.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annualIncomeTax, officeBudget, officeSize, parseAmount, salaryFromGross, salaryFromNet, saleTax, saleTaxDeadline } from "../client/src/lib/tool-calc";
-import { TOOLS, TOOLS_HUB, toolPath } from "../client/src/lib/tools";
+import { FIT_OUT, FIT_OUT_LEVELS, FIT_OUT_SHARES, annualIncomeTax, buyOrRent, convertArea, fitOutCost, leaseCost, mortgage, officeBudget, officeSize, parseAmount, parseDecimal, rentalYield, salaryFromGross, salaryFromNet, saleTax, saleTaxDeadline } from "../client/src/lib/tool-calc";
+import { TOOLS, TOOLS_HUB, TOOL_GROUPS, toolPath } from "../client/src/lib/tools";
 import { AR_PAGE_META, STATIC_PAGE_META } from "../client/src/lib/page-meta";
 import { hasArabicTwin } from "../client/src/lib/i18n";
 
@@ -56,6 +56,65 @@ test("amounts typed in either script", () => {
   assert.equal(parseAmount("25,000"), 25_000);
   assert.equal(parseAmount("٢٥٬٠٠٠"), 25_000);
   assert.equal(parseAmount("abc"), 0);
+});
+
+test("buy or rent matches the buy or rent guide", () => {
+  const guide = { price: 24e6, rent: 225e3, downPct: 40, rate: 22, rentGrowth: 8, priceGrowth: 7 };
+  const at = (cashReturn: number, priceGrowth = 7) => buyOrRent({ ...guide, priceGrowth, cashReturn });
+  near(at(0).monthly, 337_000, 500);
+  near(at(0).rows[4].ahead, 11.8e6, 0.05e6);
+  near(at(0).rows[4].loan, 6.5e6, 0.05e6);
+  near(at(15).rows[4].ahead, -1.5e6, 0.06e6);
+  assert.deepEqual([at(10), at(15), at(20), at(20, 12)].map((r) => r.breakEven), [3, 7, null, 4]);
+  assert.equal(at(15).rows.length, 15);
+});
+
+test("lease, fit-out, mortgage and yield", () => {
+  const l = leaseCost({ sqm: 200, rent: 900, service: 80, years: 5, increase: 10, freeMonths: 3 });
+  assert.equal(l.rows[0].monthly, 196_000);
+  assert.equal(l.rows[0].total, 196_000 * 12 - 540_000);
+  near(l.rows[4].monthly, 286_963.6);
+  assert.equal(leaseCost({ sqm: 100, rent: 500, service: 0, years: 1, increase: 10, freeMonths: 0 }).total, 600_000);
+
+  const f = fitOutCost(180, "mid", false);
+  assert.deepEqual(f.cost, { low: 990_000, high: 1_530_000 });
+  assert.deepEqual(fitOutCost(100, "basic", true).cost, { low: 420_000, high: 715_000 });
+  assert.equal(FIT_OUT_LEVELS.basic.low, FIT_OUT.low);
+  assert.equal(FIT_OUT_LEVELS.premium.high, FIT_OUT.high);
+  assert.equal(Object.values(FIT_OUT_SHARES).reduce((a, b) => a + b, 0), 100);
+
+  const m = mortgage(10e6, 40, 22, 7);
+  assert.equal(m.loan, 6e6);
+  near(m.monthly, 140_555.66);
+  near(mortgage(12e5, 0, 0, 10).monthly, 10_000); // no interest
+
+  const y = rentalYield(10e6, 75_000, 1, 60_000);
+  near(y.gross, 9);
+  near(y.net, 7.65);
+  assert.equal(rentalYield(10e6, 1_000, 1, 60_000).payback, null);
+});
+
+test("feddan, qirat and sahm", () => {
+  near(convertArea(1, "feddan", "sqm"), 4_200.83);
+  near(convertArea(1, "qirat", "sqm"), 175.03);
+  near(convertArea(1, "sahm", "sqm"), 7.29);
+  near(convertArea(1, "feddan", "sahm"), 576);
+  near(convertArea(1, "hectare", "feddan"), 2.38);
+  near(convertArea(1_000, "sqft", "sqm"), 92.9);
+  assert.equal(parseDecimal("22.5"), 22.5);
+  assert.equal(parseDecimal("٢٢٫٥"), 22.5);
+  assert.equal(parseDecimal("1,250.5"), 1250.5);
+  assert.equal(parseDecimal("."), 0);
+});
+
+test("every tool is on the hub and points to two others", () => {
+  assert.equal(new Set(TOOLS.map((t) => t.id)).size, TOOLS.length);
+  for (const t of TOOLS) {
+    assert.ok(TOOL_GROUPS.some((g) => g.id === t.group), t.slug);
+    assert.ok(t.next.length === 2 && !t.next.includes(t.slug), t.slug);
+    // the lead form accepts a result lead without an e-mail only in this shape
+    assert.match(`${t.id}_result`, /^tool_[a-z_]+_result$/);
+  }
 });
 
 test("titles and headings: no colons, 60 characters or fewer, PLACES in Latin; both languages wired", () => {

@@ -33,6 +33,12 @@ const ToolsIndexPage = lazy(() => import("@/pages/tools/index"));
 const ToolsOfficeSpacePage = lazy(() => import("@/pages/tools/office-space-calculator"));
 const ToolsSalaryPage = lazy(() => import("@/pages/tools/salary-calculator"));
 const ToolsSaleTaxPage = lazy(() => import("@/pages/tools/property-sale-tax-calculator"));
+const ToolsLeaseCostPage = lazy(() => import("@/pages/tools/lease-cost-calculator"));
+const ToolsFitOutPage = lazy(() => import("@/pages/tools/office-fit-out-cost-calculator"));
+const ToolsMortgagePage = lazy(() => import("@/pages/tools/mortgage-calculator"));
+const ToolsBuyOrRentPage = lazy(() => import("@/pages/tools/buy-or-rent-calculator"));
+const ToolsRentalYieldPage = lazy(() => import("@/pages/tools/rental-yield-calculator"));
+const ToolsAreaConverterPage = lazy(() => import("@/pages/tools/feddan-qirat-converter"));
 const GuidesIndexPage = lazy(() => import("@/pages/guides/index"));
 const GuideRentalPricesPage = lazy(() => import("@/pages/guides/office-rental-prices-cairo-2026"));
 const GuideHowToRentPage = lazy(() => import("@/pages/guides/how-to-rent-office-cairo"));
@@ -384,6 +390,12 @@ function Router() {
       <Route path="/tools/office-space-calculator" component={ToolsOfficeSpacePage} />
       <Route path="/tools/salary-calculator" component={ToolsSalaryPage} />
       <Route path="/tools/property-sale-tax-calculator" component={ToolsSaleTaxPage} />
+      <Route path="/tools/lease-cost-calculator" component={ToolsLeaseCostPage} />
+      <Route path="/tools/office-fit-out-cost-calculator" component={ToolsFitOutPage} />
+      <Route path="/tools/mortgage-calculator" component={ToolsMortgagePage} />
+      <Route path="/tools/buy-or-rent-calculator" component={ToolsBuyOrRentPage} />
+      <Route path="/tools/rental-yield-calculator" component={ToolsRentalYieldPage} />
+      <Route path="/tools/feddan-qirat-converter" component={ToolsAreaConverterPage} />
       <Route path="/saved" component={SavedListingsPage} />
       <Route path="/blog">{() => <BlogIndexPage />}</Route>
       {/* Category filter — must come BEFORE /blog/:slug so wouter doesn't
@@ -451,6 +463,12 @@ function Router() {
       <Route path="/ar/tools/office-space-calculator" component={ToolsOfficeSpacePage} />
       <Route path="/ar/tools/salary-calculator" component={ToolsSalaryPage} />
       <Route path="/ar/tools/property-sale-tax-calculator" component={ToolsSaleTaxPage} />
+      <Route path="/ar/tools/lease-cost-calculator" component={ToolsLeaseCostPage} />
+      <Route path="/ar/tools/office-fit-out-cost-calculator" component={ToolsFitOutPage} />
+      <Route path="/ar/tools/mortgage-calculator" component={ToolsMortgagePage} />
+      <Route path="/ar/tools/buy-or-rent-calculator" component={ToolsBuyOrRentPage} />
+      <Route path="/ar/tools/rental-yield-calculator" component={ToolsRentalYieldPage} />
+      <Route path="/ar/tools/feddan-qirat-converter" component={ToolsAreaConverterPage} />
       <Route path="/ar/why-places" component={WhyPlaces} />
       <Route path="/ar/admin" component={AdminOfficesAr} />
       <Route path="/ar/admin/business-park" component={BusinessParkAr} />

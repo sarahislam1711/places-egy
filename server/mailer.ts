@@ -430,6 +430,16 @@ const LEAD_SOURCE_LABELS: Record<string, string> = {
   tool_office_space_result: "Office space calculator (to see the result)",
   tool_salary_result: "Salary calculator (to see the result)",
   tool_sale_tax_result: "Property sale tax calculator (to see the result)",
+  tool_lease_cost: "Lease cost calculator",
+  tool_lease_cost_result: "Lease cost calculator (to see the result)",
+  tool_fit_out: "Office fit-out cost calculator",
+  tool_fit_out_result: "Office fit-out cost calculator (to see the result)",
+  tool_mortgage: "Mortgage calculator",
+  tool_mortgage_result: "Mortgage calculator (to see the result)",
+  tool_buy_rent: "Buy or rent calculator",
+  tool_buy_rent_result: "Buy or rent calculator (to see the result)",
+  tool_yield: "Rental yield calculator",
+  tool_yield_result: "Rental yield calculator (to see the result)",
 };
 
 const MAGNET_LABELS: Record<string, string> = {

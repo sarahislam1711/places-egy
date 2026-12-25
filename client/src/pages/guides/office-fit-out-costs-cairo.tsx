@@ -79,6 +79,10 @@ export default function OfficeFitOutCostsCairoGuide() {
         guide puts Cairo at about €1,700–2,225 per m², all-in.
       </p>
 
+      <p>
+        For a budget at your own size and finish, use the <Link href="/tools/office-fit-out-cost-calculator">office fit-out cost calculator</Link>.
+      </p>
+
       <h2 id="cost-breakdown">The itemized budget, category by category</h2>
 
       <p>

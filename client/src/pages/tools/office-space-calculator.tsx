@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ChoiceField, NumberField, ResultPanel, ResultRow } from "@/components/tools/ToolFields";
 import { ToolLead } from "@/components/tools/ToolLead";
-import { ToolPage, ToolSection, ToolTable, teamBand, useToolTracking } from "@/components/tools/ToolPage";
+import { ToolPage, ToolSection, ToolTable, teamBand, useFromLink, useToolTracking } from "@/components/tools/ToolPage";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { supabase, type Listing } from "@/lib/supabase";
 import { hubRows } from "@/lib/landing-pages";
 import { areaAr } from "@/lib/listing-text-ar";
 import { useLang } from "@/lib/ui-text";
-import { AREA_SLUGS, FIT_OUT, RENT_RANGES, SERVICE_CHARGE, SQM_PER_PERSON, officeBudget, officeSize, parseAmount, type AreaSlug, type Layout, type Range } from "@/lib/tool-calc";
+import { AREA_SLUGS, FIT_OUT, RENT_RANGES, SERVICE_CHARGE, SQM_PER_PERSON, officeBudget, officeSize, type AreaSlug, type Layout, type Range } from "@/lib/tool-calc";
 
 // Same fields and cache key as the /rent hub, so the offices are shared with it.
 const CARD_FIELDS =
@@ -27,11 +27,7 @@ export default function OfficeSpaceCalculatorPage() {
   const [area, setArea] = useState<AreaSlug>("new-cairo");
   const [finish, setFinish] = useState<"ready" | "shell">("ready");
 
-  // "?team=20" from the salary calculator's link.
-  useEffect(() => {
-    const from = parseAmount(new URLSearchParams(window.location.search).get("team") ?? "");
-    if (from > 0 && from <= 5000) setTeam(from);
-  }, []);
+  useFromLink("team", setTeam);
 
   const people = Math.min(5000, Math.max(team, later));
   const sqm = people ? officeSize(people, layout, days) : 0;
@@ -73,6 +69,7 @@ export default function OfficeSpaceCalculatorPage() {
   return (
     <ToolPage
       slug="office-space-calculator"
+      carry={{ team: people, sqm }}
       inputs={
         <>
           <div className="grid gap-6 sm:grid-cols-2">
