@@ -295,6 +295,11 @@ export default function OfficeSizeGuidePage() {
 
       <ol>
         <li>
+          Use the{" "}
+          <Link href="/tools/office-space-calculator">office space calculator</Link>{" "}
+          to see your size and monthly cost in each area.
+        </li>
+        <li>
           <Link href="/listings">Browse listings</Link> filtered to your
           size range — most Cairo units come in 80, 120, 150, 200, 300,
           and 500+ m² floor plates.

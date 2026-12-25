@@ -122,6 +122,7 @@ export const TR: IntlText = {
     resourcesItems: {
       blog: "Blog (İngilizce)",
       guides: "Rehberler",
+      tools: "Ücretsiz araçlar (İngilizce)",
       stories: "Müşteri Hikâyeleri",
       faqs: "Sıkça Sorulan Sorular",
       glossary: "Terimler Sözlüğü",
