@@ -89,6 +89,9 @@ export function ToolPage({ slug, inputs, result, children }: { slug: ToolSlug; i
     { name: hub.name, url: L("/tools") },
     { name: x.name, url: path },
   ];
+  // The visitor's first touch on the calculator opens the name + phone pop-up.
+  const [armed, setArmed] = useState(false);
+  const arm = useCallback(() => setArmed(true), []);
   const updated = new Date(`${tool.updatedAt}T12:00:00Z`).toLocaleDateString(isAr ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
@@ -131,8 +134,8 @@ export function ToolPage({ slug, inputs, result, children }: { slug: ToolSlug; i
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">{x.intro}</p>
             {/* Masked in Clarity recordings: people type salaries and prices here. */}
             <div data-clarity-mask="true" className="mt-10 grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
-              <div className="space-y-7 rounded-3xl bg-surface p-6 md:p-10">{inputs}</div>
-              <ToolGate toolId={tool.id} toolName={tool.en.name}>{result}</ToolGate>
+              <div className="space-y-7 rounded-3xl bg-surface p-6 md:p-10" onInputCapture={arm} onClickCapture={arm}>{inputs}</div>
+              <ToolGate toolId={tool.id} toolName={tool.en.name} armed={armed}>{result}</ToolGate>
             </div>
           </div>
         </section>
