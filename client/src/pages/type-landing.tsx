@@ -10,6 +10,7 @@ import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
+import { FadeInSection } from "@/components/ui/fade-in-section";
 import { PriceGuideSection } from "@/components/PriceGuide";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
 import { supabase, type Listing } from "@/lib/supabase";
@@ -117,26 +118,26 @@ export default function TypeLandingPage() {
                   </Button>
                 </a>
                 <RequirementsTrigger config={{ intent: "rent", pageName: formName }} fallbackHref={L("/contact")}>
-                  <Button size="lg" variant="outline" className="bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base">
+                  <Button size="lg" variant="outline" className="bg-transparent text-primary border-primary/20 hover:border-primary/50 hover:bg-surface font-semibold px-7 h-13 text-base">
                     {isAr ? "أرسل طلبك" : "Send us your requirements"}
                   </Button>
                 </RequirementsTrigger>
               </div>
             </div>
 
-            <div className="rounded-3xl bg-primary text-white p-7 md:p-10">
-              <h2 className="text-xl md:text-2xl font-serif font-bold text-white">{copy?.promise ?? h1}</h2>
+            <div className="rounded-3xl bg-surface text-primary p-7 md:p-10">
+              <h2 className="text-xl md:text-2xl font-serif font-bold text-primary">{copy?.promise ?? h1}</h2>
               <dl className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
                 {heroStats.map((st) => (
                   <div key={st.label} className="flex flex-col-reverse justify-end gap-1">
-                    <dt className="text-sm text-white/65 leading-snug">{st.label}</dt>
-                    <dd className="font-serif text-3xl md:text-[2.6rem] font-bold leading-none tracking-[-0.03em] text-white whitespace-nowrap">
-                      {st.value ? <span dir="ltr" className="inline-block">{st.value}</span> : <span className="inline-block h-9 w-24 rounded bg-white/10 animate-pulse align-middle" />}
+                    <dt className="text-sm text-muted-foreground leading-snug">{st.label}</dt>
+                    <dd className="font-serif text-3xl md:text-[2.6rem] font-bold leading-none tracking-[-0.03em] text-primary whitespace-nowrap">
+                      {st.value ? <span dir="ltr" className="inline-block">{st.value}</span> : <span className="inline-block h-9 w-24 rounded bg-primary/10 animate-pulse align-middle" />}
                     </dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-8 text-sm text-white/65">
+              <p className="mt-8 text-sm text-muted-foreground">
                 {small
                   ? isAr ? "نحو 9 م² للشخص في المكتب المفتوح." : "About 9 m² per person in an open-plan office."
                   : isAr ? "جاهزة للانتقال دون أعمال تجهيز." : "Ready to move into, no fit-out needed."}
@@ -153,39 +154,41 @@ export default function TypeLandingPage() {
               <span>{copy?.areasHeading ?? h1}</span>
             </h2>
             {areas.length ? (
-              <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+              <ul className="grid auto-rows-fr grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
                 {areas.map((a, i) => (
                   <li key={a.slug} className="flex">
                     <Link
-                      href={L(a.path)}
-                      className={`group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl ${tint(i)} p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
-                    >
+                    href={L(a.path)}
+                    className={`group flex w-full flex-col rounded-2xl ${tint(i)} p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+                  >
+                    <span className="block aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-xl bg-muted">
                       <img
                         src={areaPhoto(a.slug).image}
                         alt=""
                         aria-hidden
                         loading="lazy"
                         decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-opacity duration-500 ease-out group-hover:opacity-[0.38]"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
                       />
-                      <span className="relative flex items-start justify-between gap-2">
+                    </span>
+                    <span className="flex flex-1 flex-col gap-1.5 px-2 pt-3 pb-2 md:px-3 md:pt-4 md:pb-3">
+                      <span className="flex items-start justify-between gap-2">
                         <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{isAr ? areaAr(a.slug) : a.name}</span>
                         <ArrowRight className="mt-1 h-4 w-4 md:h-5 md:w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
                       </span>
-                      <span className="relative flex flex-col gap-0.5">
+                      <span className="flex flex-col gap-0.5">
                         <span className="text-sm md:text-base font-semibold text-primary">{isAr ? type.label.ar : type.label.en}</span>
-                        <span className="text-xs md:text-sm text-primary/70">
-                          {a.median ? typeMedianLabel(a.median, isAr) : isAr ? "السعر في صفحة كل وحدة" : "Prices on each listing"}
-                        </span>
+                        <span className="text-xs md:text-sm text-primary/70">{a.median ? typeMedianLabel(a.median, isAr) : isAr ? "السعر في صفحة كل وحدة" : "Prices on each listing"}</span>
                       </span>
-                    </Link>
+                    </span>
+                  </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-[8.5rem] md:h-[10rem] rounded-2xl bg-surface animate-pulse" />
+                  <div key={i} className="h-56 md:h-72 rounded-2xl bg-surface animate-pulse" />
                 ))}
               </div>
             )}
@@ -194,7 +197,7 @@ export default function TypeLandingPage() {
 
         <section className="pt-4 pb-12">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <TenantRepCallout variant="rent" lang={lang} />
+            <FadeInSection><TenantRepCallout variant="rent" lang={lang} /></FadeInSection>
           </div>
         </section>
 
@@ -224,7 +227,7 @@ export default function TypeLandingPage() {
                 </div>
                 {shown < rows.length && (
                   <div className="mt-10 flex justify-center">
-                    <Button variant="outline" className="bg-white rounded-full px-8" onClick={() => setShown((n) => n + BATCH)}>
+                    <Button variant="outline" className="bg-transparent border-primary/20 hover:bg-surface rounded-full px-8" onClick={() => setShown((n) => n + BATCH)}>
                       {isAr ? "عرض المزيد" : "Show more"}
                     </Button>
                   </div>
@@ -234,23 +237,25 @@ export default function TypeLandingPage() {
           </div>
         </section>
 
-        <PriceGuideSection deal="rent" guide={guide} place={isAr ? CAIRO_AR : "Cairo"} isAr={isAr} />
+        <FadeInSection>
+          <PriceGuideSection deal="rent" guide={guide} place={isAr ? CAIRO_AR : "Cairo"} isAr={isAr} />
+        </FadeInSection>
 
         {copy && (
           <section className="py-12">
-            <div className="container mx-auto px-6 md:px-10 max-w-6xl [&>*]:max-w-4xl">
+            <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl">
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary flex items-center gap-3 mb-6">
                 <HelpCircle className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
                 <span>{copy.faqsHeading}</span>
               </h2>
               <FaqAccordionList faqs={copy.faqs} />
-            </div>
+            </FadeInSection>
           </section>
         )}
 
         {/* Keep exploring: the other office type and the rent hub, then the guides. */}
         <section className="pt-4 pb-16 md:pb-24">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl grid gap-5 lg:grid-cols-2">
+          <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl grid gap-5 lg:grid-cols-2">
             <div>
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary mb-6">{isAr ? "مكاتب أخرى للإيجار" : "More offices for rent"}</h2>
               <ul className="flex flex-col gap-2">
@@ -267,13 +272,13 @@ export default function TypeLandingPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl bg-primary p-6 md:p-7 text-white">
-              <h2 className="text-xl font-serif font-bold text-white">{isAr ? "قبل أن توقّع عقد الإيجار" : "Before you sign a lease"}</h2>
-              <p className="mt-1 text-sm text-white/65">{isAr ? "إجابات مباشرة من أدلة PLACES" : "Straight answers from the PLACES guides"}</p>
+            <div className="rounded-2xl bg-surface p-6 md:p-7 text-primary">
+              <h2 className="text-xl font-serif font-bold text-primary">{isAr ? "قبل أن توقّع عقد الإيجار" : "Before you sign a lease"}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{isAr ? "إجابات مباشرة من أدلة PLACES" : "Straight answers from the PLACES guides"}</p>
               <ul className="mt-4">
                 {guides.map((g) => (
                   <li key={g.path}>
-                    <Link href={L(g.path)} className="group flex items-center justify-between gap-3 py-3 text-base font-medium text-white hover:text-accent transition-colors">
+                    <Link href={L(g.path)} className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
                       <span>{g.label}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
                     </Link>
@@ -281,7 +286,7 @@ export default function TypeLandingPage() {
                 ))}
               </ul>
             </div>
-          </div>
+          </FadeInSection>
         </section>
       </main>
       <Footer />

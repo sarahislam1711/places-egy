@@ -51,7 +51,7 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
   const open = () => trackEvent("view_full_details_click", { ...listingEventParams(listing), lang });
 
   return (
-    <Card className="group overflow-hidden border-border/50 transition duration-300 bg-[#FDFBF8]">
+    <Card className="group overflow-hidden rounded-2xl border-0 bg-surface shadow-none">
       <div className="relative aspect-[16/10] overflow-hidden">
         <img
           src={supabaseImage(image, "card")}
@@ -59,20 +59,19 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
           alt={title}
           loading="lazy"
           decoding="async"
-          className="object-cover w-full h-full transition duration-500"
+          className="object-cover w-full h-full transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
         />
         <FavoriteButton listingId={listing.id} overlay />
         <div className="absolute top-4 start-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
           <Badge
-            className={`${tx ==="sale" ? "bg-emerald-700" : rent ? "bg-accent text-accent-foreground" : "bg-blue-600"} text-[11px] font-bold shadow-sm border-0`}
+            className={`${tx ==="sale" ? "bg-primary" : rent ? "bg-accent text-accent-foreground" : "bg-primary"} text-[11px] font-bold shadow-sm border-0`}
           >
             {txLabelIntl(lang, tx)}
           </Badge>
           {listing.rental_status === "rented" && (
-            <Badge className="bg-slate-800/90 text-white text-[11px] font-semibold shadow-sm border-0">{rentedLabelIntl(lang, listing)}</Badge>
+            <Badge className="bg-primary/90 text-white text-[11px] font-semibold shadow-sm border-0">{rentedLabelIntl(lang, listing)}</Badge>
           )}
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-linear-to-t from-black/60 to-transparent opacity-60 pointer-events-none" />
       </div>
 
       <CardHeader className="p-4 pb-1.5">
@@ -83,7 +82,7 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
             <span />
           )}
           {subtypeIntl(lang, listing.subtype) && (
-            <span className="text-[11px] font-bold text-primary/60 bg-primary/5 border border-primary/10 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+            <span className="text-[11px] font-bold text-primary/70 bg-background px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
               {subtypeIntl(lang, listing.subtype)}
             </span>
           )}
@@ -143,7 +142,7 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
           href={href}
           hrefLang={hrefLang}
           onClick={open}
-          className="flex-1 inline-flex items-center justify-center h-9 rounded-md bg-secondary hover:bg-primary hover:text-white text-secondary-foreground text-sm font-medium transition-colors"
+          className="flex-1 inline-flex items-center justify-center h-10 rounded-full bg-background hover:bg-primary hover:text-white text-primary text-sm font-semibold transition-colors"
         >
           {translated ? L.detailsLocal : L.details} <ArrowUpRight className="ms-2 w-4 h-4" />
         </Link>

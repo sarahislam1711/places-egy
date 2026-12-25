@@ -142,7 +142,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
       <>
         <div
           onClick={() => setModalOpen(true)}
-          className="group flex h-44 md:h-52 bg-[#FDFBF8] rounded-2xl border border-border/40 overflow-hidden transition duration-300 cursor-pointer"
+          className="group flex h-44 md:h-52 bg-surface rounded-2xl overflow-hidden transition duration-300 cursor-pointer"
         >
           <div className="relative w-48 md:w-64 shrink-0 self-stretch overflow-hidden">
             <img
@@ -155,16 +155,16 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             />
             <div className="absolute top-3 left-3 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
-                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
+                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-primary' :
                   listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
-                  listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                  'bg-emerald-700'}
+                  listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-primary' :
+                  'bg-primary'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
 `}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (
-                <Badge className="bg-slate-800/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
+                <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
                   {rentedLabel(listing)}
                 </Badge>
               )}
@@ -184,7 +184,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                   </Link>
                 </h3>
                 {!hideSubtype && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary/60 bg-primary/5 border border-primary/10 px-2.5 py-1 rounded-full shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary/70 bg-background px-2.5 py-1 rounded-full shrink-0">
                     {formatLabel(listing.subtype)}
                   </span>
                 )}
@@ -263,11 +263,11 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 </>
               )}
               <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
-                <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' : 'bg-emerald-700'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
+                <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-primary' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-primary' : 'bg-primary'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
                   {formatLabel(listing.transaction_type)}
                 </Badge>
                 {listing.rental_status === "rented" && (
-                  <Badge className="bg-slate-800/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
+                  <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
                     {rentedLabel(listing)}
                   </Badge>
                 )}
@@ -343,11 +343,11 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           className="object-cover w-full h-full transition-transform duration-500"
         />
         <div className="absolute top-3 left-3 z-10 flex flex-wrap items-start gap-1.5 max-w-[75%]">
-          <span className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-emerald-700" : isRent ? "bg-accent" : "bg-blue-600"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
+          <span className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-primary" : isRent ? "bg-accent" : "bg-primary"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
             {isRent ? "For Rent" : listing.transaction_type?.toLowerCase() === "sale" ? "For Sale" : formatLabel(listing.transaction_type)}
           </span>
           {listing.rental_status === "rented" && (
-            <span className="bg-slate-800/90 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">{rentedLabel(listing)}</span>
+            <span className="bg-primary/90 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">{rentedLabel(listing)}</span>
           )}
         </div>
         <div className="absolute top-0 right-0 z-20"><FavoriteButton listingId={listing.id} overlay /></div>
@@ -422,7 +422,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
   return (
     <>
       {variant === "feature" ? featureCard : (
-      <Card className="group overflow-hidden border-border/50 transition duration-300 bg-[#FDFBF8]">
+      <Card className="group overflow-hidden rounded-2xl border-0 bg-surface shadow-none">
         {/* Image Carousel */}
         <div
           className="relative aspect-[16/10] overflow-hidden"
@@ -435,7 +435,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             alt={displayTitle}
             {...imgLoading(current)}
             decoding="async"
-            className="object-cover w-full h-full transition duration-500"
+            className="object-cover w-full h-full transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
           />
 
           <FavoriteButton listingId={listing.id} overlay />
@@ -460,7 +460,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           )}
 
           {hasMultiple && (
-            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5" aria-hidden>
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 rounded-full bg-primary/45 px-2 py-1.5" aria-hidden>
               {/* Cap dots at 12 to avoid a crowded row on listings with many
                   images. Users can still page past image #12 via the ‹ › arrows.
                   14 Dec: position markers only (not 6px buttons, which failed
@@ -479,21 +479,20 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
           <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
             <Badge className={`
-              ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
+              ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-primary' :
                 listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
-                listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                'bg-emerald-700'}
+                listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-primary' :
+                'bg-primary'}
               uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
 `}>
               {formatLabel(listing.transaction_type)}
             </Badge>
             {listing.rental_status === "rented" && (
-              <Badge className="bg-slate-800/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
+              <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
                 {rentedLabel(listing)}
               </Badge>
             )}
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-linear-to-t from-black/60 to-transparent opacity-60 pointer-events-none" />
         </div>
 
         {/* Content */}
@@ -507,7 +506,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
               <span />
             )}
             {!hideSubtype && (
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary/60 bg-primary/5 border border-primary/10 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-primary/70 bg-background px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
                 {formatLabel(listing.subtype)}
               </span>
             )}
@@ -559,15 +558,15 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           <Link
             href={listingUrl(listing)}
             onClick={handleViewFullDetailsClick}
-            className="flex-1 inline-flex items-center justify-center h-9 rounded-md bg-secondary hover:bg-primary hover:text-white text-secondary-foreground text-sm font-medium transition-colors"
+            className="flex-1 inline-flex items-center justify-center h-10 rounded-full bg-background hover:bg-primary hover:text-white text-primary text-sm font-semibold transition-colors"
           >
-            View Details <ArrowUpRight className="ml-2 w-4 h-4" />
+            View Details <ArrowUpRight className="ms-2 w-4 h-4" />
           </Link>
           <Button
             type="button"
             variant="outline"
             onClick={() => setModalOpen(true)}
-            className="h-9 px-3 text-sm"
+            className="h-10 rounded-full border-primary/20 bg-transparent px-4 text-sm font-semibold hover:bg-background"
           >
             Quick view
           </Button>
@@ -630,16 +629,16 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 
             <div className="absolute top-4 left-4 flex flex-wrap items-start gap-1.5 max-w-[85%]">
               <Badge className={`
-                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-emerald-700' :
+                ${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-primary' :
                   listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' :
-                  listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-blue-600' :
-                  'bg-emerald-700'}
+                  listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-primary' :
+                  'bg-primary'}
                 uppercase tracking-wider text-[10px] font-bold shadow-sm border-0
 `}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
               {listing.rental_status === "rented" && (
-                <Badge className="bg-slate-800/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
+                <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
                   {rentedLabel(listing)}
                 </Badge>
               )}

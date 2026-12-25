@@ -1,5 +1,5 @@
 import { tint } from "@/lib/tints";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, ChevronRight, HelpCircle, MapPin } from "lucide-react";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { FaqAccordionList } from "@/components/FaqAccordionList";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
+import { FadeInSection } from "@/components/ui/fade-in-section";
 import { supabase, type Listing } from "@/lib/supabase";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { DEALS, LANDING_LOCATIONS, hubCopy, hubRows, landingProjects, landingStats, medianFigure, medianLabel, priceGuide, type DealSlug } from "@/lib/landing-pages";
@@ -173,23 +174,23 @@ export default function DealHubPage() {
                 config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: heading }}
                 fallbackHref={L("/contact")}
               >
-                <Button size="lg" variant="outline" className="bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base">
+                <Button size="lg" variant="outline" className="bg-transparent text-primary border-primary/20 hover:border-primary/50 hover:bg-surface font-semibold px-7 h-13 text-base">
                   {T ? T.send : "Send us your requirements"}
                 </Button>
               </RequirementsTrigger>
             </div>
           </div>
 
-          <div className="rounded-3xl bg-primary text-white p-7 md:p-10">
-            <h2 className="text-xl md:text-2xl font-serif font-bold text-white">{T ? T.market : "The market right now"}</h2>
+          <div className="rounded-3xl bg-surface text-primary p-7 md:p-10">
+            <h2 className="text-xl md:text-2xl font-serif font-bold text-primary">{T ? T.market : "The market right now"}</h2>
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-8">
               {heroStats.map((st) => (
                 <div key={st.label} className="flex flex-col-reverse justify-end gap-1 last:col-span-2">
-                  <dt className="text-sm text-white/65 leading-snug">{st.label}</dt>
-                  <dd className="font-serif text-3xl md:text-[2.6rem] font-bold leading-none tracking-[-0.03em] text-white whitespace-nowrap">
+                  <dt className="text-sm text-muted-foreground leading-snug">{st.label}</dt>
+                  <dd className="font-serif text-3xl md:text-[2.6rem] font-bold leading-none tracking-[-0.03em] text-primary whitespace-nowrap">
                     {/* Digits read left to right ("30–9,000") but the figure sits on
                         the same side as its label in Arabic (right). */}
-                    {st.value ? <span dir="ltr" className="inline-block">{st.value}</span> : <span className="inline-block h-9 w-24 rounded bg-white/10 animate-pulse align-middle" />}
+                    {st.value ? <span dir="ltr" className="inline-block">{st.value}</span> : <span className="inline-block h-9 w-24 rounded bg-primary/10 animate-pulse align-middle" />}
                   </dd>
                 </div>
               ))}
@@ -207,35 +208,39 @@ export default function DealHubPage() {
             <span>{T ? T.byArea : `${heading} by area`}</span>
           </h2>
           {copyAr || copyIntl ? (
-            <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+            <ul className="grid auto-rows-fr grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {(copyAr ?? copyIntl)!.areas.map((a, i) => (
                 <li key={a.slug} className="flex">
                   <Link
                     href={L(a.path)}
-                    className={`group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl ${tint(i)} p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+                    className={`group flex w-full flex-col rounded-2xl ${tint(i)} p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
                   >
-                    <img
-                      src={areaPhoto(a.slug).image}
-                      alt=""
-                      aria-hidden
-                      loading="lazy"
-                      decoding="async"
-                      className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:opacity-[0.38]"
-                    />
-                    <span className="relative flex items-start justify-between gap-2">
-                      <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{a.name}</span>
-                      <ArrowRight className={`mt-1 h-4 w-4 md:h-5 md:w-5 shrink-0 text-accent transition-transform ${isAr ? "rotate-180 group-hover:-translate-x-1" : "group-hover:translate-x-1"}`} aria-hidden />
+                    <span className="block aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-xl bg-muted">
+                      <img
+                        src={areaPhoto(a.slug).image}
+                        alt=""
+                        aria-hidden
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
+                      />
                     </span>
-                    <span className="relative flex flex-col gap-0.5">
-                      <span className="text-sm md:text-base font-semibold text-primary">{intl ? intl.dealPages.kind(dealSlug) : kindAr(dealSlug)}</span>
-                      <span className="text-xs md:text-sm text-primary/70">{a.median ? (intl ? medianLabelIntl(intl.lang, dealSlug, a.median) : medianLabelAr(dealSlug, a.median)) : T?.pricesOnListing}</span>
+                    <span className="flex flex-1 flex-col gap-1.5 px-2 pt-3 pb-2 md:px-3 md:pt-4 md:pb-3">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{a.name}</span>
+                        <ArrowRight className={`mt-1 h-4 w-4 md:h-5 md:w-5 shrink-0 text-accent transition-transform ${isAr ? "rotate-180 group-hover:-translate-x-1" : "group-hover:translate-x-1"}`} aria-hidden />
+                      </span>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="text-sm md:text-base font-semibold text-primary">{intl ? intl.dealPages.kind(dealSlug) : kindAr(dealSlug)}</span>
+                        <span className="text-xs md:text-sm text-primary/70">{a.median ? (intl ? medianLabelIntl(intl.lang, dealSlug, a.median) : medianLabelAr(dealSlug, a.median)) : T?.pricesOnListing}</span>
+                      </span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : !isAr && !intl && copy ? (
-            <ul className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+            <ul className="grid auto-rows-fr grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {copy.areas.map((a, i) => {
                 const photo = areaPhoto(a.loc.slug);
                 const rent = DEALS[dealSlug].tx === "rent";
@@ -243,41 +248,40 @@ export default function DealHubPage() {
                 const kindLabel = dealSlug === "income-property" ? "Income properties" : `Offices ${deal.label}`;
                 return (
                   <li key={a.loc.slug} className="flex">
-                    {/* Slim card, faded area photo behind the text (same style as the
-                        project cards on the area pages). */}
+                    {/* Tinted card, the area's photo as it is, name and price under it (25 Dec). */}
                     <Link
-                      href={a.path}
-                      className={`group relative flex w-full flex-col justify-between gap-4 overflow-hidden rounded-2xl ${tint(i)} p-4 md:p-6 min-h-[7.5rem] md:min-h-[10rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
-                    >
+                    href={a.path}
+                    className={`group flex w-full flex-col rounded-2xl ${tint(i)} p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+                  >
+                    <span className="block aspect-[4/3] sm:aspect-[16/9] overflow-hidden rounded-xl bg-muted">
                       <img
                         src={photo.image}
                         alt=""
                         aria-hidden
                         loading="lazy"
                         decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.28] transition-[opacity,transform] duration-500 ease-out group-hover:opacity-[0.38]"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
                       />
-                      <span className="relative flex items-start justify-between gap-2">
+                    </span>
+                    <span className="flex flex-1 flex-col gap-1.5 px-2 pt-3 pb-2 md:px-3 md:pt-4 md:pb-3">
+                      <span className="flex items-start justify-between gap-2">
                         <span className="text-lg md:text-2xl font-serif font-bold leading-tight text-primary">{a.loc.name}</span>
                         <ArrowRight className="mt-1 h-4 w-4 md:h-5 md:w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" aria-hidden />
                       </span>
-                      <span className="relative flex flex-col gap-0.5">
-                        <span className="text-sm md:text-base font-semibold text-primary">
-                          {kindLabel}
-                        </span>
-                        <span className="text-xs md:text-sm text-primary/70">
-                          {a.median ? `Median ${medianFigure(dealSlug, a.median)} / m²${rent ? " / month" : ""}` : "Prices on each listing"}
-                        </span>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="text-sm md:text-base font-semibold text-primary">{kindLabel}</span>
+                        <span className="text-xs md:text-sm text-primary/70">{a.median ? `Median ${medianFigure(dealSlug, a.median)} / m²${rent ? " / month" : ""}` : "Prices on each listing"}</span>
                       </span>
-                    </Link>
+                    </span>
+                  </Link>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-[8.5rem] md:h-[10rem] rounded-2xl bg-surface animate-pulse" />
+                <div key={i} className="h-56 md:h-72 rounded-2xl bg-surface animate-pulse" />
               ))}
             </div>
           )}
@@ -287,47 +291,41 @@ export default function DealHubPage() {
       {/* Browse by type (19 Dec): small and furnished offices. EN + AR only. */}
       {dealSlug === "rent" && !intl && (
         <section className="pt-2 pb-12">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+          <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl">
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary mb-6 text-balance">{isAr ? "تصفح حسب نوع المكتب" : "Browse by office type"}</h2>
-            {/* Photo cards (20 Dec), same style as the area-guide card on the area pages. */}
-            <ul className="grid gap-4 md:gap-5 sm:grid-cols-2">
-              {TYPE_LANDINGS.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={L(typeLandingPath(t.slug))}
-                    className="group relative block overflow-hidden rounded-2xl bg-muted aspect-[4/3] sm:aspect-[16/10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <img
-                      src={t.image}
-                      alt={isAr ? t.h1.ar : t.h1.en}
-                      width={739}
-                      height={415}
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 via-black/40 to-transparent" aria-hidden />
-                    <span className="absolute inset-x-5 bottom-5 md:inset-x-7 md:bottom-6">
-                      <span className="flex items-center justify-between gap-3 text-xl md:text-2xl font-serif font-bold text-white text-balance">
-                        {isAr ? t.h1.ar : t.h1.en}
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm transition-colors group-hover:bg-accent">
-                          <ArrowRight className="h-4 w-4 text-white transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
-                        </span>
-                      </span>
-                      <span className="mt-1 block text-sm md:text-base text-white/80">{isAr ? t.blurb.ar : t.blurb.en}</span>
+            {/* Photo cards (20 Dec); 25 Dec: the photo as it is, title and line under it. */}
+            <ul className="grid gap-8 md:gap-5 sm:grid-cols-2">
+              {TYPE_LANDINGS.map((t, i) => (
+                <li key={t.slug} className="reveal-item" style={{ "--i": i } as CSSProperties}>
+                  <Link href={L(typeLandingPath(t.slug))} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <span className="block overflow-hidden rounded-2xl bg-muted aspect-[4/3] sm:aspect-[16/10]">
+                      <img
+                        src={t.image}
+                        alt={isAr ? t.h1.ar : t.h1.en}
+                        width={739}
+                        height={415}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
+                      />
                     </span>
+                    <span className="mt-4 flex items-center justify-between gap-3 text-xl md:text-2xl font-serif font-bold text-primary text-balance">
+                      {isAr ? t.h1.ar : t.h1.en}
+                      <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+                    </span>
+                    <span className="mt-1 block text-sm md:text-base text-muted-foreground">{isAr ? t.blurb.ar : t.blurb.en}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </FadeInSection>
         </section>
       )}
 
       {dealSlug === "rent" && (
         <section className="pt-4 pb-12">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <TenantRepCallout variant="rent" lang={lang} />
+            <FadeInSection><TenantRepCallout variant="rent" lang={lang} /></FadeInSection>
           </div>
         </section>
       )}
@@ -362,7 +360,7 @@ export default function DealHubPage() {
               </div>
               {shown < rows.length && (
                 <div className="mt-10 flex justify-center">
-                  <Button variant="outline" className="bg-white rounded-full px-8" onClick={() => setShown((n) => n + BATCH)}>
+                  <Button variant="outline" className="bg-transparent border-primary/20 hover:bg-surface rounded-full px-8" onClick={() => setShown((n) => n + BATCH)}>
                     {T ? T.more(rows.length - shown) : "Show more"}
                   </Button>
                 </div>
@@ -407,18 +405,20 @@ export default function DealHubPage() {
       )}
 
       {/* What offices cost by finishing and size (5 Dec) */}
-      <PriceGuideSection deal={dealSlug} guide={guide} place={cairo} isAr={isAr} intl={intl?.lang} />
+      <FadeInSection>
+        <PriceGuideSection deal={dealSlug} guide={guide} place={cairo} isAr={isAr} intl={intl?.lang} />
+      </FadeInSection>
 
       {/* FAQs */}
       {(intl ? copyIntl : isAr ? copyAr : copy) && (
         <section className="py-12">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl [&>*]:max-w-4xl">
+          <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl">
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary flex items-center gap-3 mb-6">
               <HelpCircle className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
               <span>{T ? T.faqs : `FAQs About ${heading}`}</span>
             </h2>
             <FaqAccordionList faqs={(intl ? copyIntl : isAr ? copyAr : copy)!.faqs} />
-          </div>
+          </FadeInSection>
         </section>
       )}
 

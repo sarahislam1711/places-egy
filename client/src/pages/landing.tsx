@@ -40,6 +40,7 @@ import { beforeGuidesAr } from "@/lib/guides-ar";
 import NotFound from "@/pages/not-found";
 import { TYPE_LANDINGS, typeLandingPath } from "@/lib/type-landings";
 import { TenantRepCallout } from "@/components/TenantRepCallout";
+import { FadeInSection } from "@/components/ui/fade-in-section";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { arabicPath, builtInIntl, englishPath, langOfPath, localHref, pathIn } from "@/lib/i18n";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
@@ -245,7 +246,7 @@ export default function LandingPage() {
       {dealSlug === "rent" && (
         <section className="pb-10">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-            <TenantRepCallout variant="rent" lang={lang} />
+            <FadeInSection><TenantRepCallout variant="rent" lang={lang} /></FadeInSection>
           </div>
         </section>
       )}
@@ -280,7 +281,7 @@ export default function LandingPage() {
               </div>
               {shown < rows.length && (
                 <div className="mt-10 flex justify-center">
-                  <Button variant="outline" className="bg-white rounded-full px-8" onClick={() => setShown((n) => n + BATCH)}>
+                  <Button variant="outline" className="bg-transparent border-primary/20 hover:bg-surface rounded-full px-8" onClick={() => setShown((n) => n + BATCH)}>
                     {T ? T.more(rows.length - shown) : "Show more"}
                   </Button>
                 </div>
@@ -321,18 +322,20 @@ export default function LandingPage() {
       )}
 
       {/* What offices cost by finishing and size (5 Dec) */}
-      <PriceGuideSection deal={dealSlug} guide={guide} place={areaName} at={isAr || intl ? undefined : at} isAr={isAr} intl={intl?.lang} />
+      <FadeInSection>
+        <PriceGuideSection deal={dealSlug} guide={guide} place={areaName} at={isAr || intl ? undefined : at} isAr={isAr} intl={intl?.lang} />
+      </FadeInSection>
 
       {/* FAQs */}
       {localCopy && (
         <section className="py-12">
-          <div className="container mx-auto px-6 md:px-10 max-w-6xl [&>*]:max-w-4xl">
+          <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl">
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary flex items-center gap-3 mb-6">
               <HelpCircle className="w-6 h-6 md:w-7 md:h-7 text-accent shrink-0" />
               <span>{T ? T.faqs : `FAQs About ${copy!.h1}`}</span>
             </h2>
             <FaqAccordionList faqs={localCopy!.faqs} />
-          </div>
+          </FadeInSection>
         </section>
       )}
 
@@ -340,31 +343,31 @@ export default function LandingPage() {
           questions to settle first, instead of rows of pills. The same links
           feed Google's view of the area and FAQ pages. */}
       <section className="py-16 md:py-24">
-        <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+        <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl">
           <h2 className="text-3xl md:text-[2.5rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-primary">
             {T ? T.explore : `Keep exploring ${areaTitle}`}
           </h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             {/* The area guide, as a picture, with the other deals here under it */}
             <div className="flex flex-col gap-4">
-              <Link href={L(`/locations/${areaSlug}`)} className="group relative block overflow-hidden rounded-2xl bg-muted aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[17rem]">
-                <img
-                  src={areaPhoto(areaSlug).image}
-                  alt={isAr || intl ? (T?.guide ?? "") : areaPhoto(areaSlug).alt}
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent" aria-hidden />
-                <span className="absolute inset-x-5 bottom-5 md:inset-x-6 md:bottom-6">
-                  <span className="flex items-center justify-between gap-3 text-xl md:text-2xl font-serif font-bold text-white">
-                    {T ? T.guide : `${areaTitle} area guide`}
-                    <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
-                  </span>
-                  <span className="mt-1 block text-sm md:text-base text-white/80">{T ? T.guideSub : "Projects, developers and what offices cost here"}</span>
+              <Link href={L(`/locations/${areaSlug}`)} className="group flex flex-col rounded-2xl lg:flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                {/* 25 Dec: the photo as it is, title and line under it (no dark wash). */}
+                <span className="relative block overflow-hidden rounded-2xl bg-muted aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[15rem]">
+                  <img
+                    src={areaPhoto(areaSlug).image}
+                    alt={isAr || intl ? (T?.guide ?? "") : areaPhoto(areaSlug).alt}
+                    width={800}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out md:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:md:group-hover:scale-100"
+                  />
                 </span>
+                <span className="mt-4 flex items-center justify-between gap-3 text-xl md:text-2xl font-serif font-bold text-primary">
+                  {T ? T.guide : `${areaTitle} area guide`}
+                  <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+                </span>
+                <span className="mt-1 block text-sm md:text-base text-muted-foreground">{T ? T.guideSub : "Projects, developers and what offices cost here"}</span>
               </Link>
               <ul className="flex flex-col gap-2">
                 {siblings.map((p, i) => (
@@ -398,29 +401,29 @@ export default function LandingPage() {
             </div>
 
             {/* The questions to settle first, as plain questions */}
-            <div className="rounded-2xl bg-primary p-6 md:p-7 text-white">
-              <h3 className="text-xl font-serif font-bold text-white">{T ? T.before : `Before you ${dealSlug === "rent" ? "sign a lease" : "buy"}`}</h3>
-              <p className="mt-1 text-sm text-white/65">{T ? T.beforeSub : "Straight answers from our FAQ"}</p>
+            <div className="rounded-2xl bg-surface p-6 md:p-7 text-primary">
+              <h3 className="text-xl font-serif font-bold text-primary">{T ? T.before : `Before you ${dealSlug === "rent" ? "sign a lease" : "buy"}`}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{T ? T.beforeSub : "Straight answers from our FAQ"}</p>
               <ul className="mt-4">
                 {faqTopics.map((t) => (
                   <li key={t.path}>
-                    <Link href={L(t.path)} className="group flex items-center justify-between gap-3 py-3 text-base font-medium text-white hover:text-accent transition-colors">
+                    <Link href={L(t.path)} className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
                       <span>{t.label}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
                     </Link>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-white/65">
+              <p className="mt-4 text-sm text-muted-foreground">
                 {T ? T.cantFind : "Can't find the right space?"}{" "}
                 <RequirementsTrigger config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: landingHeading(dealSlug, loc) + formTag }} fallbackHref={L("/contact")}>
-                  <span className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-accent">{T ? T.tellUs : "Tell us your size and budget"}</span>
+                  <span className="font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-accent">{T ? T.tellUs : "Tell us your size and budget"}</span>
                 </RequirementsTrigger>{" "}
                 {T ? T.shortlist : "and we'll send a shortlist."}
               </p>
             </div>
           </div>
-        </div>
+        </FadeInSection>
       </section>
 
       {loc && !intl && <CustomerStoriesBand filter={{ area: areaSlug }} />}

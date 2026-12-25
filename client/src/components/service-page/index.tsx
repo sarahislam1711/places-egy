@@ -112,14 +112,14 @@ export function ServiceHero({
               asChild
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto bg-white text-primary border-primary/20 hover:border-primary/50 font-semibold px-7 h-13 text-base transition-transform"
+              className="w-full sm:w-auto bg-transparent text-primary border-primary/20 hover:border-primary/50 hover:bg-surface font-semibold px-7 h-13 text-base transition-transform"
             >
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="w-4 h-4" /> {S ? S.whatsappUs : isAr ? "راسلنا على واتساب" : "WhatsApp us"}
               </a>
             </Button>
           </div>
-          <ul className="mt-10 grid sm:grid-cols-3 gap-x-6 gap-y-3 border-t border-primary/10 pt-6">
+          <ul className="mt-9 grid sm:grid-cols-3 gap-x-6 gap-y-3">
             {points.map((p) => (
               <li key={p} className="flex items-start gap-2 text-sm font-medium text-primary">
                 <Check className="w-4 h-4 text-accent mt-0.5 shrink-0" aria-hidden />
@@ -143,9 +143,9 @@ export function ServiceHero({
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="absolute -bottom-6 start-6 end-6 md:end-auto md:-start-8 md:max-w-[300px] rounded-2xl bg-primary text-white p-6 shadow-[0_24px_48px_-16px_rgba(17,17,17,0.45)]">
+          <div className="absolute -bottom-6 start-6 end-6 md:end-auto md:-start-8 md:max-w-[300px] rounded-2xl bg-surface text-primary p-6 ring-[6px] ring-background">
             <p className="text-xl font-serif font-bold leading-tight">{promise.title}</p>
-            <p className="mt-2 text-sm text-white/75 leading-relaxed">{promise.text}</p>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{promise.text}</p>
           </div>
         </div>
       </div>
