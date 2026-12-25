@@ -29,6 +29,10 @@ const FAQSectionPage = lazy(() => import("@/pages/resources/faqs-section"));
 const BlogIndexPage = lazy(() => import("@/pages/resources/blog"));
 const BlogPostPage = lazy(() => import("@/pages/resources/blog-post"));
 const MarketReportPage = lazy(() => import("@/pages/resources/market-report"));
+const ToolsIndexPage = lazy(() => import("@/pages/tools/index"));
+const ToolsOfficeSpacePage = lazy(() => import("@/pages/tools/office-space-calculator"));
+const ToolsSalaryPage = lazy(() => import("@/pages/tools/salary-calculator"));
+const ToolsSaleTaxPage = lazy(() => import("@/pages/tools/property-sale-tax-calculator"));
 const GuidesIndexPage = lazy(() => import("@/pages/guides/index"));
 const GuideRentalPricesPage = lazy(() => import("@/pages/guides/office-rental-prices-cairo-2026"));
 const GuideHowToRentPage = lazy(() => import("@/pages/guides/how-to-rent-office-cairo"));
@@ -376,6 +380,10 @@ function Router() {
       <Route path="/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPage} />
       <Route path="/guides/foreign-company-office-egypt" component={GuideForeignCompanyPage} />
       <Route path="/guides" component={GuidesIndexPage} />
+      <Route path="/tools" component={ToolsIndexPage} />
+      <Route path="/tools/office-space-calculator" component={ToolsOfficeSpacePage} />
+      <Route path="/tools/salary-calculator" component={ToolsSalaryPage} />
+      <Route path="/tools/property-sale-tax-calculator" component={ToolsSaleTaxPage} />
       <Route path="/saved" component={SavedListingsPage} />
       <Route path="/blog">{() => <BlogIndexPage />}</Route>
       {/* Category filter — must come BEFORE /blog/:slug so wouter doesn't
@@ -439,6 +447,10 @@ function Router() {
       <Route path="/ar/services/income-generating-property" component={IncomeGeneratingProperty} />
       <Route path="/ar/contact" component={Contact} />
       <Route path="/ar/guides" component={GuidesIndexPage} />
+      <Route path="/ar/tools" component={ToolsIndexPage} />
+      <Route path="/ar/tools/office-space-calculator" component={ToolsOfficeSpacePage} />
+      <Route path="/ar/tools/salary-calculator" component={ToolsSalaryPage} />
+      <Route path="/ar/tools/property-sale-tax-calculator" component={ToolsSaleTaxPage} />
       <Route path="/ar/why-places" component={WhyPlaces} />
       <Route path="/ar/admin" component={AdminOfficesAr} />
       <Route path="/ar/admin/business-park" component={BusinessParkAr} />

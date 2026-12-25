@@ -100,7 +100,7 @@ async function checkPage(context, page, profile) {
       const text = document.body.innerText;
       const features = {};
       if (feature === "contactForm") features.contactForm = !!document.getElementById("requirements") && !!document.querySelector("#requirements button[type=submit], #requirements button");
-      if (feature === "blogCta") features.blogCta = /Looking for an office now\?|بتدور على مكتب دلوقتي/.test(text) && !!document.querySelector('a[href*="wa.me"][href*="text="]');
+      if (feature === "blogCta") features.blogCta = /Looking for an office now\?|هل تبحث عن مكتب الآن؟|بتدور على مكتب دلوقتي/.test(text) && !!document.querySelector('a[href*="wa.me"][href*="text="]');
       if (feature === "usd") features.usdPrice = /USD\s*\/\s*month/.test(text) && /≈\s*EGP/.test(text);
       if (feature === "extraArea") features.extraArea = /m²\s*(outdoor|roof|terrace|garden)/i.test(text);
       return {

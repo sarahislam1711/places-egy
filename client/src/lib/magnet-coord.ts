@@ -18,6 +18,8 @@ const RULES: [RegExp, PagePopups][] = [
   [/^\/(contact|resources\/market-report|privacy-policy|terms-of-service|dashboard)$/, "none"],
   [/^\/ar\/contact$/, "none"],
   [/^\/guides(\/|$)/, "none"],
+  // Tools carry their own form after the result.
+  [/^\/tools(\/|$)/, "none"],
   [/^\/(ar\/)?blog(\/|$)/, "report"],
   [/^\/faqs(\/|$)/, "report"],
   [/^\/(glossary|why-places)$/, "report"],

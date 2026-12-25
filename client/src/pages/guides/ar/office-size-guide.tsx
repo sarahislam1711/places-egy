@@ -301,6 +301,11 @@ export default function OfficeSizeGuideAr() {
 
       <ol>
         <li>
+          استخدم{" "}
+          <Link href={localHref("/tools/office-space-calculator", "ar")}>حاسبة مساحة المكتب</Link>{" "}
+          لمعرفة المساحة والتكلفة الشهرية في كل منطقة.
+        </li>
+        <li>
           <Link href={localHref("/listings", "ar")}>تصفح الوحدات المتاحة</Link>{" "}
           بعد تصفيتها حسب المساحة المناسبة لك؛ إذ تتوفر معظم الوحدات في
           القاهرة بمساحات طوابق 80 و120 و150 و200 و300 و500 م² فأكثر.
