@@ -647,7 +647,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
         items: [
           {
             q: "Can I combine rental income and resale strategies on the same property?",
-            a: "Yes. The most common approach is to buy off-plan, hold through delivery, lease to a long-term tenant, then resell at year 5 to 7 with proven income that justifies a higher price. This captures both rental yield and capital appreciation, often producing total returns of 120% to 170% over 5 years in current market conditions. The leased unit also commands a premium because end-user buyers pay more for income-producing assets.",
+            a: "Yes. The most common approach is to buy off-plan, hold through delivery, lease to a long-term tenant, then resell at year 5 to 7 with proven income that justifies a higher price. This captures both rental income and any rise in the unit's value. The leased unit also commands a premium because end-user buyers pay more for income-producing assets.",
           },
           {
             q: "Is it better to buy multiple smaller units or one large commercial unit?",
@@ -1364,7 +1364,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What is the average ROI for commercial real estate investment in Egypt?",
-            a: "Total annual ROI ranges from 12% to 22% when combining rental yield and capital appreciation. Rental yields run 8% to 14%, with capital appreciation adding 4% to 8% annually in stable markets and 10% to 20% in growing zones. A New Cairo commercial unit purchased in 2021 typically shows 50% total appreciation by 2026 plus rental income — generating combined annual returns near 18%.",
+            a: "Total annual ROI ranges from 12% to 22% when combining rental yield and capital appreciation. Rental yields run 8% to 14%, with capital appreciation adding 4% to 8% annually in stable markets and 10% to 20% in growing zones.",
           },
           {
             q: "Why are commercial properties considered better than other investment options in Egypt?",
