@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { parseAmount, parseDecimal } from "@/lib/tool-calc";
 
 // Inputs and result rows shared by the tool pages (24 Dec).
@@ -78,14 +78,30 @@ export function ChoiceField<T extends string | number>({ label, hint, options, v
   );
 }
 
+/** Set by ToolGate until the name + phone form is sent: the button shown in the panel while its figures are covered. */
+export const ResultLock = createContext<ReactNode>(null);
+
+/** A soft bar in place of a covered figure. The figure itself is not in the page. */
+const Covered = ({ className }: { className: string }) => <span aria-hidden className={`block rounded-full bg-white/15 ${className}`} />;
+
 /** Dark result panel: one big answer, then rows. */
 export function ResultPanel({ label, value, note, children }: { label: string; value: string; note?: ReactNode; children?: ReactNode }) {
+  const lock = useContext(ResultLock);
   return (
     <div className="flex h-full flex-col rounded-3xl bg-primary p-7 text-white md:p-10">
       <div aria-live="polite">
         <p className="text-base text-white/75">{label}</p>
-        <p className="mt-2 font-serif text-[2.6rem] font-bold leading-none tracking-[-0.03em] tabular-nums md:text-6xl"><bdi>{value}</bdi></p>
-        {note && <p className="mt-4 text-base leading-relaxed text-white/75">{note}</p>}
+        {lock ? (
+          <>
+            <Covered className="mt-3 h-10 w-3/5 md:h-12" />
+            {lock}
+          </>
+        ) : (
+          <>
+            <p className="mt-2 font-serif text-[2.6rem] font-bold leading-none tracking-[-0.03em] tabular-nums md:text-6xl"><bdi>{value}</bdi></p>
+            {note && <p className="mt-4 text-base leading-relaxed text-white/75">{note}</p>}
+          </>
+        )}
       </div>
       {children && <dl className="mt-auto space-y-4 pt-8">{children}</dl>}
     </div>
@@ -93,10 +109,11 @@ export function ResultPanel({ label, value, note, children }: { label: string; v
 }
 
 export function ResultRow({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+  const locked = useContext(ResultLock) !== null;
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+    <div className={`flex flex-wrap justify-between gap-x-6 gap-y-1 ${locked ? "items-center" : "items-baseline"}`}>
       <dt className={strong ? "font-semibold text-white" : "text-white/75"}>{label}</dt>
-      <dd className={`tabular-nums ${strong ? "text-lg font-bold" : "font-semibold"} text-white`}><bdi>{value}</bdi></dd>
+      <dd className={`tabular-nums ${strong ? "text-lg font-bold" : "font-semibold"} text-white`}>{locked ? <Covered className="h-3 w-16 sm:w-24" /> : <bdi>{value}</bdi>}</dd>
     </div>
   );
 }

@@ -5,11 +5,11 @@ import { submitLead, readUtmFromLocation } from "@/lib/leads";
 import { pageLanguage } from "@/lib/detect-language";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
-import { toolInput } from "./ToolFields";
+import { ResultLock, toolInput } from "./ToolFields";
 
 // Name + phone before a free tool shows its result (user, 25 Dec), in a pop-up
 // that opens shortly after the visitor starts filling the calculator; the
-// result stays blurred behind a "Show my result" button until then. The lead
+// panel names every figure but covers the numbers until then. The lead
 // goes to /api/leads like every other form (dashboard + admin@ e-mail), with
 // lead_source "<tool id>_result" and no e-mail. Once given, every tool opens
 // on this device without asking again.
@@ -19,6 +19,7 @@ const UNLOCK_KEY = "places_tools_unlocked";
 const T = {
   en: {
     title: "Your result is ready",
+    start: "Enter your numbers, then open your result.",
     close: "Close",
     text: "Add your name and phone number to see it. Free, and no commitment.",
     name: "Name",
@@ -32,6 +33,7 @@ const T = {
   },
   ar: {
     title: "النتيجة جاهزة",
+    start: "أدخل أرقامك، ثم اعرض النتيجة.",
     close: "إغلاق",
     text: "أضف اسمك ورقم هاتفك لعرضها. الخدمة مجانية ودون أي التزام.",
     name: "الاسم",
@@ -117,24 +119,22 @@ export function ToolGate({ toolId, toolName, armed, children }: { toolId: string
 
   if (unlocked) return <>{children}</>;
 
+  const lock = (
+    <div className="mt-6">
+      <button
+        type="button"
+        onClick={() => setDialogOpen(true)}
+        className="inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-accent-bright px-7 text-base font-semibold text-primary transition-colors hover:bg-accent-bright/90"
+      >
+        <Lock className="h-4 w-4" aria-hidden /> {t.cta}
+      </button>
+      <p className="mt-3 text-base text-white/75">{armed ? `${t.title}.` : t.start}</p>
+    </div>
+  );
+
   return (
-    // Result and button share one grid cell, so the card keeps the result's height.
-    <div className="grid overflow-hidden rounded-3xl">
-      {/* The result stays hidden (blurred, not readable, not focusable) until the form is sent. */}
-      <div aria-hidden inert className="pointer-events-none select-none blur-lg [grid-area:1/1] [&>*]:h-full">{children}</div>
-      <div className="relative z-10 flex flex-col items-center justify-center gap-4 p-6 text-center [grid-area:1/1]">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white">
-          <Lock className="h-5 w-5" aria-hidden />
-        </span>
-        <p className="font-serif text-2xl font-bold text-white">{t.title}</p>
-        <button
-          type="button"
-          onClick={() => setDialogOpen(true)}
-          className="inline-flex h-13 items-center justify-center rounded-full bg-accent-bright px-8 text-base font-semibold text-primary transition-colors hover:bg-accent-bright/90"
-        >
-          {t.cta}
-        </button>
-      </div>
+    <>
+      <ResultLock.Provider value={lock}>{children}</ResultLock.Provider>
 
       <DialogPrimitive.Root open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogPrimitive.Portal>
@@ -182,6 +182,6 @@ export function ToolGate({ toolId, toolName, armed, children }: { toolId: string
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
-    </div>
+    </>
   );
 }
