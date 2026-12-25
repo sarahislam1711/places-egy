@@ -68,12 +68,16 @@ const SG = {
 // session and returns existed:true — we still merge/add the current favorites
 // so the visitor doesn't lose their intent.
 
-export function SignupGateModal() {
+export type SignupRequest = { pendingListingId?: number };
+
+// Downloaded and mounted by SignupGate.tsx on the first request, which it
+// passes as `initial`; later requests arrive through the event bus.
+export default function SignupGateModal({ initial }: { initial: SignupRequest }) {
   const qc = useQueryClient();
   const { lang, isAr } = useLang();
   const T = SG[textLang(lang)];
-  const [open, setOpen] = useState(false);
-  const [pendingListingId, setPendingListingId] = useState<number | undefined>();
+  const [open, setOpen] = useState(true);
+  const [pendingListingId, setPendingListingId] = useState<number | undefined>(initial.pendingListingId);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

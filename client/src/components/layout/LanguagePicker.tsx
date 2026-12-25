@@ -1,11 +1,11 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
 import { cn } from "@/lib/utils";
 import { LANG_INFO, englishPath, pathIn, pathInLang, type Lang } from "@/lib/i18n";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import type { LanguageMenu } from "@/components/layout/LanguageMenu";
 
 // Language picker in the menu (29 Nov): a switch link on desktop, buttons in
 // the phone menu. Picks the same page in the other language when it exists;
@@ -110,6 +110,33 @@ function useTargets() {
   return { lang, hrefFor, pick, options };
 }
 
+/**
+ * The dropdown's code, downloaded only where the picker is visible (lg and up)
+ * and has a list to show. Phones use the buttons in the phone menu instead.
+ */
+function useLanguageMenu(needed: boolean) {
+  const [Menu, setMenu] = useState<typeof LanguageMenu | null>(null);
+  useEffect(() => {
+    if (!needed || Menu) return;
+    const mql = window.matchMedia("(min-width: 1024px)");
+    let live = true;
+    const load = () => {
+      if (!mql.matches) return;
+      import("@/components/layout/LanguageMenu").then(
+        (m) => live && setMenu(() => m.LanguageMenu),
+        () => {},
+      );
+    };
+    load();
+    mql.addEventListener("change", load);
+    return () => {
+      live = false;
+      mql.removeEventListener("change", load);
+    };
+  }, [needed, Menu]);
+  return Menu;
+}
+
 const desktopClass =
   "inline-flex items-center gap-1.5 rounded-md px-3 h-9 text-sm font-medium text-white/85 hover:text-accent hover:bg-white/10 group-data-[tone=light]/nav:text-primary/80 group-data-[tone=light]/nav:hover:text-accent group-data-[tone=light]/nav:hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
@@ -123,6 +150,7 @@ const desktopClass =
 export function LanguagePicker({ className }: { className?: string }) {
   const { lang, hrefFor, pick, options } = useTargets();
   const others = options.filter((o) => o.lang !== lang);
+  const Menu = useLanguageMenu(others.length > 1);
   if (others.length === 1) {
     const other = others[0];
     return (
@@ -138,38 +166,31 @@ export function LanguagePicker({ className }: { className?: string }) {
   // carry a shadow), one row per language, round flag + the name in its own
   // script, current one ticked. Names stay because a flag is a country, not a
   // language. Row hover is a soft surface tint, not the red accent.
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={cn(desktopClass, "group/lang gap-1 px-2.5", className)} aria-label={`Language: ${current.label}`} title={current.label}>
+  const trigger = {
+    className: cn(desktopClass, "group/lang gap-1 px-2.5", className),
+    "aria-label": `Language: ${current.label}`,
+    title: current.label,
+    children: (
+      <>
         <RoundFlag Flag={current.Flag} className="h-[18px] w-[18px]" />
         <ChevronDown className="h-3.5 w-3.5 opacity-70 transition-transform duration-200 group-data-[state=open]/lang:rotate-180" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={10}
-        className="w-48 rounded-2xl border-0 bg-background p-1.5 text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10"
-      >
-        {options.map((o) => {
-          const here = o.lang === lang;
-          return (
-            <DropdownMenuItem key={o.lang} asChild className="rounded-xl px-3 py-2.5 gap-3 focus:bg-surface focus:text-primary">
-              <Link
-                href={hrefFor(o.lang)}
-                hrefLang={LANG_INFO[o.lang].hreflang}
-                lang={LANG_INFO[o.lang].htmlLang}
-                aria-current={here ? "true" : undefined}
-                onClick={() => pick(o.lang)}
-                className={cn("cursor-pointer", here && "bg-surface")}
-              >
-                <RoundFlag Flag={o.Flag} className="h-6 w-6" />
-                <span className={cn("flex-1 text-[15px]", here ? "font-semibold" : "font-medium")}>{o.label}</span>
-                {here && <Check className="h-4 w-4 text-accent" aria-hidden />}
-              </Link>
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </>
+    ),
+  };
+  // Same button until the menu's code arrives (desktop only, see useLanguageMenu).
+  if (!Menu) return <button type="button" aria-haspopup="menu" aria-expanded={false} data-state="closed" {...trigger} />;
+  return (
+    <Menu
+      trigger={trigger}
+      items={options.map((o) => ({
+        lang: o.lang,
+        label: o.label,
+        flag: <RoundFlag Flag={o.Flag} className="h-6 w-6" />,
+        href: hrefFor(o.lang),
+        here: o.lang === lang,
+        onPick: () => pick(o.lang),
+      }))}
+    />
   );
 }
 

@@ -3,7 +3,6 @@
 // strongest pages, so linking from them helps Google find and value the FAQ and
 // developer pages. Shared by the server render (server/seo/render.ts) and the
 // React page, so keep this file free of "@/" imports.
-import { FAQ_SECTIONS } from "./faq";
 import { DEVELOPER_DISPLAY_NAMES, PROJECTS } from "./projects";
 import { DEVELOPER_PAGE_SLUGS } from "./developer-inventory";
 import type { DealSlug } from "./landing-pages";
@@ -21,7 +20,9 @@ const DEAL_FAQ_TOPICS: Record<DealSlug, string[]> = {
   "income-property": ["investment-income", "pricing-value", "contracts-legal", "risks-mistakes"],
 };
 
-// How each FAQ section reads as a link on the landing pages.
+// How each FAQ section reads as a link on the landing pages. Keyed by section id;
+// not looked up in ./faq, whose full text (~54 KB compressed) every visitor to
+// an area page then downloaded. tests/landing-related.test.ts checks the ids.
 const FAQ_TOPIC_LABELS: Record<string, string> = {
   "early-thinking": "Thinking it through before you start",
   "admin-vs-commercial": "Admin office or commercial space?",
@@ -36,10 +37,7 @@ const FAQ_TOPIC_LABELS: Record<string, string> = {
 };
 
 export function landingFaqTopics(deal: DealSlug): RelatedLink[] {
-  return DEAL_FAQ_TOPICS[deal].flatMap((id) => {
-    const s = FAQ_SECTIONS.find((x) => x.id === id);
-    return s ? [{ path: `/faqs/${s.id}`, label: FAQ_TOPIC_LABELS[s.id] ?? s.title }] : [];
-  });
+  return DEAL_FAQ_TOPICS[deal].map((id) => ({ path: `/faqs/${id}`, label: FAQ_TOPIC_LABELS[id] }));
 }
 
 /** Developers with a page and at least one project in this location, A–Z. */
