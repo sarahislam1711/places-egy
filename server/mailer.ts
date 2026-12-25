@@ -427,6 +427,9 @@ const LEAD_SOURCE_LABELS: Record<string, string> = {
   tool_office_space: "Office space calculator",
   tool_salary: "Salary calculator",
   tool_sale_tax: "Property sale tax calculator (wants to sell)",
+  tool_office_space_result: "Office space calculator (to see the result)",
+  tool_salary_result: "Salary calculator (to see the result)",
+  tool_sale_tax_result: "Property sale tax calculator (to see the result)",
 };
 
 const MAGNET_LABELS: Record<string, string> = {
@@ -607,7 +610,9 @@ export async function sendAdminLeadNotification(
     to: "admin@places-egy.com",
     subject: `New lead — ${lead.name} · ${subjectTag}`,
     html,
-    replyTo: lead.email,
+    // Leads without an email (viewing requests, tool results) carry the text
+    // "(not provided)" here: never pass that as Reply-To, the provider rejects it.
+    replyTo: /^\S+@\S+\.\S+$/.test(lead.email) ? lead.email : undefined,
   });
 }
 

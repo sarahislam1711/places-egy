@@ -10,6 +10,7 @@ import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
 import { TOOLS, TOOLS_HUB, findTool, toolPath, type ToolSlug } from "@/lib/tools";
+import { ToolGate } from "./ToolGate";
 
 const SITE = "https://places-egy.com";
 
@@ -131,7 +132,7 @@ export function ToolPage({ slug, inputs, result, children }: { slug: ToolSlug; i
             {/* Masked in Clarity recordings: people type salaries and prices here. */}
             <div data-clarity-mask="true" className="mt-10 grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
               <div className="space-y-7 rounded-3xl bg-surface p-6 md:p-10">{inputs}</div>
-              {result}
+              <ToolGate toolId={tool.id} toolName={tool.en.name}>{result}</ToolGate>
             </div>
           </div>
         </section>

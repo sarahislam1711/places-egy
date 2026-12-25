@@ -87,7 +87,10 @@ export const leadInsertSchema = z
     website: z.string().max(200).optional(),
   })
   .strict()
-  .refine((l) => l.email !== "" || l.lead_source === "viewing_request", {
+  // Email may be left out on viewing requests (22 Dec) and on the name + phone
+  // step before a free tool's result (tool_*_result, 25 Dec); phone is required
+  // on every lead anyway.
+  .refine((l) => l.email !== "" || l.lead_source === "viewing_request" || /^tool_[a-z_]+_result$/.test(l.lead_source), {
     message: "Email is required",
     path: ["email"],
   });
