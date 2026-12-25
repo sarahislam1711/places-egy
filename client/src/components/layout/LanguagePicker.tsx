@@ -138,7 +138,7 @@ function useLanguageMenu(needed: boolean) {
 }
 
 const desktopClass =
-  "inline-flex items-center gap-1.5 rounded-md px-3 h-9 text-sm font-medium text-white/85 hover:text-accent hover:bg-white/10 group-data-[tone=light]/nav:text-primary/80 group-data-[tone=light]/nav:hover:text-accent group-data-[tone=light]/nav:hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "inline-flex items-center gap-1.5 rounded-md px-3 h-9 text-sm font-medium text-white/85 hover:text-white hover:bg-white/10 group-data-[tone=light]/nav:text-primary/80 group-data-[tone=light]/nav:hover:text-accent group-data-[tone=light]/nav:hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 /**
  * Desktop (30 Nov): one click to the other language, with a globe icon:
