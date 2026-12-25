@@ -9,10 +9,11 @@ import { fixBlogHtml, fixBlogText } from "../../client/src/lib/blog-text-fixes";
 import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
-import { siteImageUrl, siteImageUrls } from "../wp-images";
+import { siteImageUrl, siteImageUrls, siteImageUrlsInJson } from "../wp-images";
 import { extractBlogFaq } from "../../client/src/lib/blog-faq";
 import { blogAuthorFor, blogAuthorSchema } from "../../client/src/lib/blog-authors";
 import { breadcrumbSchema, faqSchema } from "../../client/src/lib/schema";
+import { BLOG_HUB_SCRIPT_ID, blogCard, mapWpPost, type BlogPost, type WpPost as ClientWpPost } from "../../client/src/lib/blog";
 import { BLOG_IMG_SIZES, OG_IMG, blogImageAlt, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
 
 const SITE = "https://places-egy.com";
@@ -37,6 +38,8 @@ export interface BlogPostMeta {
   heading: string;
   excerpt: string;
   bodyHtml: string;
+  /** The hub's card for this post (client lib/blog.ts blogCard), embedded in /blog and /ar/blog. */
+  card?: BlogPost;
 }
 
 // Node-side HTML entity decoder for the common WP-emitted entities.
@@ -129,6 +132,12 @@ export async function collectBlogPosts(
       }
     }
     return raw.map((p): BlogPostMeta => {
+      let card: BlogPost | undefined;
+      try {
+        card = siteImageUrlsInJson(blogCard(mapWpPost(p as unknown as ClientWpPost)));
+      } catch {
+        card = undefined; // the hub then downloads the list itself, as before
+      }
       const meta = p.meta ?? {};
       const seoTitle = (meta.rank_math_title as string | undefined) || p.yoast_head_json?.title || p.title.rendered;
       const seoDescription =
@@ -151,6 +160,7 @@ export async function collectBlogPosts(
         heading: override?.heading ?? fixBlogText(decodeEntitiesServer(p.title.rendered)),
         excerpt: fixBlogText(decodeEntitiesServer(p.excerpt.rendered.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())),
         bodyHtml: fixBlogHtml(cmsLinksToSite(siteImageUrls(sanitizeWpHtml(p.content?.rendered ?? "")))),
+        card,
       };
     });
   } catch (err) {
@@ -377,7 +387,7 @@ export function renderBlogHub(shell: string, lang: BlogLang, data: BlogData): st
       )
       .join("") +
     `</ul>`;
-  return injectBody(preloadFeaturedPhoto(html, data[lang][0]), `<h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${otherHub}${list}`, lang);
+  return injectBody(embedHubCards(preloadFeaturedPhoto(html, data[lang][0]), data[lang], lang), `<h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${otherHub}${list}`, lang);
 }
 
 /**
@@ -386,6 +396,13 @@ export function renderBlogHub(shell: string, lang: BlogLang, data: BlogData): st
  * app's script had run (2.7 s "resource load delay" on phones). Same src,
  * srcset and sizes as FeaturedPost's <img>, so the one copy is downloaded once.
  */
+function embedHubCards(html: string, posts: BlogPostMeta[], lang: BlogLang): string {
+  const cards = posts.map((p) => p.card);
+  if (cards.length === 0 || cards.some((c) => !c)) return html;
+  const json = JSON.stringify(cards).replace(/</g, "\\u003c");
+  return html.replace("</head>", () => `<script type="application/json" id="${BLOG_HUB_SCRIPT_ID}" data-lang="${lang}">${json}</script></head>`);
+}
+
 function preloadFeaturedPhoto(html: string, p: BlogPostMeta | undefined): string {
   if (!p?.featuredImage) return html;
   const srcset = blogImgSrcSet(p.featuredImage, p.featuredWidth ?? undefined);

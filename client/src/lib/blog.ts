@@ -127,7 +127,7 @@ type WpEmbeddedMedia = {
   };
 };
 
-type WpPost = {
+export type WpPost = {
   id: number;
   date: string;
   modified?: string;
@@ -165,7 +165,7 @@ function decodeHtmlEntities(s: string): string {
   return el.value;
 }
 
-function mapWpPost(wp: WpPost): BlogPost {
+export function mapWpPost(wp: WpPost): BlogPost {
   const featuredMedia = wp._embedded?.["wp:featuredmedia"]?.[0];
   const author = wp._embedded?.author?.[0];
   const allTerms = (wp._embedded?.["wp:term"] ?? []).flat();
@@ -344,4 +344,30 @@ export function stripHtml(html: string): string {
 export function formatPostDate(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/**
+ * Blog hub post list in the HTML (25 Dec). The hub used to download every
+ * post's full text (~1.4 MB from WordPress) before drawing anything, so the
+ * featured photo waited ~2.6 s on phones. The server now puts these cards
+ * (everything the hub shows, no article text) in the page; the hub reads them
+ * once and skips the download. Categories and tags trimmed to name + slug.
+ */
+export const BLOG_HUB_SCRIPT_ID = "blog-hub-posts";
+export function blogCard(p: BlogPost): BlogPost {
+  const slim = (t: BlogCategory) => ({ name: t.name, slug: t.slug });
+  return { ...p, content: "", categories: p.categories.map(slim), tags: p.tags.map(slim) };
+}
+export function takeBlogHubPosts(lang: BlogLang): PostsResponse | undefined {
+  if (typeof document === "undefined") return undefined;
+  const el = document.getElementById(BLOG_HUB_SCRIPT_ID);
+  if (!el || el.getAttribute("data-lang") !== lang) return undefined;
+  el.remove();
+  try {
+    const posts = JSON.parse(el.textContent || "");
+    if (!Array.isArray(posts) || posts.length === 0) return undefined;
+    return { posts: posts as BlogPost[], totalPosts: posts.length, totalPages: 1, page: 1 };
+  } catch {
+    return undefined;
+  }
 }

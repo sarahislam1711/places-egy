@@ -12,7 +12,7 @@ import { BlogLangSwitcher } from "@/components/blog/BlogLangSwitcher";
 import { BlogSlideUpMagnet } from "@/components/magnets/BlogSlideUpMagnet";
 import { FeaturedPost, PostCard, PostRow } from "@/components/blog/BlogCards";
 import { CtaBand } from "@/components/service-page";
-import { fetchPosts, stripHtml, type BlogLang, type BlogPost } from "@/lib/blog";
+import { fetchPosts, takeBlogHubPosts, stripHtml, type BlogLang, type BlogPost } from "@/lib/blog";
 import { TOPICS, isListed, topicOf, type TopicId } from "@/lib/blog-topics";
 import { GUIDES } from "@/lib/guides";
 
@@ -89,6 +89,8 @@ export default function BlogIndexPage({ lang = "en" }: { lang?: BlogLang }) {
   const { data, isLoading } = useQuery({
     queryKey: ["blog-all-posts-for-cats", lang],
     queryFn: () => fetchPosts({ page: 1, perPage: 100, lang }),
+    // The server's card list (lib/blog.ts takeBlogHubPosts): no 1.4 MB download.
+    initialData: () => takeBlogHubPosts(lang),
     staleTime: 5 * 60 * 1000,
   });
 
