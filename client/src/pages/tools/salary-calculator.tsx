@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { ChoiceField, NumberField, ResultPanel, ResultRow } from "@/components/tools/ToolFields";
 import { ToolLead } from "@/components/tools/ToolLead";
-import { ToolPage, ToolSection, ToolTable, teamBand, useToolTracking } from "@/components/tools/ToolPage";
+import { ToolPage, ToolSection, ToolTable, teamBand, useFromLink, useToolTracking } from "@/components/tools/ToolPage";
 import { useLang } from "@/lib/ui-text";
 import { INSURANCE, SQM_PER_PERSON, rateYearFor, salaryFromGross, salaryFromNet, type RateYear } from "@/lib/tool-calc";
 
@@ -15,6 +15,7 @@ export default function SalaryCalculatorPage() {
   const [mode, setMode] = useState<"gross" | "net">("gross");
   const [amount, setAmount] = useState(25_000);
   const [team, setTeam] = useState(1);
+  useFromLink("team", setTeam);
   const [year, setYear] = useState<RateYear>(() => rateYearFor(new Date()));
 
   const s = mode === "gross" ? salaryFromGross(amount, year) : salaryFromNet(amount, year);
@@ -30,6 +31,7 @@ export default function SalaryCalculatorPage() {
   return (
     <ToolPage
       slug="salary-calculator"
+      carry={people > 1 ? { team: people, sqm: space } : undefined}
       inputs={
         <>
           <ChoiceField

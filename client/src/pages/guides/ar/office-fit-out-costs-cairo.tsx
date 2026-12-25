@@ -81,6 +81,10 @@ export default function FitOutCostsGuideAr() {
         للمتر، شاملة كل البنود.
       </p>
 
+      <p>
+        لحساب ميزانية مكتبك حسب المساحة والتشطيب، استخدم <Link href="/ar/tools/office-fit-out-cost-calculator">حاسبة تكلفة تشطيب المكاتب</Link>.
+      </p>
+
       <h2 id="cost-breakdown">الميزانية التفصيلية وتكلفة كل بند</h2>
 
       <p>

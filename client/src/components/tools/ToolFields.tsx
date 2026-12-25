@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from "react";
-import { parseAmount } from "@/lib/tool-calc";
+import { useId, useState, type ReactNode } from "react";
+import { parseAmount, parseDecimal } from "@/lib/tool-calc";
 
 // Inputs and result rows shared by the tool pages (24 Dec).
 
@@ -20,6 +20,34 @@ export function NumberField({ label, hint, unit, value, onChange }: { label: str
           autoComplete="off"
           value={value ? value.toLocaleString("en-US") : ""}
           onChange={(e) => onChange(parseAmount(e.target.value))}
+          aria-describedby={hint ? `${id}-h` : undefined}
+        />
+        {unit && <span aria-hidden className="pointer-events-none absolute inset-y-0 end-4 flex items-center text-sm text-primary/60">{unit}</span>}
+      </div>
+      {hint && <p id={`${id}-h`} className="mt-2 text-sm text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
+/** A number that can have decimals (rates, land areas). Keeps what was typed. */
+export function DecimalField({ label, hint, unit, value, max = 1e9, onChange }: { label: string; hint?: string; unit?: string; value: number; max?: number; onChange: (n: number) => void }) {
+  const id = useId();
+  const [text, setText] = useState(String(value));
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-base font-semibold text-primary">{label}</label>
+      <div className="relative">
+        <input
+          id={id}
+          className={`${toolInput} ${unit ? "pe-16" : ""}`}
+          inputMode="decimal"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => {
+            const n = parseDecimal(e.target.value);
+            setText(n > max ? String(max) : e.target.value);
+            onChange(Math.min(max, n));
+          }}
           aria-describedby={hint ? `${id}-h` : undefined}
         />
         {unit && <span aria-hidden className="pointer-events-none absolute inset-y-0 end-4 flex items-center text-sm text-primary/60">{unit}</span>}

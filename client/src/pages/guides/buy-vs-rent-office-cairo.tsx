@@ -187,6 +187,10 @@ export default function BuyVsRentOfficeCairoGuide() {
         even when the "buy math" looks favorable.
       </p>
 
+      <p>
+        To run this comparison with your own price and rent, use the <Link href="/tools/buy-or-rent-calculator">buy or rent calculator</Link>.
+      </p>
+
       <h2 id="when-buying-wins">The four situations where buying wins outright</h2>
 
       <h3>1. You have excess capital that isn't better deployed elsewhere</h3>

@@ -129,7 +129,161 @@ export function saleTaxDeadline(isoDate: string): string | null {
   return d.toISOString().slice(0, 10);
 }
 
+// ---------- lease cost ----------
+
+export interface LeaseInput {
+  sqm: number;
+  /** EGP per m² a month in year 1. */
+  rent: number;
+  service: number;
+  years: number;
+  /** Yearly increase in %, applied to the rent and the service charge. */
+  increase: number;
+  /** Months at the start with no rent (the service charge is still paid). */
+  freeMonths: number;
+}
+
+export function leaseCost({ sqm, rent, service, years, increase, freeMonths }: LeaseInput) {
+  const rows = Array.from({ length: years }, (_, i) => {
+    const step = (1 + increase / 100) ** i;
+    const monthly = sqm * (rent + service) * step;
+    const free = i === 0 ? sqm * rent * Math.min(12, freeMonths) : 0;
+    return { year: i + 1, monthly, total: monthly * 12 - free };
+  });
+  const total = rows.reduce((sum, r) => sum + r.total, 0);
+  return { rows, total, average: total / (years * 12), saved: sqm * rent * Math.min(12, freeMonths) };
+}
+
+// ---------- fit-out ----------
+
+/** EGP per m² by finish level (guides/office-fit-out-costs-cairo). */
+export const FIT_OUT_LEVELS = {
+  basic: { low: 3500, high: 5500 },
+  mid: { low: 5500, high: 8500 },
+  premium: { low: 8500, high: 12000 },
+} as const;
+export type FitOutLevel = keyof typeof FIT_OUT_LEVELS;
+/** Share of the budget per item, in % (same guide). */
+export const FIT_OUT_SHARES = { hvac: 18, partitions: 17, furniture: 17, flooring: 12, lighting: 10, it: 10, reception: 8, permits: 8 } as const;
+
+export function fitOutCost(sqm: number, level: FitOutLevel, olderBuilding: boolean) {
+  const base = times(FIT_OUT_LEVELS[level], sqm);
+  // Older or smaller buildings cost 20–30% more; keep 10–15% aside; stripping it out later costs 25–35%.
+  const cost = rounded(olderBuilding ? { low: base.low * 1.2, high: base.high * 1.3 } : base);
+  const spare = rounded({ low: cost.low * 0.1, high: cost.high * 0.15 });
+  return {
+    cost,
+    spare,
+    budget: { low: cost.low + spare.low, high: cost.high + spare.high },
+    removal: rounded({ low: cost.low * 0.25, high: cost.high * 0.35 }),
+    share: (pct: number) => rounded({ low: (cost.low * pct) / 100, high: (cost.high * pct) / 100 }),
+  };
+}
+
+// ---------- loans, buying and renting ----------
+
+/** Equal monthly payment that clears a loan (`rate` = % a year). */
+export function monthlyPayment(loan: number, rate: number, months: number): number {
+  if (loan <= 0 || months <= 0) return 0;
+  const i = rate / 1200;
+  return i === 0 ? loan / months : (loan * i) / (1 - (1 + i) ** -months);
+}
+
+export function mortgage(price: number, downPct: number, rate: number, years: number) {
+  const down = (price * downPct) / 100;
+  const loan = price - down;
+  const monthly = monthlyPayment(loan, rate, years * 12);
+  const repaid = monthly * years * 12;
+  return { down, loan, monthly, interest: repaid - loan, total: down + repaid };
+}
+
+/** Fixed assumptions of the buy or rent guide (guides/buy-vs-rent-office-cairo). */
+export const BUY_RENT = { loanYears: 7, closing: 3.5, ownerCosts: 0.4, horizon: 15 };
+
+export interface BuyRentInput {
+  price: number;
+  /** Rent a month for the same office. */
+  rent: number;
+  downPct: number;
+  rate: number;
+  /** % a year: rent (and the owner's running costs), office price, what your cash could earn. */
+  rentGrowth: number;
+  priceGrowth: number;
+  cashReturn: number;
+}
+
+/**
+ * Buying against renting, year by year. Service charges and fit-out are the
+ * same either way, so they cancel out. `ahead` compares what the owner holds
+ * (office minus loan) with the extra cash paid, had it been invested instead.
+ */
+export function buyOrRent(x: BuyRentInput) {
+  const months = BUY_RENT.loanYears * 12;
+  const down = (x.price * x.downPct) / 100;
+  const pay = monthlyPayment(x.price - down, x.rate, months);
+  const grow = (1 + x.cashReturn / 100) ** (1 / 12);
+  let loan = x.price - down;
+  let paidBuying = down + (x.price * BUY_RENT.closing) / 100;
+  let paidRenting = 0;
+  let invested = paidBuying;
+  const rows = Array.from({ length: BUY_RENT.horizon }, (_, i) => {
+    const step = (1 + x.rentGrowth / 100) ** i;
+    for (let m = 0; m < 12; m++) {
+      const owing = i * 12 + m < months;
+      const buying = ((x.price * BUY_RENT.ownerCosts) / 1200) * step + (owing ? pay : 0);
+      const renting = x.rent * step;
+      invested = invested * grow + buying - renting;
+      paidBuying += buying;
+      paidRenting += renting;
+      if (owing) loan = loan * (1 + x.rate / 1200) - pay;
+    }
+    const worth = x.price * (1 + x.priceGrowth / 100) ** (i + 1);
+    return { year: i + 1, paidBuying, paidRenting, worth, loan: Math.max(0, loan), ahead: worth - Math.max(0, loan) - invested };
+  });
+  return { monthly: pay, rows, breakEven: rows.find((r) => r.ahead > 0)?.year ?? null };
+}
+
+// ---------- rental yield ----------
+
+export function rentalYield(price: number, rent: number, emptyMonths: number, yearlyCosts: number) {
+  const full = rent * 12;
+  const income = rent * (12 - emptyMonths) - yearlyCosts;
+  return {
+    gross: price ? (full / price) * 100 : 0,
+    net: price ? (income / price) * 100 : 0,
+    income,
+    payback: income > 0 ? price / income : null,
+  };
+}
+
+// ---------- land and floor area ----------
+
+/** m² in one of each unit. 1 feddan = 24 qirat, 1 qirat = 24 sahm. */
+const FEDDAN = 4200.8333;
+export const AREA_UNITS = {
+  sqm: 1,
+  feddan: FEDDAN,
+  qirat: FEDDAN / 24,
+  sahm: FEDDAN / 576,
+  sqft: 0.09290304,
+  acre: 4046.8564224,
+  hectare: 10_000,
+} as const;
+export type AreaUnit = keyof typeof AREA_UNITS;
+export const AREA_UNIT_KEYS = Object.keys(AREA_UNITS) as AreaUnit[];
+export const convertArea = (amount: number, from: AreaUnit, to: AreaUnit) => (amount * AREA_UNITS[from]) / AREA_UNITS[to];
+
 // ---------- input ----------
+
+/** Like parseAmount, but keeps decimals: "22.5" and "٢٢٫٥". */
+export function parseDecimal(text: string): number {
+  const latin = text
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/٫/g, ".")
+    .replace(/[^\d.]/g, "");
+  const n = Number.parseFloat(latin);
+  return Number.isFinite(n) ? n : 0;
+}
 
 /** Digits typed in either script, with or without separators, to a number. */
 export function parseAmount(text: string): number {

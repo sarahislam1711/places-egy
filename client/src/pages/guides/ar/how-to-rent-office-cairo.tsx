@@ -229,6 +229,10 @@ export default function HowToRentGuideAr() {
         يتفاوضون إلا على الإيجار المعلن. اقرأ هذا القسم مرتين.
       </KeyInsight>
 
+      <p>
+        لمعرفة أثر الزيادة على إجمالي العقد، استخدم <Link href="/ar/tools/lease-cost-calculator">حاسبة الزيادة السنوية للإيجار</Link>.
+      </p>
+
       <h3>الأداة الثالثة، رسوم الخدمات</h3>
 
       <p>

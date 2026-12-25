@@ -235,6 +235,10 @@ export default function HowToRentOfficeCairoGuide() {
         twice.
       </KeyInsight>
 
+      <p>
+        To see what an increase adds up to over the whole lease, use the <Link href="/tools/lease-cost-calculator">lease cost calculator</Link>.
+      </p>
+
       <h3>Lever 3. Service charges</h3>
 
       <p>
