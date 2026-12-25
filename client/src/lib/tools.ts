@@ -418,6 +418,7 @@ export const TOOLS_HUB = {
     name: "Tools",
     eyebrow: "Free tools",
     h1: "Free real estate calculators for Egypt",
+    h1Accent: "for Egypt",
     metaTitle: "Free Real Estate Calculators and Tools for Egypt | PLACES",
     description: "Nine free calculators for Egypt. Work out office space, rent, mortgage payments, rental yield, income tax, property sale tax, and feddan or qirat in metres.",
     intro: "Office space and rent, mortgage payments, income tax, property sale tax, and feddan or qirat in metres. Pick a tool and get the number.",
@@ -433,6 +434,7 @@ export const TOOLS_HUB = {
     name: "الأدوات",
     eyebrow: "أدوات مجانية",
     h1: "حاسبات عقارية مجانية في مصر",
+    h1Accent: "في مصر",
     metaTitle: "حاسبات عقارية وأدوات مجانية في مصر | PLACES",
     description: "تسع حاسبات مجانية في مصر لحساب ضريبة الدخل وضريبة التصرفات العقارية والتمويل العقاري ومساحة المكتب والإيجار، وتحويل الفدان والقيراط إلى متر.",
     intro: "مساحة المكتب وإيجاره، والتمويل العقاري، وضريبة الدخل، وضريبة التصرفات العقارية، والفدان والقيراط بالمتر. اختر الأداة واحصل على الرقم.",
@@ -444,4 +446,4 @@ export const TOOLS_HUB = {
       { question: "كم سعر متر تشطيب المكاتب في مصر؟", answer: "بين 3,500 و12,000 ج.م للمتر في 2026، حسب مستوى التشطيب.", tool: "office-fit-out-cost-calculator" },
     ],
   },
-} satisfies Record<"en" | "ar", { name: string; eyebrow: string; h1: string; metaTitle: string; description: string; intro: string; faqs: { question: string; answer: string; tool: ToolSlug }[] }>;
+} satisfies Record<"en" | "ar", { name: string; eyebrow: string; h1: string; /** The end of the H1, shown in red on its own line. */ h1Accent: string; metaTitle: string; description: string; intro: string; faqs: { question: string; answer: string; tool: ToolSlug }[] }>;

@@ -12,6 +12,9 @@ import { TOOLS, TOOLS_HUB, TOOL_GROUPS, findTool, toolPath } from "@/lib/tools";
 
 const SITE = "https://places-egy.com";
 
+/** Card colours: soft red, sand and stone, shifted by one in each section. */
+const TINTS = ["bg-tint-rose", "bg-tint-sand", "bg-tint-stone"];
+
 const T = {
   en: {
     home: "Home",
@@ -29,8 +32,8 @@ const T = {
   },
 };
 
-// /tools and /ar/tools. A directory since 25 Dec: every tool as an equal card
-// under the job it belongs to, each with a small drawing of its answer.
+// /tools and /ar/tools. A directory since 25 Dec, laid out like octopods.io/tools
+// (user): each job's heading beside its cards, with a drawing of the answer.
 export default function ToolsIndexPage() {
   const { isAr, href: L } = useLang();
   const x = isAr ? TOOLS_HUB.ar : TOOLS_HUB.en;
@@ -60,39 +63,51 @@ export default function ToolsIndexPage() {
       />
       <Navbar />
       <main className="flex-1">
-        <section className="pt-28 pb-10 md:pt-36 md:pb-14">
+        <section className="pt-28 pb-14 md:pt-32 md:pb-20">
           <div className="container mx-auto max-w-6xl px-6 md:px-10">
             <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground" aria-label="Breadcrumb">
               <Link href={L("/")} className="transition-colors hover:text-primary">{t.home}</Link>
               <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
               <span className="font-medium text-primary" aria-current="page">{x.name}</span>
             </nav>
-            <p className="mb-3 font-semibold text-accent">{x.eyebrow}</p>
-            <h1 className="max-w-4xl font-serif text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-balance text-primary md:text-[3.6rem]">{x.h1}</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">{x.intro}</p>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t.note}</p>
+            <div className="mx-auto max-w-4xl text-center">
+              <p className="mb-3 font-semibold text-accent">{x.eyebrow}</p>
+              <h1 className="font-serif text-[2.6rem] font-bold leading-[1.06] tracking-[-0.03em] text-primary md:text-[4.2rem]">
+                {x.h1.slice(0, -x.h1Accent.length)}<span className="block text-accent">{x.h1Accent}</span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground md:text-xl">{x.intro}</p>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-pretty text-muted-foreground">{t.note}</p>
+            </div>
           </div>
         </section>
 
-        {TOOL_GROUPS.map((g) => {
+        {TOOL_GROUPS.map((g, gi) => {
           const head = isAr ? g.ar : g.en;
           return (
-            <section key={g.id} aria-labelledby={`tools-${g.id}`} className="pb-12 md:pb-16">
-              <div className="container mx-auto max-w-6xl px-6 md:px-10">
-                <h2 id={`tools-${g.id}`} className="font-serif text-2xl font-bold text-primary md:text-3xl">{head.title}</h2>
-                <p className="mt-2 text-muted-foreground md:text-lg">{head.text}</p>
-                <ul className="mt-6 grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
-                  {TOOLS.filter((tool) => tool.group === g.id).map((tool) => {
+            <section key={g.id} aria-labelledby={`tools-${g.id}`} className="pb-14 md:pb-20">
+              <div className="container mx-auto grid max-w-6xl gap-6 px-6 md:px-10 lg:grid-cols-[1fr_2fr] lg:gap-12">
+                <div className="self-start lg:sticky lg:top-28">
+                  <h2 id={`tools-${g.id}`} className="font-serif text-3xl font-bold leading-tight tracking-[-0.02em] text-balance text-primary md:text-[2.4rem]">{head.title}</h2>
+                  <p className="mt-3 max-w-xs text-muted-foreground md:text-lg">{head.text}</p>
+                </div>
+                <ul className="grid gap-4 md:grid-cols-2">
+                  {TOOLS.filter((tool) => tool.group === g.id).map((tool, i) => {
                     const c = isAr ? tool.ar : tool.en;
+                    const wide = i === 2; // the third card fills the row
                     return (
-                      <li key={tool.slug}>
-                        <Link href={L(toolPath(tool.slug))} className="group flex h-full flex-col rounded-3xl bg-surface p-6 transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:p-7">
-                          <h3 className="flex items-start justify-between gap-4 font-serif text-xl font-bold leading-snug text-primary">
-                            {c.name}
-                            <ArrowRight className="mt-1 h-5 w-5 shrink-0 text-accent rtl:rotate-180" aria-hidden />
-                          </h3>
-                          <span className="mb-6 mt-2 block leading-relaxed text-muted-foreground">{c.card}</span>
-                          <span className="mt-auto block"><ToolPreview slug={tool.slug} /></span>
+                      <li key={tool.slug} className={wide ? "md:col-span-2" : ""}>
+                        <Link
+                          href={L(toolPath(tool.slug))}
+                          className={`group flex h-full flex-col justify-between gap-8 rounded-3xl p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:p-7 ${wide ? "md:flex-row md:items-end" : "md:min-h-72"} ${TINTS[(gi + i) % TINTS.length]}`}
+                        >
+                          <span className={wide ? "block md:max-w-sm md:self-start" : "block"}>
+                            <h3 className="font-serif text-xl font-bold leading-snug text-primary md:text-2xl">
+                              {c.name.slice(0, c.name.lastIndexOf(" ") + 1)}
+                              <span className="whitespace-nowrap">{c.name.slice(c.name.lastIndexOf(" ") + 1)} <ArrowRight className="ms-1 inline h-5 w-5 text-accent transition-transform group-hover:translate-x-1 motion-reduce:transition-none rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden /></span>
+                            </h3>
+                            <span className="mt-2 block leading-relaxed text-muted-foreground">{c.card}</span>
+                          </span>
+                          <span className={`block w-full max-w-72 self-end ${wide ? "md:shrink-0" : ""}`}><ToolPreview slug={tool.slug} /></span>
                         </Link>
                       </li>
                     );

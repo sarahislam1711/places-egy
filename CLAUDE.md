@@ -13,6 +13,7 @@ Single source of truth: the `@theme` block in `client/src/index.css`. Use the to
 | `primary` / `foreground` | `#111111` | Body text, headings, dark sections, footer |
 | `background` / `secondary` | `#F8F5F1` | Page background (light warm beige, lightened from `#F5F0EA` on 19 Dec at the user's request). The light navbar uses it too. Do not switch pages to white. |
 | `surface` | `#F1ECE5` | Soft panels and cards on the beige (was `#EEE8E0`) |
+| `tint-rose` / `tint-sand` / `tint-stone` | `#F6E1DD` / `#F3E7CF` / `#E9E4DB` | Tools hub cards only, with `primary` or `muted-foreground` text |
 | `muted` | `#E8E3DC` | Skeletons, quiet fills |
 | `muted-foreground` | `#444444` | Secondary text (9.0:1 on beige) |
 | `border` | `#D4CFC8` | Hairlines, input borders |
