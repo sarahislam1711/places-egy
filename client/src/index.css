@@ -82,8 +82,10 @@
      Cairo, Latin letters keep their font. Loaded per glyph, so English pages
      don't download it. */
   --font-sans: 'Plus Jakarta Sans', 'Cairo', sans-serif;
-  --font-serif: 'Figtree', 'Cairo', sans-serif;
-  --font-heading: 'Figtree', 'Cairo', sans-serif;
+  --font-serif: 'Bricolage Grotesque', 'Cairo', sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Cairo', sans-serif;
+  /* Strong ease-out for entrances and scroll reveals (25 Dec). */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   /* Arabic display font — used inside the Arabic blog for headings + rendered
      WP content. Cairo has good weight coverage and pairs cleanly with our
      Latin stack. */
@@ -818,4 +820,30 @@ html:lang(zh-Hans) body,
     [class~="text-white"])
   :is(.text-accent, .hover\:text-accent:hover, .group:hover .group-hover\:text-accent) {
   color: var(--color-accent-bright);
+}
+
+/* Scroll reveal (25 Dec): FadeInSection marks a section that is still below
+   the screen as "pending", then "shown" when it scrolls in (once). Without
+   JavaScript nothing is ever hidden. `.reveal-item` children follow one after
+   another (set --i on each). */
+.reveal[data-reveal] {
+  transition: opacity 0.6s var(--ease-out-strong), transform 0.6s var(--ease-out-strong);
+}
+.reveal[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+.reveal[data-reveal] .reveal-item {
+  transition: opacity 0.5s var(--ease-out-strong), transform 0.5s var(--ease-out-strong);
+  transition-delay: calc(60ms + var(--i, 0) * 60ms);
+}
+.reveal[data-reveal="pending"] .reveal-item {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal="pending"],
+  .reveal[data-reveal="pending"] .reveal-item {
+    transform: none;
+  }
 }

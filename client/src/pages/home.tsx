@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -274,7 +274,8 @@ export default function Home() {
                 <Link
                   key={d.href}
                   href={d.href}
-                  className={`group relative flex items-start justify-between gap-6 py-8 md:py-12 ${i === 0 ? "md:pe-6" : "md:ps-6"}`}
+                  className={`reveal-item group relative flex items-start justify-between gap-6 py-8 md:py-12 ${i === 0 ? "md:pe-6" : "md:ps-6"}`}
+                  style={{ "--i": i } as CSSProperties}
                 >
                   <div>
                     <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-accent">
@@ -305,17 +306,17 @@ export default function Home() {
       <FadeInSection>
         <section className="py-8 md:py-12">
           <div className="container mx-auto px-6 md:px-10 max-w-7xl">
-            <div className="bg-primary/95 text-white rounded-3xl px-5 py-8 md:p-14 shadow-lg shadow-primary/5">
+            <div className="bg-surface text-primary rounded-3xl px-5 py-8 md:p-14">
               <div className="text-center mb-7 md:mb-10 max-w-2xl mx-auto">
-                <h2 className="text-2xl md:text-4xl font-serif font-bold mb-3 text-white">{T ? T.howTitle : "The right space for your business exists."}</h2>
-                <p className="text-white/60 text-base">
+                <h2 className="text-2xl md:text-4xl font-serif font-bold mb-3 text-primary">{T ? T.howTitle : "The right space for your business exists."}</h2>
+                <p className="text-muted-foreground text-base">
                   {T ? T.howSub : "We're here to make sure you find it fast."}
                 </p>
               </div>
 
-              {/* Four steps as one numbered process (15 Dec, unslop): big thin
-                  numbers on a shared hairline instead of four boxed tiles with
-                  icons in tinted circles. */}
+              {/* Four steps as one numbered process (15 Dec, unslop). 25 Dec
+                  (brand design system): a soft beige panel instead of the
+                  black box, and no hairline. */}
               <ol className="grid gap-6 md:grid-cols-4 md:gap-0">
                 {[
                   { title: "Understand", desc: "We start by understanding your business model, budget & what you actually need from a space." },
@@ -323,21 +324,20 @@ export default function Home() {
                   { title: "Advise", desc: "We give you an objective view of your options, including the risks, the trade-offs & even what we'd do in your position." },
                   { title: "Execute", desc: "We manage the transaction from offer to handover so nothing falls through the cracks." }
                 ].map((step, i) => (T ? { ...step, ...T.steps[i] } : step)).map((step, i) => (
-                  <li key={i} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 md:block md:pe-8 md:last:pe-0">
-                    <span className="row-span-2 block font-serif text-3xl md:text-5xl font-light tabular-nums leading-none text-accent-bright">
+                  <li key={i} className="reveal-item grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 md:block md:pe-8 md:last:pe-0" style={{ "--i": i } as CSSProperties}>
+                    <span className="row-span-2 block font-serif text-3xl md:text-5xl font-light tabular-nums leading-none text-accent">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <div aria-hidden className={`hidden md:block mt-5 mb-5 h-px bg-white/20 ${i < 3 ? "md:-me-8" : ""}`} />
-                    <h3 className="text-lg font-bold mb-1 md:mb-2 font-serif text-white">{step.title}</h3>
-                    <p className="text-white/60 text-sm leading-relaxed">{step.desc}</p>
+                    <h3 className="text-lg font-bold mb-1 md:mt-5 md:mb-2 font-serif text-primary">{step.title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{step.desc}</p>
                   </li>
                 ))}
               </ol>
 
               <div className="mt-7 md:mt-10 text-center">
                 <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: how it works` }} fallbackHref={L("/contact")}>
-                  <span className="inline-flex items-center font-semibold text-white underline decoration-accent-bright decoration-2 underline-offset-[6px] hover:text-accent-bright transition-colors">
-                    {T ? T.howCta : "Tell us what you need — we'll handle the rest"} <ArrowRight className="ms-2 w-4 h-4 text-accent-bright rtl:rotate-180" />
+                  <span className="inline-flex items-center font-semibold text-primary underline decoration-accent decoration-2 underline-offset-[6px] hover:text-accent transition-colors">
+                    {T ? T.howCta : "Tell us what you need — we'll handle the rest"} <ArrowRight className="ms-2 w-4 h-4 text-accent rtl:rotate-180" />
                   </span>
                 </RequirementsTrigger>
               </div>
@@ -362,33 +362,25 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <Link href={areaHref("new-cairo")} className="group relative h-72 md:h-105 rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition duration-500 block">
-                <img src="/images/new-cairo.jpg" srcSet={heroSrcSet("/images/new-cairo.jpg")} sizes={HOME_TILE_SIZES} width={1200} height={699} alt={place("new-cairo", "التجمع الخامس", "New Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
-                <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
-                <div className="absolute bottom-0 start-0 p-8">
-                  <h3 className="text-3xl font-serif text-white font-bold mb-2">{place("new-cairo", "التجمع الخامس", "New Cairo")}</h3>
-                  <p className="text-gray-300 mb-4">{T ? T.newCairoBlurb : "The new heart of business with premium administrative hubs."}</p>
-                  <span className="text-accent text-sm font-bold uppercase tracking-wider flex items-center gap-2">{T ? T.explore : "Explore"} <ArrowRight className="w-4 h-4 rtl:rotate-180" /></span>
-                </div>
-              </Link>
-
-              <div className="grid grid-rows-2 gap-6 md:min-h-105">
-                <Link href={areaHref("sheikh-zayed")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition duration-500 block">
-                  <img src="/images/Sheikh-zayed.jpg" srcSet={heroSrcSet("/images/Sheikh-zayed.jpg")} sizes={HOME_TILE_SIZES} width={1200} height={858} alt={place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
-                  <div className="absolute bottom-0 start-0 p-6">
-                    <h3 className="text-2xl font-serif text-white font-bold">{place("sheikh-zayed", "الشيخ زايد", "Sheikh Zayed")}</h3>
-                  </div>
+            {/* 25 Dec (brand design system): natural photos with the name
+                underneath, no dark wash and no text on the photo. */}
+            <div className="grid gap-8 md:grid-cols-3 md:gap-6">
+              {[
+                { slug: "new-cairo", ar: "التجمع الخامس", en: "New Cairo", img: "/images/new-cairo.jpg", w: 1200, h: 699 },
+                { slug: "sheikh-zayed", ar: "الشيخ زايد", en: "Sheikh Zayed", img: "/images/Sheikh-zayed.jpg", w: 1200, h: 858 },
+                { slug: "downtown-cairo", ar: "وسط البلد", en: "Downtown Cairo", img: "/images/downtown-cairo.jpg", w: 800, h: 491 },
+              ].map((a, i) => (
+                <Link key={a.slug} href={areaHref(a.slug)} className="reveal-item group block" style={{ "--i": i } as CSSProperties}>
+                  <span className="block overflow-hidden rounded-2xl bg-muted">
+                    <img src={a.img} srcSet={heroSrcSet(a.img)} sizes={HOME_TILE_SIZES} width={a.w} height={a.h} alt={place(a.slug, a.ar, a.en)} loading="lazy" decoding="async" className="h-60 w-full object-cover md:h-80 transition-transform duration-700 ease-out-strong motion-safe:group-hover:scale-[1.03]" />
+                  </span>
+                  <span className="mt-4 flex items-baseline justify-between gap-4">
+                    <h3 className="text-2xl font-serif font-bold text-primary">{place(a.slug, a.ar, a.en)}</h3>
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">{T ? T.explore : "Explore"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden /></span>
+                  </span>
+                  {i === 0 && <p className="mt-1 text-muted-foreground">{T ? T.newCairoBlurb : "The new heart of business with premium administrative hubs."}</p>}
                 </Link>
-                <Link href={areaHref("downtown-cairo")} className="group relative h-44 md:h-auto rounded-2xl overflow-hidden cursor-pointer shadow-lg shadow-primary/5 hover:shadow-2xl hover:shadow-primary/10 transition duration-500 block">
-                  <img src="/images/downtown-cairo.jpg" srcSet={heroSrcSet("/images/downtown-cairo.jpg")} sizes={HOME_TILE_SIZES} width={800} height={491} alt={place("downtown-cairo", "وسط البلد", "Downtown Cairo")} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700" />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
-                  <div className="absolute bottom-0 start-0 p-6">
-                    <h3 className="text-2xl font-serif text-white font-bold">{place("downtown-cairo", "وسط البلد", "Downtown Cairo")}</h3>
-                  </div>
-                </Link>
-              </div>
+              ))}
             </div>
           </div>
         </section>
@@ -412,9 +404,9 @@ export default function Home() {
                   </Link>
                 )}
               </div>
-              <Accordion type="single" collapsible className="w-full border-t border-primary/10">
+              <Accordion type="single" collapsible className="w-full space-y-2.5">
                 {(T ? T.faqs : HOME_FAQS).map((f, i) => (
-                  <AccordionItem key={f.question} value={`item-${i + 1}`} className="border-b border-primary/10">
+                  <AccordionItem key={f.question} value={`item-${i + 1}`} className="reveal-item rounded-2xl border-0 bg-surface px-5 md:px-6" style={{ "--i": i } as CSSProperties}>
                     <AccordionTrigger className="gap-4 py-5 text-start text-base md:text-lg font-medium text-primary hover:text-accent hover:no-underline">
                       <span className="flex items-baseline gap-4">
                         <span dir="ltr" className="w-6 shrink-0 font-serif text-sm font-bold tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</span>
@@ -432,16 +424,10 @@ export default function Home() {
         </section>
       </FadeInSection>
 
-      {/* Final call to action (4 Dec): an open row (no box) on a soft glow,
-          with real advisor faces and three reasons to reach out. */}
+      {/* Final call to action (4 Dec): an open row (no box), with real
+          advisor faces and three reasons to reach out. (Glow removed 25 Dec.) */}
       <FadeInSection>
         <section className="relative isolate py-14 md:py-20">
-          {/* Soft edgeless glow (no box): a light lift behind the heading;
-              mirrored for Arabic. (Red warmth removed 15 Dec, unslop.) */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -z-10 rtl:-scale-x-100 bg-[radial-gradient(80%_35%_at_40%_22%,rgba(255,255,255,1),transparent_75%)] md:bg-[radial-gradient(50%_65%_at_28%_45%,rgba(255,255,255,1),transparent_75%),radial-gradient(70%_45%_at_50%_95%,rgba(17,17,17,0.06),transparent_75%)]"
-          />
           <div className="container mx-auto px-6 md:px-10 max-w-7xl">
             <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-center">
               <div>
@@ -492,7 +478,7 @@ export default function Home() {
                     href="https://wa.me/201063618217"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-13 items-center gap-2 rounded-full border border-primary/20 bg-white px-6 text-base font-semibold text-primary transition-colors hover:border-primary/50"
+                    className="inline-flex h-13 items-center gap-2 rounded-full border border-primary/20 px-6 text-base font-semibold text-primary transition-colors hover:border-primary/50"
                   >
                     <MessageCircle className="h-4 w-4" /> {T ? T.finalWhatsApp : "WhatsApp"}
                   </a>
@@ -540,10 +526,7 @@ function NewUnitsRow({ listings, isAr, T, findHref, lang }: { listings: Listing[
     <section className="py-10 md:py-14">
       <div className="container mx-auto px-6 md:px-10 max-w-7xl">
         <div className="flex justify-between items-center gap-4 mb-6 md:mb-8">
-          <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-primary bg-accent/10 px-4 py-2 rounded-full">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent" />
-            </span>
+          <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-accent">
             {T ? T.newUnits : "New Available Units"}
           </span>
           <div className="hidden md:flex items-center gap-5">
@@ -551,7 +534,7 @@ function NewUnitsRow({ listings, isAr, T, findHref, lang }: { listings: Listing[
               {T ? T.viewAll : "View all available offices"} <ArrowRight className="ms-2 w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Link>
             <div className="flex gap-2">
-              <button type="button" onClick={() => scrollBy(-1)} aria-label={intl ? intl.listing.prev : isAr ? "السابق" : "Previous offices"} className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/15 bg-white text-primary transition-colors hover:border-accent hover:text-accent">
+              <button type="button" onClick={() => scrollBy(-1)} aria-label={intl ? intl.listing.prev : isAr ? "السابق" : "Previous offices"} className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/15 text-primary transition-colors hover:border-accent hover:text-accent">
                 <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               </button>
               <button type="button" onClick={() => scrollBy(1)} aria-label={intl ? intl.listing.next : isAr ? "التالي" : "Next offices"} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-accent">

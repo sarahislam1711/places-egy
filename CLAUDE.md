@@ -35,7 +35,7 @@ Admin sidebar uses its own `sidebar-*` tokens (dark, `#E8404A` highlights).
 | Token | Font | Use |
 |---|---|---|
 | `font-sans` | Plus Jakarta Sans (200–800), then Cairo | Body, UI, buttons |
-| `font-serif` / `font-heading` | Figtree (300–900), then Cairo | All headings (h1–h6 default), big numbers |
+| `font-serif` / `font-heading` | Bricolage Grotesque (300–800), then Cairo (user's choice 25 Dec; was Figtree) | All headings (h1–h6 default), big numbers |
 | `font-serif-ar` | Cairo (300–900), Tajawal | Arabic headings and Arabic blog text |
 
 Cairo sits after each Latin font so Arabic letters render in Cairo and Latin letters keep their font. Chinese pages use system fonts.
@@ -58,6 +58,8 @@ Type scale in use:
 - Buttons: red primary `bg-accent text-white rounded-full`, outline `border-primary/20 rounded-full`, dark `bg-primary text-white`. Main navbar CTA: `bg-accent-bright text-primary` with a soft red glow.
 - CTA arrows: `<ArrowReveal />` (`components/ui/arrow-reveal.tsx`) inside a `group` element; mirrored for Arabic automatically.
 - Motion respects `prefers-reduced-motion`.
+- Scroll reveals: wrap a section in `<FadeInSection>` (`components/ui/fade-in-section.tsx`); children with class `reveal-item` and `style={{ "--i": n }}` follow one after another. Only sections below the screen are hidden, and only by JavaScript, so crawlers and the first screen are never affected. The homepage hero keeps its own GSAP + Lenis scroll (`HeroWordmark.tsx`).
+- Brand look (user, 25 Dec): beige, black and red only; no colour blocks; one shape (rounded corners); natural photos with no tint or dark wash outside the homepage hero.
 
 ## Design rules
 

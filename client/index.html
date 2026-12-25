@@ -265,11 +265,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Importing Figtree for Headings and Plus Jakarta Sans for Body (Modern/Clean) -->
+    <!-- Bricolage Grotesque for headings (brand design system, 25 Dec; was Figtree), Plus Jakarta Sans for body, Cairo for Arabic -->
     <!-- Fonts (14 Dec): requested early but not render-blocking (PageSpeed:
          ~0.75 s). Text shows in the fallback font for a moment, then swaps.
          Added by a script because the CSP blocks inline onload handlers. -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap">
     <script>
       (function () {
         // Chinese pages use system fonts and never call Google Fonts
@@ -277,11 +277,11 @@
         if (/^zh/i.test(document.documentElement.lang)) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap';
+        l.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap';
         document.head.appendChild(l);
       })();
     </script>
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap" rel="stylesheet"></noscript>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Cairo:wght@300..900&display=swap" rel="stylesheet"></noscript>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
