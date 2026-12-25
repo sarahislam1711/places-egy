@@ -69,7 +69,7 @@ export interface UiText {
   viewAllAdmin: string;
   switchTo: string;
   switchToLabel: string;
-  resourcesItems: { blog: string; guides: string; stories: string; faqs: string; glossary: string };
+  resourcesItems: { blog: string; guides: string; tools: string; stories: string; faqs: string; glossary: string };
   servicesItems: { tenantRep: string; primary: string; resale: string; investment: string; income: string };
   adminItems: {
     rent: { title: string; tagline: string };

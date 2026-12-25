@@ -91,7 +91,7 @@ export const ZH: IntlText = {
     viewAllAdmin: "查看全部写字楼",
     switchTo: "English",
     switchToLabel: "Read this page in English",
-    resourcesItems: { blog: "博客（英文）", guides: "指南", stories: "客户案例", faqs: "常见问题", glossary: "术语表" },
+    resourcesItems: { blog: "博客（英文）", guides: "指南", tools: "免费工具（英文）", stories: "客户案例", faqs: "常见问题", glossary: "术语表" },
     servicesItems: {
       tenantRep: "租户代表",
       primary: "一手写字楼",

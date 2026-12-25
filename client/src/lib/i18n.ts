@@ -82,6 +82,11 @@ export const AR_LIVE: readonly string[] = [
   "/guides/how-to-choose-office-broker-egypt",
   // 14 Dec: foreign-company guide.
   "/guides/foreign-company-office-egypt",
+  // 24 Dec: free tools (hub + calculators).
+  "/tools",
+  "/tools/office-space-calculator",
+  "/tools/salary-calculator",
+  "/tools/property-sale-tax-calculator",
   "/why-places",
   "/resources/market-report",
   "/privacy-policy",

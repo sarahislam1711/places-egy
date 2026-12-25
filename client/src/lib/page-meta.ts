@@ -3,6 +3,7 @@
 // the build script imports this file directly.
 
 import { GUIDES_HUB_AR } from "./guides-ar";
+import { TOOLS, TOOLS_HUB, toolPath } from "./tools";
 
 const SITE = "https://places-egy.com";
 
@@ -12,7 +13,17 @@ export interface StaticPageMeta {
   url: string;
 }
 
+/** The free tools (24 Dec): titles and descriptions live in lib/tools.ts. */
+const toolsMeta = (lang: "en" | "ar"): Record<string, StaticPageMeta> =>
+  Object.fromEntries(
+    [{ path: "/tools", text: TOOLS_HUB[lang] }, ...TOOLS.map((t) => ({ path: toolPath(t.slug), text: t[lang] }))].map(({ path, text }) => {
+      const p = lang === "ar" ? `/ar${path}` : path;
+      return [p, { title: text.metaTitle, description: text.description, url: `${SITE}${p}` }];
+    }),
+  );
+
 export const STATIC_PAGE_META = {
+  ...toolsMeta("en"),
   // Hub pages (2 Dec): one wording for the page, the build-time HTML and the
   // server, built around the positioning "PLACES, an office real estate broker".
   "/listings": {
@@ -136,6 +147,7 @@ export const STATIC_PAGE_META = {
  * pages (useDocumentMeta) and script/prerender.ts (Arabic build-time HTML).
  */
 export const AR_PAGE_META: Record<string, StaticPageMeta> = {
+  ...toolsMeta("ar"),
   "/ar/services/tenant-representation": {
     title: "وسيط عقاري (بروكر) لإيجار مكاتب الشركات في القاهرة | PLACES",
     description:

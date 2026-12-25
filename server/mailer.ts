@@ -424,6 +424,9 @@ const LEAD_SOURCE_LABELS: Record<string, string> = {
   developer_survey_inline: "Developer survey inline card (guide page)",
   office_checklist_guide: "Office checklist card (guide page)",
   service_page_form: "Requirements form (service page)",
+  tool_office_space: "Office space calculator",
+  tool_salary: "Salary calculator",
+  tool_sale_tax: "Property sale tax calculator (wants to sell)",
 };
 
 const MAGNET_LABELS: Record<string, string> = {
@@ -475,6 +478,8 @@ function friendlyPageUrl(pageUrl: string): string {
   if (pageUrl === "/blog") return "Blog";
   if (pageUrl.startsWith("/guides/")) return `Guide: ${humanizeSlug(pageUrl.slice("/guides/".length))}`;
   if (pageUrl === "/guides") return "Guides hub";
+  const tool = pageUrl.match(/^\/(ar\/)?tools(?:\/(.+))?$/);
+  if (tool) return `${tool[2] ? `Tool: ${humanizeSlug(tool[2])}` : "Tools hub"}${tool[1] ? " (Arabic)" : ""}`;
   if (pageUrl.startsWith("/services/")) return `Service: ${humanizeSlug(pageUrl.slice("/services/".length))}`;
   if (pageUrl === "/services") return "Services page";
   if (pageUrl === "/contact") return "Contact page";

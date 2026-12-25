@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useHeroLogoBig } from "@/lib/hero-logo";
-import { Menu, X, Building2, TrendingUp, Handshake, Repeat, Coins, MessageCircle, ChevronDown, ArrowRight, Newspaper, HelpCircle, BookOpen, Compass, Sparkles, Key, Quote } from "lucide-react";
+import { Menu, X, Building2, TrendingUp, Handshake, Repeat, Coins, MessageCircle, Calculator, ChevronDown, ArrowRight, Newspaper, HelpCircle, BookOpen, Compass, Sparkles, Key, Quote } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
@@ -24,6 +24,7 @@ import { STORIES_HUB, storiesLive } from "@/lib/customer-stories";
 const RESOURCES = [
   { key: "blog", href: "/blog", icon: Newspaper },
   { key: "guides", href: "/guides", icon: Compass },
+  { key: "tools", href: "/tools", icon: Calculator },
   { key: "stories", href: STORIES_HUB, icon: Quote },
   { key: "faqs", href: "/faqs", icon: HelpCircle },
   { key: "glossary", href: "/glossary", icon: BookOpen },
