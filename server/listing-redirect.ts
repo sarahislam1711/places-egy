@@ -2,6 +2,7 @@ import type { Express, Request } from "express";
 import { supabaseAdmin } from "./supabase";
 import { renderNotFound } from "./seo/render";
 import { MERGED_LISTINGS } from "./listing-merges";
+import { LISTING_PATH } from "./redirects";
 
 // Server-side listing URL handling for /listings/{id}-{slug}:
 // - live listing, wrong or missing slug -> 301 to the canonical URL
@@ -70,13 +71,6 @@ export function canonicalListingPath(l: {
   return fallback ? `/listings/${l.id}-${fallback}` : `/listings/${l.id}`;
 }
 
-// Matches /listings/{id}-{slug} or /listings/{id}, and the Arabic twins under
-// /ar (29 Nov). Captures the optional /ar prefix and the leading numeric id.
-// Does NOT match /listings itself or /listings?query (those are the index).
-// Chinese and Turkish twins (/zh, /tr, 19 Dec): noindex pages, shown only
-// once that language's text exists (listing_translations).
-const LISTING_PATH = /^(\/ar|\/zh|\/tr)?\/listings\/(\d+)(?:-[^/]*)?$/;
-
 async function lookupListing(
   id: number,
   now: number,
@@ -112,18 +106,26 @@ export function registerListingRedirects(app: Express) {
   app.use((req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
 
+    // Does NOT match /listings itself or /listings?query (those are the index).
+    // Chinese and Turkish twins (/zh, /tr, 19 Dec): noindex pages, shown only
+    // once that language's text exists (listing_translations).
     const match = LISTING_PATH.exec(req.path);
     if (!match) return next();
+
+    // redirects.ts leaves the trailing slash on listing URLs to this file, so
+    // an old address with a slash still reaches the current page in one hop.
+    const reqPath = req.path.replace(/\/+$/, "");
+    const query = req.url.slice(req.path.length);
+    const serve = () => (reqPath === req.path ? next() : res.redirect(301, reqPath + query));
 
     const ar = match[1] === "/ar";
     const intl = match[1] === "/zh" || match[1] === "/tr" ? (match[1].slice(1) as "zh" | "tr") : null;
     const id = Number.parseInt(match[2], 10);
-    if (!Number.isInteger(id) || id <= 0) return next();
+    if (!Number.isInteger(id) || id <= 0) return serve();
 
     const now = Date.now();
     lookupListing(id, now)
       .then(async ({ exists, path, arabic }) => {
-        const query = req.url.slice(req.path.length);
         if (exists && intl) {
           // Imported here: seo/data.ts imports this file.
           const { getListingTranslations } = await import("./seo/data");
@@ -131,7 +133,7 @@ export function registerListingRedirects(app: Express) {
           // No text in this language yet: the English page, for now.
           if (!translated && path) return res.redirect(302, path + query);
           if (path && req.path !== `/${intl}${path}`) return res.redirect(301, `/${intl}${path}${query}`);
-          return next();
+          return serve();
         }
         if (exists) {
           if (ar) {
@@ -139,13 +141,13 @@ export function registerListingRedirects(app: Express) {
             // the English one for now (temporary: it appears once translated).
             if (!arabic && path) return res.redirect(302, path + query);
             if (path && req.path !== `/ar${path}`) return res.redirect(301, `/ar${path}${query}`);
-            return next();
+            return serve();
           }
           // Title edits change the slug; send old URLs to the current one.
           if (path && req.path !== path) {
             return res.redirect(301, path + query);
           }
-          return next();
+          return serve();
         }
         // A copy that was removed: its kept twin, when that one is still live.
         const twinId = MERGED_LISTINGS.get(id);
@@ -159,11 +161,11 @@ export function registerListingRedirects(app: Express) {
         // Retired listing: 301 to the location named in the old slug when
         // there is a clear match, otherwise 410 Gone with a helpful page. The
         // Arabic twin does the same in Arabic.
-        const location = locationFromSlug(req.path.replace(/^\/(ar|zh|tr)/, ""));
+        const location = locationFromSlug(reqPath.replace(/^\/(ar|zh|tr)/, ""));
         // Retired zh/tr listing: the English area page (no zh/tr twin for most areas).
         if (location) return res.redirect(301, `${ar ? "/ar" : ""}/locations/${location}`);
         res.status(410).type("html").send(renderNotFound("410", ar ? "ar" : "en"));
       })
-      .catch(() => next()); // fail open on unexpected errors
+      .catch(() => serve()); // fail open on unexpected errors
   });
 }

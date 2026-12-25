@@ -3,6 +3,7 @@ import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl
 import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderTypeLanding, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, listingsShowDefaultOrder, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
+import { isBlogCategory } from "./known-routes";
 import { registerSitemapRoutes } from "./sitemap";
 import { renderStoriesHub, renderStory } from "./customer-stories";
 import { ensureAlternates } from "./html";
@@ -45,16 +46,14 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     };
 
   app.get(["/", "/index.html"], send(() => renderHome()));
-  // The Arabic glossary was dropped (29 Nov); its address goes to the Arabic guides.
-  app.get("/ar/glossary", (_req, res) => res.redirect(301, "/ar/guides"));
   // Arabic home (29 Nov).
   app.get("/ar", send(() => renderHomeAr()));
   // Cloudflare's page rule rewrites /listings to /listings/index.html at the edge.
   app.get(["/listings", "/listings/index.html"], send((req) => renderListingsIndex(1, listingsShowDefaultOrder(req.query))));
+  // Page 1 never gets here: redirects.ts sends it to /listings.
   app.get("/listings/page/:n", (req, res, next) => {
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || String(n) !== req.params.n) return next();
-    if (n === 1) return res.redirect(301, "/listings");
     return send((r) => renderListingsIndex(n, listingsShowDefaultOrder(r.query)))(req, res, next);
   });
   // listing-redirect.ts runs first: unknown ids and non-canonical slugs never get here.
@@ -73,7 +72,6 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
   app.get("/ar/listings/page/:n", (req, res, next) => {
     const n = Number(req.params.n);
     if (!Number.isInteger(n) || String(n) !== req.params.n) return next();
-    if (n === 1) return res.redirect(301, "/ar/listings");
     return send((r) => renderListingsIndexAr(n, listingsShowDefaultOrder(r.query)))(req, res, next);
   });
   app.get(
@@ -119,6 +117,14 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     });
   app.get(["/blog", "/blog/index.html"], blogHub("en"));
   app.get(["/ar/blog", "/ar/blog/index.html"], blogHub("ar"));
+  // Category pages show the same posts as the hub, so they carry the hub's title
+  // and canonical (not the homepage's). Unknown categories stay a real 404.
+  for (const [route, lang] of [["/blog/category/:category", "en"], ["/ar/blog/category/:category", "ar"]] as const) {
+    app.get(route, async (req, res, next) => {
+      if (!(await isBlogCategory(String(req.params.category)))) return next();
+      return blogHub(lang)(req, res, next);
+    });
+  }
   app.get("/blog/:slug", blogPost("en"));
   app.get("/ar/blog/:slug", blogPost("ar"));
   app.get("/locations/:slug", send((req) => renderLocation(String(req.params.slug))));

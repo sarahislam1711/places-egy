@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import { isBlogCategory } from "./seo/known-routes";
 
 const BLOG_SLUG_TTL_MS = 10 * 60 * 1000;
 type BlogSlugs = {
@@ -60,7 +61,7 @@ export async function getBlogSlugSets(): Promise<BlogSlugs> {
 
 // Permanent (301) redirects for retired URLs — preserves SEO link equity
 // and keeps any external bookmarks landing on a useful page.
-const PERMANENT_REDIRECTS: Record<string, string> = {
+export const PERMANENT_REDIRECTS: Record<string, string> = {
   "/services/corporate-leasing": "/services/tenant-representation",
   // Leasing page became the tenant representation page (2026-11-25).
   "/services/leasing": "/services/tenant-representation",
@@ -220,6 +221,12 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
   "/ar/blog/أشتري-ولا-أأجر-مكتب-لشركتي؟-دليل-عملي-ق": "/ar/blog/شراء-ام-ايجار-مكتب",
   "/ar/blog/دليل-المكاتب-الإدارية-مصر": "/ar/blog/دليل-المكاتب-الادارية-مصر",
   "/ar/blog/مكاتذ-التسعين-الشمالى": "/ar/blog/مكاتب-التسعين-الشمالى",
+
+  // The Arabic glossary was dropped (29 Nov); its address goes to the Arabic guides.
+  "/ar/glossary": "/ar/guides",
+  // Page 1 of the listings index is the index itself.
+  "/listings/page/1": "/listings",
+  "/ar/listings/page/1": "/ar/listings",
 };
 
 // Prefix redirects for path roots that have moved. Anything matching the
@@ -275,161 +282,121 @@ function lookupRedirect(rawPath: string): string | undefined {
   return undefined;
 }
 
-export function registerRedirects(app: Express) {
-  app.use((req, res, next) => {
-    if (req.method === "GET" || req.method === "HEAD") {
-      // Ignore a trailing slash here so /old-page/ goes to its target in one hop
-      // instead of /old-page/ → /old-page → target.
-      const target = lookupRedirect(req.path.length > 1 ? req.path.replace(/\/+$/, "") : req.path);
-      if (target) {
-        const query = req.url.slice(req.path.length);
-        res.redirect(301, canonicalEncode(target) + query);
-        return;
-      }
-      for (const { from, to } of PREFIX_REDIRECTS) {
-        if (req.path === from || req.path.startsWith(`${from}/`)) {
-          const rest = req.path.slice(from.length);
-          const query = req.url.slice(req.path.length);
-          res.redirect(301, to + rest + query);
-          return;
-        }
-      }
-      // Blog category URL cleanup + legacy → clean conversion.
-      //  - Legacy /blog?category=foo → /blog/category/foo (301, clean URLs)
-      //  - Legacy /blog?category=uncategorized-* → real replacement category
-      //    (English → admin-offices, Arabic → المكاتب-الإدارية)
-      // Also handles the path-form /blog/category/uncategorized* by redirecting
-      // to the same replacement.
-      const isBlogEn = req.path === "/blog";
-      const isBlogAr = req.path === "/ar/blog";
-      const isBlogEnCat = req.path.startsWith("/blog/category/");
-      const isBlogArCat = req.path.startsWith("/ar/blog/category/");
+// /listings/{id}-{slug} and its /ar, /zh and /tr twins. Slash-tolerant:
+// listing-redirect.ts looks the listing up and drops the slash in the same hop.
+export const LISTING_PATH = /^(\/ar|\/zh|\/tr)?\/listings\/(\d+)(?:-[^/]*)?\/*$/;
 
-      // Resolve the category slug from either query or path.
-      let catRaw: string | null = null;
-      let base = "";
-      if ((isBlogEn || isBlogAr) && typeof req.query.category === "string") {
-        catRaw = req.query.category;
-        base = isBlogAr ? "/ar/blog" : "/blog";
-      } else if (isBlogEnCat) {
-        catRaw = decodeURIComponent(req.path.slice("/blog/category/".length));
-        base = "/blog";
-      } else if (isBlogArCat) {
-        catRaw = decodeURIComponent(req.path.slice("/ar/blog/category/".length));
-        base = "/ar/blog";
-      }
+const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") || "/" : path);
 
-      if (catRaw != null && base) {
-        const catLower = catRaw.toLowerCase();
-        const isUncategorized =
-          catLower === "uncategorized" ||
-          catLower === "uncategorised" ||
-          catLower.startsWith("uncategorized-") ||
-          catLower.startsWith("uncategorised-") ||
-          catRaw === "غير-مصنف";
+// Retired blog categories. "Uncategorized" and "Guides and Tips" (common
+// WordPress slug variants, English and Arabic) go to the main category.
+const RETIRED_CATEGORIES = new Set([
+  "uncategorized",
+  "uncategorised",
+  "غير-مصنف",
+  "guides-and-tips",
+  "guides-tips",
+  "guides",
+  "tips",
+  "guides-tips-en",
+  "أدلة ونصائح",
+  "أدلة-ونصائح",
+  "الأدلة-والنصائح",
+  "الأدلة والنصائح",
+  "نصائح",
+  "أدلة",
+]);
 
-        // Uncategorized → the real replacement category per language.
-        if (isUncategorized) {
-          const replacement =
-            base === "/ar/blog" ? "المكاتب-الإدارية" : "admin-offices";
-          res.redirect(301, `${base}/category/${encodeURIComponent(replacement)}`);
-          return;
-        }
-
-        // Retired "Guides and Tips" WP category → admin-offices. Same reason
-        // as the uncategorized shim above: prevents 404s from any external
-        // links or GSC-indexed URLs pointing at the old slug. Covers the
-        // common WordPress slug variants for this category name.
-        const isRetiredGuidesTips =
-          catLower === "guides-and-tips" ||
-          catLower === "guides-tips" ||
-          catLower === "guides" ||
-          catLower === "tips" ||
-          catLower === "guides-tips-en" ||
-          // Arabic variants. WP usually slugifies "أدلة ونصائح" by
-          // replacing the space with a hyphen but keeps the original
-          // characters in the URL when someone links to it uncleaned.
-          // Match both forms.
-          catRaw === "أدلة ونصائح" ||
-          catRaw === "أدلة-ونصائح" ||
-          catRaw === "الأدلة-والنصائح" ||
-          catRaw === "الأدلة والنصائح" ||
-          catRaw === "نصائح" ||
-          catRaw === "أدلة";
-        if (isRetiredGuidesTips) {
-          const replacement =
-            base === "/ar/blog" ? "المكاتب-الإدارية" : "admin-offices";
-          res.redirect(301, `${base}/category/${encodeURIComponent(replacement)}`);
-          return;
-        }
-
-        // Legacy query-string form → clean path form (only when the request
-        // came in via ?category=; already-clean path URLs are left alone).
-        if (isBlogEn || isBlogAr) {
-          res.redirect(
-            301,
-            `${base}/category/${encodeURIComponent(catRaw)}`,
-          );
-          return;
-        }
-      }
-    }
-    next();
-  });
-
-  // Arabic posts were once listed in the sitemap under /blog/<slug>, where they
-  // serve the SPA shell with a homepage canonical. 301 them to /ar/blog/<slug>.
-  app.use(async (req, res, next) => {
-    if (req.method !== "GET" && req.method !== "HEAD") return next();
-    const m = req.path.match(/^\/blog\/([^/]+)$/);
-    if (!m) return next();
+async function categoryRedirect(path: string, query: string): Promise<string | undefined> {
+  const m = path.match(/^(\/ar)?\/blog(?:(\/category)(?:\/(.+))?)?$/);
+  if (!m) return undefined;
+  const base = `${m[1] ?? ""}/blog`;
+  if (m[2] && !m[3]) return base; // /blog/category without a category
+  let category: string;
+  if (m[3]) {
     try {
-      const slug = safeDecode(m[1]);
-      const { en, ar } = await getBlogSlugSets();
-      if (ar.has(slug) && !en.has(slug)) {
-        const query = req.url.slice(req.path.length);
-        return res.redirect(301, canonicalEncode(`/ar/blog/${m[1]}`) + query);
-      }
+      category = decodeURIComponent(m[3]);
     } catch {
-      // WP unreachable — fall through and serve normally.
+      return undefined;
     }
-    next();
-  });
+  } else {
+    // Legacy /blog?category=foo → /blog/category/foo
+    const values = new URLSearchParams(query).getAll("category");
+    if (values.length !== 1) return undefined;
+    category = values[0];
+  }
+  const lower = category.toLowerCase();
+  if (RETIRED_CATEGORIES.has(lower) || /^uncategori[sz]ed-/.test(lower)) {
+    category = m[1] ? "المكاتب-الإدارية" : "admin-offices";
+  } else if (m[3]) {
+    return undefined; // already a clean category URL
+  } else if (!category.trim() || !(await isBlogCategory(category))) {
+    return base; // ?category= left empty or naming no real category: the blog, not a 404
+  }
+  return `${base}/category/${encodeURIComponent(category)}`;
+}
 
-  // /ar/blog/<english-slug> (a common hand-typed mistake) -> the Arabic twin.
-  app.use(async (req, res, next) => {
-    if (req.method !== "GET" && req.method !== "HEAD") return next();
-    const m = req.path.match(/^\/ar\/blog\/([^/]+)$/);
-    if (!m) return next();
-    try {
-      const slug = safeDecode(m[1]);
-      const { ar, enToAr } = await getBlogSlugSets();
+type Location = { path: string; query: string };
+
+/** One redirect rule applied to an address, or undefined when none matches. */
+async function nextStep({ path, query }: Location): Promise<Location | undefined> {
+  const bare = trimSlash(path);
+  const target = lookupRedirect(bare);
+  if (target) return { path: canonicalEncode(target), query };
+
+  for (const { from, to } of PREFIX_REDIRECTS) {
+    if (path === from || path.startsWith(`${from}/`)) return { path: to + path.slice(from.length), query };
+  }
+
+  // The category moves from the query string into the path, so the query goes.
+  const category = await categoryRedirect(bare, query);
+  if (category) return { path: category, query: "" };
+
+  const post = bare.match(/^(\/ar)?\/blog\/([^/]+)$/);
+  if (post) {
+    const slug = safeDecode(post[2]);
+    const { en, ar, enToAr } = await getBlogSlugSets();
+    if (!post[1]) {
+      // Arabic posts were once listed in the sitemap under /blog/<slug>, where
+      // they serve the SPA shell with a homepage canonical.
+      if (ar.has(slug) && !en.has(slug)) return { path: canonicalEncode(`/ar/blog/${post[2]}`), query };
+    } else {
+      // /ar/blog/<english-slug> (a common hand-typed mistake) → the Arabic twin.
       const twin = !ar.has(slug) ? enToAr.get(slug) : undefined;
-      if (twin) {
-        const query = req.url.slice(req.path.length);
-        return res.redirect(301, canonicalEncode(`/ar/blog/${twin}`) + query);
-      }
-    } catch {
-      // WP unreachable — fall through and serve normally.
+      if (twin) return { path: canonicalEncode(`/ar/blog/${twin}`), query };
     }
-    next();
-  });
+  }
 
-  // Trailing-slash 301 redirect — canonicalize every URL to the no-slash form so
-  // search engines see one URL per page and link equity stays consolidated.
-  // Skips the root path "/" which must keep its slash. Preserves the query string.
-  // Applies to GET and HEAD only (HEAD is used by crawlers and link checkers).
-  app.use((req, res, next) => {
-    if (
-      (req.method === "GET" || req.method === "HEAD") &&
-      req.path.length > 1 &&
-      req.path.endsWith("/")
-    ) {
-      const trimmed = req.path.replace(/\/+$/, "");
-      const query = req.url.slice(req.path.length);
-      res.redirect(301, trimmed + query);
-      return;
-    }
+  // Every URL has one no-slash form, so link equity stays on one address.
+  if (bare !== path && !LISTING_PATH.test(path)) return { path: bare, query };
+  return undefined;
+}
+
+/**
+ * Where an address finally lands, or null when it isn't redirected. Rules are
+ * followed here, not by the browser, so visitors and Google always get a
+ * single 301 however many rules an old address matches.
+ */
+export async function resolveRedirect(path: string, query = ""): Promise<string | null> {
+  const seen = new Set([path + query]);
+  let current: Location = { path, query };
+  for (let next = await nextStep(current); next; next = await nextStep(current)) {
+    const key = next.path + next.query;
+    if (seen.has(key)) return null; // rules that loop: serve the page instead
+    seen.add(key);
+    current = next;
+  }
+  if (seen.size === 1) return null;
+  // A Location starting with "//" (or "/\") would send visitors to another website.
+  return current.path.replace(/^[\\/]{2,}/, "/") + current.query;
+}
+
+export function registerRedirects(app: Express) {
+  // GET and HEAD only (HEAD is used by crawlers and link checkers).
+  app.use(async (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const target = await resolveRedirect(req.path, req.url.slice(req.path.length));
+    if (target) return res.redirect(301, target);
     next();
   });
 }
