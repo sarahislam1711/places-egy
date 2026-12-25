@@ -33,6 +33,10 @@
   /* 5 Dec: soft panel tone for cards and boxes (replaces stark white boxes
      site-wide; white stays for inputs, menus, pop-ups and modals). */
   --color-surface: #F1ECE5;
+  /* Tools hub cards only */
+  --color-tint-rose: #F6E1DD;
+  --color-tint-sand: #F3E7CF;
+  --color-tint-stone: #E9E4DB;
 
   --color-card: #FFFFFF;
   --color-card-foreground: #111111;

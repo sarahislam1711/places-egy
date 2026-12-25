@@ -8,7 +8,7 @@ import { useLang } from "@/lib/ui-text";
 
 const INK = "#111111";
 const RED = "#C52934";
-const SOFT = "#D4CFC8";
+const SOFT = "rgb(17 17 17 / 0.16)"; // shows on every card tint
 
 type Props = { isAr: boolean };
 /** Number first, unit after it, inside a left-to-right drawing. */
