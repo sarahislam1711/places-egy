@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -34,12 +35,12 @@ const FILTERS: Filter[] = [
   { id: "planning", label: "Planning & costs", match: (g) => g.category === "Planning" || g.category === "Costs" },
 ];
 
-function GuideCard({ guide }: { guide: Guide }) {
+function GuideCard({ guide, index }: { guide: Guide; index: number }) {
   const { isAr, href: L } = useLang();
   return (
     <Link
       href={L(`/guides/${guide.slug}`)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl ${tint(index, 4)} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         {guide.imageUrl && (
@@ -194,9 +195,9 @@ export default function GuidesIndexPage() {
               </div>
             </div>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {shown.map((g) => (
+              {shown.map((g, i) => (
                 <li key={g.slug}>
-                  <GuideCard guide={g} />
+                  <GuideCard guide={g} index={i} />
                 </li>
               ))}
             </ul>

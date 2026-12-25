@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { Banknote } from "lucide-react";
 import { fmtMoney, perSqmCell, priceGuideCopy, type DealSlug, type PriceGuide as Guide, type PriceGuideRow } from "@/lib/landing-pages";
 import { guideLabelAr, perSqmCellAr, priceGuideCopyAr, totalCellAr } from "@/lib/landing-pages-ar";
@@ -34,9 +35,9 @@ export function PriceGuideSection({
   // The total column only on the size table: by finishing it would mix small
   // and large units. The middle-half range sits under the typical figure, so
   // the table fits a phone without scrolling sideways.
-  const table = (title: string, col: string, rows: PriceGuideRow[], withTotal: boolean) =>
+  const table = (title: string, col: string, rows: PriceGuideRow[], withTotal: boolean, i: number) =>
     rows.length ? (
-      <div className="rounded-2xl bg-surface p-5 md:p-7">
+      <div className={`rounded-2xl ${tint(i)} p-5 md:p-7`}>
         <h3 className="text-lg md:text-xl font-serif font-bold text-primary">{title}</h3>
         <table className="mt-4 w-full text-start text-sm md:text-base">
           <thead>
@@ -52,7 +53,7 @@ export function PriceGuideSection({
                 <th scope="row" className="pe-3 py-3 text-start font-semibold text-primary">{label(r)}</th>
                 <td className="pe-3 py-3">
                   <span className="block font-serif text-lg md:text-xl font-bold text-primary whitespace-nowrap"><bdi>{cell(r.perSqm[1])}</bdi></span>
-                  <span className="mt-0.5 block text-xs md:text-sm text-primary/60">
+                  <span className="mt-0.5 block text-xs md:text-sm text-primary/70">
                     <span className="sr-only">{c.colRange}: </span>
                     <bdi>{cell(r.perSqm[0])}</bdi> – <bdi>{cell(r.perSqm[2])}</bdi>
                   </span>
@@ -74,8 +75,8 @@ export function PriceGuideSection({
         </h2>
         <p className="mt-3 max-w-3xl text-base md:text-lg text-muted-foreground leading-relaxed">{c.lead}</p>
         <div className={`mt-7 grid gap-5 ${guide.byFinish.length && guide.bySize.length ? "lg:grid-cols-2" : ""}`}>
-          {table(c.finishHeading, c.colFinish, guide.byFinish, false)}
-          {table(c.sizeHeading, c.colSize, guide.bySize, true)}
+          {table(c.finishHeading, c.colFinish, guide.byFinish, false, 1)}
+          {table(c.sizeHeading, c.colSize, guide.bySize, true, 2)}
         </div>
         <p className="mt-4 text-sm text-muted-foreground">{c.rangeNote} {c.source}</p>
       </div>

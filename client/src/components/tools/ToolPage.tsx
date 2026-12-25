@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, ChevronRight, LayoutGrid } from "lucide-react";
@@ -189,7 +190,7 @@ export function ToolPage({ slug, inputs, result, carry, gated = true, children }
             <h1 className="max-w-4xl font-serif text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-balance text-primary md:text-[3.6rem]">{x.h1}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">{x.intro}</p>
             {/* Masked in Clarity recordings: people type salaries and prices here. */}
-            <div data-clarity-mask="true" className="mt-10 grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
+            <div data-clarity-mask="true" className="mt-10 grid gap-5 lg:grid-cols-2 lg:gap-6">
               <div className="space-y-7 rounded-3xl bg-surface p-6 md:p-10" onInputCapture={arm} onClickCapture={arm}>{inputs}</div>
               {gated ? <ToolGate toolId={tool.id} toolName={tool.en.name} armed={armed}>{result}</ToolGate> : result}
             </div>
@@ -212,11 +213,11 @@ export function ToolPage({ slug, inputs, result, carry, gated = true, children }
           <div className="container mx-auto max-w-6xl px-6 md:px-10">
             <h2 className="mb-6 font-serif text-2xl font-bold text-primary md:text-3xl">{isAr ? "الخطوة التالية" : "What to work out next"}</h2>
             <ul className="grid gap-5 md:grid-cols-2">
-              {tool.next.map((s) => {
+              {tool.next.map((s, i) => {
                 const ot = isAr ? findTool(s).ar : findTool(s).en;
                 return (
                   <li key={s}>
-                    <Link href={toolHref(s)} className="group flex h-full items-start justify-between gap-6 rounded-2xl bg-surface p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <Link href={toolHref(s)} className={`group flex h-full items-start justify-between gap-6 rounded-2xl ${tint(i)} p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}>
                       <span>
                         <span className="block font-serif text-lg font-bold text-primary transition-colors group-hover:text-accent md:text-xl">{ot.name}</span>
                         <span className="mt-2 block leading-relaxed text-muted-foreground">{ot.card}</span>

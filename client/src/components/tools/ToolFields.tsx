@@ -81,13 +81,13 @@ export function ChoiceField<T extends string | number>({ label, hint, options, v
 /** Dark result panel: one big answer, then rows. */
 export function ResultPanel({ label, value, note, children }: { label: string; value: string; note?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="rounded-3xl bg-primary p-7 text-white md:p-10 lg:sticky lg:top-28">
+    <div className="flex h-full flex-col rounded-3xl bg-primary p-7 text-white md:p-10">
       <div aria-live="polite">
         <p className="text-base text-white/75">{label}</p>
         <p className="mt-2 font-serif text-[2.6rem] font-bold leading-none tracking-[-0.03em] tabular-nums md:text-6xl"><bdi>{value}</bdi></p>
         {note && <p className="mt-4 text-base leading-relaxed text-white/75">{note}</p>}
       </div>
-      {children && <dl className="mt-8 space-y-4">{children}</dl>}
+      {children && <dl className="mt-auto space-y-4 pt-8">{children}</dl>}
     </div>
   );
 }

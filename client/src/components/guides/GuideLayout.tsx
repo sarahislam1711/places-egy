@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -64,7 +65,7 @@ export function ChecklistCard({ guideSlug, className = "" }: { guideSlug?: strin
   const { isAr } = useLang();
   const A = isAr ? CARDS_AR : null;
   return (
-    <div className={`rounded-3xl bg-surface p-6 md:p-8 ${className}`}>
+    <div className={`rounded-3xl bg-tint-sand p-6 md:p-8 ${className}`}>
       <div className="flex flex-col gap-6">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-xs font-semibold text-accent">
@@ -105,7 +106,7 @@ export function SurveyCard({ guideSlug, className = "" }: { guideSlug?: string; 
   const { isAr } = useLang();
   const A = isAr ? CARDS_AR : null;
   return (
-    <div className={`rounded-2xl bg-surface p-5 ${className}`}>
+    <div className={`rounded-2xl bg-tint-rose p-5 ${className}`}>
       <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent">
         <FileText className="h-5 w-5" aria-hidden />
       </span>
@@ -380,12 +381,12 @@ export function GuideLayout({ guide: guideEn, wordCount, children }: Props) {
               </Link>
             </div>
             <ul className="grid gap-5 md:grid-cols-2">
-              {more.map((g) => (
+              {more.map((g, i) => (
                 <li key={g.slug}>
                   <Link
                     href={guidePath(g.slug)}
                     onClick={() => trackEvent("guide_next_click", { from_slug: guide.slug, to_slug: g.slug })}
-                    className="group flex h-full overflow-hidden rounded-2xl bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className={`group flex h-full overflow-hidden rounded-2xl ${tint(i)} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
                   >
                     {g.imageUrl && (
                       <div className="w-[38%] shrink-0 overflow-hidden bg-muted">

@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -218,19 +219,19 @@ export default function FAQIndexPage() {
               Browse by topic
             </span>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {FAQ_SECTIONS.map((section) => {
+              {FAQ_SECTIONS.map((section, i) => {
                 const Icon = SECTION_ICONS[section.id] ?? Brain;
                 const count = countQuestionsInSection(section);
                 return (
                   <div
                     key={section.id}
-                    className="group relative flex flex-col h-full p-7 rounded-2xl bg-surface hover:border-primary hover:shadow-xl transition duration-300"
+                    className={`group relative flex flex-col h-full p-7 rounded-2xl ${tint(i)} hover:border-primary hover:shadow-xl transition duration-300`}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <span className="inline-flex w-10 h-10 items-center justify-center rounded-full bg-accent/10 text-accent">
                         <Icon className="w-5 h-5" />
                       </span>
-                      <span className="text-xs font-bold uppercase tracking-widest text-primary/65">
+                      <span className="text-xs font-bold uppercase tracking-widest text-primary/70">
                         {section.number.toString().padStart(2, "0")}
                       </span>
                     </div>
@@ -257,7 +258,7 @@ export default function FAQIndexPage() {
                     </ul>
                     <Link
                       href={`/faqs/${section.id}`}
-                      className="flex items-center justify-between mt-auto pt-4 border-t border-border/40"
+                      className="flex items-center justify-between mt-auto pt-4"
                     >
                       <span className="text-xs text-muted-foreground">
                         {count} question{count === 1 ? "" : "s"}

@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tints";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Link } from "wouter";
@@ -290,7 +291,7 @@ export default function Developers() {
               <a
                 key={i}
                 href={dev.slug ? L(`/developers/${dev.slug}`) : `/listings?developer=${encodeURIComponent(dev.name)}`}
-                className="group relative flex flex-col h-full bg-surface rounded-2xl overflow-hidden hover:shadow-xl transition duration-300"
+                className={`group relative flex flex-col h-full ${tint(i)} rounded-2xl overflow-hidden hover:shadow-xl transition duration-300`}
               >
                 <div className="p-6 md:p-8">
                   <div className="h-12 md:h-14 w-40 flex items-center justify-start mb-4 md:mb-6">
