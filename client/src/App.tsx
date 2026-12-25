@@ -3,22 +3,21 @@ import { useEffect, useLayoutEffect, lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MobileBottomBar } from "@/components/layout/MobileBottomBar";
 import { BookMeetingFloat } from "@/components/BookMeetingFloat";
-import { SignupGateModal } from "@/components/SignupGateModal";
+import { SignupGate } from "@/components/SignupGate";
 import { ConciergeWidget } from "@/components/magnets/ConciergeWidget";
 import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { LANG_INFO, alternatesFor, langOfPath } from "@/lib/i18n";
 
-// Eager imports — Home loads on first paint, NotFound is imported as a
+// Home is its own chunk, fetched before the first render on home addresses
+// (main.tsx), so the other pages don't download it. NotFound is imported as a
 // component by faqs-section + locations/detail (React.lazy can't be used
 // when the result is rendered as <NotFound /> instead of routed).
-import Home from "@/pages/home";
+import { HomePage as Home } from "@/lib/home-page";
 import NotFound from "@/pages/not-found";
 
 // All other pages are code-split — each becomes its own chunk loaded on demand.
@@ -567,26 +566,23 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <SchemaMarkup schema={organizationSchema} />
-        <SchemaMarkup schema={websiteSchema} />
-        <Toaster />
-        <ScrollToTop />
-        <CanonicalTag />
-        <LanguageTags />
-        <PageViewTracker />
-        <OutboundClickTracker />
-        <Router />
-        <MobileBottomBar />
-        {/* Book-a-meeting float HIDDEN 2026-08-17 per user request.
-            Component + build code intentionally kept in the codebase
-            (client/src/components/BookMeetingFloat.tsx). To re-enable,
-            uncomment the line below. */}
-        {/* <BookMeetingFloat /> */}
-        <SignupGateModal />
-        <ConciergeWidget />
-        <CookieBanner />
-      </TooltipProvider>
+      <SchemaMarkup schema={organizationSchema} />
+      <SchemaMarkup schema={websiteSchema} />
+      <ScrollToTop />
+      <CanonicalTag />
+      <LanguageTags />
+      <PageViewTracker />
+      <OutboundClickTracker />
+      <Router />
+      <MobileBottomBar />
+      {/* Book-a-meeting float HIDDEN 2026-08-17 per user request.
+          Component + build code intentionally kept in the codebase
+          (client/src/components/BookMeetingFloat.tsx). To re-enable,
+          uncomment the line below. */}
+      {/* <BookMeetingFloat /> */}
+      <SignupGate />
+      <ConciergeWidget />
+      <CookieBanner />
     </QueryClientProvider>
   );
 }
