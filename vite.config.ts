@@ -5,6 +5,7 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { visualizer } from "rollup-plugin-visualizer";
 import { metaImagesPlugin } from "./vite-plugin-meta-images";
+import { routePreloadPlugin } from "./vite-plugin-route-preload";
 
 export default defineConfig({
   plugins: [
@@ -12,6 +13,7 @@ export default defineConfig({
     runtimeErrorOverlay(),
     tailwindcss(),
     metaImagesPlugin(),
+    routePreloadPlugin(),
     ...(process.env.ANALYZE_BUNDLE
       ? [visualizer({ filename: "dist/bundle-stats.html", gzipSize: true, brotliSize: true }) as any]
       : []),

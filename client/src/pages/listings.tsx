@@ -41,14 +41,16 @@ const PAGE_SIZE = 48;
 /**
  * The first page of listings the server put in the HTML (server/seo/render.ts
  * embedFirstPage, 22 Dec): shown at once while the full list downloads, so the
- * first cards no longer wait for ~350 KB from Supabase. Read once and removed,
- * so a later visit in the same tab never shows it stale.
+ * first cards no longer wait for ~350 KB from Supabase. The page removes it
+ * once it is on screen (not while rendering: React may start a first render
+ * over, which then found nothing and drew the skeleton), so a later visit in
+ * the same tab never shows it stale.
  */
-function takeFirstPage(): Listing[] | undefined {
+const FIRST_PAGE_ID = "listings-first-page";
+function readFirstPage(): Listing[] | undefined {
   if (typeof document === "undefined") return undefined;
-  const el = document.getElementById("listings-first-page");
+  const el = document.getElementById(FIRST_PAGE_ID);
   if (!el) return undefined;
-  el.remove();
   try {
     const rows = JSON.parse(el.textContent || "");
     return Array.isArray(rows) && rows.length ? (rows as Listing[]) : undefined;
@@ -166,8 +168,9 @@ export default function ListingsPage() {
   // Only for the plain first page: with filters, a search or another page the
   // server's first 48 aren't what this view shows (the server leaves it out then).
   const [firstPage] = useState(() =>
-    !routeParams.page && buildListingsSearch(initial) === "" ? takeFirstPage() : undefined,
+    !routeParams.page && buildListingsSearch(initial) === "" ? readFirstPage() : undefined,
   );
+  useEffect(() => document.getElementById(FIRST_PAGE_ID)?.remove(), []);
   const { data: listings = [], isLoading, isPlaceholderData, error } = useQuery<Listing[]>({
     queryKey: ["listings"],
     placeholderData: firstPage,

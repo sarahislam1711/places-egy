@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps, type ComponentType } from "react";
 import { textLang } from "@/lib/i18n";
 import { X, FileText } from "lucide-react";
 import { ArrowReveal } from "@/components/ui/arrow-reveal";
-import { LeadForm } from "@/components/LeadForm";
+import type { LeadForm as LeadFormType } from "@/components/LeadForm";
 import { trackEvent } from "@/lib/analytics";
 import { useLocation } from "wouter";
 import { useLang } from "@/lib/ui-text";
@@ -22,6 +22,10 @@ import { reportAllowed, scheduleReport, setReportOnScreen } from "@/lib/magnet-c
 // only. Close the tab and come back tomorrow → magnet appears again. The
 // ONLY permanent suppression is a successful form submission (SUBMITTED_KEY
 // in localStorage) — that persists forever across visits.
+// The sign-up form is downloaded when the popup is opened, not with every page.
+const loadLeadForm = () => import("@/components/LeadForm").then((m) => m.LeadForm);
+const warmUp = () => void loadLeadForm().catch(() => {});
+
 const DISMISS_KEY = "corner_magnet_dismissed_this_session";
 const SUBMITTED_KEY = "market_report_submitted_at";
 // Mobile viewports get a longer delay — the concierge appears at 8s on
@@ -80,6 +84,7 @@ export function CornerSlideMagnet() {
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [LeadForm, setLeadForm] = useState<ComponentType<ComponentProps<typeof LeadFormType>> | null>(null);
 
   // Only on pages the rules in magnet-coord give it, and never while the
   // concierge is on screen (scheduleReport waits for it to close + 15s).
@@ -117,10 +122,18 @@ export function CornerSlideMagnet() {
   };
 
   const open = () => {
-    setExpanded(true);
     trackEvent("corner_magnet_open", {
       magnet: "cairo_office_market_report_2026",
     });
+    if (LeadForm) return setExpanded(true);
+    loadLeadForm().then(
+      (F) => {
+        setLeadForm(() => F);
+        setExpanded(true);
+      },
+      // Couldn't download (offline): the pill stays, ready for another tap.
+      () => {},
+    );
   };
 
   const handleFormSuccess = () => {
@@ -143,7 +156,7 @@ export function CornerSlideMagnet() {
         visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0 pointer-events-none"
       }`}
     >
-      {expanded ? (
+      {expanded && LeadForm ? (
         <div className="w-[min(26rem,calc(100vw-2rem))] max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-primary/10">
           <div className="bg-primary px-6 py-5 relative">
             <button
@@ -180,6 +193,8 @@ export function CornerSlideMagnet() {
         // overwhelming on phones and covered the page.
         <button
           onClick={open}
+          onPointerEnter={warmUp}
+          onTouchStart={warmUp}
           className="group relative flex items-center gap-3 rounded-full bg-background text-primary shadow-[0_18px_44px_-14px_rgba(17,17,17,0.45)] ring-1 ring-primary/10 ps-1.5 pe-1.5 py-1.5 transition duration-300 hover:ring-accent/40"
         >
           <span className="flex h-9 w-9 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white">
