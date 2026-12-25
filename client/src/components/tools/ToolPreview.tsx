@@ -11,6 +11,8 @@ const RED = "#C52934";
 const SOFT = "#D4CFC8";
 
 type Props = { isAr: boolean };
+/** Number first, unit after it, inside a left-to-right drawing. */
+const rtl = (text: string) => `\u202B${text}\u202C`;
 
 const Svg = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 280 96" className="h-24 w-full" fill="none" aria-hidden focusable="false">
@@ -29,7 +31,7 @@ function OfficeSpace({ isAr }: Props) {
         <rect key={i} x={(i % 5) * 22} y={12 + Math.floor(i / 5) * 19} width="16" height="12" rx="3" fill={INK} />
       ))}
       <path d="M124 48h22m-6-6 6 6-6 6" stroke={RED} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      <Big x={160}>{isAr ? "180 م²" : "180 m²"}</Big>
+      <Big x={160}>{isAr ? rtl("180 م²") : "180 m²"}</Big>
     </Svg>
   );
 }
@@ -53,8 +55,8 @@ function FitOut({ isAr }: Props) {
   let x = 0;
   return (
     <Svg>
-      <text x="0" y="36" fontSize="30" fontWeight="700" letterSpacing="-0.8" fill={INK} className="font-serif">7,000</text>
-      <text x="92" y="36" fontSize="15" fill="#444444">{isAr ? "ج.م للمتر" : "EGP per m²"}</text>
+      <text x={isAr ? 82 : 0} y="36" fontSize="30" fontWeight="700" letterSpacing="-0.8" fill={INK} className="font-serif">7,000</text>
+      <text x={isAr ? 0 : 92} y="36" fontSize="15" fill="#444444">{isAr ? "ج.م للمتر" : "EGP per m²"}</text>
       {parts.map((p, i) => {
         const w = p * 2.8;
         const at = x;
@@ -137,7 +139,7 @@ function Area({ isAr }: Props) {
       {Array.from({ length: 24 }, (_, i) => (
         <rect key={i} x={(i % 6) * 20} y={10 + Math.floor(i / 6) * 20} width="17" height="17" rx="3" fill={i === 8 ? RED : SOFT} />
       ))}
-      <Big x={138}>{isAr ? "175 م²" : "175 m²"}</Big>
+      <Big x={138}>{isAr ? rtl("175 م²") : "175 m²"}</Big>
     </Svg>
   );
 }
