@@ -32,10 +32,27 @@ const LEAD_EVENTS = new Set([
 
 type ClarityFn = (...args: unknown[]) => void;
 
+// GA4 reads event parameters with these names as campaign data, so a button
+// label sent as `source: "footer"` showed up as a traffic source and could hide
+// where the visitor really came from (25 Dec). They are renamed on the way out.
+const CAMPAIGN_PARAMS: Record<string, string> = {
+  source: "cta_source",
+  medium: "cta_medium",
+  campaign: "cta_campaign",
+  content: "cta_content",
+  term: "cta_term",
+};
+
+export function ga4Params(params: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(params).map(([key, value]) => [CAMPAIGN_PARAMS[key] ?? key, value]),
+  );
+}
+
 export function trackEvent(name: string, params: Record<string, unknown> = {}): void {
   const gtag = getGtag();
   if (typeof gtag === "function") {
-    gtag("event", name, params);
+    gtag("event", name, ga4Params(params));
     const sendTo = ADS_CONVERSIONS[name];
     if (sendTo) gtag("event", "conversion", { send_to: sendTo });
   }
@@ -56,7 +73,7 @@ export function markInternalTraffic(): void {
   (window as unknown as { clarity?: ClarityFn }).clarity?.("set", "traffic", "internal");
 }
 
-// Source labels for click events — keeps GA4 reports consistent so you can
+// Source labels for click events (`cta_source` in GA4) — keeps GA4 reports consistent so you can
 // slice "where do calls come from" without typo'd values.
 export type ContactSource =
   | "listing_modal"
