@@ -272,7 +272,7 @@
 .blog-content td {
   border: 1px solid rgba(0,0,0,0.08);
   padding: 0.5rem 0.75rem;
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 .blog-content th {
