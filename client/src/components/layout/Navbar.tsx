@@ -153,6 +153,13 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
   }, [location]);
   // The open phone menu is a dark panel: keep the bar dark with it.
   const light = tone === "light" && !isMobileMenuOpen;
+  // Menu item colours: a soft tint behind the label on hover and while open.
+  // Text goes red on the light bar and stays white on the dark one, where red
+  // on the tint is too faint (3.6:1).
+  const navItem = light
+    ? "text-primary hover:bg-primary/5 hover:text-accent data-[state=open]:bg-primary/5 data-[state=open]:text-accent"
+    : "text-white hover:bg-white/10 data-[state=open]:bg-white/10";
+  const navItemActive = light ? "text-accent font-medium" : "text-accent-bright hover:text-white font-medium";
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 60);
@@ -201,7 +208,7 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
             <NavigationMenuList className="gap-0">
               {/* Properties */}
               <NavigationMenuItem>
-                <NavigationMenuTrigger className={cn("bg-transparent hover:text-accent", light ? "text-primary hover:bg-primary/5 data-[state=open]:bg-primary/5" : "text-white hover:bg-white/10", navText)}>{t.adminOffices}</NavigationMenuTrigger>
+                <NavigationMenuTrigger className={cn(navItem, navText)}>{t.adminOffices}</NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <AdminOfficesMenuContent />
                 </NavigationMenuContent>
@@ -209,14 +216,14 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
 
               {/* Locations */}
               <NavigationMenuItem>
-                <Link href={href("/locations")} className={cn(navigationMenuTriggerStyle(), "bg-transparent hover:text-accent transition-colors", light ? "text-primary hover:bg-primary/5" : "text-white hover:bg-white/10", navText, isActive("/locations") && "text-accent font-medium")}>
+                <Link href={href("/locations")} className={cn(navigationMenuTriggerStyle(), navItem, navText, isActive("/locations") && navItemActive)}>
                   {t.locations}
                 </Link>
               </NavigationMenuItem>
 
               {/* Services */}
               <NavigationMenuItem>
-                <NavigationMenuTrigger className={cn("bg-transparent hover:text-accent", light ? "text-primary hover:bg-primary/5 data-[state=open]:bg-primary/5" : "text-white hover:bg-white/10", navText)}>{t.services}</NavigationMenuTrigger>
+                <NavigationMenuTrigger className={cn(navItem, navText)}>{t.services}</NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid w-[280px] gap-1.5 p-3">
                     {SERVICES.map((item) => (
@@ -233,14 +240,14 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
 
               {/* About */}
               <NavigationMenuItem>
-                <Link href={href("/why-places")} className={cn(navigationMenuTriggerStyle(), "bg-transparent hover:text-accent transition-colors", light ? "text-primary hover:bg-primary/5" : "text-white hover:bg-white/10", navText, isActive("/why-places") && "text-accent font-medium")}>
+                <Link href={href("/why-places")} className={cn(navigationMenuTriggerStyle(), navItem, navText, isActive("/why-places") && navItemActive)}>
                   {t.about}
                 </Link>
               </NavigationMenuItem>
 
               {/* Resources */}
               <NavigationMenuItem>
-                <NavigationMenuTrigger className={cn("bg-transparent hover:text-accent", light ? "text-primary hover:bg-primary/5 data-[state=open]:bg-primary/5" : "text-white hover:bg-white/10", navText)}>{t.resources}</NavigationMenuTrigger>
+                <NavigationMenuTrigger className={cn(navItem, navText)}>{t.resources}</NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid w-55 gap-1.5 p-3">
                     {resources.map((item) => (
