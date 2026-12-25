@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -20,7 +21,7 @@ const FACT_BULLETS = [
   "مشروعات تجارية على الطريق الدائري ومحور محمد نجيب وشارع التسعين الجنوبي وشارع التسعين الشمالي والمربع الذهبي في التجمع الخامس",
   "محفظة تغطي الطيف التجاري كاملًا: بيزنس باركات ومولات متعددة الاستخدامات وستريب مولات",
   "تعمل من خلال عدة شركات تابعة تغطي التطوير وإدارة المرافق وإدارة الوجهات التجارية والضيافة",
-  "تتوسع دوليًا بمشروعات مرتقبة في السعودية وليبيا وسلوفينيا واليونان",
+  "تتوسع خارج مصر عبر علامتها الفندقية MY ŌTEL، بدءًا بفندق من 60 غرفة في اليونان",
 ];
 
 const RELATED: { name: string; logo: string; slug?: string }[] = [
@@ -161,6 +162,8 @@ export default function TheWaterwayPageAr() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="the-waterway" lang="ar" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

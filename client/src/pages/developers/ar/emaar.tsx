@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -47,8 +48,7 @@ const PROJECTS: EmaarProject[] = [
 const FACT_BULLETS = [
   "شركة تابعة لمجموعة Emaar Properties PJSC الإماراتية",
   "مشروعات تجارية تتركز في Mivida بالتجمع الخامس على شارع التسعين الجنوبي",
-  "حاصلة على جائزة Gold Nugget عن فئة أفضل مخطط موقع دولي",
-  "معايير تصميم صديقة للبيئة في جميع المشروعات",
+  "مدرجة في البورصة المصرية منذ 2015 (EMFD)، وحققت صافي مبيعات قياسيًا بلغ 176 مليار جنيه في 2025",
   "وحدات إدارية وتجارية تتراوح مساحاتها بين 44 و390 م²",
 ];
 
@@ -81,10 +81,10 @@ const emaarOrganizationSchema = {
     addressCountry: "EG",
     addressLocality: "Cairo",
   },
-  foundingDate: "1997",
+  foundingDate: "2005",
   inLanguage: "ar",
   description:
-    "إعمار مصر هي الشركة المصرية التابعة لمجموعة Emaar Properties PJSC، وتقدم منذ عام 1997 مساحات تجارية وإدارية واسعة النطاق في التجمع الخامس.",
+    "إعمار مصر هي الشركة المصرية التابعة لمجموعة Emaar Properties PJSC، وتقدم منذ عام 2005 مساحات تجارية وإدارية واسعة النطاق في التجمع الخامس.",
 };
 
 export default function EmaarPageAr() {
@@ -146,7 +146,7 @@ export default function EmaarPageAr() {
             مشروعات إعمار مصر (Emaar Misr) الإدارية والتجارية
           </h1>
           <p className="text-base md:text-lg text-white/90 font-medium mb-8 max-w-4xl">
-            إعمار مصر من أعرق المطورين العقاريين في مصر، وتقدم منذ عام 1997 مساحات تجارية وإدارية واسعة النطاق في التجمع الخامس.
+            إعمار مصر من أعرق المطورين العقاريين في مصر، وتقدم منذ عام 2005 مساحات تجارية وإدارية واسعة النطاق في التجمع الخامس.
           </p>
           <a href="#projects">
             <Button
@@ -191,7 +191,7 @@ export default function EmaarPageAr() {
               <span className="text-accent font-medium">Emaar Properties PJSC</span>
               ، المجموعة التي يقع مقرها في دبي وتقف وراء بعض أشهر المشروعات متعددة الاستخدامات في العالم، ومنها{" "}
               <span className="text-accent font-medium">Burj Khalifa</span>. وتعمل إعمار مصر في السوق المصرية منذ عام{" "}
-              <strong className="text-primary font-semibold">1997</strong>
+              <strong className="text-primary font-semibold">2005</strong>
               ، وقد بنت سمعتها على مجتمعات متكاملة وفق مخطط عام تجمع المساحات التجارية والطبية والإدارية في منظومة واحدة.
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
@@ -203,6 +203,8 @@ export default function EmaarPageAr() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="emaar" lang="ar" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -16,7 +17,7 @@ const FACT_BULLETS = [
   "Founded as Gemini — rebranded to ORA in 2018 — operating across Egypt, Cyprus, Grenada, Pakistan, UAE, and Iraq",
   "Led by Naguib Sawiris — one of Egypt's most prominent business leaders",
   "EGP 131 billion investment plan committed across Egyptian developments over the next 3–5 years",
-  "Three business park developments in Egypt available through PLACES: Solana East (New Cairo · South 90 Street), Zed West (Sheikh Zayed), Zed East (New Cairo · Ring Road)",
+  "Three business park developments in Egypt available through PLACES: Solana East (New Cairo · South 90 Street), ZED El Sheikh Zayed, also called ZED West (Sheikh Zayed), Zed East (New Cairo · Ring Road)",
   "ZED East includes 126,193 sqm of administrative space and 22,288 sqm of retail — with the ZED East Sports Club spanning approximately 40 feddans",
   "International buyers represent approximately 25% of total ORA sales — reflecting the brand's global credibility and investment appeal",
 ];
@@ -64,7 +65,7 @@ export default function OraPage() {
   useDocumentMeta({
     title: "ORA Developers Egypt — Solana East and ZED Offices | PLACES",
     description:
-      "ORA Developers Egypt, led by Naguib Sawiris, builds business parks Solana East on South 90 Street, ZED East on the Ring Road and ZED West in Sheikh Zayed.",
+      "ORA Developers Egypt, led by Naguib Sawiris, builds business parks Solana East on South 90 Street, ZED East on the Ring Road and ZED El Sheikh Zayed.",
     url: oraOrganizationSchema.url,
     image: oraOrganizationSchema.logo,
   });
@@ -188,6 +189,8 @@ export default function OraPage() {
         </div>
       </section>
 
+      <DeveloperProfile slug="ora" />
+
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">
         <div className="container mx-auto px-6 md:px-10">
@@ -302,7 +305,7 @@ export default function OraPage() {
               Looking for business park office space in an ORA development?
             </h2>
             <p className="text-base md:text-lg text-white/70 mb-10 max-w-2xl mx-auto leading-relaxed">
-              Talk to a PLACES advisor about current availability across Solana East, Zed West, and Zed East — and which ORA development fits your business requirements or investment strategy.
+              Talk to a PLACES advisor about current availability across Solana East, ZED El Sheikh Zayed and ZED East — and which ORA development fits your business requirements or investment strategy.
             </p>
             <Link href="/contact">
               <Button

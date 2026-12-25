@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -13,7 +14,7 @@ import { getProjectsByDeveloper, PROJECT_TYPE_LABELS, type ProjectType } from "@
 const PROJECTS = getProjectsByDeveloper("marakez");
 
 const FACT_BULLETS = [
-  "Egyptian arm of Saudi Arabia's Fawaz Al Hokair Group — operator of 2,100+ stores in 16 countries and 17 shopping malls across the Middle East",
+  "Egyptian arm of Saudi Arabia's Fawaz Al Hokair Group, the region's largest mall developer and operator",
   "Established in 2015; portfolio includes Mall of Arabia, Mall of Tanta, Mall of Katameya, Mall of Mansoura, Town Center, Aeon Towers, and District 5",
   "District 5 spans 268 acres on the Cairo-Sokhna Highway with 82% of the land dedicated to greenery and landscapes",
   "Mindhaus Campus offers 110+ flexible office modules from 69 sqm; Mindhaus Strip offers boutique G+3 office buildings from 600 to 2,400 sqm",
@@ -197,6 +198,8 @@ export default function MarakezPage() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="marakez" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

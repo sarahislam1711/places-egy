@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -40,8 +41,7 @@ const PROJECTS: EmaarProject[] = [
 const FACT_BULLETS = [
   "Subsidiary of Emaar Properties PJSC, UAE",
   "Commercial projects concentrated in Mivida, New Cairo — South 90 Street",
-  "Gold Nugget Award winner — Best International Site Plan",
-  "Eco-conscious design standards across all developments",
+  "Listed on the Egyptian Exchange since 2015 (EMFD); record EGP 176 billion net sales in 2025",
   "Administrative and commercial units ranging from 44 sqm to 390 sqm",
 ];
 
@@ -73,9 +73,9 @@ const emaarOrganizationSchema = {
     addressCountry: "EG",
     addressLocality: "Cairo",
   },
-  foundingDate: "1997",
+  foundingDate: "2005",
   description:
-    "Emaar Misr is the Egyptian subsidiary of Emaar Properties PJSC, delivering large-scale commercial and administrative spaces in New Cairo since 1997.",
+    "Emaar Misr is the Egyptian subsidiary of Emaar Properties PJSC, delivering large-scale commercial and administrative spaces in New Cairo since 2005.",
 };
 
 export default function EmaarPage() {
@@ -138,7 +138,7 @@ export default function EmaarPage() {
             Emaar Misr
           </h1>
           <p className="text-base md:text-lg text-white/90 font-medium mb-8 max-w-4xl">
-            Emaar Misr is one of Egypt's most established real estate developers, delivering large-scale commercial and administrative spaces in New Cairo since 1997.
+            Emaar Misr is one of Egypt's most established real estate developers, delivering large-scale commercial and administrative spaces in New Cairo since 2005.
           </p>
           <a href="#projects">
             <Button
@@ -183,7 +183,7 @@ export default function EmaarPage() {
               <span className="text-accent font-medium">Emaar Properties PJSC</span>
               {" "}— the Dubai-based group behind some of the world's most recognized mixed-use developments, including{" "}
               <span className="text-accent font-medium">Burj Khalifa</span>. Operating in Egypt since{" "}
-              <strong className="text-primary font-semibold">1997</strong>, Emaar Misr has built a reputation for master-planned communities that integrate commercial, medical, and administrative spaces within a single ecosystem.
+              <strong className="text-primary font-semibold">2005</strong>, Emaar Misr has built a reputation for master-planned communities that integrate commercial, medical, and administrative spaces within a single ecosystem.
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               Their commercial footprint in Egypt is concentrated within{" "}
@@ -194,6 +194,8 @@ export default function EmaarPage() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="emaar" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -13,7 +14,7 @@ import { getProjectsByDeveloper, PROJECT_TYPE_LABELS, type ProjectType } from "@
 const PROJECTS = getProjectsByDeveloper("lmd");
 
 const FACT_BULLETS = [
-  "Founded in 2007 by Eng. Ahmed Sabbour — one of Egypt's most recognized real estate figures",
+  "Founded in 2007; led by Eng. Amr Sultan, Founder and CEO",
   "Commercial projects concentrated in New Cairo — South 90 Street, Golden Square, and Suez Road",
   "International portfolio spanning Egypt, UAE, Spain, and Greece",
   "Offices and administrative units in New Cairo starting from 48 sqm across multiple business parks",
@@ -43,7 +44,7 @@ const lmdOrganizationSchema = {
   foundingDate: "2007",
   founder: {
     "@type": "Person",
-    name: "Ahmed Sabbour",
+    name: "Amr Sultan",
   },
   description:
     "LMD (Landmark Sabbour Development) is one of Egypt's most active real estate developers, delivering premium business parks and commercial destinations across New Cairo since 2007.",
@@ -154,8 +155,8 @@ export default function LmdPage() {
               <span className="text-accent font-medium">Landmark Sabbour Development</span>
               {" "}— is one of Egypt's fastest-growing real estate developers, founded in{" "}
               <strong className="text-primary font-semibold">2007</strong>
-              {" "}by{" "}
-              <strong className="text-primary font-semibold">Eng. Ahmed Sabbour</strong>
+              {" "}and led by Founder and CEO{" "}
+              <strong className="text-primary font-semibold">Eng. Amr Sultan</strong>
               {" "}with a clear mandate: to build integrated, high-quality developments that go beyond standard commercial real estate. With over 27 years of combined management experience and a portfolio that spans New Cairo, the North Coast, Mostakbal City, Dubai, Spain, and Greece, LMD has established itself as one of the most ambitious and internationally active developers in the Egyptian market.
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
@@ -174,6 +175,8 @@ export default function LmdPage() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="lmd" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -16,7 +17,7 @@ import { projectLocationAr, subtypeAr } from "@/lib/listing-text-ar";
 const PROJECTS = getProjectsByDeveloper("lmd");
 
 const FACT_BULLETS = [
-  "تأسست عام 2007 على يد المهندس أحمد صبور، أحد أبرز الأسماء في السوق العقاري المصري",
+  "تأسست عام 2007، ويقودها المهندس عمرو سلطان المؤسس والرئيس التنفيذي",
   "تتركز المشروعات التجارية في التجمع الخامس: شارع التسعين الجنوبي والمربع الذهبي وطريق السويس",
   "محفظة دولية تمتد بين مصر والإمارات وإسبانيا واليونان",
   "مكاتب ووحدات إدارية في التجمع الخامس تبدأ من 48 م² في أكثر من بيزنس بارك",
@@ -47,7 +48,7 @@ const lmdOrganizationSchema = {
   foundingDate: "2007",
   founder: {
     "@type": "Person",
-    name: "Ahmed Sabbour",
+    name: "Amr Sultan",
   },
   description:
     "LMD (Landmark Sabbour Development) من أنشط المطورين العقاريين في مصر، وتقدم منذ 2007 بيزنس باركات ووجهات تجارية متميزة في أنحاء التجمع الخامس.",
@@ -153,7 +154,7 @@ export default function LmdPageAr() {
 
           <div className="grid md:grid-cols-2 gap-10">
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-              LMD، أو <span className="text-accent font-medium">Landmark Sabbour Development</span>، من أسرع المطورين العقاريين نموًا في مصر، تأسست عام <strong className="text-primary font-semibold">2007</strong> على يد <strong className="text-primary font-semibold">المهندس أحمد صبور</strong> بهدف واضح: تطوير مشروعات متكاملة عالية الجودة تتجاوز العقار التجاري التقليدي. وبخبرة إدارية مجمّعة تزيد على 27 عامًا ومحفظة تمتد بين التجمع الخامس والساحل الشمالي ومستقبل سيتي ودبي وإسبانيا واليونان، رسّخت LMD مكانتها كأحد أكثر المطورين طموحًا وحضورًا دوليًا في السوق المصري.
+              LMD، أو <span className="text-accent font-medium">Landmark Sabbour Development</span>، من أسرع المطورين العقاريين نموًا في مصر، تأسست عام <strong className="text-primary font-semibold">2007</strong> ويقودها مؤسسها ورئيسها التنفيذي <strong className="text-primary font-semibold">المهندس عمرو سلطان</strong> بهدف واضح: تطوير مشروعات متكاملة عالية الجودة تتجاوز العقار التجاري التقليدي. وبخبرة إدارية مجمّعة تزيد على 27 عامًا ومحفظة تمتد بين التجمع الخامس والساحل الشمالي ومستقبل سيتي ودبي وإسبانيا واليونان، رسّخت LMD مكانتها كأحد أكثر المطورين طموحًا وحضورًا دوليًا في السوق المصري.
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               في التجمع الخامس، يمتد الحضور التجاري لـ LMD على ثلاثة من أهم محاور المنطقة: <strong className="text-primary font-semibold">شارع التسعين الجنوبي</strong> و<strong className="text-primary font-semibold">المربع الذهبي</strong> و<strong className="text-primary font-semibold">طريق السويس</strong>، ما يضعها بين المطورين القلائل النشطين على أكثر من محور في التجمع الخامس. وتضم محفظتها <strong className="text-primary font-semibold">One Ninety</strong> على شارع التسعين الجنوبي، و<strong className="text-primary font-semibold">Three Sixty</strong> في المربع الذهبي، و<strong className="text-primary font-semibold">Stei8ht</strong> على طريق السويس، ويقدم كل منها مكاتب وعيادات ووحدات تجارية داخل وجهات ضمن مخطط عام متكامل، صُممت للشركات والمستثمرين الباحثين عن مساحات إدارية متميزة.
@@ -161,6 +162,8 @@ export default function LmdPageAr() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="lmd" lang="ar" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

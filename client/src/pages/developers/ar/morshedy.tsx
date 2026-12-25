@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -18,7 +19,7 @@ const PROJECTS = getProjectsByDeveloper("morshedy");
 const FACT_BULLETS = [
   "أسسها محمد المرشدي عام 1983 باسم معمار المرشدي، ثم أصبح اسمها مجموعة المرشدي، وتمتد أنشطتها بين العقارات والرعاية الصحية والتعليم والترفيه",
   "نموذج متكامل من مصدر واحد: التصميم والتخطيط والهندسة والتنفيذ داخل المجموعة من خلال Degla for Real Estate Developments",
-  "21 مشروعًا ضخمًا، وأكثر من 40,000 وحدة سكنية، وأكثر من 4,000 وحدة إدارية، و25 مولًا، وأكثر من 80,000 عميل في المعادي والقطامية و6 أكتوبر ومدينة نصر والتجمع الخامس والعلمين الجديدة",
+  "أكثر من 80,000 وحدة مطوّرة ونحو 40,000 وحدة قيد التطوير (يناير 2026) في المعادي والقطامية و6 أكتوبر ومدينة نصر والتجمع الخامس والعلمين الجديدة",
   "صُمم Rehana Plaza بالتعاون مع Van Carter Studio في أمستردام، شريك التصميم لمشروعات YOO العالمية لـ Marcel Wanders وPhilippe Starck",
   "محفظة تجارية نشطة على الطريق الدائري بالمعادي تشمل One Kattameya وBavaria Town وRehana Plaza وCrystal Plaza وGateway Business District وAxis Admin",
 ];
@@ -50,7 +51,7 @@ const morshedyOrganizationSchema = {
     addressLocality: "Maadi, Cairo",
   },
   description:
-    "مجموعة المرشدي، معمار المرشدي سابقًا، من أقدم المطورين العقاريين في مصر، وتعمل منذ 1983 وسلّمت 21 مشروعًا ضخمًا و40,000 وحدة سكنية و4,000 وحدة إدارية في المعادي والقطامية والقاهرة الكبرى.",
+    "مجموعة المرشدي، معمار المرشدي سابقًا، من أقدم المطورين العقاريين في مصر، وتعمل منذ 1983، وطوّرت أكثر من 80,000 وحدة في المعادي والقطامية والقاهرة الكبرى.",
 };
 
 export default function MorshedyPageAr() {
@@ -112,7 +113,7 @@ export default function MorshedyPageAr() {
             مشروعات مجموعة المرشدي (Morshedy Group) الإدارية والتجارية
           </h1>
           <p className="text-base md:text-lg text-white/90 font-medium mb-8 max-w-4xl">
-            مجموعة المرشدي، معمار المرشدي سابقًا، من أقدم المطورين العقاريين في مصر، وتعمل منذ 1983 وسلّمت 21 مشروعًا ضخمًا و40,000 وحدة سكنية و4,000 وحدة إدارية في المعادي والقطامية والقاهرة الكبرى.
+            مجموعة المرشدي، معمار المرشدي سابقًا، من أقدم المطورين العقاريين في مصر، وتعمل منذ 1983، وطوّرت أكثر من 80,000 وحدة في المعادي والقطامية والقاهرة الكبرى.
           </p>
           <a href="#projects">
             <Button
@@ -153,7 +154,7 @@ export default function MorshedyPageAr() {
 
           <div className="grid md:grid-cols-2 gap-10">
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-              مجموعة المرشدي من أقدم المطورين العقاريين في مصر وأغزرهم إنتاجًا، تأسست عام <strong className="text-primary font-semibold">1983</strong> على يد <span className="text-accent font-medium">محمد المرشدي</span> تحت اسمها الأصلي <span className="text-accent font-medium">معمار المرشدي</span> قبل أن يتغير اسمها إلى مجموعة المرشدي في السنوات الأخيرة. وتقوم الشركة على نموذج متكامل من مصدر واحد، إذ تتولى تصميم جميع مشروعاتها وتخطيطها وهندستها وتنفيذها داخل المجموعة من خلال <span className="text-accent font-medium">Degla for Real Estate Developments</span>، الركيزة التي تأسست عليها المجموعة، ما يمنح مجموعة المرشدي تحكمًا كاملًا في الجودة المعمارية ومواعيد التسليم لا يملكه إلا قليل من المطورين المصريين. ويقع مقرها الرئيسي في <span className="text-accent font-medium">البرج 5 في Bavaria Town</span> على الطريق الدائري بالمعادي، وقد توسعت الشركة إلى ما هو أبعد من التطوير السكني لتشمل الرعاية الصحية والتعليم والترفيه، وتربطها علاقة تعاون مع <span className="text-accent font-medium">مجموعة المرشدي في اليونان</span>، ما يضيف بعدًا دوليًا إلى حضورها المحلي الراسخ. وعلى مدار أربعة عقود، سلّمت مجموعة المرشدي <strong className="text-primary font-semibold">21 مشروعًا ضخمًا</strong>، وأكثر من <strong className="text-primary font-semibold">40,000 وحدة سكنية</strong>، و<strong className="text-primary font-semibold">4,000 وحدة إدارية</strong>، و<strong className="text-primary font-semibold">25 مولًا</strong>، و<strong className="text-primary font-semibold">28 مدرسة وحضانة</strong>، و<strong className="text-primary font-semibold">6 مراكز طبية ومستشفيات</strong>، وتخدم أكثر من <strong className="text-primary font-semibold">80,000 عميل</strong>.
+              مجموعة المرشدي من أقدم المطورين العقاريين في مصر وأغزرهم إنتاجًا، تأسست عام <strong className="text-primary font-semibold">1983</strong> على يد <span className="text-accent font-medium">محمد المرشدي</span> تحت اسمها الأصلي <span className="text-accent font-medium">معمار المرشدي</span> قبل أن يتغير اسمها إلى مجموعة المرشدي في السنوات الأخيرة. وتقوم الشركة على نموذج متكامل من مصدر واحد، إذ تتولى تصميم جميع مشروعاتها وتخطيطها وهندستها وتنفيذها داخل المجموعة من خلال <span className="text-accent font-medium">Degla for Real Estate Developments</span>، الركيزة التي تأسست عليها المجموعة، ما يمنح مجموعة المرشدي تحكمًا كاملًا في الجودة المعمارية ومواعيد التسليم لا يملكه إلا قليل من المطورين المصريين. ويقع مقرها الرئيسي في <span className="text-accent font-medium">البرج 5 في Bavaria Town</span> على الطريق الدائري بالمعادي، وقد توسعت الشركة إلى ما هو أبعد من التطوير السكني لتشمل الرعاية الصحية والتعليم والترفيه، وتربطها علاقة تعاون مع <span className="text-accent font-medium">مجموعة المرشدي في اليونان</span>، ما يضيف بعدًا دوليًا إلى حضورها المحلي الراسخ. وعلى مدار أربعة عقود، طوّرت مجموعة المرشدي أكثر من <strong className="text-primary font-semibold">80,000 وحدة</strong>، ولديها نحو <strong className="text-primary font-semibold">40,000 وحدة أخرى قيد التطوير</strong> حتى يناير 2026، إلى جانب مولات ومدارس ومراكز طبية.
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               وفي المعادي تحديدًا، يُعد حضور مجموعة المرشدي على <strong className="text-primary font-semibold">الطريق الدائري</strong> من الأكثف بين المطورين في القاهرة. وتشمل أبرز وجهاتها في المعادي <span className="text-accent font-medium">One Kattameya</span>، مجتمع أعمال وأسلوب حياة متكامل على الطريق الدائري يرسّخ حضور المجموعة في محور القطامية؛ و<span className="text-accent font-medium">Bavaria Town</span>، مشروع متعدد الاستخدامات يضم المقر الرئيسي للشركة ويجمع مباني سكنية وإدارية وتجارية في عنوان واحد؛ و<span className="text-accent font-medium">Rehana Plaza</span> (ويُكتب أيضًا Rayhanah Plaza)، مشروع متعدد الاستخدامات بين دجلة والمعادي الجديدة، صُمم بالتعاون مع <span className="text-accent font-medium">Van Carter Studio</span> في أمستردام، ويضم <strong className="text-primary font-semibold">297 وحدة سكنية</strong> و<strong className="text-primary font-semibold">127 وحدة إدارية</strong> وفندقًا خمس نجوم ومولًا تجاريًا متكاملًا. وإلى جانب هذه المشروعات الثلاثة، تضم محفظة المجموعة الأوسع في المعادي والقاهرة الكبرى <span className="text-accent font-medium">Skyline</span> و<span className="text-accent font-medium">Crystal Plaza</span> و<span className="text-accent font-medium">Gateway Business District</span> و<span className="text-accent font-medium">Axis Admin</span> و<span className="text-accent font-medium">The Plaza</span> و<span className="text-accent font-medium">Lakefront</span> و<span className="text-accent font-medium">West Courts</span> و<span className="text-accent font-medium">Zahra</span> و<span className="text-accent font-medium">Avenue</span> و<span className="text-accent font-medium">Gardens</span> و<span className="text-accent font-medium">Palms</span> و<span className="text-accent font-medium">Towers</span> و<span className="text-accent font-medium">Grand Gate</span> و<span className="text-accent font-medium">Grand City</span> و<span className="text-accent font-medium">D View</span> و<span className="text-accent font-medium">Landmark</span>، ما يجعل مجموعة المرشدي من أغزر المطورين إنتاجًا في الممرات التجارية لشرق القاهرة وغربها.
@@ -161,6 +162,8 @@ export default function MorshedyPageAr() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="morshedy" lang="ar" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

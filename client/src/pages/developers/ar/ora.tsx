@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -19,7 +20,7 @@ const FACT_BULLETS = [
   "تأسست باسم Gemini ثم غيّرت علامتها التجارية إلى أورا عام 2018، وتعمل في مصر وقبرص وغرينادا وباكستان والإمارات والعراق",
   "يقودها نجيب ساويرس، أحد أبرز رجال الأعمال في مصر",
   "خطة استثمارية بقيمة 131 مليار ج.م لمشروعاتها في مصر خلال 3-5 سنوات القادمة",
-  "ثلاثة مشروعات بيزنس بارك في مصر متاحة عبر PLACES: Solana East (التجمع الخامس · شارع التسعين الجنوبي)، وZed West (الشيخ زايد)، وZed East (التجمع الخامس · الطريق الدائري)",
+  "ثلاثة مشروعات بيزنس بارك في مصر متاحة عبر PLACES: Solana East (التجمع الخامس · شارع التسعين الجنوبي)، وZED El Sheikh Zayed المعروف أيضًا باسم ZED West (الشيخ زايد)، وZed East (التجمع الخامس · الطريق الدائري)",
   "يضم ZED East مساحات إدارية تبلغ 126,193 م² ومساحات تجارية تبلغ 22,288 م²، إلى جانب نادي ZED East الرياضي على مساحة نحو 40 فدانًا",
   "يمثل المشترون الدوليون نحو 25% من إجمالي مبيعات أورا، ما يعكس مصداقية العلامة عالميًا وجاذبيتها الاستثمارية",
 ];
@@ -67,7 +68,7 @@ export default function OraPageAr() {
 
   useDocumentMeta({
     title: "مشروعات أورا (ORA Developers) ومكاتبها الإدارية | PLACES",
-    description: "مكاتب إدارية من أورا في ثلاثة مشروعات بيزنس بارك: Solana East وZed East في التجمع الخامس وZed West في الشيخ زايد. تعرّف على المساحات المتاحة مع PLACES.",
+    description: "مكاتب إدارية من أورا في ثلاثة مشروعات بيزنس بارك: Solana East وZed East في التجمع الخامس وZED El Sheikh Zayed في الشيخ زايد. تعرّف على المساحات المتاحة مع PLACES.",
     url: "https://places-egy.com/ar/developers/ora",
     image: oraOrganizationSchema.logo,
   });
@@ -191,6 +192,8 @@ export default function OraPageAr() {
         </div>
       </section>
 
+      <DeveloperProfile slug="ora" lang="ar" />
+
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">
         <div className="container mx-auto px-6 md:px-10">
@@ -308,7 +311,7 @@ export default function OraPageAr() {
               تبحث عن مكتب في أحد مشروعات أورا للبيزنس بارك؟
             </h2>
             <p className="text-base md:text-lg text-white/70 mb-10 max-w-2xl mx-auto leading-relaxed">
-              تحدث مع مستشار من PLACES عن المساحات المتاحة حاليًا في Solana East وZed West وZed East، وأي مشروع من مشروعات أورا يناسب احتياجات شركتك أو استراتيجيتك الاستثمارية.
+              تحدث مع مستشار من PLACES عن المساحات المتاحة حاليًا في Solana East وZED El Sheikh Zayed وZED East، وأي مشروع من مشروعات أورا يناسب احتياجات شركتك أو استراتيجيتك الاستثمارية.
             </p>
             <Link href={localHref("/contact", "ar")}>
               <Button

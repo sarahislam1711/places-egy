@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -17,7 +18,7 @@ const FACT_BULLETS = [
   "Commercial projects spanning Ring Road, Mohamed Naguib Axis, South 90 Street, North 90 Street, and Golden Square in New Cairo",
   "Portfolio covers the full commercial spectrum — business parks, mixed-use malls, and strip malls",
   "Operates through multiple subsidiaries covering development, facility management, retail destination management, and hospitality",
-  "Expanding internationally with upcoming projects in Saudi Arabia, Libya, Slovenia, and Greece",
+  "Expanding abroad through its MY ŌTEL hotel brand, starting with a 60-room hotel in Greece",
 ];
 
 const RELATED: { name: string; logo: string; slug?: string }[] = [
@@ -179,6 +180,8 @@ export default function TheWaterwayPage() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="the-waterway" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -15,7 +16,7 @@ const PROJECTS = getProjectsByDeveloper("morshedy");
 const FACT_BULLETS = [
   "Founded in 1983 by Mohamed Morshedy as Memaar Al Morshedy, rebranded to Morshedy Group with operations spanning real estate, healthcare, education, and entertainment",
   "Fully integrated single-source model: in-house design, planning, engineering, and construction through Degla for Real Estate Developments",
-  "21 mega projects, 40,000+ residential units, 4,000+ administrative units, 25 malls, and 80,000+ clients delivered across Maadi, Kattameya, 6th of October, Nasr City, New Cairo, and New Alamein",
+  "Over 80,000 units developed and about 40,000 under development (January 2026), across Maadi, Kattameya, 6th of October, Nasr City, New Cairo and New Alamein",
   "Rehana Plaza designed in collaboration with Amsterdam-based Van Carter Studio — design partner of Marcel Wanders and Philippe Starck's YOO projects globally",
   "Active commercial portfolio along the Maadi Ring Road including One Kattameya, Bavaria Town, Rehana Plaza, Crystal Plaza, Gateway Business District, and Axis Admin",
 ];
@@ -46,7 +47,7 @@ const morshedyOrganizationSchema = {
     addressLocality: "Maadi, Cairo",
   },
   description:
-    "Morshedy Group — formerly Memaar Al Morshedy — is one of Egypt's longest-running real estate developers, operating since 1983 with 21 mega projects, 40,000 residential units, and 4,000 admin units delivered across Maadi, Kattameya, and Greater Cairo.",
+    "Morshedy Group — formerly Memaar Al Morshedy — is one of Egypt's longest-running real estate developers, operating since 1983, with over 80,000 units developed across Maadi, Kattameya and Greater Cairo.",
 };
 
 export default function MorshedyPage() {
@@ -109,7 +110,7 @@ export default function MorshedyPage() {
             Morshedy Group
           </h1>
           <p className="text-base md:text-lg text-white/90 font-medium mb-8 max-w-4xl">
-            Morshedy Group — formerly Memaar Al Morshedy — is one of Egypt's longest-running real estate developers, operating since 1983 with 21 mega projects, 40,000 residential units, and 4,000 admin units delivered across Maadi, Kattameya, and Greater Cairo.
+            Morshedy Group — formerly Memaar Al Morshedy — is one of Egypt's longest-running real estate developers, operating since 1983, with over 80,000 units developed across Maadi, Kattameya and Greater Cairo.
           </p>
           <a href="#projects">
             <Button
@@ -160,14 +161,10 @@ export default function MorshedyPage() {
               <span className="text-accent font-medium">Degla for Real Estate Developments</span>, the founding pillar of the group — giving Morshedy Group end-to-end control over architectural quality and delivery timelines that very few Egyptian developers can match. Headquartered at{" "}
               <span className="text-accent font-medium">Tower 5, Bavaria Town</span>, on the Maadi Ring Road, the company has expanded beyond residential development into healthcare, education, and entertainment, and maintains a collaborative relationship with{" "}
               <span className="text-accent font-medium">Morshedy Group in Greece</span>
-              {" "}— adding an international dimension to its long-established local presence. Across four decades of operation, Morshedy Group has delivered{" "}
-              <strong className="text-primary font-semibold">21 mega projects</strong>, more than{" "}
-              <strong className="text-primary font-semibold">40,000 residential units</strong>,{" "}
-              <strong className="text-primary font-semibold">4,000 administrative units</strong>,{" "}
-              <strong className="text-primary font-semibold">25 malls</strong>,{" "}
-              <strong className="text-primary font-semibold">28 schools and nurseries</strong>, and{" "}
-              <strong className="text-primary font-semibold">6 medical centers and hospitals</strong>, serving over{" "}
-              <strong className="text-primary font-semibold">80,000 clients</strong>.
+              {" "}— adding an international dimension to its long-established local presence. Across four decades of operation, Morshedy Group has developed more than{" "}
+              <strong className="text-primary font-semibold">80,000 units</strong>, with about{" "}
+              <strong className="text-primary font-semibold">40,000 more under development</strong>{" "}
+              as of January 2026, alongside malls, schools and medical centres.
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               In Maadi specifically, Morshedy Group's footprint along the{" "}
@@ -203,6 +200,8 @@ export default function MorshedyPage() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="morshedy" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">

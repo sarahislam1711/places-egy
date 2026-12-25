@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DeveloperInventory } from "@/components/developers/DeveloperInventory";
+import { DeveloperProfile } from "@/components/developers/DeveloperProfile";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, MapPin, CheckCircle2 } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
@@ -16,7 +17,7 @@ import { projectLocationAr, subtypeAr } from "@/lib/listing-text-ar";
 const PROJECTS = getProjectsByDeveloper("marakez");
 
 const FACT_BULLETS = [
-  "الذراع المصرية لمجموعة Fawaz Al Hokair السعودية، المشغّلة لأكثر من 2,100 متجر في 16 دولة و17 مركز تسوق في الشرق الأوسط",
+  "الذراع المصرية لمجموعة Fawaz Al Hokair السعودية، أكبر مطور ومشغل للمراكز التجارية في المنطقة",
   "تأسست عام 2015، وتضم محفظتها Mall of Arabia وMall of Tanta وMall of Katameya وMall of Mansoura وTown Center وAeon Towers وDistrict 5",
   "يمتد District 5 على مساحة نحو 258 فدانًا على طريق القاهرة السخنة، وتُخصص 82% من أرضه للمساحات الخضراء والمناظر الطبيعية",
   "يقدم Mindhaus Campus أكثر من 110 وحدات مكتبية مرنة تبدأ من 69 م²، ويقدم Mindhaus Strip مباني مكاتب بوتيك (أرضي + 3 أدوار) بمساحات من 600 إلى 2,400 م²",
@@ -202,6 +203,8 @@ export default function MarakezPageAr() {
           </div>
         </div>
       </section>
+
+      <DeveloperProfile slug="marakez" lang="ar" />
 
       {/* Projects */}
       <section id="projects" className="py-8 scroll-mt-24 bg-secondary/40">
