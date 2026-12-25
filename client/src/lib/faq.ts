@@ -1267,7 +1267,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What are the tax implications for foreign commercial property owners in Egypt?",
-            a: "Foreign owners pay: registration fees of 1% of property value (capped under Law 9/2022), property tax of 10% on annual rental value after 30% expense deduction, capital gains tax on resale, and corporate tax if owning through a company. Foreign investors are guaranteed the right to repatriate profits and capital in convertible currencies. Double taxation treaties with several countries reduce overall tax burden — verify your home country's specific treaty.",
+            a: "Foreign owners pay: registration fees of 1% of property value (capped under Law 9/2022), property tax of 10% on annual rental value after a 32% expense deduction, capital gains tax on resale, and corporate tax if owning through a company. Foreign investors are guaranteed the right to repatriate profits and capital in convertible currencies. Double taxation treaties with several countries reduce overall tax burden — verify your home country's specific treaty.",
           },
         ],
       },
@@ -1480,7 +1480,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What ongoing costs should I plan for as a commercial property owner?",
-            a: "Ongoing costs include: service charges (about 40 to 120 EGP per sqm per month), maintenance and repairs (1% to 2% of property value annually), property tax (10% of annual rental value after 30% expense deduction, but in practice 0.1% to 0.5% of property value), insurance, property management fees if applicable, vacancy periods between tenants, and periodic reinvestment in unit upgrades. Total ongoing costs run 1.5 to 3 percentage points below gross yield.",
+            a: "Ongoing costs include: service charges (about 40 to 120 EGP per sqm per month), maintenance and repairs (1% to 2% of property value annually), property tax (10% of annual rental value after a 32% expense deduction, but in practice 0.1% to 0.5% of property value), insurance, property management fees if applicable, vacancy periods between tenants, and periodic reinvestment in unit upgrades. Total ongoing costs run 1.5 to 3 percentage points below gross yield.",
           },
           {
             q: "How do I handle tenant defaults or non-payment?",
