@@ -43,16 +43,16 @@ function withLive(list: readonly string[], paths: string[], run: () => void) {
   }
 }
 
-test("Chinese and Turkish: the 12 reviewed pages are live, batch 4 built but not live", () => {
-  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES.slice(0, 12)]);
-  assert.deepEqual([...TR_LIVE], [...INTL_PAGES.slice(0, 12)]);
-  for (const p of INTL_PAGES.slice(12)) for (const l of ["zh", "tr"] as const) assert.equal(hasTwin(p, l), false, `${l}${p} not live yet`);
+test("Chinese and Turkish: every built page is live (batch 4 reviewed 27 Dec)", () => {
+  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES]);
+  assert.deepEqual([...TR_LIVE], [...INTL_PAGES]);
   assert.deepEqual(liveLangs("/rent"), ["ar", "zh", "tr"]);
   assert.equal(pathInLang("/rent", "zh"), "/zh/rent");
   assert.equal(pathInLang("/rent", "tr"), "/tr/rent");
   assert.equal(localHref("/rent", "zh"), "/zh/rent");
   assert.equal(localHref("/faqs", "zh"), "/faqs");
-  assert.equal(localHref("/rent/maadi", "tr"), "/rent/maadi");
+  assert.equal(localHref("/rent/maadi", "tr"), "/tr/rent/maadi");
+  assert.equal(localHref("/rent/6th-october", "tr"), "/rent/6th-october");
   assert.equal(pathInLang("/listings", "zh"), null);
 });
 

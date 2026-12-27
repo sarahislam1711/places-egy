@@ -182,8 +182,7 @@ export const INTL_PAGES: readonly string[] = [
   // Batch 3 (14 Dec)
   "/guides/foreign-company-office-egypt",
   // Batch 4 (27 Dec): the other area and deal pages Arabic has, same shared
-  // template. Built, not live: noindex and unlinked until a native speaker
-  // reviews them and they are added to ZH_LIVE / TR_LIVE.
+  // template, plus the services hub. Reviewed by the user and live 27 Dec.
   "/income-property",
   "/buy/new-cairo",
   "/income-property/new-cairo",
@@ -195,18 +194,17 @@ export const INTL_PAGES: readonly string[] = [
   "/services",
 ];
 
-/** The 12 pages the team reviewed and switched on (14 Dec). */
-const INTL_REVIEWED: readonly string[] = INTL_PAGES.slice(0, 12);
 
 /**
  * English paths whose Chinese / Turkish twin is live. Same rule as AR_LIVE:
  * add a path only when the page is complete in that language and a native
  * speaker has reviewed it. 14 Dec: all 12 pages reviewed by the team and
  * switched on in both languages (indexed, hreflang-paired, in the sitemaps).
+ * 27 Dec: batch 4 (9 pages) reviewed and switched on too.
  * Separate arrays (tests add to them temporarily).
  */
-export const ZH_LIVE: readonly string[] = [...INTL_REVIEWED];
-export const TR_LIVE: readonly string[] = [...INTL_REVIEWED];
+export const ZH_LIVE: readonly string[] = [...INTL_PAGES];
+export const TR_LIVE: readonly string[] = [...INTL_PAGES];
 
 /** Whether /zh/… or /tr/… exists for this page (built, live or not). */
 export const builtInIntl = (path: string) =>

@@ -83,7 +83,7 @@ test("built pages exist in both languages; reviewed ones are live and paired", (
     assert.ok(langs.includes("zh-Hans") && langs.includes("tr"), `alternates for ${p}`);
   }
   assert.equal(builtInIntl("/zh/income-property"), true);
-  assert.equal(hasTwin("/income-property", "zh"), false);
+  assert.equal(hasTwin("/income-property", "zh"), true);
   assert.equal(builtInIntl("/tr/rent/6th-october"), false);
   assert.equal(builtInIntl("/zh/locations/maadi"), false);
 });
