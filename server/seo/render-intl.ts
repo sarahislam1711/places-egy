@@ -43,7 +43,7 @@ import { faqSchema, itemListSchema, placeSchema } from "../../client/src/lib/sch
 import { esc, injectBody, injectJsonLd } from "./html";
 import { intlHeadOn } from "./intl-head";
 import { getInventory, getListingTranslations, type SeoListing } from "./data";
-import { descriptionParagraphs, emphasis, preloadListingPhoto, shell, similarListings, withPageTitleMeta } from "./render";
+import { descriptionParagraphs, embedFirstPage, emphasis, PAGE_SIZE, preloadFirstListingPhoto, preloadListingPhoto, shell, similarListings, withPageTitleMeta } from "./render";
 import { arabicListingPageTitle } from "../../client/src/lib/listing-detail-ar";
 import { wholeSentenceSnippet } from "../../client/src/lib/listing-text";
 import { currencyIntl, furnishingIntl, num, rentedLabelIntl, txLabelIntl } from "../../client/src/lib/intl/all";
@@ -252,6 +252,49 @@ export async function renderLocationIntl(lang: IntlLang, slug: string): Promise<
 }
 
 
+// ── Listings hub (27 Dec): /zh/listings, /tr/listings and /page/N ────────────
+// Same pages and order as /listings. Noindex until "/listings" is in
+// ZH_LIVE/TR_LIVE (intlHeadOn). Unit links go to the language's own page when
+// that listing is translated, else to the English page.
+export async function renderListingsIndexIntl(lang: IntlLang, page: number, defaultOrder = false): Promise<string | null> {
+  if (!servesIntl(lang, "/listings")) return null;
+  const inventory = await getInventory();
+  const pages = Math.max(1, Math.ceil(inventory.length / PAGE_SIZE));
+  if (page < 1 || page > pages) return null;
+  const t = INTL[lang];
+  const B = t.browse.listings;
+  const L = (p: string) => localHref(p, lang);
+  const rows = inventory.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const base = pathIn("/listings", lang);
+  const enPath = page === 1 ? "/listings" : `/listings/page/${page}`;
+  const h1 = page === 1 ? B.h1 : `${B.h1} · ${B.page(page)}`;
+  let html = intlHead(lang, enPath, { title: B.metaTitle(page), description: B.metaDescription }, [
+    { name: B.breadcrumbHome, path: pathIn("/", lang) },
+    { name: B.breadcrumbListings, path: base },
+  ]);
+  if (defaultOrder) html = preloadFirstListingPhoto(html, rows);
+  if (defaultOrder && page === 1) html = embedFirstPage(html, rows);
+  const translated = await getListingTranslations(lang);
+  const href = (l: SeoListing) => (translated.has(l.id) ? `/${lang}${l.path}` : l.path);
+  const pageHref = (n: number) => (n === 1 ? base : `${base}/page/${n}`);
+  const nav: string[] = [];
+  if (page > 1) nav.push(`<li><a href="${pageHref(page - 1)}" rel="prev">${esc(B.previous)}</a></li>`);
+  for (let n = 1; n <= pages; n++) nav.push(n === page ? `<li><span aria-current="page">${n}</span></li>` : `<li><a href="${pageHref(n)}">${n}</a></li>`);
+  if (page < pages) nav.push(`<li><a href="${pageHref(page + 1)}" rel="next">${esc(B.next)}</a></li>`);
+  return injectBody(
+    html,
+    `<h1>${esc(h1)}</h1>` +
+      `<p>${esc(B.metaDescription)}</p>` +
+      `<ul>${rows.map((l) => `<li><a href="${href(l)}"${translated.has(l.id) ? "" : ' hreflang="en"'}>${esc(listingTitleIntl(lang, l))}</a></li>`).join("")}</ul>` +
+      (pages > 1 ? `<nav aria-label="${esc(B.pagesAria)}"><ul>${nav.join("")}</ul></nav>` : "") +
+      `<h2>${esc(B.byArea)}</h2><ul>` +
+      LOCATIONS_FOR_NAV.map((slug) => `<li><a href="${L(`/locations/${slug}`)}">${esc(B.officesIn(placeName(lang, slug)))}</a></li>`).join("") +
+      `</ul>`,
+    lang,
+  );
+}
+const LOCATIONS_FOR_NAV = Object.keys(LOCATION_CONTENT);
+
 // ── Listing pages (19 Dec): /zh/listings/{id}-{slug}, /tr/listings/{id}-{slug} ──
 // Machine-translated title and description (listing_translations). Always
 // noindex, no hreflang (intlHeadOn: "/listings" is not in ZH_LIVE/TR_LIVE),
@@ -279,7 +322,7 @@ export async function renderListingIntl(lang: IntlLang, l: SeoListing): Promise<
   const description = wholeSentenceSnippet(tr.description) || `${title}${lang === "zh" ? "，" : ", "}${facts}.`;
   let html = intlHead(lang, l.path, { title: pageTitle, description, image: photo }, [
     { name: D.home, path: localHref("/", lang) },
-    { name: D.listings, path: "/listings" },
+    { name: D.listings, path: localHref("/listings", lang) },
     { name: title, path },
   ]);
   html = withPageTitleMeta(preloadListingPhoto(html, l), pageTitle, path);

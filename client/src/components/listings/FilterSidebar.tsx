@@ -17,6 +17,7 @@ import { currentUsdEgpRate, formatEgpShort, useUsdEgpRate, type Currency } from 
 import { useLang } from "@/lib/ui-text";
 import { areaAr, furnishingAr, subtypeAr } from "@/lib/listing-text-ar";
 import { budgetShortAr, FILTERS_AR } from "@/lib/listings-browse-ar";
+import { furnishingIntl, intlText, placeName, subtypeIntl } from "@/lib/intl";
 
 export type Filters = {
   transactionType: "Sale" | "Rent" | "Income Property" | null;
@@ -58,6 +59,22 @@ export const sameLocation = (a: string | null, b: string) => !!a && normLoc(a) =
 export const locationLabelAr = (v: string) => areaAr(locationLabel(v));
 /** "Business Park" → "بيزنس بارك" (falls back to the English label). */
 export const subtypeLabelAr = (v: string) => subtypeAr(v.toLowerCase().trim().replace(/\s+/g, "-")) || v;
+
+/**
+ * Labels for the listings browse page in the page's language (27 Dec): the
+ * filter text (null on English), and location / project type / finishing
+ * names. Arabic from listings-browse-ar.ts, Chinese and Turkish from lib/intl.
+ */
+export function useBrowseLabels() {
+  const { isAr, lang } = useLang();
+  const intl = intlText(lang);
+  const F = isAr ? FILTERS_AR : intl ? intl.browse.filters : null;
+  const locLabel = (v: string) => (isAr ? locationLabelAr(v) : intl ? placeName(intl.lang, locationLabel(v)) : locationLabel(v));
+  const subLabel = (v: string) =>
+    isAr ? subtypeLabelAr(v) : intl ? subtypeIntl(intl.lang, v.toLowerCase().trim().replace(/\s+/g, "-")) || v : v;
+  const furLabel = (v: string) => (isAr ? furnishingAr(v) : intl ? furnishingIntl(intl.lang, v) : "");
+  return { isAr, lang, intl, F, locLabel, subLabel, furLabel };
+}
 
 
 interface FilterSidebarProps {
@@ -104,8 +121,7 @@ export function BudgetFields({
   inputClassName?: string;
 }) {
   useUsdEgpRate(); // re-render with the live rate once it loads
-  const { isAr } = useLang();
-  const A = isAr ? FILTERS_AR : null;
+  const { isAr, F: A, locLabel, subLabel, furLabel } = useBrowseLabels();
   const cur = filters.budgetCurrency;
   const hints = BUDGET_HINTS[kind];
   const setPrice = (key: "priceMin" | "priceMax", raw: string) => {
@@ -152,8 +168,7 @@ export const parseAmount = (raw: string): number | null => {
 export const formatAmount = (n: number | null) => (n == null ? "" : n.toLocaleString("en-US"));
 
 export function FilterSidebar({ filters, setFilters, listings, className }: FilterSidebarProps) {
-  const { isAr } = useLang();
-  const A = isAr ? FILTERS_AR : null;
+  const { isAr, F: A, locLabel, subLabel, furLabel } = useBrowseLabels();
 
   const locations = useMemo(
     () => Array.from(new Set([...LOCATIONS, ...listings.map(l => l.location).filter(Boolean)])).sort(),
@@ -262,7 +277,7 @@ export function FilterSidebar({ filters, setFilters, listings, className }: Filt
                     : "bg-white text-foreground/70 border-border hover:border-accent hover:text-accent"
                 }`}
               >
-                {A ? subtypeLabelAr(opt) : opt}
+                {A ? subLabel(opt) : opt}
               </button>
             );
           })}
@@ -281,7 +296,7 @@ export function FilterSidebar({ filters, setFilters, listings, className }: Filt
           <SelectContent>
             <SelectItem value="all">{A ? A.allLocations : "All locations"}</SelectItem>
             {locations.map((loc) => (
-              <SelectItem key={loc} value={loc}>{A ? locationLabelAr(loc) : loc}</SelectItem>
+              <SelectItem key={loc} value={loc}>{A ? locLabel(loc) : loc}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -352,7 +367,7 @@ export function FilterSidebar({ filters, setFilters, listings, className }: Filt
                     : "bg-white text-foreground/70 border-border hover:border-accent hover:text-accent"
                 }`}
               >
-                {A ? furnishingAr(opt.value) || opt.label : opt.label}
+                {A ? furLabel(opt.value) || opt.label : opt.label}
               </button>
             );
           })}

@@ -4,11 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CornerSlideMagnet } from "@/components/magnets/CornerSlideMagnet";
-import { DEFAULT_FILTERS, locationLabel, locationLabelAr, subtypeLabelAr, type Filters } from "@/components/listings/FilterSidebar";
+import { DEFAULT_FILTERS, locationLabel, useBrowseLabels, type Filters } from "@/components/listings/FilterSidebar";
 import { ListingsFilterBar } from "@/components/listings/ListingsFilterBar";
 import { buildListingsSearch, parseListingsSearch, type ListingsUrlState, type SortOption, type ViewMode } from "@/lib/listing-filters-url";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingCardAr } from "@/components/listings/ListingCardAr";
+import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { SafeListingsMap, canDrawMaps } from "@/components/listings/SafeMap";
 import { supabase, type Listing } from "@/lib/supabase";
 import { FURNISHING_OPTIONS, getEnumLabel } from "@/lib/enums";
@@ -18,10 +19,10 @@ import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
 import { LISTINGS_RETRY, LISTING_BROWSE_FIELDS, listingUrl } from "@/lib/listings";
 import { trackEvent } from "@/lib/analytics";
-import { useLang } from "@/lib/ui-text";
-import { hasArabicTwin } from "@/lib/i18n";
+import { hasArabicTwin, hasTwin } from "@/lib/i18n";
+import type { IntlLang } from "@/lib/intl";
 import { useDocumentMeta } from "@/lib/use-document-meta";
-import { arabicListingTitle, furnishingAr } from "@/lib/listing-text-ar";
+import { arabicListingTitle } from "@/lib/listing-text-ar";
 import { LISTINGS_AR } from "@/lib/listings-browse-ar";
 import { Button } from "@/components/ui/button";
 import { Search, LayoutGrid, List, Map as MapIcon, ArrowUpDown } from "lucide-react";
@@ -65,6 +66,7 @@ const cardPriority = (i: number): "high" | "eager" | undefined => (i === 0 ? "hi
 // panel opens, cards whose listing didn't change aren't drawn again.
 const Card = memo(ListingCard);
 const CardAr = memo(ListingCardAr);
+const CardIntl = memo(ListingCardIntl);
 
 /**
  * The full download brings the same first listings as new objects. Hand back
@@ -125,12 +127,13 @@ const LISTINGS_CANONICAL_AR = "https://places-egy.com/ar/listings";
 // when a filter has no results — which Google reports as soft 404s. We mark any
 // filtered view noindex,follow and canonicalize it to the clean /listings page,
 // so only /listings itself is indexed. The clean page gets a self-canonical.
-function useListingsIndexability(page: number, search: string, isAr = false) {
+function useListingsIndexability(page: number, search: string, isAr = false, intlLang: IntlLang | null = null) {
   useEffect(() => {
     const hasParams = search.length > 0;
-    // The Arabic page stays noindex until /listings is switched on in AR_LIVE.
-    const indexable = !hasParams && (!isAr || hasArabicTwin("/listings"));
-    const base = isAr ? LISTINGS_CANONICAL_AR : LISTINGS_CANONICAL;
+    // The Arabic page stays noindex until /listings is switched on in AR_LIVE;
+    // Chinese and Turkish (27 Dec) until it is in ZH_LIVE / TR_LIVE.
+    const indexable = !hasParams && (isAr ? hasArabicTwin("/listings") : intlLang ? hasTwin("/listings", intlLang) : true);
+    const base = isAr ? LISTINGS_CANONICAL_AR : intlLang ? `https://places-egy.com/${intlLang}/listings` : LISTINGS_CANONICAL;
 
     let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!robots) {
@@ -152,24 +155,26 @@ function useListingsIndexability(page: number, search: string, isAr = false) {
       // Restore indexability when leaving so the next page isn't left noindexed.
       robots?.setAttribute("content", "index,follow");
     };
-  }, [page, search, isAr]);
+  }, [page, search, isAr, intlLang]);
 }
 
-// Arabic page title / description (the English ones come from the server render).
-function ArabicListingsMeta({ page }: { page: number }) {
+// Arabic, Chinese and Turkish page title / description (the English ones come from the server render).
+function LocalListingsMeta({ page, text, base }: { page: number; text: { metaTitle: (page: number) => string; metaDescription: string }; base: string }) {
   useDocumentMeta({
-    title: LISTINGS_AR.metaTitle(page),
-    description: LISTINGS_AR.metaDescription,
-    url: page > 1 ? `${LISTINGS_CANONICAL_AR}/page/${page}` : LISTINGS_CANONICAL_AR,
+    title: text.metaTitle(page),
+    description: text.metaDescription,
+    url: page > 1 ? `${base}/page/${page}` : base,
   });
   return null;
 }
 
 export default function ListingsPage() {
-  const { isAr } = useLang();
-  const A = isAr ? LISTINGS_AR : null;
-  // Every URL this page writes stays on its own language: /listings or /ar/listings.
-  const listingsBase = isAr ? "/ar/listings" : "/listings";
+  const { isAr, intl, locLabel, subLabel, furLabel } = useBrowseLabels();
+  const intlLang = intl?.lang ?? null;
+  const A = isAr ? LISTINGS_AR : intl ? intl.browse.listings : null;
+  // Every URL this page writes stays on its own language: /listings, /ar/listings, /zh/listings…
+  const homePath = isAr ? "/ar" : intlLang ? `/${intlLang}` : "/";
+  const listingsBase = isAr ? "/ar/listings" : intlLang ? `/${intlLang}/listings` : "/listings";
   // Filters, search, sort and view live in the query string (P1-3), so a
   // filtered view can be shared, bookmarked and restored with Back.
   const search = useSearch();
@@ -197,7 +202,7 @@ export default function ListingsPage() {
   }, [search]);
 
   const routeParams = useParams<{ page?: string }>();
-  useListingsIndexability(Math.max(1, Number(routeParams.page) || 1), search, isAr);
+  useListingsIndexability(Math.max(1, Number(routeParams.page) || 1), search, isAr, intlLang);
 
   // Write state changes back to the URL (replace, so typing doesn't flood
   // history). Anything but a view switch sends the visitor back to page 1.
@@ -419,9 +424,9 @@ export default function ListingsPage() {
     const chips: { label: string; clear: () => void }[] = [];
     // propertyType chip removed — site is admin-only, so the chip would
     // always appear and have nothing meaningful to clear to.
-    filters.subtype.forEach((s) => chips.push({ label: A ? subtypeLabelAr(s) : s, clear: () => setFilters((p) => ({ ...p, subtype: p.subtype.filter((x) => x !== s) })) }));
+    filters.subtype.forEach((s) => chips.push({ label: subLabel(s), clear: () => setFilters((p) => ({ ...p, subtype: p.subtype.filter((x) => x !== s) })) }));
     if (filters.developer) chips.push({ label: DEVELOPER_DISPLAY_NAMES[filters.developer] ?? filters.developer, clear: () => setFilters((p) => ({ ...p, developer: null })) });
-    filters.furnishing.forEach((f) => chips.push({ label: (A && furnishingAr(f)) || getEnumLabel(FURNISHING_OPTIONS, f), clear: () => setFilters((p) => ({ ...p, furnishing: p.furnishing.filter((x) => x !== f) })) }));
+    filters.furnishing.forEach((f) => chips.push({ label: furLabel(f) || getEnumLabel(FURNISHING_OPTIONS, f), clear: () => setFilters((p) => ({ ...p, furnishing: p.furnishing.filter((x) => x !== f) })) }));
     return chips;
   })();
   const hasAnyFilter =
@@ -458,14 +463,14 @@ export default function ListingsPage() {
   const sortLabels: Record<SortOption, string> = A ? A.sort : SORT_LABELS;
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted font-sans" lang={isAr ? "ar" : undefined}>
-      {isAr && <ArabicListingsMeta page={Math.max(1, Number(routeParams.page) || 1)} />}
+    <div className="min-h-screen flex flex-col bg-muted font-sans" lang={isAr ? "ar" : intlLang === "zh" ? "zh-Hans" : intlLang ?? undefined}>
+      {A && <LocalListingsMeta page={Math.max(1, Number(routeParams.page) || 1)} text={A} base={`https://places-egy.com${listingsBase}`} />}
       <SchemaMarkup
         schema={breadcrumbSchema(
           A
             ? [
-                { name: A.breadcrumbHome, url: "/ar" },
-                { name: A.breadcrumbListings, url: "/ar/listings" },
+                { name: A.breadcrumbHome, url: homePath },
+                { name: A.breadcrumbListings, url: listingsBase },
               ]
             : [
                 { name: "Home", url: "/" },
@@ -473,12 +478,12 @@ export default function ListingsPage() {
               ],
         )}
       />
-      {sortedListings.length > 0 && (
+      {sortedListings.length > 0 && !intlLang && (
         <SchemaMarkup
           schema={itemListSchema(
-            A
+            isAr
               ? {
-                  name: A.itemListName,
+                  name: LISTINGS_AR.itemListName,
                   url: "/ar/listings",
                   items: sortedListings.slice(0, 30).map((l) => ({ name: l.title_ar?.trim() || arabicListingTitle(l), url: `/ar${listingUrl(l)}` })),
                 }
@@ -516,7 +521,7 @@ export default function ListingsPage() {
             <p className="mt-2 text-sm md:text-base text-muted-foreground">
               {A ? (
                 <>
-                  {A.inWord} <span className="text-primary font-medium">{filters.location ? locationLabelAr(filters.location) : A.cairo}</span>
+                  {A.inWord} <span className="text-primary font-medium">{filters.location ? locLabel(filters.location) : A.cairo}</span>
                   {searchQuery.trim() && <> · {A.matching(searchQuery.trim())}</>}
                 </>
               ) : (
@@ -568,11 +573,11 @@ export default function ListingsPage() {
                 }`}
               >
                 <MapIcon className="w-4 h-4" />
-                <span className="md:hidden">{A ? "الخريطة" : "Map"}</span>
+                <span className="md:hidden">{isAr ? "الخريطة" : intl ? intl.browse.listings.mapShort : "Map"}</span>
                 <span className="hidden md:inline">{A ? (mapOpen ? A.hideMap : A.showMap) : mapOpen ? "Hide map" : "Show map"}</span>
               </button>
             )}
-            <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)} dir={A ? "rtl" : "ltr"}>
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)} dir={isAr ? "rtl" : "ltr"}>
               <SelectTrigger aria-label={A ? A.sortAria : "Sort listings"} className="w-auto min-w-0 h-10 px-4 gap-1.5 rounded-full bg-white border-border/60 text-sm shadow-none">
                 <ArrowUpDown className="md:hidden w-4 h-4 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="max-md:sr-only text-muted-foreground">{A ? A.sortLabel : "Sort:"}</span>
@@ -640,16 +645,16 @@ export default function ListingsPage() {
             {resultsView === "grid" ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {shownListings.map((listing, i) =>
-                  isAr ? <CardAr key={listing.id} listing={listing} priority={cardPriority(i)} /> : <Card key={listing.id} listing={listing} variant="feature" priority={cardPriority(i)} />,
+                  isAr ? <CardAr key={listing.id} listing={listing} priority={cardPriority(i)} /> : intlLang ? <CardIntl key={listing.id} listing={listing} lang={intlLang} /> : <Card key={listing.id} listing={listing} variant="feature" priority={cardPriority(i)} />,
                 )}
               </div>
-            ) : isAr ? (
-              // The Arabic card has no list variant: the list view shows the
-              // same cards one per row.
+            ) : isAr || intlLang ? (
+              // The Arabic, Chinese and Turkish cards have no list variant: the
+              // list view shows the same cards one per row.
               <div className="space-y-3">
-                {shownListings.map((listing, i) => (
-                  <CardAr key={listing.id} listing={listing} priority={cardPriority(i)} />
-                ))}
+                {shownListings.map((listing, i) =>
+                  intlLang ? <CardIntl key={listing.id} listing={listing} lang={intlLang} /> : <CardAr key={listing.id} listing={listing} priority={cardPriority(i)} />,
+                )}
               </div>
             ) : (
               <div className="space-y-3">
@@ -660,7 +665,7 @@ export default function ListingsPage() {
             )}
             {!allCards && <div ref={endRef} aria-hidden />}
             {/* The page count is only known once the full list is in. */}
-            {!isPartial && <Pagination page={page} pageCount={pageCount} search={search} base={listingsBase} ar={isAr} />}
+            {!isPartial && <Pagination page={page} pageCount={pageCount} search={search} base={listingsBase} text={A} />}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -699,11 +704,10 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-function Pagination({ page, pageCount, search, base = "/listings", ar = false }: { page: number; pageCount: number; search: string; base?: string; ar?: boolean }) {
+function Pagination({ page, pageCount, search, base = "/listings", text: A = null }: { page: number; pageCount: number; search: string; base?: string; text?: { pagesAria: string; previous: string; next: string } | null }) {
   if (pageCount <= 1) return null;
   const qs = search ? `?${search}` : "";
   const href = (n: number) => (n === 1 ? base : `${base}/page/${n}`) + qs;
-  const A = ar ? LISTINGS_AR : null;
   const linkClass = "min-w-9 h-9 px-3 inline-flex items-center justify-center rounded-full border text-sm font-medium transition-colors";
   return (
     <nav aria-label={A ? A.pagesAria : "Listings pages"} className="mt-10 flex flex-wrap items-center justify-center gap-2">

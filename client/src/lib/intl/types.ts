@@ -523,6 +523,102 @@ export interface ServicesIndexText {
   listName: string;
 }
 
+/** /listings hub, its filter bar, "More filters" sheet and map (27 Dec). Same keys as lib/listings-browse-ar.ts. */
+export interface BrowseText {
+  listings: {
+    metaTitle: (page: number) => string;
+    metaDescription: string;
+    h1: string;
+    breadcrumbHome: string;
+    breadcrumbListings: string;
+    itemListName: string;
+    loadingHeading: string;
+    dealRent: string;
+    dealSale: string;
+    dealIncome: string;
+    dealAny: string;
+    /** Before the area name under the heading ("Area" style label). */
+    inWord: string;
+    cairo: string;
+    matching: (q: string) => string;
+    clearAll: string;
+    gridView: string;
+    listView: string;
+    showMap: string;
+    mapShort: string;
+    hideMap: string;
+    sortAria: string;
+    sortLabel: string;
+    sort: { newest: string; "price-low": string; "price-high": string; "area-large": string; "area-small": string };
+    loadFailed: string;
+    tryLater: string;
+    emptyTitle: string;
+    emptyText: string;
+    clearAllFilters: string;
+    browseAll: string;
+    pagesAria: string;
+    previous: string;
+    next: string;
+    page: (n: number) => string;
+    byArea: string;
+    officesIn: (place: string) => string;
+  };
+  filters: {
+    searchPlaceholder: string;
+    searchAria: string;
+    clearSearch: string;
+    deal: string;
+    location: string;
+    size: string;
+    budget: string;
+    any: string;
+    allLocations: string;
+    deals: { Rent: string; Sale: string; "Income Property": string };
+    upTo: (v: string) => string;
+    orMore: (v: string) => string;
+    sqm: string;
+    areaHeading: string;
+    min: string;
+    max: string;
+    minAreaAria: string;
+    maxAreaAria: string;
+    budgetLockedAria: string;
+    pickDealFirst: string;
+    moreFilters: string;
+    reset: string;
+    transaction: string;
+    subtype: string;
+    handover: string;
+    budgetHint: string;
+    budgetCurrencyAria: string;
+    currency: { EGP: string; USD: string };
+    currencyName: { EGP: string; USD: string };
+    budgetLabel: { rent: string; sale: string };
+    example: (v: string) => string;
+    minBudgetAria: (label: string, cur: string) => string;
+    maxBudgetAria: (label: string, cur: string) => string;
+  };
+  map: {
+    priceOnRequest: string;
+    from: (amount: string, currency: string) => string;
+    noMappedTitle: string;
+    noMappedText: string;
+    closePreview: string;
+    projectsHere: (n: number) => string;
+    project: string;
+    seeThisUnit: string;
+    seeUnitsIn: (n: number, project: string) => string;
+    officesIn: (n: number, project: string) => string;
+    officesInProjects: (n: number, projects: number) => string;
+    units: (n: number) => string;
+    unitsAvailable: (n: number) => string;
+    unitsAvailablePlain: string;
+    projectsHerePlain: string;
+    seeUnitsInPlain: (project: string) => string;
+    projects: (n: number) => string;
+  };
+}
+
 export interface IntlText {
   lang: IntlLang;
   /** Place names as readers of this language write them. */
@@ -540,6 +636,7 @@ export interface IntlText {
   services: readonly [ServiceCardText, ServiceCardText, ServiceCardText, ServiceCardText, ServiceCardText];
   serviceUi: ServiceUiText;
   servicesIndex: ServicesIndexText;
+  browse: BrowseText;
   tenantRepCallout: Record<TenantRepVariant, TenantRepCalloutText>;
   tenantRep: TenantRepPageText;
   /** Hero line + image alt for the five service pages (English paths as keys). */

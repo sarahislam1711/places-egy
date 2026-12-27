@@ -16,6 +16,7 @@ import {
   englishPath,
   hasArabicTwin,
   hasTwin,
+  builtInIntl,
   langOfPath,
   liveLangs,
   localHref,
@@ -43,9 +44,10 @@ function withLive(list: readonly string[], paths: string[], run: () => void) {
   }
 }
 
-test("Chinese and Turkish: every built page is live (batch 4 reviewed 27 Dec)", () => {
-  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES]);
-  assert.deepEqual([...TR_LIVE], [...INTL_PAGES]);
+test("Chinese and Turkish: every built page is live except the unreviewed listings hub (27 Dec)", () => {
+  const reviewed = INTL_PAGES.filter((p) => p !== "/listings");
+  assert.deepEqual([...ZH_LIVE], reviewed);
+  assert.deepEqual([...TR_LIVE], reviewed);
   assert.deepEqual(liveLangs("/rent"), ["ar", "zh", "tr"]);
   assert.equal(pathInLang("/rent", "zh"), "/zh/rent");
   assert.equal(pathInLang("/rent", "tr"), "/tr/rent");
@@ -54,6 +56,24 @@ test("Chinese and Turkish: every built page is live (batch 4 reviewed 27 Dec)", 
   assert.equal(localHref("/rent/maadi", "tr"), "/tr/rent/maadi");
   assert.equal(localHref("/rent/6th-october", "tr"), "/rent/6th-october");
   assert.equal(pathInLang("/listings", "zh"), null);
+  // The listings hub is built (served, noindex) but has no twin yet.
+  assert.ok(INTL_PAGES.includes("/listings"));
+  assert.equal(builtInIntl("/zh/listings"), true);
+  assert.equal(builtInIntl("/tr/listings/page/3"), true);
+  assert.equal(builtInIntl("/zh/listings/123-office"), false);
+  assert.equal(localHref("/listings", "zh"), "/listings");
+});
+
+test("Chinese and Turkish: once the listings hub is live, single listing pages still have no twin", () => {
+  (ZH_LIVE as string[]).push("/listings");
+  try {
+    assert.equal(hasTwin("/listings", "zh"), true);
+    assert.equal(hasTwin("/listings/page/2", "zh"), true);
+    assert.equal(hasTwin("/listings/123-office-for-rent", "zh"), false);
+    assert.equal(hasTwin("/listings/123-office-for-rent", "tr"), false);
+  } finally {
+    (ZH_LIVE as string[]).pop();
+  }
 });
 
 test("every live Chinese/Turkish page pairs all its languages, identical on every twin", () => {

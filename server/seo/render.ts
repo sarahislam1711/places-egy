@@ -201,7 +201,7 @@ function preloadHero(html: string, src: string, sizes?: string): string {
  * the app had loaded every listing. Same order as the page (sortForDisplay)
  * and same "card" file as the card's <img>, so it is downloaded once.
  */
-function preloadFirstListingPhoto(html: string, rows: SeoListing[]): string {
+export function preloadFirstListingPhoto(html: string, rows: SeoListing[]): string {
   const photo = rows[0]?.images?.find(Boolean);
   return photo ? preloadHero(html, supabaseImage(photo, "card")) : html;
 }
@@ -214,7 +214,7 @@ function preloadFirstListingPhoto(html: string, rows: SeoListing[]): string {
  * Supabase for; "<" escaped so the JSON can't close the script tag.
  */
 export const FIRST_PAGE_SCRIPT_ID = "listings-first-page";
-function embedFirstPage(html: string, rows: SeoListing[]): string {
+export function embedFirstPage(html: string, rows: SeoListing[]): string {
   const keys = LISTING_BROWSE_FIELDS.split(",");
   const data = rows.map((r) => Object.fromEntries(keys.map((k) => [k, (r as unknown as Record<string, unknown>)[k] ?? null])));
   const json = JSON.stringify(data).replace(/</g, "\\u003c");

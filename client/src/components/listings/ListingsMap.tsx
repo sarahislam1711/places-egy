@@ -13,6 +13,19 @@ import { useLang } from "@/lib/ui-text";
 import { currencyAr } from "@/lib/listing-text-ar";
 import { placeName } from "@/lib/listing-text";
 import { MAP_AR, projectsAr, unitsAr, unitsAvailableAr } from "@/lib/listings-browse-ar";
+import { currencyIntl, intlText } from "@/lib/intl";
+
+/** Arabic map text in the same shape as the Chinese/Turkish one (lib/intl BrowseText["map"]). */
+const MAP_AR_FULL = {
+  ...MAP_AR,
+  units: unitsAr,
+  unitsAvailable: unitsAvailableAr,
+  unitsAvailablePlain: "وحدات متاحة",
+  projectsHerePlain: "مشروعات هنا",
+  seeUnitsInPlain: (project: string) => `عرض الوحدات في ${project}`,
+  projects: projectsAr,
+};
+type MapText = Omit<typeof MAP_AR_FULL, keyof typeof MAP_AR> & { [K in keyof typeof MAP_AR]: (typeof MAP_AR)[K] extends (...a: infer P) => string ? (...a: P) => string : string };
 
 const CAIRO_CENTER: [number, number] = [31.2357, 30.0444];
 // Every PLACES listing is in Greater Cairo/Giza. A saved pin outside this box
@@ -77,13 +90,13 @@ type GroupedProject = {
   units: Listing[];
 };
 
-function fromPrice(units: Listing[], ar = false): string {
+function fromPrice(units: Listing[], A: MapText | null = null, cur: (c: string) => string = (c) => c): string {
   const priced = units.filter((u) => u.price != null && u.price > 0);
-  if (priced.length === 0) return ar ? MAP_AR.priceOnRequest : "Price on request";
+  if (priced.length === 0) return A ? A.priceOnRequest : "Price on request";
   // Cheapest compared in EGP, shown in that unit's own currency.
   const cheapest = priced.reduce((a, b) => ((priceInEgp(b) ?? Infinity) < (priceInEgp(a) ?? Infinity) ? b : a));
   const amount = new Intl.NumberFormat("en-US").format(cheapest.price!);
-  if (ar) return MAP_AR.from(amount, currencyAr(listingCurrency(cheapest)));
+  if (A) return A.from(amount, cur(listingCurrency(cheapest)));
   return `From ${amount} ${listingCurrency(cheapest)}`;
 }
 
@@ -95,10 +108,15 @@ function fromPrice(units: Listing[], ar = false): string {
 export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false, heightClassName, onFail, cluster = false, noCounts = false }: Props) {
   const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null);
   // Arabic pages: Arabic labels, and links stay on the Arabic site.
-  const { isAr } = useLang();
-  const A = isAr ? MAP_AR : null;
+  // Chinese and Turkish (27 Dec): their labels; units open the English page
+  // (only some listings have a translated page), project links stay on the
+  // language's listings page.
+  const { isAr, lang } = useLang();
+  const intl = intlText(lang);
+  const A: MapText | null = isAr ? MAP_AR_FULL : intl ? intl.browse.map : null;
+  const curLabel = (c: string) => (isAr ? currencyAr(c) : intl ? currencyIntl(intl.lang, c) : c);
   const unitHref = (l: Listing) => (isAr ? `/ar${listingUrl(l)}` : listingUrl(l));
-  const projectHref = (name: string) => `${isAr ? "/ar" : ""}/listings?q=${encodeURIComponent(name)}`;
+  const projectHref = (name: string) => `${isAr ? "/ar" : intl ? `/${intl.lang}` : ""}/listings?q=${encodeURIComponent(name)}`;
   // Keys of the project(s) shown in the preview card (several when a bubble
   // holds projects saved at the same spot).
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
@@ -403,7 +421,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
               ×
             </button>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-accent mb-2">
-              {noCounts ? (A ? "مشروعات هنا" : "Projects here") : A ? A.projectsHere(selectedGroup.length) : `${selectedGroup.length} projects here`}
+              {noCounts ? (A ? A.projectsHerePlain : "Projects here") : A ? A.projectsHere(selectedGroup.length) : `${selectedGroup.length} projects here`}
             </p>
             <ul className="space-y-1 max-h-48 overflow-y-auto">
               {selectedGroup.map((g) => (
@@ -416,7 +434,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
                     <span className="font-medium text-primary text-sm truncate">{g.projectName}</span>
                     {!noCounts && (
                       <span className="shrink-0 text-xs text-muted-foreground">
-                        {A ? unitsAr(g.units.length) : `${g.units.length} ${g.units.length === 1 ? "unit" : "units"}`}
+                        {A ? A.units(g.units.length) : `${g.units.length} ${g.units.length === 1 ? "unit" : "units"}`}
                       </span>
                     )}
                   </Link>
@@ -452,11 +470,11 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
               )}
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm font-medium text-primary">
-                  {noCounts ? (A ? "وحدات متاحة" : "Units available") : A ? unitsAvailableAr(selected.units.length) : <>{selected.units.length}{" "}
+                  {noCounts ? (A ? A.unitsAvailablePlain : "Units available") : A ? A.unitsAvailable(selected.units.length) : <>{selected.units.length}{" "}
                   {selected.units.length === 1 ? "unit" : "units"} available</>}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {fromPrice(selected.units, isAr)}
+                  {fromPrice(selected.units, A, curLabel)}
                 </span>
               </div>
               {/* Single-unit projects deep-link straight to the listing
@@ -488,7 +506,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
                   }
                   className="inline-flex items-center justify-center gap-1 w-full bg-primary hover:bg-primary/90 text-white text-sm font-medium py-2.5 rounded-full transition-colors"
                 >
-                  {noCounts ? (A ? `عرض الوحدات في ${selected.projectName}` : `See units in ${selected.projectName}`) : A ? A.seeUnitsIn(selected.units.length, selected.projectName) : <>See {selected.units.length} units in {selected.projectName}</>}
+                  {noCounts ? (A ? A.seeUnitsInPlain(selected.projectName) : `See units in ${selected.projectName}`) : A ? A.seeUnitsIn(selected.units.length, selected.projectName) : <>See {selected.units.length} units in {selected.projectName}</>}
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               )}
@@ -499,7 +517,7 @@ export function ListingsMap({ listings, embedded = false, hideWhenEmpty = false,
 
       {!noCounts && <div className="absolute top-3 start-3 z-10 inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-xs font-medium text-primary shadow-md border border-border/40">
         <span className="w-2 h-2 rounded-full bg-accent" />
-        {A ? projectsAr(grouped.length) : <>{grouped.length} {grouped.length === 1 ? "project" : "projects"}</>}
+        {A ? A.projects(grouped.length) : <>{grouped.length} {grouped.length === 1 ? "project" : "projects"}</>}
         {/* Unmapped-count intentionally omitted from the public UI —
             admin can see it via /dashboard rather than surfacing it as
             marketing UI. Kept unmappedCount computed above so future

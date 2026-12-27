@@ -11,12 +11,10 @@ import {
   formatBudgetShort,
   LOCATIONS,
   locationLabel,
-  locationLabelAr,
+  useBrowseLabels,
   sameLocation,
   type Filters,
 } from "@/components/listings/FilterSidebar";
-import { useLang } from "@/lib/ui-text";
-import { FILTERS_AR } from "@/lib/listings-browse-ar";
 
 // Top filter bar for /listings: search + the four most-used filters as
 // dropdown buttons, everything else behind "More filters" (the full
@@ -57,8 +55,7 @@ function Pill({ label, value, active, children, wide, highlight }: { label: stri
 // shows a short note above it (in a portal, so the sideways-scrolling pill
 // row on phones can't clip it) and briefly highlights the Deal button.
 function LockedBudgetPill({ onNudge }: { onNudge: () => void }) {
-  const { isAr } = useLang();
-  const A = isAr ? FILTERS_AR : null;
+  const { isAr, F: A, locLabel } = useBrowseLabels();
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -113,10 +110,10 @@ function Option({ selected, onClick, children }: { selected: boolean; onClick: (
   );
 }
 
-function rangeLabel(min: number | null, max: number | null, fmt: (n: number) => string, any: string, ar = false) {
+function rangeLabel(min: number | null, max: number | null, fmt: (n: number) => string, any: string, T: { orMore: (v: string) => string; upTo: (v: string) => string } | null = null) {
   if (min != null && max != null) return `${fmt(min)} – ${fmt(max)}`;
-  if (min != null) return ar ? FILTERS_AR.orMore(fmt(min)) : `${fmt(min)}+`;
-  if (max != null) return ar ? FILTERS_AR.upTo(fmt(max)) : `Up to ${fmt(max)}`;
+  if (min != null) return T ? T.orMore(fmt(min)) : `${fmt(min)}+`;
+  if (max != null) return T ? T.upTo(fmt(max)) : `Up to ${fmt(max)}`;
   return any;
 }
 
@@ -133,8 +130,7 @@ export function ListingsFilterBar({
   searchQuery: string;
   setSearchQuery: (q: string) => void;
 }) {
-  const { isAr } = useLang();
-  const A = isAr ? FILTERS_AR : null;
+  const { isAr, F: A, locLabel } = useBrowseLabels();
   const locations = useMemo(
     () => Array.from(new Set([...LOCATIONS, ...listings.map((l) => l.location).filter((l): l is string => !!l).map(locationLabel)])).sort(),
     [listings],
@@ -198,20 +194,20 @@ export function ListingsFilterBar({
 
         <Pill
           label={A ? A.location : "Location"}
-          value={filters.location ? (A ? locationLabelAr(filters.location) : locationLabel(filters.location)) : A ? A.any : "All"}
+          value={filters.location ? locLabel(filters.location) : A ? A.any : "All"}
           active={!!filters.location}
         >
           <Option selected={!filters.location} onClick={() => setFilters((p) => ({ ...p, location: null }))}>{A ? A.allLocations : "All locations"}</Option>
           {locations.map((loc) => (
             <Option key={loc} selected={sameLocation(filters.location, loc)} onClick={() => setFilters((p) => ({ ...p, location: loc }))}>
-              {A ? locationLabelAr(loc) : loc}
+              {A ? locLabel(loc) : loc}
             </Option>
           ))}
         </Pill>
 
         <Pill
           label={A ? A.size : "Size"}
-          value={rangeLabel(filters.areaMin, filters.areaMax, (n) => `${n.toLocaleString("en-US")} ${A ? A.sqm : "m²"}`, A ? A.any : "Any", isAr)}
+          value={rangeLabel(filters.areaMin, filters.areaMax, (n) => `${n.toLocaleString("en-US")} ${A ? A.sqm : "m²"}`, A ? A.any : "Any", A)}
           active={filters.areaMin != null || filters.areaMax != null}
           wide
         >
@@ -226,7 +222,7 @@ export function ListingsFilterBar({
         {budget ? (
           <Pill
             label={A ? A.budget : "Budget"}
-            value={rangeLabel(filters.priceMin, filters.priceMax, (n) => formatBudgetShort(n, filters.budgetCurrency, isAr), A ? A.any : "Any", isAr)}
+            value={rangeLabel(filters.priceMin, filters.priceMax, (n) => formatBudgetShort(n, filters.budgetCurrency, isAr), A ? A.any : "Any", A)}
             active={filters.priceMin != null || filters.priceMax != null}
             wide
           >

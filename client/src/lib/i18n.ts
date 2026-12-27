@@ -192,7 +192,14 @@ export const INTL_PAGES: readonly string[] = [
   "/buy/90th-street",
   "/income-property/90th-street",
   "/services",
+  // 27 Dec: the listings hub (and /listings/page/N). Built, noindex until the
+  // user reviews it (INTL_UNREVIEWED). Individual listing pages stay noindex
+  // in Chinese and Turkish even once it is live (see hasTwin).
+  "/listings",
 ];
+
+/** Built in Chinese and Turkish but not reviewed yet: served noindex, no hreflang, not in the sitemaps. */
+const INTL_UNREVIEWED: readonly string[] = ["/listings"];
 
 
 /**
@@ -203,12 +210,14 @@ export const INTL_PAGES: readonly string[] = [
  * 27 Dec: batch 4 (9 pages) reviewed and switched on too.
  * Separate arrays (tests add to them temporarily).
  */
-export const ZH_LIVE: readonly string[] = [...INTL_PAGES];
-export const TR_LIVE: readonly string[] = [...INTL_PAGES];
+export const ZH_LIVE: readonly string[] = INTL_PAGES.filter((p) => !INTL_UNREVIEWED.includes(p));
+export const TR_LIVE: readonly string[] = INTL_PAGES.filter((p) => !INTL_UNREVIEWED.includes(p));
 
 /** Whether /zh/… or /tr/… exists for this page (built, live or not). */
-export const builtInIntl = (path: string) =>
-  INTL_PAGES.includes(englishPath(path.split(/[?#]/)[0].replace(/\/+$/, "") || "/"));
+export const builtInIntl = (path: string) => {
+  const p = englishPath(path.split(/[?#]/)[0].replace(/\/+$/, "") || "/");
+  return INTL_PAGES.includes(p) || (INTL_PAGES.includes("/listings") && LISTING_INDEX.test(p));
+};
 
 export const LIVE: Record<TwinLang, readonly string[]> = { ar: AR_LIVE, zh: ZH_LIVE, tr: TR_LIVE };
 
@@ -247,6 +256,9 @@ export function langOfPath(path: string): Lang {
 // whose text in that language isn't ready yet redirects back to English; the
 // server pairs listing pages in hreflang/sitemaps only when the text exists.)
 const LISTING_PAGE = /^\/listings(?:\/page\/\d+|\/\d+(?:-[^/]*)?)?$/;
+// Chinese and Turkish listing pages are machine-translated and always noindex
+// (19 Dec): only the hub and its numbered pages get twins there.
+const LISTING_INDEX = /^\/listings(?:\/page\/\d+)?$/;
 // Project pages (2 Dec): /projects/{slug} is built in every language that has
 // "/projects" live.
 const PROJECT_PAGE = /^\/projects\/[a-z0-9-]+$/;
@@ -267,7 +279,7 @@ export function hasTwin(path: string, lang: TwinLang): boolean {
   const live = LIVE[lang];
   return (
     live.includes(p) ||
-    (live.includes("/listings") && LISTING_PAGE.test(p)) ||
+    (live.includes("/listings") && (lang === "ar" ? LISTING_PAGE : LISTING_INDEX).test(p)) ||
     (live.includes("/projects") && PROJECT_PAGE.test(p)) ||
     (lang === "ar" && isLiveStoryPage(p))
   );

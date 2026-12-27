@@ -1,5 +1,5 @@
 import type { Express, Request, Response, NextFunction } from "express";
-import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl, renderLocationIntl } from "./render-intl";
+import { renderDealHubIntl, renderHomeIntl, renderLandingIntl, renderListingIntl, renderListingsIndexIntl, renderLocationIntl } from "./render-intl";
 import { listingAlternates, renderDealHub, renderDealHubAr, renderProject, renderProjectAr, renderHomeAr, renderLocationAr, renderDeveloperAr, renderLandingAr, renderTypeLanding, renderDeveloper, renderHome, renderLanding, renderListing, renderListingAr, renderListingsIndex, renderListingsIndexAr, listingsShowDefaultOrder, renderLocation, renderNotFound, setDistPath, shell } from "./render";
 import { findBlogPost, getBlogData, renderBlogHub, renderBlogPost, type BlogLang } from "./blog";
 import { getListingById, hasArabic } from "./data";
@@ -191,6 +191,13 @@ export function registerSeoRoutes(app: Express, distPath: string): void {
     app.get([`/${lang}/rent`, `/${lang}/buy`, `/${lang}/income-property`], sendIntl((req) => renderDealHubIntl(lang, req.path.split("/")[2])));
     app.get([`/${lang}/rent/:loc`, `/${lang}/buy/:loc`, `/${lang}/income-property/:loc`], sendIntl((req) => renderLandingIntl(lang, req.path.split("/")[2], String(req.params.loc))));
     app.get(`/${lang}/locations/:slug`, sendIntl((req) => renderLocationIntl(lang, String(req.params.slug))));
+    // Listings hub (27 Dec). Page 1 at /{lang}/listings only.
+    app.get([`/${lang}/listings`, `/${lang}/listings/index.html`], sendIntl((req) => renderListingsIndexIntl(lang, 1, listingsShowDefaultOrder(req.query))));
+    app.get(`/${lang}/listings/page/:n`, (req, res, next) => {
+      const n = Number(req.params.n);
+      if (!Number.isInteger(n) || n < 2 || String(n) !== req.params.n) return next();
+      return sendIntl((r) => renderListingsIndexIntl(lang, n, listingsShowDefaultOrder(r.query)))(req, res, next);
+    });
   }
   // Arabic twins of the hubs (28 Nov).
   app.get(["/ar/rent", "/ar/buy", "/ar/income-property"], send((req) => renderDealHubAr(req.path.split("/")[2])));
