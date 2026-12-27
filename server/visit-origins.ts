@@ -77,8 +77,10 @@ const SITES: Array<[RegExp, string]> = [
 const nameFrom = (list: Array<[RegExp, string]>, source: string) => list.find(([re]) => re.test(source))?.[1];
 
 const AI = "AI assistants";
-const SEARCH = "Google and other search";
-export const DIRECT = "Direct or unknown";
+// One row for both (user, 27 Dec): Direct is listed next to Google, Bing, Yahoo.
+const SEARCH = "Google, other search and direct";
+const DIRECT = "Direct";
+const isDirect = (channel: string) => channel === "Direct" || channel === "Unassigned";
 
 function classify(r: SourceKey): { group: string; name: string | null } {
   const ai = nameFrom(AI_TOOLS, r.source);
@@ -89,13 +91,13 @@ function classify(r: SourceKey): { group: string; name: string | null } {
   if (/^Organic (Social|Video)$/.test(r.channel)) return { group: "Social media", name };
   if (r.channel === "Referral") return { group: "Links on other websites", name };
   if (r.channel === "Email") return { group: "Email", name: null };
-  if (r.channel === "Direct" || r.channel === "Unassigned") return { group: DIRECT, name: null };
+  if (isDirect(r.channel)) return { group: SEARCH, name: DIRECT };
   return { group: "Other", name };
 }
 
 export const contactsOf = (c: Contacts) => c.whatsapp + c.calls + c.forms;
 
-/** Search and AI always come first, even at zero, and "Direct" last. */
+/** Search and AI always come first, even at zero. */
 export function groupVisitOrigins(visits: VisitRow[], contacts: ContactRow[]): VisitOrigin[] {
   const groups = new Map<string, VisitOrigin>();
   const get = (group: string) => {
@@ -122,10 +124,16 @@ export function groupVisitOrigins(visits: VisitRow[], contacts: ContactRow[]): V
     const column = CONTACT_EVENTS[r.event];
     if (column && r.period === "this") get(classify(r).group)[column] += r.count;
   }
-  const rank = (g: VisitOrigin) => (g.group === SEARCH ? 0 : g.group === AI ? 1 : g.group === DIRECT ? 3 : 2);
+  const rank = (g: VisitOrigin) => (g.group === SEARCH ? 0 : g.group === AI ? 1 : 2);
   const out = [...groups.values()].sort((a, b) => rank(a) - rank(b) || contactsOf(b) - contactsOf(a) || b.sessions - a.sessions);
-  for (const g of out) g.detail.sort((a, b) => b.sessions - a.sessions);
+  const last = (d: { name: string }) => Number(d.name === DIRECT); // after the search engines
+  for (const g of out) g.detail.sort((a, b) => last(a) - last(b) || b.sessions - a.sessions);
   return out;
+}
+
+/** This week's contacts whose source is direct or unknown. */
+export function countDirectContacts(contacts: ContactRow[]): number {
+  return contactsOf(sumContacts(contacts.filter((r) => isDirect(r.channel) && classify(r).name === DIRECT), "this"));
 }
 
 export function sumContacts(contacts: ContactRow[], period: Period): Contacts {

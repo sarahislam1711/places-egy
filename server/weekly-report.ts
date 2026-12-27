@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { supabaseAdmin } from "./supabase";
 import { sendMail } from "./mailer";
 import { fetchGa4WeeklyTraffic, type GA4WeeklyTraffic, type WebsiteResults } from "./ga4-client";
-import { contactsOf, DIRECT } from "./visit-origins";
+import { contactsOf } from "./visit-origins";
 import { workBetween, type WorkEntry } from "./work-log";
 import { listingIssues, type CheckableListing } from "../client/src/lib/listing-checks";
 import { checkCrawlerView, MIN_CRAWLER_WORDS, type CrawlerViewResult } from "./crawler-check";
@@ -401,8 +401,7 @@ function renderSummary(m: WeeklyMetrics): string {
   const c = r.contacts;
   const total = contactsOf(c);
   if (total === 0) return `No WhatsApp clicks, call clicks or forms were recorded on the website this week.`;
-  const direct = r.origins.find((o) => o.group === DIRECT);
-  const found = total - (direct ? contactsOf(direct) : 0);
+  const found = total - r.directContacts;
   const parts = [
     c.whatsapp ? plural(c.whatsapp, "WhatsApp click") : "",
     c.calls ? plural(c.calls, "call click") : "",
@@ -458,8 +457,8 @@ function renderOrigins({ origins }: WebsiteResults): string {
   const rows = origins
     .filter((o, i) => i < 2 || o.sessions > 0 || contactsOf(o) > 0) // search and AI stay, even at zero
     .map((o) => {
-      const names = o.detail.slice(0, 4).map((d) => `${escapeHtml(d.name)} ${d.sessions.toLocaleString()}`);
-      const rest = o.detail.slice(4).reduce((t, d) => t + d.sessions, 0);
+      const names = o.detail.slice(0, 5).map((d) => `${escapeHtml(d.name)} ${d.sessions.toLocaleString()}`);
+      const rest = o.detail.slice(5).reduce((t, d) => t + d.sessions, 0);
       if (rest > 0) names.push(`others ${rest.toLocaleString()}`);
       return `<tr>${nameCell(o.group, names.join(" · "))}${[o.sessions, o.whatsapp, o.calls, o.forms].map(numberCell).join("")}</tr>`;
     })
@@ -468,7 +467,7 @@ function renderOrigins({ origins }: WebsiteResults): string {
     "Where they came from",
     th("Source", true) + th("Visits") + th("WhatsApp") + th("Calls") + th("Forms"),
     rows,
-    "Direct or unknown means the visitor typed the address, used a saved link, or came from an app that hides where they were. Calls and messages made without the website are not in this table, and clicks on the WhatsApp and phone links in the footer and on service pages are not counted yet.",
+    "Direct means the visitor typed the address, used a saved link, or came from an app that hides where they were. Calls and messages made without the website are not in this table, and clicks on the WhatsApp and phone links in the footer and on service pages are not counted yet.",
   );
 }
 

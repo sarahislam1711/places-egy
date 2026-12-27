@@ -1,6 +1,7 @@
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
 import {
   CONTACT_EVENTS,
+  countDirectContacts,
   groupPages,
   groupVisitOrigins,
   sumContacts,
@@ -120,6 +121,7 @@ export interface GA4WeeklyTraffic {
 export interface WebsiteResults {
   contacts: Contacts;
   prevContacts: Contacts;
+  directContacts: number; // of `contacts`, those with a direct or unknown source
   origins: VisitOrigin[];
   pages: PageGroup[];
 }
@@ -177,6 +179,7 @@ async function fetchWebsiteResults(
     return {
       contacts: sumContacts(contacts, "this"),
       prevContacts: sumContacts(contacts, "prev"),
+      directContacts: countDirectContacts(contacts),
       origins: groupVisitOrigins(visits, contacts),
       pages: groupPages([
         ...read(2).map(({ dims, value }) => ({ path: dims[0], sessions: value, contacts: 0 })),

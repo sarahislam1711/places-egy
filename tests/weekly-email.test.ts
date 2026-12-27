@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { groupPages, groupVisitOrigins, sumContacts, type ContactRow, type Period, type VisitRow } from "../server/visit-origins";
+import { countDirectContacts, groupPages, groupVisitOrigins, sumContacts, type ContactRow, type Period, type VisitRow } from "../server/visit-origins";
 import { WORK_LOG, workBetween } from "../server/work-log";
 import { renderReport, type WeeklyMetrics } from "../server/weekly-report";
 
@@ -29,8 +29,10 @@ test("every visit and contact lands in exactly one group", () => {
   ];
   const out = groupVisitOrigins(visits, contacts);
   assert.deepEqual(out.map((o) => [o.group, o.sessions]), [
-    ["Google and other search", 31], ["AI assistants", 0], ["Social media", 9], ["Paid ads", 5], ["Direct or unknown", 43],
+    ["Google, other search and direct", 74], ["AI assistants", 0], ["Social media", 9], ["Paid ads", 5],
   ]);
+  assert.deepEqual(out[0].detail.map((d) => d.name), ["Google", "Bing", "Direct"]);
+  assert.equal(countDirectContacts(contacts), 1);
   assert.deepEqual(sumContacts(contacts, "this"), { whatsapp: 4, calls: 1, forms: 1 });
   assert.equal(out.reduce((t, o) => t + o.whatsapp + o.calls + o.forms, 0), 6);
 });
