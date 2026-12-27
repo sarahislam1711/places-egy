@@ -308,6 +308,7 @@ export async function renderDealHub(dealSlug: string): Promise<string | null> {
       guideHtml(deal, rows, "Cairo") +
       `<h2>${esc(`FAQs About ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
+      relatedList(`Before you ${deal === "rent" ? "sign a lease" : "buy"}`, landingFaqTopics(deal)) +
       landingNav(inventory, "Other popular searches") +
       locationNav(),
   );
@@ -355,6 +356,7 @@ export async function renderDealHubAr(dealSlug: string): Promise<string | null> 
       guideHtmlAr(deal, rows, CAIRO_AR) +
       `<h2>${esc(`أسئلة شائعة عن ${copy.h1}`)}</h2>` +
       copy.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join("") +
+      relatedList(deal === "rent" ? "قبل أن توقّع عقد الإيجار" : "قبل أن تشتري", beforeGuidesAr(deal).map((t) => ({ path: ar(t.path), label: t.label }))) +
       (deal === "rent" ? `<h2>تصفح حسب نوع المكتب</h2><ul>${TYPE_LANDINGS.map((t) => `<li><a href="${ar(typeLandingPath(t.slug))}">${esc(t.h1.ar)}</a></li>`).join("")}</ul>` : "") +
       `<h2>مكاتب أخرى في القاهرة</h2><ul>` +
       (Object.keys(DEALS) as DealSlug[])

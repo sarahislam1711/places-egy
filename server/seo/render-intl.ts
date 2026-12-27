@@ -143,6 +143,9 @@ export async function renderDealHubIntl(lang: IntlLang, dealSlug: string): Promi
       guideHtmlIntl(lang, deal, rows, t.places.cairo) +
       `<h2>${esc(D.faqsTitle(copy.h1))}</h2>` +
       faqsHtml(copy.faqs) +
+      `<h2>${esc(D.before(deal))}</h2><ul>` +
+      D.beforeLinks(deal).map((b) => `<li><a href="${L(b.path)}">${esc(b.label)}</a></li>`).join("") +
+      `</ul>` +
       `<p>${esc(t.replyNote)} <a href="${L("/contact")}">${esc(t.ui.contact)}</a></p>`,
     lang,
   );

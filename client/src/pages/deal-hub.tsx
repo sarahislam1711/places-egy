@@ -26,6 +26,8 @@ import { ListingCardAr } from "@/components/listings/ListingCardAr";
 import { englishPath, langOfPath, localHref, arabicPath, builtInIntl, pathIn } from "@/lib/i18n";
 import { ListingCardIntl } from "@/components/listings/ListingCardIntl";
 import { hubCopyIntl, intlText, medianFigure as medianFigureIntl, medianLabel as medianLabelIntl, sizeRange } from "@/lib/intl";
+import { landingFaqTopics } from "@/lib/landing-related";
+import { beforeGuidesAr } from "@/lib/guides-ar";
 import { CAIRO_AR, dealHeadingAr, hubCopyAr, kindAr, medianFigureAr, medianLabelAr, projectLineAr } from "@/lib/landing-pages-ar";
 
 const SITE = "https://places-egy.com";
@@ -119,6 +121,8 @@ export default function DealHubPage() {
         pricesOnListing: D.pricesOnListing,
         more: (_n: number) => D.more,
         faqs: D.faqsTitle(heading),
+        before: D.before(dealSlug),
+        beforeSub: D.beforeSub,
         moreOffices: D.moreOffices,
         allListings: D.allListings,
       }
@@ -133,10 +137,16 @@ export default function DealHubPage() {
         pricesOnListing: "السعر في صفحة كل وحدة",
         more: (_n: number) => "عرض المزيد",
         faqs: `أسئلة شائعة عن ${heading}`,
+        before: dealSlug === "rent" ? "قبل أن توقّع عقد الإيجار" : "قبل أن تشتري",
+        beforeSub: "إجابات مباشرة من أدلة PLACES",
         moreOffices: "مكاتب أخرى في القاهرة",
         allListings: "كل المكاتب المتاحة",
       }
     : null;
+
+  // Same links as "Before you sign a lease / buy" on the area pages. Arabic
+  // pages get the Arabic guides (there is no Arabic FAQ section).
+  const beforeLinks = deal ? (D ? D.beforeLinks(dealSlug) : isAr ? beforeGuidesAr(dealSlug) : landingFaqTopics(dealSlug)) : [];
 
   if (!deal) return <NotFound />;
   if (intl && !builtInIntl(path)) return <NotFound />;
@@ -421,6 +431,26 @@ export default function DealHubPage() {
           </FadeInSection>
         </section>
       )}
+
+      {/* The questions to settle first: FAQ topics (guides in Arabic) */}
+      <section className="pb-12">
+        <FadeInSection className="container mx-auto px-6 md:px-10 max-w-6xl">
+          <div className="rounded-2xl bg-surface p-6 md:p-7">
+            <h2 className="text-xl md:text-2xl font-serif font-bold text-primary text-balance">{T ? T.before : `Before you ${dealSlug === "rent" ? "sign a lease" : "buy"}`}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{T ? T.beforeSub : "Straight answers from our FAQ"}</p>
+            <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
+              {beforeLinks.map((t) => (
+                <li key={t.path}>
+                  <Link href={L(t.path)} className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-primary hover:text-accent transition-colors">
+                    <span>{t.label}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </FadeInSection>
+      </section>
 
       {/* Other deal types: same link rows as "Keep exploring" on the area pages. */}
       <section className="pt-4 pb-16 md:pb-24">
