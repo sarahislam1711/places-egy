@@ -181,7 +181,22 @@ export const INTL_PAGES: readonly string[] = [
   "/why-places",
   // Batch 3 (14 Dec)
   "/guides/foreign-company-office-egypt",
+  // Batch 4 (27 Dec): the other area and deal pages Arabic has, same shared
+  // template. Built, not live: noindex and unlinked until a native speaker
+  // reviews them and they are added to ZH_LIVE / TR_LIVE.
+  "/income-property",
+  "/buy/new-cairo",
+  "/income-property/new-cairo",
+  "/rent/sheikh-zayed",
+  "/rent/maadi",
+  "/rent/90th-street",
+  "/buy/90th-street",
+  "/income-property/90th-street",
+  "/services",
 ];
+
+/** The 12 pages the team reviewed and switched on (14 Dec). */
+const INTL_REVIEWED: readonly string[] = INTL_PAGES.slice(0, 12);
 
 /**
  * English paths whose Chinese / Turkish twin is live. Same rule as AR_LIVE:
@@ -190,8 +205,8 @@ export const INTL_PAGES: readonly string[] = [
  * switched on in both languages (indexed, hreflang-paired, in the sitemaps).
  * Separate arrays (tests add to them temporarily).
  */
-export const ZH_LIVE: readonly string[] = [...INTL_PAGES];
-export const TR_LIVE: readonly string[] = [...INTL_PAGES];
+export const ZH_LIVE: readonly string[] = [...INTL_REVIEWED];
+export const TR_LIVE: readonly string[] = [...INTL_REVIEWED];
 
 /** Whether /zh/… or /tr/… exists for this page (built, live or not). */
 export const builtInIntl = (path: string) =>
