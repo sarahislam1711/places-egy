@@ -510,8 +510,6 @@ export async function syncOne(
   opts: {
     persist: boolean;
     dryRun?: boolean;
-    /** false: only update or hide offices already on Hotdesk; don't add a new one. */
-    allowCreate?: boolean;
     /** Tests only: pretend the listing has these values. */ testOverrides?: Partial<ListingRow>;
   },
 ): Promise<SyncResult> {
@@ -537,9 +535,6 @@ export async function syncOne(
   }
   const ws = (await ourWorkspaces()).get(p.workspace_title);
   if (!ws) return out({ action: "skipped", hotdeskId: existing?.id ?? null, notes: [`workspace "${p.workspace_title}" not found on Hotdesk`] });
-  if (!existing && opts.allowCreate === false) {
-    return out({ action: "skipped", hotdeskId: null, notes: ["not on Hotdesk yet; held back"] });
-  }
 
   const ourRules = {
     currency: p.rules.currency,
@@ -659,13 +654,6 @@ export async function syncOne(
   return { action, hotdeskId, status, notes };
 }
 
-// New rent offices go to Hotdesk by themselves (user, 27 Dec 2026): on save,
-// and the nightly check picks up any that failed. The rent offices added
-// 23-27 Dec, before this was switched on, stay out until the owner says yes;
-// then delete this range and the next nightly check sends them.
-const HELD_BACK = { from: 1170, to: 1259 };
-export const isHeldBack = (placesId: number): boolean => placesId >= HELD_BACK.from && placesId <= HELD_BACK.to;
-
 // One sync at a time (admin saves and the full check share this line);
 // repeated saves of the same listing while it waits are merged.
 let chain: Promise<unknown> = Promise.resolve();
@@ -700,8 +688,9 @@ function enqueue(placesId: number): void {
   waiting.add(placesId);
   serial(async () => {
     waiting.delete(placesId);
-    // A save updates an office already on Hotdesk and adds a new rent office.
-    const r = await syncOne(placesId, { persist: true, allowCreate: !isHeldBack(placesId) });
+    // A save updates an office already on Hotdesk and adds a new rent office
+    // (user, 27 Dec 2026); the nightly check adds any that failed here.
+    const r = await syncOne(placesId, { persist: true });
     console.log(`[hotdesk] #${placesId} ${r.action}${r.hotdeskId ? ` → ${r.hotdeskId}` : ""}${r.notes.length ? ` (${r.notes.join("; ")})` : ""}`);
   }).catch((e) => {
     waiting.delete(placesId);
@@ -763,7 +752,8 @@ export type SweepReport = {
 
 // Hotdesk approves new offices by hand and asked for at most 100 at a time:
 // one run creates at most this many new offices; the rest wait for the next
-// run (new offices normally go on save, so a run only adds missed ones; updates to offices already on Hotdesk are never held back).
+// run. New offices normally go on save, so a run only adds missed ones.
+// Updates to offices already on Hotdesk are never held back.
 export const MAX_NEW_PER_RUN = 100;
 
 let sweep: SweepReport | null = null;
@@ -826,10 +816,9 @@ export function startSweep(opts: { dryRun: boolean; onlyIds?: number[]; persist?
       report.total = ids.length;
       let failsInARow = 0;
       for (const id of ids) {
-        // Batch limit: at most MAX_NEW_PER_RUN new offices a run, the rest wait
-        // for the next one (no request is made for them). maxNew (?limit=, 0 in
-        // the nightly job) only limits the held-back offices.
-        if (!onHotdesk.has(id) && report.counts.created >= (isHeldBack(id) ? report.maxNew : MAX_NEW_PER_RUN)) {
+        // Batch limit: once this run has created maxNew offices, offices not
+        // yet on Hotdesk wait for the next run (no request is made for them).
+        if (!onHotdesk.has(id) && report.counts.created >= report.maxNew) {
           report.waiting += 1;
           report.done += 1;
           continue;
