@@ -6,6 +6,7 @@ import { BLOG_HUB_META_AR, STATIC_PAGE_META } from "../../client/src/lib/page-me
 import { brandTitle } from "../../client/src/lib/meta-text";
 import { cmsLinksToSite } from "../../client/src/lib/cms-links";
 import { fixBlogHtml, fixBlogText } from "../../client/src/lib/blog-text-fixes";
+import { BLOG_OFFICE_LINKS_HEADING, blogOfficeLinks } from "../../client/src/lib/blog-office-links";
 import { BLOG_META_OVERRIDES } from "../../client/src/lib/blog-meta-overrides";
 import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "./html";
 import { isRedirectedPath } from "../redirects";
@@ -283,6 +284,10 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
         `<a href="/ar/listings">تصفح المكاتب المتاحة</a> · <a href="/ar/rent/new-cairo">مكاتب للإيجار في القاهرة الجديدة</a> · <a href="/ar/contact">تواصل معنا</a></p>`
       : `<h2>Looking for an office now?</h2><p>Tell us the area, size and budget and a PLACES advisor will send you a shortlist of available units. ` +
         `<a href="/listings">Browse available offices</a> · <a href="/rent/new-cairo">Offices for rent in New Cairo</a> · <a href="/contact">Contact us</a></p>`;
+  const officeLinks =
+    `<h2>${BLOG_OFFICE_LINKS_HEADING[lang]}</h2><ul>` +
+    blogOfficeLinks(p.slug, p.bodyHtml, lang).map((l) => `<li><a href="${l.path}">${esc(l.label)}</a></li>`).join("") +
+    `</ul>`;
   return (
     `<article><h1>${esc(p.heading)}</h1>` +
     `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time>${p.modifiedAt.slice(0, 10) > p.publishedAt.slice(0, 10) ? ` · ${lang === "ar" ? "آخر تحديث" : "Updated"} <time datetime="${attr(p.modifiedAt)}">${esc(p.modifiedAt.slice(0, 10))}</time>` : ""}</p>` +
@@ -294,6 +299,7 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
     `<p><strong>${esc(author.name)}</strong>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}. ${esc(author.bio[lang])}</p></section>` +
     cta +
     `</article>` +
+    officeLinks +
     relatedList
   );
 }
