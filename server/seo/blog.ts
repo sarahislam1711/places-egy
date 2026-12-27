@@ -296,7 +296,8 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
     (p.featuredImage ? `<figure>${featuredImgTag(p, BLOG_IMG_SIZES.postHero, { width: 1024, eager: true })}</figure>` : "") +
     `<div class="blog-content">${p.bodyHtml}</div>` +
     `<section><img src="${attr(author.image)}" width="120" height="120" alt="${attr(author.name)}" loading="lazy" />` +
-    `<p><strong>${esc(author.name)}</strong>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}. ${esc(author.bio[lang])}</p></section>` +
+    `<p><strong>${esc(author.name)}</strong>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}. ${esc(author.bio[lang])}</p>` +
+    `<p><a href="${attr(author.linkedin)}" rel="noopener noreferrer">${lang === "ar" ? `حساب ${esc(author.name)} على LinkedIn` : `${esc(author.name)} on LinkedIn`}</a></p></section>` +
     cta +
     `</article>` +
     officeLinks +

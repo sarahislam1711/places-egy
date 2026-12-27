@@ -18,6 +18,8 @@ export interface BlogAuthor {
   image: string;
   /** The name in Arabic script, for Arabic searches and AI answers (schema alternateName only). */
   nameAr: string;
+  /** Own LinkedIn profile, clean address without share tags (sent by the user, 27 Dec). */
+  linkedin: string;
   /** Subjects the author writes about (schema knowsAbout): the topics of their posts. */
   knowsAbout: string[];
 }
@@ -33,6 +35,7 @@ export const BLOG_AUTHORS: Record<BlogAuthorId, BlogAuthor> = {
     },
     image: "/images/team/ahmed-eslam.jpg",
     nameAr: "أحمد إسلام",
+    linkedin: "https://www.linkedin.com/in/ahmed-eslam-a868412aa",
     knowsAbout: ["Office leasing in Cairo", "Tenant representation", "Office lease negotiation", "Office relocation", "Core and shell offices", "Office fit-out and handover"],
   },
   "mohamed-safwat": {
@@ -45,6 +48,7 @@ export const BLOG_AUTHORS: Record<BlogAuthorId, BlogAuthor> = {
     },
     image: "/images/team/mohamed-safwat.jpg",
     nameAr: "محمد صفوت",
+    linkedin: "https://www.linkedin.com/in/mohamed-safwat-am",
     knowsAbout: ["Office real estate in New Cairo", "Business parks in Egypt", "Mixed-use office buildings", "Buying offices in Cairo", "Office real estate investment", "Office locations in Cairo"],
   },
 };
@@ -76,6 +80,7 @@ export function blogAuthorSchema(a: BlogAuthor, lang: "en" | "ar", site = "https
     description: a.bio[lang],
     image: `${site}${a.image}`,
     url: `${site}${lang === "ar" ? "/ar" : ""}/why-places#team`,
+    sameAs: [a.linkedin],
     knowsAbout: a.knowsAbout,
     knowsLanguage: ["en", "ar"],
     worksFor: { "@type": "Organization", "@id": `${site}/#organization`, name: "PLACES" },
