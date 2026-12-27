@@ -7,7 +7,8 @@ import { workBetween, type WorkEntry } from "./work-log";
 import { listingIssues, type CheckableListing } from "../client/src/lib/listing-checks";
 import { checkCrawlerView, MIN_CRAWLER_WORDS, type CrawlerViewResult } from "./crawler-check";
 
-// Weekly Monday-morning admin email report.
+// Monday-morning email report. Weekly to admin@, and every second Monday, over
+// both weeks, to WHO_GETS_TWO_WEEKS below (user, 27 Dec 2026).
 //
 // Fired by an external cron (cron-job.org, same shared secret as the other
 // crons) every Monday at 09:00 Cairo time. The endpoint queries Supabase
@@ -23,7 +24,11 @@ import { checkCrawlerView, MIN_CRAWLER_WORDS, type CrawlerViewResult } from "./c
 //   6. Website health: listing data, crawler view, language pairs
 // If GA4 is not configured or fails, 1 to 3 shrink to the leads and the rest ships.
 
+/** 7 = the weekly email, 14 = the two-week email. "Week" in the field names below means this period. */
+export type ReportDays = 7 | 14;
+
 export interface WeeklyMetrics {
+  days: ReportDays;
   leadsThisWeek: number;
   leadsPrevWeek: number;
   leadsDeltaPct: number | null; // null if prev = 0 (can't divide)
@@ -57,15 +62,17 @@ export interface WeeklyMetrics {
   work: WorkEntry[];
 }
 
-async function fetchMetrics(): Promise<WeeklyMetrics> {
+type SiteChecks = Pick<WeeklyMetrics, "listingIssues" | "crawlerView">;
+
+async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<WeeklyMetrics> {
   if (!supabaseAdmin) {
     throw new Error("Supabase not configured");
   }
 
   const now = new Date();
-  const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const weekStart = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
   const weekEnd = now;
-  const prevWeekStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+  const prevWeekStart = new Date(now.getTime() - 2 * days * 24 * 60 * 60 * 1000);
   const prevWeekEnd = weekStart;
 
   // ── Leads this week + previous week ─────────────────────────────────────
@@ -168,14 +175,10 @@ async function fetchMetrics(): Promise<WeeklyMetrics> {
       created_at: l.created_at,
     }));
 
-  // GA4 traffic in parallel — fire-and-await but not blocking on failure.
-  const [ga4, issues, crawlerView] = await Promise.all([
-    fetchGa4WeeklyTraffic(),
-    fetchListingIssues(),
-    checkCrawlerView(),
-  ]);
+  const ga4 = await fetchGa4WeeklyTraffic(days); // null on failure
 
   return {
+    days,
     leadsThisWeek: thisCount,
     leadsPrevWeek: prevCount,
     leadsDeltaPct: deltaPct,
@@ -187,8 +190,7 @@ async function fetchMetrics(): Promise<WeeklyMetrics> {
     weekStart: weekStart.toISOString().split("T")[0],
     weekEnd: weekEnd.toISOString().split("T")[0],
     ga4,
-    listingIssues: issues,
-    crawlerView,
+    ...checks,
     work: workBetween(weekStart.toISOString().split("T")[0], weekEnd.toISOString().split("T")[0]),
   };
 }
@@ -302,26 +304,27 @@ function renderSessionsLineChart(
   ];
   const max = Math.max(...allValues, 1);
   const CHART_H = 110;
+  const wide = daily.length <= 7; // 14 days need thinner bars to fit a phone
   const cells = daily
     .map((d, i) => {
-      const dayLabel = new Date(d.date).toLocaleDateString("en-US", { weekday: "short" });
+      const dayLabel = new Date(d.date).toLocaleDateString("en-US", { weekday: wide ? "short" : "narrow" });
       const prev = prevDaily[i]?.sessions ?? 0;
       const currH = Math.max(Math.round((d.sessions / max) * CHART_H), d.sessions > 0 ? 3 : 0);
       const prevH = Math.max(Math.round((prev / max) * CHART_H), prev > 0 ? 3 : 0);
       return `
-        <td valign="bottom" align="center" style="padding:0 3px; vertical-align:bottom;">
-          <div style="font-size:11px; font-weight:700; color:#171717; margin-bottom:4px; line-height:1;">${d.sessions}</div>
+        <td valign="bottom" align="center" style="padding:0 ${wide ? 3 : 0}px; vertical-align:bottom;">
+          <div style="font-size:${wide ? 11 : 10}px; font-weight:700; color:#171717; margin-bottom:4px; line-height:1;">${d.sessions}</div>
           <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
             <tr>
               <td valign="bottom" style="padding:0 1px; vertical-align:bottom; height:${CHART_H}px;">
-                <div style="width:14px; height:${currH}px; background:#E11D48; border-radius:3px 3px 0 0;"></div>
+                <div style="width:${wide ? 14 : 7}px; height:${currH}px; background:#E11D48; border-radius:3px 3px 0 0;"></div>
               </td>
               <td valign="bottom" style="padding:0 1px; vertical-align:bottom; height:${CHART_H}px;">
-                <div style="width:14px; height:${prevH}px; background:#CBD5E1; border-radius:3px 3px 0 0;"></div>
+                <div style="width:${wide ? 14 : 7}px; height:${prevH}px; background:#CBD5E1; border-radius:3px 3px 0 0;"></div>
               </td>
             </tr>
           </table>
-          <div style="font-size:10px; color:#94A3B8; margin-top:6px; text-transform:uppercase; letter-spacing:0.5px;">${dayLabel}</div>
+          <div style="font-size:10px; color:#94A3B8; margin-top:6px; text-transform:uppercase; letter-spacing:${wide ? "0.5px" : "0"};">${dayLabel}</div>
         </td>
       `;
     })
@@ -332,11 +335,11 @@ function renderSessionsLineChart(
       <tr>
         <td style="padding:0 8px; vertical-align:middle;">
           <span style="display:inline-block; width:10px; height:10px; background:#E11D48; border-radius:2px; vertical-align:middle;"></span>
-          <span style="font-size:11px; color:#475569; margin-left:6px; vertical-align:middle;">This week</span>
+          <span style="font-size:11px; color:#475569; margin-left:6px; vertical-align:middle;">${wide ? "This week" : "Last 2 weeks"}</span>
         </td>
         <td style="padding:0 8px; vertical-align:middle;">
           <span style="display:inline-block; width:10px; height:10px; background:#CBD5E1; border-radius:2px; vertical-align:middle;"></span>
-          <span style="font-size:11px; color:#475569; margin-left:6px; vertical-align:middle;">Previous week</span>
+          <span style="font-size:11px; color:#475569; margin-left:6px; vertical-align:middle;">${wide ? "Previous week" : "2 weeks before"}</span>
         </td>
       </tr>
     </table>
@@ -394,13 +397,16 @@ const COUNTING_CHANGED = "2026-12-23";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
+const period = (m: Pick<WeeklyMetrics, "days">) =>
+  m.days === 14 ? { current: "in the last 2 weeks", before: "the 2 weeks before" } : { current: "this week", before: "last week" };
+
 function renderSummary(m: WeeklyMetrics): string {
   const strong = (text: string) => `<strong style="color:#171717;">${text}</strong>`;
   const r = m.ga4?.results;
-  if (!r) return `The website brought ${strong(plural(m.leadsThisWeek, "new lead"))} this week.`;
+  if (!r) return `The website brought ${strong(plural(m.leadsThisWeek, "new lead"))} ${period(m).current}.`;
   const c = r.contacts;
   const total = contactsOf(c);
-  if (total === 0) return `No WhatsApp clicks, call clicks or forms were recorded on the website this week.`;
+  if (total === 0) return `No WhatsApp clicks, call clicks or forms were recorded on the website ${period(m).current}.`;
   const found = total - r.directContacts;
   const parts = [
     c.whatsapp ? plural(c.whatsapp, "WhatsApp click") : "",
@@ -409,7 +415,7 @@ function renderSummary(m: WeeklyMetrics): string {
   ].filter(Boolean);
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   return (
-    `The website brought ${strong(list)} this week. ` +
+    `The website brought ${strong(list)} ${period(m).current}. ` +
     (found > 0
       ? `${strong(`${found} of ${total}`)} came through search, AI assistants, social media, ads or links on other sites.`
       : `The source of all of them is direct or unknown.`)
@@ -420,7 +426,7 @@ function renderResults(m: WeeklyMetrics, kpiCell: (label: string, value: string 
   const leads = kpiCell(
     "New leads",
     m.leadsThisWeek,
-    `${m.leadsPrevWeek} last week<br/>${m.contactedThisWeek} contacted`,
+    `${m.leadsPrevWeek} ${period(m).before}<br/>${m.contactedThisWeek} contacted`,
   );
   const r = m.ga4?.results;
   if (!m.ga4 || !r) {
@@ -428,10 +434,10 @@ function renderResults(m: WeeklyMetrics, kpiCell: (label: string, value: string 
   }
   const row = `<table role="presentation" cellpadding="0" cellspacing="6" width="100%" style="margin-bottom:24px;">
       <tr>
-        ${kpiCell("WhatsApp clicks", r.contacts.whatsapp, `${r.prevContacts.whatsapp} last week`)}
-        ${kpiCell("Call clicks", r.contacts.calls, `${r.prevContacts.calls} last week`)}
+        ${kpiCell("WhatsApp clicks", r.contacts.whatsapp, `${r.prevContacts.whatsapp} ${period(m).before}`)}
+        ${kpiCell("Call clicks", r.contacts.calls, `${r.prevContacts.calls} ${period(m).before}`)}
         ${leads}
-        ${kpiCell("Visits", m.ga4.sessions.toLocaleString(), `${m.ga4.prevSessions.toLocaleString()} last week`)}
+        ${kpiCell("Visits", m.ga4.sessions.toLocaleString(), `${m.ga4.prevSessions.toLocaleString()} ${period(m).before}`)}
       </tr>
     </table>`;
   return row + renderOrigins(r) + renderPages(r);
@@ -482,11 +488,12 @@ function renderPages({ pages }: WebsiteResults): string {
   );
 }
 
-function renderWork(work: WorkEntry[]): string {
+function renderWork(m: WeeklyMetrics): string {
+  const { work } = m;
   if (work.length === 0) return "";
-  return `<!-- Work done this week -->
+  return `<!-- Work done -->
     <div style="margin-bottom:24px; padding:16px; background:#F8F5F1; border-radius:12px;">
-      <p style="${CARD_TITLE}">Work done on the website this week</p>
+      <p style="${CARD_TITLE}">Work done on the website ${period(m).current}</p>
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
         ${work
           .map(
@@ -530,7 +537,7 @@ export function renderReport(m: WeeklyMetrics): string {
         </tr>`,
         )
         .join("")
-    : `<tr><td colspan="2" style="padding:24px 16px; text-align:center; font-size:13px; color:#94A3B8;">No hot leads this week.</td></tr>`;
+    : `<tr><td colspan="2" style="padding:24px 16px; text-align:center; font-size:13px; color:#94A3B8;">No hot leads ${period(m).current}.</td></tr>`;
 
   const body = `
     <p style="margin:0 0 8px 0; font-size:11px; font-weight:700; color:#E11D48; text-transform:uppercase; letter-spacing:3px;">
@@ -545,26 +552,26 @@ export function renderReport(m: WeeklyMetrics): string {
 
     ${renderResults(m, kpiCell)}
 
-    ${renderWork(m.work)}
+    ${renderWork(m)}
 
     ${m.ga4
       ? `<!-- Chart: this week vs last week -->
         <div style="margin-bottom:24px; padding:16px; background:#ffffff; border:1px solid #EAE4DA; border-radius:12px;">
-          <p style="${CARD_TITLE}">Website visits, this week vs last week</p>
+          <p style="${CARD_TITLE}">Website visits per day</p>
           ${renderSessionsLineChart(m.ga4.dailySessions, m.ga4.prevDailySessions)}
           ${m.ga4.prevDailySessions[0]?.date <= COUNTING_CHANGED
             ? `<p style="margin:12px 0 0 0; font-size:12px; color:#64748B;">On 22 and 23 December we stopped counting robots and visitors who never touch the page, so visits before and after those days can't be compared.</p>`
             : ""}
         </div>`
       : `<div style="margin-bottom:24px; padding:12px 16px; background:#F8F5F1; border-radius:8px; font-size:12px; color:#64748B;">
-          Website traffic data isn't available this week. The Google Analytics connection needs a check.
+          Website traffic data isn't available. The Google Analytics connection needs a check.
         </div>`}
 
     <!-- Section 4: Where the leads came from -->
     ${m.leadsBySource.length > 0
       ? `<div style="margin-bottom:24px; padding:16px; background:#ffffff; border:1px solid #EAE4DA; border-radius:12px;">
           <p style="margin:0 0 8px 0; font-size:10px; font-weight:700; color:#E11D48; text-transform:uppercase; letter-spacing:2px;">
-            Where new leads came from this week
+            Where new leads came from ${period(m).current}
           </p>
           ${renderHorizontalBars(
             m.leadsBySource.map((s) => ({ name: friendlyLeadSource(s.name), value: s.value })),
@@ -640,7 +647,7 @@ export function renderReport(m: WeeklyMetrics): string {
     </div>
 
     <p style="margin:24px 0 0 0; font-size:12px; color:#94A3B8; text-align:center;">
-      Auto-generated every Monday. Reply to this email to hand off feedback on what to add.
+      Auto-generated ${m.days === 14 ? "every second Monday" : "every Monday"}. Reply to this email to hand off feedback on what to add.
     </p>
   `;
 
@@ -657,6 +664,35 @@ export function renderReport(m: WeeklyMetrics): string {
       </td></tr>
     </table>
     </body></html>`;
+}
+
+const WHO_GETS_WEEKLY = ["admin@places-egy.com"];
+const WHO_GETS_TWO_WEEKS = ["mohamed.safwat@places-egy.com", "ahmed.eslam@places-egy.com"];
+
+const FIRST_TWO_WEEK_MONDAY = Date.UTC(2026, 11, 28);
+
+/** True on 28 Dec 2026 and every second week after it. */
+export function isTwoWeekMonday(now: Date): boolean {
+  const weeks = Math.floor((now.getTime() - FIRST_TWO_WEEK_MONDAY) / (7 * 24 * 60 * 60 * 1000));
+  return weeks >= 0 && weeks % 2 === 0;
+}
+
+// Example subject: "PLACES website results · 8 WhatsApp clicks · 1 call click · 3 new leads"
+async function sendReport(m: WeeklyMetrics, recipients: string[]): Promise<void> {
+  const html = renderReport(m);
+  const contacts = m.ga4?.results?.contacts;
+  const subject = [
+    m.days === 14 ? "PLACES website results, last 2 weeks" : "PLACES website results",
+    ...(contacts ? [plural(contacts.whatsapp, "WhatsApp click"), plural(contacts.calls, "call click")] : []),
+    plural(m.leadsThisWeek, "new lead"),
+  ].join(" · ");
+  // One at a time with a pause: Resend limits requests per second, and a
+  // refused email is only logged, so a burst could skip someone silently.
+  for (const to of recipients) {
+    await sendMail({ to, subject, html });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+  }
+  console.log(`[weekly-report] ${m.days} days, ${m.weekStart} to ${m.weekEnd}: ${m.leadsThisWeek} leads, sent to ${recipients.length}`);
 }
 
 // The exported cron handler. Called by the same cron-job.org config that
@@ -677,33 +713,13 @@ export async function weeklyReportHandler(
     return;
   }
   try {
-    const metrics = await fetchMetrics();
-    const html = renderReport(metrics);
-    // Subject line: plain labels the sales team scans instantly.
-    // Example: "PLACES website results · 8 WhatsApp clicks · 1 call click · 3 new leads"
-    const contacts = metrics.ga4?.results?.contacts;
-    const parts: string[] = [
-      ...(contacts ? [plural(contacts.whatsapp, "WhatsApp click"), plural(contacts.calls, "call click")] : []),
-      plural(metrics.leadsThisWeek, "new lead"),
-    ];
-    // Recipients: admin inbox, Mohamed Safwat, Ahmed Eslam. All receive the same
-    // report; sent as separate emails so mailer errors on one don't
-    // block the other.
-    const recipients = ["admin@places-egy.com", "mohamed.safwat@places-egy.com", "ahmed.eslam@places-egy.com"];
-    // One at a time with a pause: Resend limits requests per second, and a
-    // refused email is only logged, so a burst could skip someone silently.
-    for (const to of recipients) {
-      await sendMail({ to, subject: `PLACES website results · ${parts.join(" · ")}`, html });
-      await new Promise((resolve) => setTimeout(resolve, 600));
-    }
-    console.log(
-      `[weekly-report] sent for ${metrics.weekStart} to ${metrics.weekEnd}:`,
-      metrics.leadsThisWeek,
-      "leads,",
-      metrics.contactedThisWeek,
-      "contacted",
-    );
-    res.json({ ok: true, ...metrics });
+    const [issues, crawlerView] = await Promise.all([fetchListingIssues(), checkCrawlerView()]);
+    const checks: SiteChecks = { listingIssues: issues, crawlerView };
+    const metrics = await fetchMetrics(7, checks);
+    await sendReport(metrics, WHO_GETS_WEEKLY);
+    const twoWeeks = isTwoWeekMonday(new Date());
+    if (twoWeeks) await sendReport(await fetchMetrics(14, checks), WHO_GETS_TWO_WEEKS);
+    res.json({ ok: true, twoWeeks, ...metrics });
   } catch (err) {
     console.error("[weekly-report] failed:", err);
     res.status(500).json({ message: (err as Error).message });
