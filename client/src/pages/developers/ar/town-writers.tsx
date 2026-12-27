@@ -19,7 +19,7 @@ const FACT_BULLETS = [
   "تأسست عام 2017 باسم Eight Developments التابعة لـ ARO Holding، وتغير اسمها إلى تاون رايترز عام 2023 بعد تحالف مع LXIAS",
   "بقيادة المؤسس ورئيس مجلس الإدارة المهندس عمر السعداوي، والرئيس التنفيذي محمد عبد الفتاح",
   "أكثر من 50 مشروعًا في التجمع الخامس والعاصمة الإدارية الجديدة والجونة والشيخ زايد",
-  "مشروعان تجاريان رئيسيان على شارع التسعين الشمالي في التجمع الخامس: Revolve Mall (ستريب مول) وQuadro (مبنى إداري)",
+  "مشروعان تجاريان رئيسيان في التجمع الخامس: Revolve Mall على محور التحرير (ستريب مول) وQuadro على شارع التسعين الشمالي (مبنى إداري)",
   "استثمارات إنشائية مجمعة بقيمة 1.8 مليار ج.م مخصصة لعامي 2025-2026، مع وصول نسبة الإنجاز الإنشائي في Revolve Mall إلى 88%",
 ];
 
@@ -54,7 +54,7 @@ const townWritersOrganizationSchema = {
     addressLocality: "New Cairo",
   },
   description:
-    "تاون رايترز للتطوير العقاري، Eight Developments سابقًا، مطور عقاري يقوم على فكرة الحكاية في كل مشروع، ويقف وراء Revolve Mall وQuadro على شارع التسعين الشمالي في التجمع الخامس، بمحفظة تضم أكثر من 50 مشروعًا تجاريًا وسكنيًا في التجمع الخامس والعاصمة الإدارية الجديدة.",
+    "تاون رايترز للتطوير العقاري، Eight Developments سابقًا، مطور عقاري يقوم على فكرة الحكاية في كل مشروع، ويقف وراء Revolve Mall على محور التحرير وQuadro على شارع التسعين الشمالي في التجمع الخامس، بمحفظة تضم أكثر من 50 مشروعًا تجاريًا وسكنيًا في التجمع الخامس والعاصمة الإدارية الجديدة.",
 };
 
 export default function TownWritersPageAr() {
@@ -70,7 +70,7 @@ export default function TownWritersPageAr() {
 
   useDocumentMeta({
     title: "مشروعات تاون رايترز ومكاتبها الإدارية | PLACES",
-    description: "تاون رايترز، Eight Developments سابقًا، تطور مبنى Quadro الإداري وRevolve Mall على شارع التسعين الشمالي في التجمع الخامس، ضمن محفظة تتجاوز 50 مشروعًا في مصر.",
+    description: "تاون رايترز، Eight Developments سابقًا، تطور مبنى Quadro الإداري على شارع التسعين الشمالي وRevolve Mall على محور التحرير في التجمع الخامس، ضمن محفظة تتجاوز 50 مشروعًا في مصر.",
     url: "https://places-egy.com/ar/developers/town-writers",
     image: townWritersOrganizationSchema.logo,
   });
@@ -116,7 +116,7 @@ export default function TownWritersPageAr() {
             مشروعات تاون رايترز (Town Writers) الإدارية والتجارية
           </h1>
           <p className="text-base md:text-lg text-white/90 font-medium mb-8 max-w-4xl">
-            تاون رايترز للتطوير العقاري، Eight Developments سابقًا، مطور عقاري يقوم على فكرة الحكاية في كل مشروع، ويقف وراء Revolve Mall وQuadro على شارع التسعين الشمالي في التجمع الخامس، بمحفظة تضم أكثر من 50 مشروعًا تجاريًا وسكنيًا في التجمع الخامس والعاصمة الإدارية الجديدة.
+            تاون رايترز للتطوير العقاري، Eight Developments سابقًا، مطور عقاري يقوم على فكرة الحكاية في كل مشروع، ويقف وراء Revolve Mall على محور التحرير وQuadro على شارع التسعين الشمالي في التجمع الخامس، بمحفظة تضم أكثر من 50 مشروعًا تجاريًا وسكنيًا في التجمع الخامس والعاصمة الإدارية الجديدة.
           </p>
           <a href="#projects">
             <Button
@@ -186,12 +186,10 @@ export default function TownWritersPageAr() {
               <strong className="text-primary font-semibold">التجمع الخامس</strong>
               {" "}و<strong className="text-primary font-semibold">العاصمة الإدارية الجديدة</strong>
               {" "}و<strong className="text-primary font-semibold">الجونة</strong>
-              {" "}و<strong className="text-primary font-semibold">الشيخ زايد</strong>، مع تركيز مقصود على الوجهات التجارية ومتعددة الاستخدامات إلى جانب مشروعات سكنية مختارة. وفي التجمع الخامس، يرتكز الحضور التجاري للشركة على{" "}
-              <strong className="text-primary font-semibold">شارع التسعين الشمالي</strong>
-              {" "}بمشروعين رئيسيين:{" "}
-              <span className="text-accent font-medium">Revolve Mall</span>، ستريب مول بلغت{" "}
+              {" "}و<strong className="text-primary font-semibold">الشيخ زايد</strong>، مع تركيز مقصود على الوجهات التجارية ومتعددة الاستخدامات إلى جانب مشروعات سكنية مختارة. وفي التجمع الخامس، يرتكز الحضور التجاري للشركة على مشروعين رئيسيين:{" "}
+              <span className="text-accent font-medium">Revolve Mall</span> على محور التحرير، ستريب مول بلغت{" "}
               <strong className="text-primary font-semibold">نسبة الإنجاز الإنشائي فيه 88%</strong>
-              {" "}في 2025، ومصمم لوحدات تجارية وإدارية ذات كثافة زوار عالية بالقرب من محور الجامعة الأمريكية، و<span className="text-accent font-medium">Quadro</span>، مشروع المبنى الإداري للشركة على المحور نفسه.
+              {" "}في 2025، ومصمم لوحدات تجارية وإدارية ذات كثافة زوار عالية بالقرب من محور الجامعة الأمريكية، و<span className="text-accent font-medium">Quadro</span>، مشروع المبنى الإداري للشركة على شارع التسعين الشمالي.
             </p>
           </div>
         </div>

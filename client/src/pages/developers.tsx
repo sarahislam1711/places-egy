@@ -73,7 +73,7 @@ const DEVELOPERS: { name: string; logo: string; desc: string; slug?: string; log
   {
     name: "Town Writers",
     logo: "/images/town-writers-logo.png",
-    desc: "Narrative-driven developer behind New Cairo's Revolve Mall and Quadro on North 90 Street, with 50+ commercial and residential projects across New Cairo and the New Administrative Capital.",
+    desc: "Narrative-driven developer behind New Cairo's Revolve Mall on the Tahrir Axis and Quadro on North 90 Street, with 50+ commercial and residential projects across New Cairo and the New Administrative Capital.",
     slug: "town-writers",
     logoClass: "-ml-4",
   },
