@@ -502,6 +502,27 @@ export type LocationContentIntl = Widen<LocationContentAr> & { faqs: FaqItem[] }
 /** Batch 2 guides (keys = English slugs). */
 export type IntlGuideSlug = "office-rental-prices-cairo-2026" | "how-to-rent-office-cairo" | "foreign-company-office-egypt";
 
+/** /services hub (batch 4, 27 Dec). Service names, descriptions and tags come from `services`. */
+export interface ServicesIndexText {
+  h1: string;
+  intro: string;
+  heroAlt: string;
+  promise: { title: string; text: string };
+  points: [string, string, string];
+  talk: string;
+  ourServices: string;
+  ourServicesLead: string;
+  whichTitle: string;
+  whichLead: string;
+  /** Keyed by service slug (tenant-representation, primary-property …). */
+  guidance: Record<string, { situation: string; answer: string }>;
+  guideBefore: string;
+  guideLink: string;
+  ctaTitle: string;
+  ctaText: string;
+  listName: string;
+}
+
 export interface IntlText {
   lang: IntlLang;
   /** Place names as readers of this language write them. */
@@ -518,6 +539,7 @@ export interface IntlText {
   /** The five services, same order and links as the English explorer. */
   services: readonly [ServiceCardText, ServiceCardText, ServiceCardText, ServiceCardText, ServiceCardText];
   serviceUi: ServiceUiText;
+  servicesIndex: ServicesIndexText;
   tenantRepCallout: Record<TenantRepVariant, TenantRepCalloutText>;
   tenantRep: TenantRepPageText;
   /** Hero line + image alt for the five service pages (English paths as keys). */
@@ -542,6 +564,7 @@ export interface IntlText {
     "/guides/how-to-rent-office-cairo": PageMeta;
     "/guides/foreign-company-office-egypt": PageMeta;
     "/why-places": PageMeta;
+    "/services": PageMeta;
     /** Rendered per request (server/seo/render-intl.ts). */
     "/locations/new-cairo": PageMeta;
   };

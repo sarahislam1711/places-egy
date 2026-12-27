@@ -63,7 +63,7 @@ Type scale in use:
 ## Design rules
 
 - No white boxes or cards on the beige: soft `bg-surface` panels for cards and boxes. The rose/sand/stone card colours (`tint-rose` `#F8E4DF`, `tint-sand` `#F4E9D2`, `tint-stone` `#EBE7DF`, via `toolTint()` in `lib/tints.ts`) are for the tools pages only (user, 27 Dec); do not use them on any other page.
-- Favicon: white P on a black rounded tile (`favicon-48.png`, `favicon-light.png`, `apple-touch-icon.png`), one file for all themes; never a see-through icon.
+- Favicon: white P on a black rounded tile (`favicon-48.png`, `favicon-192.png`, `apple-touch-icon.png`), one file for all themes; never a see-through icon.
 - No decorative lines or dividers between sections.
 - A change to one page type goes to every page of that type (rent + buy + income, EN + AR).
 - Arabic is RTL: use logical classes (`ms-`, `pe-`, `start-`, `text-start`) and check both directions. Radix components (dropdowns, menus, tabs) get their direction from `DirectionRoot` (`main.tsx`); don't hard-code `dir="ltr"` on them.
