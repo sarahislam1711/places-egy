@@ -686,19 +686,16 @@ export async function weeklyReportHandler(
       ...(contacts ? [plural(contacts.whatsapp, "WhatsApp click"), plural(contacts.calls, "call click")] : []),
       plural(metrics.leadsThisWeek, "new lead"),
     ];
-    // Recipients: admin inbox + Mohamed Safwat. Both receive the same
+    // Recipients: admin inbox, Mohamed Safwat, Ahmed Eslam. All receive the same
     // report; sent as separate emails so mailer errors on one don't
     // block the other.
-    const recipients = ["admin@places-egy.com", "mohamed.safwat@places-egy.com"];
-    await Promise.all(
-      recipients.map((to) =>
-        sendMail({
-          to,
-          subject: `PLACES website results · ${parts.join(" · ")}`,
-          html,
-        }),
-      ),
-    );
+    const recipients = ["admin@places-egy.com", "mohamed.safwat@places-egy.com", "ahmed.eslam@places-egy.com"];
+    // One at a time with a pause: Resend limits requests per second, and a
+    // refused email is only logged, so a burst could skip someone silently.
+    for (const to of recipients) {
+      await sendMail({ to, subject: `PLACES website results · ${parts.join(" · ")}`, html });
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
     console.log(
       `[weekly-report] sent for ${metrics.weekStart} to ${metrics.weekEnd}:`,
       metrics.leadsThisWeek,
