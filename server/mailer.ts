@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { INTL } from "../client/src/lib/intl/all";
+import { buttonLabel, formLabel, humanizeSlug, magnetLabel, pageLabel, sourceLabel } from "../client/src/lib/lead-labels";
 
 // Outbound email via Resend HTTP API. We moved off nodemailer + Hostinger SMTP
 // because Railway's egress blocks outbound port 465/587 and doesn't have IPv6
@@ -405,49 +406,7 @@ function brandedShell(opts: {
 // ── Admin: new lead notification ────────────────────────────────────────────
 // Clean scannable summary the PLACES team can act on in 5 seconds.
 
-// Human-facing labels for the internal slugs stored in leads.lead_source,
-// leads.magnet, leads.locations, and leads.page_url. The DB keeps the raw
-// slug (greppable, filterable), the email shows the friendly form. When
-// adding a new lead source or magnet slug, add its label here too — anything
-// unknown gracefully falls back to a title-cased version of the slug.
-const LEAD_SOURCE_LABELS: Record<string, string> = {
-  corner_popup: "Homepage popup",
-  blog_slide_up: "Blog popup",
-  footer: "Footer button",
-  market_report_page: "Market report page",
-  concierge_widget: "Concierge chat widget",
-  contact_page: "Contact page",
-  listing_inquiry: "Listing inquiry form",
-  exit_intent: "Exit-intent popup",
-  favorites_email_me_now: "'Email my saved list' button",
-  developer_survey_popup: "Developer survey popup (guide page)",
-  developer_survey_inline: "Developer survey inline card (guide page)",
-  office_checklist_guide: "Office checklist card (guide page)",
-  service_page_form: "Requirements form (service page)",
-  tool_office_space: "Office space calculator",
-  tool_salary: "Salary calculator",
-  tool_sale_tax: "Property sale tax calculator (wants to sell)",
-  tool_office_space_result: "Office space calculator (to see the result)",
-  tool_salary_result: "Salary calculator (to see the result)",
-  tool_sale_tax_result: "Property sale tax calculator (to see the result)",
-  tool_lease_cost: "Lease cost calculator",
-  tool_lease_cost_result: "Lease cost calculator (to see the result)",
-  tool_fit_out: "Office fit-out cost calculator",
-  tool_fit_out_result: "Office fit-out cost calculator (to see the result)",
-  tool_mortgage: "Mortgage calculator",
-  tool_mortgage_result: "Mortgage calculator (to see the result)",
-  tool_buy_rent: "Buy or rent calculator",
-  tool_buy_rent_result: "Buy or rent calculator (to see the result)",
-  tool_yield: "Rental yield calculator",
-  tool_yield_result: "Rental yield calculator (to see the result)",
-};
-
-const MAGNET_LABELS: Record<string, string> = {
-  cairo_office_market_report_2026: "Cairo Office Market Report (2026)",
-  cairo_developer_survey_2026: "Cairo Developer Price Survey (2026)",
-  office_search_checklist: "Cairo Office Search Checklist",
-};
-
+// Labels for forms, magnets, sources and pages: client/src/lib/lead-labels.ts.
 const LOCATION_LABELS: Record<string, string> = {
   "new-cairo": "New Cairo",
   "sheikh-zayed": "Sheikh Zayed",
@@ -457,52 +416,8 @@ const LOCATION_LABELS: Record<string, string> = {
   maadi: "Maadi",
 };
 
-// Title-case a slug as a graceful fallback ("some_slug-here" → "Some Slug Here").
-function humanizeSlug(slug: string): string {
-  return slug
-    .replace(/[-_]+/g, " ")
-    .trim()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function friendlyLeadSource(slug: string): string {
-  return LEAD_SOURCE_LABELS[slug] ?? humanizeSlug(slug);
-}
-function friendlyMagnet(slug: string): string {
-  return MAGNET_LABELS[slug] ?? humanizeSlug(slug);
-}
 function friendlyLocations(locations: string[]): string {
   return locations.map((l) => LOCATION_LABELS[l] ?? humanizeSlug(l)).join(", ");
-}
-// Convert URL paths to readable page names. "/" → "Homepage",
-// "/listings/123-mivida-tower" → "Listing detail (Mivida Tower)", etc.
-function friendlyPageUrl(pageUrl: string): string {
-  if (!pageUrl || pageUrl === "/") return "Homepage";
-  if (pageUrl === "/listings") return "Listings page";
-  if (pageUrl.startsWith("/listings/")) {
-    const rest = pageUrl.slice("/listings/".length);
-    // Format: <id>-<slug>
-    const dashIdx = rest.indexOf("-");
-    const nameSlug = dashIdx >= 0 ? rest.slice(dashIdx + 1) : rest;
-    const readable = humanizeSlug(nameSlug);
-    return readable ? `Listing detail (${readable})` : "Listing detail";
-  }
-  if (pageUrl.startsWith("/blog/")) return `Blog post: ${humanizeSlug(pageUrl.slice("/blog/".length))}`;
-  if (pageUrl === "/blog") return "Blog";
-  if (pageUrl.startsWith("/guides/")) return `Guide: ${humanizeSlug(pageUrl.slice("/guides/".length))}`;
-  if (pageUrl === "/guides") return "Guides hub";
-  const tool = pageUrl.match(/^\/(ar\/)?tools(?:\/(.+))?$/);
-  if (tool) return `${tool[2] ? `Tool: ${humanizeSlug(tool[2])}` : "Tools hub"}${tool[1] ? " (Arabic)" : ""}`;
-  if (pageUrl.startsWith("/services/")) return `Service: ${humanizeSlug(pageUrl.slice("/services/".length))}`;
-  if (pageUrl === "/services") return "Services page";
-  if (pageUrl === "/contact") return "Contact page";
-  if (pageUrl === "/why-places") return "Why PLACES";
-  if (pageUrl.startsWith("/admin/")) return `Office type: ${humanizeSlug(pageUrl.slice("/admin/".length))}`;
-  if (pageUrl.startsWith("/developers/")) return `Developer: ${humanizeSlug(pageUrl.slice("/developers/".length))}`;
-  if (pageUrl === "/saved") return "Saved list";
-  if (pageUrl === "/resources/market-report") return "Market report landing page";
-  // Fallback — strip leading slash + humanize.
-  return humanizeSlug(pageUrl.replace(/^\//, "")) || pageUrl;
 }
 
 export type AdminLeadEmailOptions = {
@@ -518,6 +433,7 @@ export type AdminLeadEmailOptions = {
   utm_source?: string | null;
   utm_medium?: string | null;
   utm_campaign?: string | null;
+  form_button?: string | null;
 };
 
 function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
@@ -536,22 +452,20 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
     ? row("Interested in", escapeHtml(friendlyLocations(lead.locations)))
     : "";
   const magnetRow = lead.magnet
-    ? row("Lead magnet", escapeHtml(friendlyMagnet(lead.magnet)))
+    ? row("Lead magnet", escapeHtml(magnetLabel(lead.magnet)))
     : "";
   const listingRow = lead.listing_id
     ? row("Listing #", String(lead.listing_id))
     : "";
-  // Humanize UTM values individually so 'gbp' → 'GBP', 'cpc' → 'CPC', etc.
-  const utmParts = [
-    lead.utm_source && `Source: ${humanizeSlug(lead.utm_source)}`,
-    lead.utm_medium && `Medium: ${humanizeSlug(lead.utm_medium)}`,
-    lead.utm_campaign && `Campaign: ${humanizeSlug(lead.utm_campaign)}`,
-  ].filter(Boolean);
-  const utmRow = utmParts.length > 0
-    ? row("Campaign", escapeHtml(utmParts.join(" · ")))
+  const sourceRow = row("Came from", escapeHtml(sourceLabel(lead.utm_source, lead.utm_medium)));
+  const buttonRow = lead.form_button
+    ? row("Button", escapeHtml(buttonLabel(lead.form_button)))
+    : "";
+  const utmRow = lead.utm_campaign
+    ? row("Campaign", escapeHtml(humanizeSlug(lead.utm_campaign)))
     : "";
   const pageRow = lead.page_url
-    ? row("Submitted from", escapeHtml(friendlyPageUrl(lead.page_url)))
+    ? row("Submitted from", escapeHtml(pageLabel(lead.page_url)))
     : "";
   // Chinese / Turkish pages (14 Dec): tell the team which language to reply in.
   const pageLang = lead.page_url?.match(/^\/(zh|tr)(?:\/|$)/)?.[1] as "zh" | "tr" | undefined;
@@ -575,7 +489,7 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
       ${escapeHtml(lead.name)}
     </h1>
     <p style="margin:0 0 24px 0; font-size:13px; color:#64748B;">
-      From: ${escapeHtml(friendlyLeadSource(lead.lead_source))}
+      From: ${escapeHtml(formLabel(lead.lead_source))}
     </p>
 
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
@@ -584,6 +498,8 @@ function renderAdminLeadHtml(lead: AdminLeadEmailOptions): string {
       ${locationsRow}
       ${magnetRow}
       ${listingRow}
+      ${sourceRow}
+      ${buttonRow}
       ${utmRow}
       ${pageRow}
       ${langRow}
@@ -614,8 +530,8 @@ export async function sendAdminLeadNotification(
   //   "New lead — Nancy Eslam · Market Report"
   //   "New lead — Sarah · Concierge chat widget"
   const subjectTag = lead.magnet
-    ? friendlyMagnet(lead.magnet)
-    : friendlyLeadSource(lead.lead_source);
+    ? magnetLabel(lead.magnet)
+    : formLabel(lead.lead_source);
   return sendMail({
     to: "admin@places-egy.com",
     subject: `New lead — ${lead.name} · ${subjectTag}`,

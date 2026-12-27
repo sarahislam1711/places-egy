@@ -6,6 +6,7 @@ import { langOfPath } from "./lib/i18n";
 import { isIntl } from "./lib/intl";
 import { ensureIntl } from "./lib/intl/load";
 import { isHomePath, loadHome } from "./lib/home-page";
+import "./lib/visit-source"; // reads where the visit came from before anything changes the address
 import "./index.css";
 
 function start() {

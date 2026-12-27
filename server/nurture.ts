@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { supabaseAdmin } from "./supabase";
 import { sendNurtureFollowup, type Lang } from "./mailer";
+import { MANUAL_LEAD_FORM } from "../client/src/lib/lead-labels";
 import { fetchRecentListingsForWelcome } from "./lead-welcome-listings";
 
 // Day-2 + Day-5 nurture followups.
@@ -39,7 +40,9 @@ async function fetchCandidates(
     .select("id,name,email,preferred_language,status,created_at")
     .gte("created_at", windowStart.toISOString())
     .lt("created_at", windowEnd.toISOString())
-    .not("status", "in", "(qualified,won,lost)");
+    .not("status", "in", "(qualified,won,lost)")
+    // Typed in by the team (Hotdesk, calls): they never filled in a form here.
+    .neq("lead_source", MANUAL_LEAD_FORM);
   if (error) {
     console.warn("[nurture] candidate query failed:", error.message);
     return [];

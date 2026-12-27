@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MANUAL_LEAD_SOURCES } from "../client/src/lib/lead-labels";
 
 // Public POST /api/leads payload. Kept small on purpose — asking for less =
 // higher conversion rate. Only name + email are required. Everything else
@@ -75,6 +76,8 @@ export const leadInsertSchema = z
     utm_campaign: z.string().max(80).nullable().optional(),
     utm_term: z.string().max(80).nullable().optional(),
     utm_content: z.string().max(80).nullable().optional(),
+    // Which button opened the form ("page_top"; labels in client/src/lib/lead-labels.ts).
+    form_button: z.string().trim().max(60).regex(/^[a-z0-9_-]+$/i).nullable().optional(),
 
     // Language preference — captured from browser + URL path at submit time.
     // Used to render the market-report auto-reply email in the visitor's
@@ -183,5 +186,32 @@ export const leadUpdateSchema = z
       .enum(["new", "contacted", "qualified", "won", "lost"])
       .optional(),
     notes: z.string().max(5000).nullable().optional(),
+  })
+  .strict();
+
+// "Add lead" in the dashboard: a lead that reached the team outside the website
+// (Hotdesk, WhatsApp, a phone call). A name and one way to reach them is enough.
+export const manualLeadSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    phone: z.string().trim().max(40).optional(),
+    email: z.union([z.string().trim().email().max(200), z.literal("")]).optional(),
+    source: z.enum(MANUAL_LEAD_SOURCES.map((s) => s.value) as [string, ...string[]]),
+    /** PLACES listing number, or Hotdesk's own number for the office. */
+    office_number: z.number().int().positive().nullable().optional(),
+    message: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+  .refine((l) => !!l.phone || !!l.email, { message: "Add a phone number or an email" });
+
+// A WhatsApp or phone click on the site (no name, number or visitor id).
+export const contactClickSchema = z
+  .object({
+    kind: z.enum(["whatsapp", "call"]),
+    button: z.string().max(60).regex(/^[a-z0-9_-]+$/i),
+    page_url: z.string().min(1).max(500),
+    utm_source: z.string().max(80).optional(),
+    utm_medium: z.string().max(80).optional(),
+    utm_campaign: z.string().max(80).optional(),
   })
   .strict();

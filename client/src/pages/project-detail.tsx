@@ -173,8 +173,8 @@ export default function ProjectDetailPage() {
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">{copy.eyebrow}</p>
                 <h1 className="mt-3 text-[2.1rem] md:text-5xl font-serif font-bold text-primary leading-[1.05] tracking-[-0.03em] text-balance">{copy.h1}</h1>
                 <p className="mt-4 text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl line-clamp-3 md:line-clamp-none">{copy.intro}</p>
-                <div data-cta-row className="mt-6 flex items-center gap-3">
-                  <RequirementsTrigger config={{ intent: deals.length === 1 && deals[0] === "sale" ? "buy" : "rent", pageName: `Project page: ${project.name}` }} fallbackHref={href("/contact")}>
+                <div data-cta-row data-contact-from="page_top" className="mt-6 flex items-center gap-3">
+                  <RequirementsTrigger button="page_top" config={{ intent: deals.length === 1 && deals[0] === "sale" ? "buy" : "rent", pageName: `Project page: ${project.name}` }} fallbackHref={href("/contact")}>
                     <Button size="lg" className="bg-accent hover:bg-accent/90 text-white font-semibold px-5 md:px-7 h-12 md:h-13 text-[15px] md:text-base">
                       {isAr ? "أرسل متطلباتك" : "Send us your requirements"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
                     </Button>

@@ -22,6 +22,20 @@ export interface Lead {
   utm_term: string | null;
   utm_content: string | null;
   notes: string | null;
+  /** Which button opened the form (code; see lead-labels.ts). */
+  form_button?: string | null;
+}
+
+/** One WhatsApp or phone click on the site (no name or number). */
+export interface ContactClick {
+  id: number;
+  created_at: string;
+  kind: "whatsapp" | "call";
+  button: string;
+  page_url: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
 }
 
 // The 6 canonical Cairo districts PLACES serves. Slugs match the location
@@ -56,6 +70,7 @@ export type LeadSubmitInput = {
   utm_campaign?: string;
   utm_term?: string;
   utm_content?: string;
+  form_button?: string;
   website?: string; // honeypot
 };
 
@@ -70,20 +85,4 @@ export async function submitLead(input: LeadSubmitInput): Promise<{ id: number }
     throw new Error(body.message ?? "Submission failed");
   }
   return res.json();
-}
-
-// Grab UTM parameters from the current URL. Returns only the keys that were
-// actually present so we don't overwrite server-side defaults with empty
-// strings. Attached automatically by <LeadForm /> — wrapper components don't
-// need to think about it.
-export function readUtmFromLocation(): Partial<LeadSubmitInput> {
-  if (typeof window === "undefined") return {};
-  const params = new URLSearchParams(window.location.search);
-  const out: Partial<LeadSubmitInput> = {};
-  const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
-  for (const k of keys) {
-    const v = params.get(k);
-    if (v && v.length > 0 && v.length <= 80) out[k] = v;
-  }
-  return out;
 }

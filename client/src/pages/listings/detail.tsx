@@ -155,12 +155,18 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
   const [, setLocation] = useLocation();
   const [imageIndex, setImageIndex] = useState(0);
   const [viewingOpen, setViewingOpen] = useState(false);
+  // Which "Book a viewing" button was pressed; saved with the lead.
+  const [viewingButton, setViewingButton] = useState("page_top");
+  const openViewing = (button: string) => {
+    setViewingButton(button);
+    setViewingOpen(true);
+  };
   // The phone bottom bar's "Viewing" button (22 Dec) lives outside this page;
   // it asks for the form with this event.
   useEffect(() => {
-    const openViewing = () => setViewingOpen(true);
-    window.addEventListener("places:open-viewing", openViewing);
-    return () => window.removeEventListener("places:open-viewing", openViewing);
+    const onOpen = () => openViewing("phone_bottom_bar");
+    window.addEventListener("places:open-viewing", onOpen);
+    return () => window.removeEventListener("places:open-viewing", onOpen);
   }, []);
   const { isAr, lang, href: L } = useLang();
   const A = isAr ? DETAIL_AR : null;
@@ -578,7 +584,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
               </div>
               <Button
                 type="button"
-                onClick={() => setViewingOpen(true)}
+                onClick={() => openViewing("page_top")}
                 className="bg-accent hover:bg-accent/90 text-white rounded-full"
               >
                 <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : T.bookViewing}
@@ -870,7 +876,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 </div>
                 <Button
                   type="button"
-                  onClick={() => setViewingOpen(true)}
+                  onClick={() => openViewing("like_this_office")}
                   className="shrink-0 bg-accent hover:bg-accent/90 text-white rounded-full h-11 px-6"
                 >
                   <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : T.bookViewing}
@@ -890,13 +896,13 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 <p className="text-sm text-muted-foreground mb-6">
                   {A ? A.talkAdvisorLead : T.talkAdvisorLead}
                 </p>
-                <div className="flex flex-col gap-3">
+                <div data-contact-from="contact_card" className="flex flex-col gap-3">
                   {/* Viewing first (22 Dec): it was only at the top of the page.
                       Desktop only: on phones this card follows the "Like this
                       office?" panel and the bottom bar has a Viewing button. */}
                   <Button
                     type="button"
-                    onClick={() => setViewingOpen(true)}
+                    onClick={() => openViewing("contact_card")}
                     className="hidden lg:inline-flex w-full bg-accent hover:bg-accent/90 text-white"
                   >
                     <CalendarCheck className="w-4 h-4 me-2" /> {A ? A.bookViewing : T.bookViewing}
@@ -920,6 +926,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
                 {/* Not quite right? The requirements form (2 Dec) catches people
                     who like the area but not this unit. */}
                 <RequirementsTrigger
+                  button="not_right_unit"
                   config={{ intent: listing.transaction_type === "sale" ? "buy" : listing.transaction_type === "income-property" ? "invest" : "rent", pageName: `Listing #${listing.id}${A ? " (AR)" : iLang ? ` (${iLang.toUpperCase()})` : ""}` }}
                   fallbackHref={A || iLang ? L("/contact") : "/contact"}
                 >
@@ -1069,6 +1076,7 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
           whatsappHref: `https://wa.me/2${PHONE}?text=${whatsappMessage}`,
         }}
         open={viewingOpen}
+        button={viewingButton}
         onClose={() => setViewingOpen(false)}
       />
     </div>

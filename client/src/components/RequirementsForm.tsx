@@ -12,6 +12,7 @@ export interface RequirementsFormConfig {
 
 type DialogComponent = ComponentType<{
   config: RequirementsFormConfig;
+  button: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   formKey: number;
@@ -28,10 +29,13 @@ const warmUp = () => void loadDialog().catch(() => {});
  */
 export function RequirementsTrigger({
   config,
+  button,
   fallbackHref,
   children,
 }: {
   config: RequirementsFormConfig;
+  /** Where this button sits, saved with the lead (labels in lib/lead-labels.ts). */
+  button: string;
   fallbackHref: string;
   children: ReactNode;
 }) {
@@ -61,7 +65,7 @@ export function RequirementsTrigger({
       <a href={fallbackHref} onClick={onClick} onPointerEnter={warmUp} onTouchStart={warmUp} onFocus={warmUp}>
         {children}
       </a>
-      {Dialog && <Dialog config={config} open={open} onOpenChange={setOpen} formKey={key} />}
+      {Dialog && <Dialog config={config} button={button} open={open} onOpenChange={setOpen} formKey={key} />}
     </>
   );
 }

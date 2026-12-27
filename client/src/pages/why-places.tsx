@@ -433,6 +433,7 @@ export default function WhyPlaces() {
               </p>
             </div>
             <a
+              data-contact-from="page_bottom"
               href={A ? `https://wa.me/201063618217?text=${encodeURIComponent(A.whatsapp)}` : "https://wa.me/201063618217?text=Hi%2C%20I%27d%20like%20to%20book%20a%2015-minute%20consultation%20with%20a%20PLACES%20advisor."}
               target="_blank"
               rel="noopener noreferrer"

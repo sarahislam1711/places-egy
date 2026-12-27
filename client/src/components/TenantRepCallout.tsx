@@ -45,7 +45,7 @@ export function TenantRepCallout({ variant = "rent", className = "", lang = "en"
               <p className="mt-2 md:mt-3 text-sm md:text-base text-muted-foreground">{intl ? intl.tenantRepCallout[variant].zeroLine : ar ? "للمستأجر. المالك هو من يدفع أتعابنا." : "for tenants. The landlord pays our fee."}</p>
             </div>
             <div className="flex w-full md:w-auto flex-col items-start gap-4">
-              <RequirementsTrigger config={{ intent: "rent", pageName: c.formPage }} fallbackHref="/contact">
+              <RequirementsTrigger button="tenant_rep_panel" config={{ intent: "rent", pageName: c.formPage }} fallbackHref="/contact">
                 <Button size="lg" className="w-full md:w-auto justify-center bg-accent hover:bg-accent/90 text-white font-semibold px-6 h-12 text-base">
                   {intl ? intl.tenantRepCallout[variant].send : ar ? "أرسل طلبك" : <><span className="md:hidden">Send your requirements</span><span className="hidden md:inline">Send us your requirements</span></>} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
                 </Button>

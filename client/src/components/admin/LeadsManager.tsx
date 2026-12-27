@@ -2,12 +2,17 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Trash2, Mail, Phone, ExternalLink, ChevronDown, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Trash2, Mail, Phone, Plus, ExternalLink, ChevronDown, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { adminFetch } from "@/lib/admin-fetch";
 import { type Lead, type LeadStatus } from "@/lib/leads";
+import { MANUAL_LEAD_FORM, buttonLabel, formLabel, humanizeSlug, magnetLabel, pageLabel, sourceLabel } from "@/lib/lead-labels";
+import { AddLeadForm } from "./AddLeadForm";
+import { ContactClicks } from "./ContactClicks";
+import { SourcePill, formatDate } from "./lead-source-pill";
 
 // Leads dashboard tab. Read-mostly view of every submission from the site's
-// LeadForm. Team uses this to work the queue: view details, mark contacted,
+// forms, plus leads the team adds by hand and the WhatsApp / phone clicks.
+// Codes are shown in plain words (lib/lead-labels.ts). Team uses this to work the queue: view details, mark contacted,
 // add notes, delete spam.
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
@@ -20,51 +25,27 @@ const STATUS_STYLES: Record<LeadStatus, string> = {
 
 const STATUS_OPTIONS: LeadStatus[] = ["new", "contacted", "qualified", "won", "lost"];
 
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-// Small color palette so common UTM sources are visually distinct at a
-// glance in the compact table row. Anything unknown falls back to gray.
-const UTM_SOURCE_STYLES: Record<string, string> = {
-  google: "bg-blue-100 text-blue-700",
-  gbp: "bg-blue-100 text-blue-700",
-  instagram: "bg-pink-100 text-pink-700",
-  facebook: "bg-indigo-100 text-indigo-700",
-  linkedin: "bg-sky-100 text-sky-700",
-  whatsapp: "bg-emerald-100 text-emerald-700",
-  newsletter: "bg-amber-100 text-amber-700",
-  email: "bg-amber-100 text-amber-700",
-  tiktok: "bg-neutral-800 text-white",
-};
-
-function utmSourceLabel(source: string | null | undefined): string {
-  return source ?? "direct";
-}
+const leadSource = (l: Lead) => sourceLabel(l.utm_source, l.utm_medium);
 
 export function LeadsManager() {
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState<number | null>(null);
   const [sourceFilter, setSourceFilter] = useState<string>("all");
+  const [view, setView] = useState<"leads" | "clicks">("leads");
+  const [adding, setAdding] = useState(false);
 
   const { data: allLeads = [], isLoading } = useQuery<Lead[]>({
     queryKey: ["admin-leads"],
     queryFn: () => adminFetch("/api/admin/leads"),
   });
 
-  // Distinct UTM sources across the current lead set — powers the filter
-  // dropdown. Includes a synthetic 'direct' bucket for leads without any
-  // utm_source (someone who typed the URL or clicked an untagged link).
+  // Sources across the current lead set, in plain words, for the filter.
+  // "Unknown" = nothing was saved (all leads before 27 Dec 2026) or the
+  // browser gave no clue.
   const sourceCounts = (() => {
     const counts = new Map<string, number>();
     for (const l of allLeads) {
-      const key = utmSourceLabel(l.utm_source);
+      const key = leadSource(l);
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     return counts;
@@ -72,7 +53,7 @@ export function LeadsManager() {
 
   const leads = sourceFilter === "all"
     ? allLeads
-    : allLeads.filter((l) => utmSourceLabel(l.utm_source) === sourceFilter);
+    : allLeads.filter((l) => leadSource(l) === sourceFilter);
 
   // Summary metrics for the four-card row at the top of the dashboard.
   // Week is defined as the last 7 rolling days ending now (not calendar
@@ -122,7 +103,7 @@ export function LeadsManager() {
     // Top source among this-week leads. Ties broken by insertion order.
     const sourceTallies = new Map<string, number>();
     for (const l of thisWeek) {
-      const key = utmSourceLabel(l.utm_source);
+      const key = leadSource(l);
       sourceTallies.set(key, (sourceTallies.get(key) ?? 0) + 1);
     }
     let topSource = "—";
@@ -139,7 +120,8 @@ export function LeadsManager() {
     // fall back to an em-dash.
     const pageTallies = new Map<string, number>();
     for (const l of thisWeek) {
-      const key = l.lead_source ?? "(unknown)";
+      if (l.lead_source === MANUAL_LEAD_FORM) continue; // not a form on the site
+      const key = formLabel(l.lead_source);
       pageTallies.set(key, (pageTallies.get(key) ?? 0) + 1);
     }
     let topPage = "—";
@@ -200,6 +182,29 @@ export function LeadsManager() {
 
   return (
     <div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {([["leads", "Leads"], ["clicks", "WhatsApp and phone clicks"]] as const).map(([key, text]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={view === key}
+              onClick={() => setView(key)}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                view === key ? "border-primary bg-primary text-white" : "border-primary/20 text-primary hover:border-primary/50"
+              }`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        <Button type="button" onClick={() => setAdding(true)} className="rounded-full bg-accent text-white hover:bg-accent/90">
+          <Plus className="me-1.5 h-4 w-4" /> Add lead
+        </Button>
+      </div>
+
+      {adding && <AddLeadForm onClose={() => setAdding(false)} />}
+      {view === "clicks" ? <ContactClicks /> : <>
       {/* Summary row — four rolling-7-day metrics at a glance. Renders
           before any lead rows so the admin sees the pulse of the site
           before scanning the queue. Hides on empty state to avoid a row
@@ -266,10 +271,10 @@ export function LeadsManager() {
             </p>
           </div>
 
-          {/* Top converting page/form — where the leads actually come from */}
+          {/* Top converting form */}
           <div className="bg-white rounded-xl border border-border/40 p-4">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
-              Top Page · 7d
+              Top Form · 7d
             </p>
             <p className="font-serif text-xl font-bold text-primary leading-tight truncate" title={summary.topPage}>
               {summary.topPage}
@@ -284,12 +289,11 @@ export function LeadsManager() {
 
       <div className="mb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Every form submission from the website. Click a row to expand for the
-          full message, source, and notes.
+          Every form sent from the website, and the leads your team adds. Click a
+          row for the full message, page, button and notes.
         </p>
 
-        {/* Source filter — filters by utm_source. 'Direct' = no UTM tag
-            (someone typed the URL or came from an untagged link). Counts
+        {/* Source filter. Counts
             reflect the un-filtered totals so the admin can see channel
             volume at a glance. */}
         {allLeads.length > 0 && (
@@ -357,13 +361,15 @@ export function LeadsManager() {
                       </td>
                       <td className="px-4 py-3 text-primary/80">
                         <div className="flex items-center gap-3 text-xs">
-                          <a
-                            href={`mailto:${lead.email}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 hover:text-accent"
-                          >
-                            <Mail className="w-3 h-3" /> {lead.email}
-                          </a>
+                          {lead.email && (
+                            <a
+                              href={`mailto:${lead.email}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 hover:text-accent"
+                            >
+                              <Mail className="w-3 h-3" /> {lead.email}
+                            </a>
+                          )}
                           {lead.phone && (
                             <a
                               href={`tel:${lead.phone}`}
@@ -376,22 +382,9 @@ export function LeadsManager() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        {/* UTM source pill on top (channel/campaign attribution),
-                            lead_source below (which form on the site). */}
-                        {(() => {
-                          const src = utmSourceLabel(lead.utm_source);
-                          const style =
-                            UTM_SOURCE_STYLES[src] ??
-                            "bg-neutral-200 text-neutral-700";
-                          return (
-                            <span
-                              className={`inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1 ${style}`}
-                            >
-                              {src}
-                            </span>
-                          );
-                        })()}
-                        <div className="text-primary/80">{lead.lead_source}</div>
+                        {/* Where they came from, then which form they used. */}
+                        <SourcePill label={leadSource(lead)} />
+                        <div className="mt-1 text-primary/80">{formLabel(lead.lead_source)}</div>
                         {/* Sent from an Arabic page (/ar/…): reply in Arabic. */}
                         {lead.page_url && /^\/ar(\/|$)/.test(lead.page_url) && (
                           <span className="mt-1 inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
@@ -400,7 +393,7 @@ export function LeadsManager() {
                         )}
                         {lead.magnet && (
                           <div className="text-muted-foreground">
-                            magnet: {lead.magnet}
+                            Asked for: {magnetLabel(lead.magnet)}
                           </div>
                         )}
                       </td>
@@ -451,7 +444,7 @@ export function LeadsManager() {
                           {lead.message && (
                             <div>
                               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                                Projects they are interested in
+                                {lead.lead_source === MANUAL_LEAD_FORM ? "What they need" : "Their message"}
                               </p>
                               <p dir="auto" className="text-sm text-primary whitespace-pre-wrap bg-white p-3 rounded-md border border-border/40">
                                 {lead.message}
@@ -469,7 +462,7 @@ export function LeadsManager() {
                                     key={loc}
                                     className="text-xs font-medium px-2.5 py-1 rounded-full bg-primary/10 text-primary"
                                   >
-                                    {loc}
+                                    {humanizeSlug(loc)}
                                   </span>
                                 ))}
                               </div>
@@ -480,7 +473,7 @@ export function LeadsManager() {
                             {lead.page_url && (
                               <div>
                                 <p className="font-bold uppercase text-muted-foreground mb-0.5">
-                                  Landing page
+                                  Sent from
                                 </p>
                                 <a
                                   href={lead.page_url}
@@ -488,7 +481,7 @@ export function LeadsManager() {
                                   rel="noopener noreferrer"
                                   className="text-accent hover:underline inline-flex items-center gap-1"
                                 >
-                                  {lead.page_url} <ExternalLink className="w-3 h-3" />
+                                  <bdi>{pageLabel(lead.page_url)}</bdi> <ExternalLink className="w-3 h-3" />
                                 </a>
                               </div>
                             )}
@@ -500,20 +493,20 @@ export function LeadsManager() {
                                 <p className="text-primary">{lead.listing_id}</p>
                               </div>
                             )}
-                            {lead.utm_source && (
+                            {lead.form_button && (
                               <div>
                                 <p className="font-bold uppercase text-muted-foreground mb-0.5">
-                                  UTM Source
+                                  Button
                                 </p>
-                                <p className="text-primary">{lead.utm_source}</p>
+                                <p className="text-primary">{buttonLabel(lead.form_button)}</p>
                               </div>
                             )}
                             {lead.utm_campaign && (
                               <div>
                                 <p className="font-bold uppercase text-muted-foreground mb-0.5">
-                                  UTM Campaign
+                                  Campaign
                                 </p>
-                                <p className="text-primary">{lead.utm_campaign}</p>
+                                <p className="text-primary">{humanizeSlug(lead.utm_campaign)}</p>
                               </div>
                             )}
                           </div>
@@ -547,6 +540,7 @@ export function LeadsManager() {
           </div>
         </div>
       )}
+      </>}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, FileText, Check, Loader2, ChevronDown } from "lucide-react";
 import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { trackEvent } from "@/lib/analytics";
+import { visitSource } from "@/lib/visit-source";
 import { pageLanguage } from "@/lib/detect-language";
 
 // Developer survey lead magnet — the /guides/* magnet that hands out the
@@ -307,6 +308,7 @@ export function DeveloperSurveyMagnet({ variant, guideSlug, autoShow = true }: P
       preferred_language: lang,
       page_url:
         typeof window !== "undefined" ? window.location.pathname : undefined,
+      ...visitSource(),
     };
     setStatus("sending");
     try {

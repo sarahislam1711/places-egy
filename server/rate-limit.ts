@@ -21,6 +21,16 @@ export const strictLimiter = rateLimit({
   message: { message: "Too many requests, please try again shortly." },
 });
 
+// WhatsApp / phone click counter: a visitor may tap a few buttons in a row, and
+// an office shares one address, but nobody needs more than this.
+export const clickLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Too many requests, please try again shortly." },
+});
+
 // Admin write limiter — used on /api/admin/* endpoints. Still bounded so a
 // compromised session can't scan/mass-mutate, but generous enough that a
 // human clicking through the dashboard (editing a listing, re-pinning a

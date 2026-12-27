@@ -416,7 +416,7 @@ export default function LandingPage() {
               </ul>
               <p className="mt-4 text-sm text-muted-foreground">
                 {T ? T.cantFind : "Can't find the right space?"}{" "}
-                <RequirementsTrigger config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: landingHeading(dealSlug, loc) + formTag }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger button="cant_find_link" config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: landingHeading(dealSlug, loc) + formTag }} fallbackHref={L("/contact")}>
                   <span className="font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-accent">{T ? T.tellUs : "Tell us your size and budget"}</span>
                 </RequirementsTrigger>{" "}
                 {T ? T.shortlist : "and we'll send a shortlist."}

@@ -71,6 +71,7 @@ export function MobileBottomBar() {
   return (
     <div
       aria-hidden={!barShown}
+      data-contact-from="phone_bottom_bar"
       // While hidden its links must not take keyboard focus either (Lighthouse aria-hidden-focus).
       inert={!barShown}
       className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 transition-transform duration-300 ease-out ${

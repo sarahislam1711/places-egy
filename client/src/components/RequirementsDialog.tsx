@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check, CheckCircle2, Loader2, MessageCircle, X } from "lucide-react";
-import { submitLead, readUtmFromLocation, LOCATION_CHOICES, type LocationSlug } from "@/lib/leads";
+import { submitLead, LOCATION_CHOICES, type LocationSlug } from "@/lib/leads";
+import { visitSource } from "@/lib/visit-source";
 import { pageLanguage } from "@/lib/detect-language";
 import { useLang } from "@/lib/ui-text";
 import { intlText, placeName } from "@/lib/intl";
@@ -100,7 +101,7 @@ const pill = (on: boolean) =>
 const input =
   "w-full rounded-xl border border-primary/15 bg-white px-3.5 py-2.5 text-base md:text-sm text-primary placeholder:text-primary/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
-function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConfig; onDone: () => void }) {
+function RequirementsFormBody({ config, button, onDone }: { config: RequirementsFormConfig; button: string; onDone: () => void }) {
   const lang = pageLanguage();
   // Chinese and Turkish pages (14 Dec): their own text; the team's message stays English.
   const { lang: pageLang } = useLang();
@@ -154,11 +155,12 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
         locations: Array.from(areas),
         message,
         lead_source: "service_page_form",
+        form_button: button,
         // Welcome email in the language of the page they filled the form on.
         preferred_language: pageLanguage(),
         page_url: window.location.pathname,
         ...(honeypot ? { website: honeypot } : {}),
-        ...readUtmFromLocation(),
+        ...visitSource(),
       });
       trackEvent("contact_form_submit", { source: "service_page_form", intent, page: window.location.pathname });
       setStatus("sent");
@@ -183,6 +185,7 @@ function RequirementsFormBody({ config, onDone }: { config: RequirementsFormConf
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a
             href={WHATSAPP}
+            data-contact-from="form_sent"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-6 font-semibold text-primary hover:bg-whatsapp-hover"
@@ -323,11 +326,13 @@ export default function RequirementsDialog({
   open,
   onOpenChange,
   formKey,
+  button,
 }: {
   config: RequirementsFormConfig;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   formKey: number;
+  button: string;
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -344,7 +349,7 @@ export default function RequirementsDialog({
           >
             <X className="h-5 w-5" />
           </DialogPrimitive.Close>
-          <RequirementsFormBody key={formKey} config={config} onDone={() => onOpenChange(false)} />
+          <RequirementsFormBody key={formKey} config={config} button={button} onDone={() => onOpenChange(false)} />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
