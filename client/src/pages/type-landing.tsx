@@ -117,7 +117,7 @@ export default function TypeLandingPage() {
                     {isAr ? "تصفح المكاتب" : "See the offices"} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
                   </Button>
                 </a>
-                <RequirementsTrigger config={{ intent: "rent", pageName: formName }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger button="page_top" config={{ intent: "rent", pageName: formName }} fallbackHref={L("/contact")}>
                   <Button size="lg" variant="outline" className="bg-transparent text-primary border-primary/20 hover:border-primary/50 hover:bg-surface font-semibold px-7 h-13 text-base">
                     {isAr ? "أرسل طلبك" : "Send us your requirements"}
                   </Button>

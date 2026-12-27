@@ -230,6 +230,7 @@ export default function SavedListingsPage() {
                   <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
                     <a
                       href={whatsappUrl}
+                      data-contact-from="saved_list"
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={handleWhatsappClick}

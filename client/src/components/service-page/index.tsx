@@ -102,8 +102,8 @@ export function ServiceHero({
           </h1>
           <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">{intro}</p>
           {/* data-cta-row: the phone bottom bar hides while these buttons are on screen. */}
-          <div data-cta-row className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
-            <PrimaryAction primary={primary}>
+          <div data-cta-row data-contact-from="page_top" className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <PrimaryAction primary={primary} button="page_top">
               <Button size="lg" className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base transition-transform">
                 {primary.label} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
               </Button>
@@ -328,7 +328,7 @@ function AdvisorPanel({ className = "" }: { className?: string }) {
     <div className={`rounded-2xl bg-primary text-white p-7 ${className}`}>
       <p className="text-lg font-serif font-bold">{S ? S.questionTitle : isAr ? "لديك سؤال غير موجود هنا؟" : "Have a question that isn't here?"}</p>
       <p className="mt-2 text-sm text-white/75 leading-relaxed">{S ? S.questionText : isAr ? "تحدث مع أحد مستشارينا وسنرد عليك." : "Talk to an advisor. We'll answer it, no commitment."}</p>
-      <div className="mt-5 flex flex-col gap-2">
+      <div data-contact-from="contact_card" className="mt-5 flex flex-col gap-2">
         <a href={`tel:${PHONE_TEL}`} className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-accent transition-colors">
           <Phone className="w-4 h-4" /> <span dir="ltr">{PHONE_DISPLAY}</span>
         </a>
@@ -369,10 +369,10 @@ export function FaqWithAdvisor({
 
 /** Closing call to action on a dark band. */
 /** The red main button: opens the requirements form when `form` is set, otherwise a plain link. */
-function PrimaryAction({ primary, children }: { primary: { href: string; form?: RequirementsFormConfig }; children: ReactNode }) {
+function PrimaryAction({ primary, button, children }: { primary: { href: string; form?: RequirementsFormConfig }; button: string; children: ReactNode }) {
   if (primary.form) {
     return (
-      <RequirementsTrigger config={primary.form} fallbackHref={primary.href}>
+      <RequirementsTrigger button={button} config={primary.form} fallbackHref={primary.href}>
         {children}
       </RequirementsTrigger>
     );
@@ -390,8 +390,8 @@ export function CtaBand({ title, text, primary }: { title: string; text: string;
           <h2 className="text-3xl md:text-[2.75rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-balance text-white">{title}</h2>
           <p className="mt-4 text-lg text-white/75">{text}</p>
         </div>
-        <div data-cta-row className="grid gap-3 sm:flex sm:flex-wrap shrink-0">
-          <PrimaryAction primary={primary}>
+        <div data-cta-row data-contact-from="page_bottom" className="grid gap-3 sm:flex sm:flex-wrap shrink-0">
+          <PrimaryAction primary={primary} button="page_bottom">
             <Button size="lg" className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base">
               {primary.label} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
             </Button>

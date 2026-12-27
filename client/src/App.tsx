@@ -2,6 +2,7 @@ import { Switch, Route, useLocation } from "wouter";
 import { useEffect, useLayoutEffect, lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { queryClient } from "./lib/queryClient";
+import { recordContactClick } from "./lib/contact-clicks";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MobileBottomBar } from "@/components/layout/MobileBottomBar";
@@ -215,6 +216,7 @@ function OutboundClickTracker() {
       if (!target) return;
       const href = (target as HTMLAnchorElement).href;
       if (!href) return;
+      recordContactClick(e);
 
       const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
       if (typeof gtag !== "function") return;

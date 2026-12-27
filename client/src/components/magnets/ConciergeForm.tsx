@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, Check, Loader2, ChevronDown } from "lucide-react";
 import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { trackEvent } from "@/lib/analytics";
+import { visitSource } from "@/lib/visit-source";
 
 // The concierge's form card. ConciergeWidget.tsx downloads it when the bubble
 // is first touched, so pages carry only the small bubble.
@@ -156,6 +157,7 @@ export function ConciergeForm({ lang, onDismiss, onSubmitted }: Props) {
       budget_to: Number.isFinite(parsedTo) ? parsedTo : undefined,
       preferred_language: lang,
       page_url: typeof window !== "undefined" ? window.location.pathname : undefined,
+      ...visitSource(),
     };
     setStatus("sending");
     try {

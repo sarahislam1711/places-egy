@@ -51,6 +51,12 @@ export default function PrivacyPolicy() {
                 pages visited, time on page, referring source, general location, and device type.
                 This data is aggregated and not linked to your identity.
               </p>
+              <p className="mt-4">
+                When you send us a form, we also save with your inquiry how you reached our website
+                (for example Google, ChatGPT, or Instagram), the page you sent it from, and the
+                button you used. When you click a WhatsApp or phone button, we record the click, the
+                page, the button, and how you reached our website, without your name or number.
+              </p>
             </section>
 
             <section>
@@ -59,7 +65,8 @@ export default function PrivacyPolicy() {
               </h2>
               <p className="mb-3">
                 We use the information you provide to respond to your inquiry, provide relevant
-                property or market information, and follow up where appropriate.
+                property or market information, and follow up where appropriate. We use the way you
+                reached us to understand which channels bring inquiries.
               </p>
               <p>
                 We use automatically collected data to understand how visitors use our website and
@@ -103,6 +110,10 @@ export default function PrivacyPolicy() {
                 We use two types: strictly necessary cookies, which are required for the website to
                 function and cannot be disabled, and analytics cookies used by Google Analytics,
                 which you can opt out of at any time through your browser settings.
+              </p>
+              <p className="mt-3">
+                Unless you decline analytics, your browser also remembers how you reached our website
+                until you close the tab. This is stored in your browser, not in a cookie.
               </p>
             </section>
 

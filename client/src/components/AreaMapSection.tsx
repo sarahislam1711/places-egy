@@ -92,7 +92,7 @@ export function AreaMapSection({
             <div className={showMap ? "mt-8 lg:mt-auto lg:pt-8" : "mt-8"}>
             <div className="rounded-2xl bg-surface p-5 md:p-6">
               <p className="font-semibold text-primary text-balance">{advisorTitle}</p>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
+              <div data-contact-from="map_section" className="mt-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
                 <a
                   href={PHONE_TEL}
                   onClick={() => trackEvent("call_click", { source })}

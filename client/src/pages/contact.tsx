@@ -158,7 +158,7 @@ export default function Contact() {
                 {/* Talk now: three colour-coded buttons (was a separate row of boxes). */}
                 <div className="mt-9 border-t border-primary/10 pt-6">
                   <p className="text-sm font-semibold text-primary mb-3">{A ? A.quickTitle : "Prefer to talk now?"}</p>
-                  <div className="flex flex-wrap gap-2.5">
+                  <div data-contact-from="contact_page" className="flex flex-wrap gap-2.5">
                     <a
                       href={`https://wa.me/2${PHONE}?text=${whatsappMessage}`}
                       target="_blank"

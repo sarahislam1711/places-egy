@@ -21,6 +21,10 @@ const httpServer = createServer(app);
 if (process.env.NODE_ENV === "production") {
   app.use(
     helmet({
+      // The browsers' own default. helmet's "no-referrer" also applied to our
+      // redirects, so a visitor sent from Google or ChatGPT to an old address
+      // arrived with no source (lib/visit-source.ts, GA4).
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       contentSecurityPolicy: {
         useDefaults: true,
         directives: {

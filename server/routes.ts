@@ -10,8 +10,10 @@ import type { Express, Request, Response } from "express";
 import { type Server } from "http";
 import multer from "multer";
 import { supabaseAdmin } from "./supabase";
+import { insertLead } from "./lead-insert";
+import { MANUAL_LEAD_FORM } from "../client/src/lib/lead-labels";
 import { requireAdmin, safeEqual } from "./admin-auth";
-import { strictLimiter, adminLimiter, uploadLimiter } from "./rate-limit";
+import { strictLimiter, adminLimiter, uploadLimiter, clickLimiter } from "./rate-limit";
 import { queueIntlTranslations, queueListingTranslation } from "./listing-translate";
 import { invalidateListingTranslations } from "./seo/data";
 import { listingInsertSchema, listingUpdateSchema } from "./listing-schema";
@@ -20,6 +22,8 @@ import { clientLogoInsertSchema, clientLogoUpdateSchema } from "./client-logo-sc
 import {
   leadInsertSchema,
   leadUpdateSchema,
+  manualLeadSchema,
+  contactClickSchema,
   conciergeLeadSchema,
   developerSurveyLeadSchema,
 } from "./lead-schema";
@@ -391,11 +395,7 @@ export async function registerRoutes(
         return res.json({ ok: true });
       }
 
-      const { data: inserted, error } = await supabaseAdmin
-        .from("leads")
-        .insert({ ...lead, status: "new" })
-        .select()
-        .single();
+      const { data: inserted, error } = await insertLead({ ...lead, status: "new" });
       if (error) {
         console.error("[leads] insert failed:", error.message);
         return res.status(500).json({ message: "Could not save submission" });
@@ -417,6 +417,7 @@ export async function registerRoutes(
         utm_source: lead.utm_source ?? null,
         utm_medium: lead.utm_medium ?? null,
         utm_campaign: lead.utm_campaign ?? null,
+        form_button: lead.form_button ?? null,
       });
 
       // Auto-reply to the LEAD themselves. Fire-and-forget — a mailer failure
@@ -541,9 +542,7 @@ export async function registerRoutes(
         .filter(Boolean)
         .join("\n\n");
 
-      const { data: inserted, error } = await supabaseAdmin
-        .from("leads")
-        .insert({
+      const { data: inserted, error } = await insertLead({
           name: rest.name,
           email: rest.email ?? "",
           phone: rest.phone ?? "",
@@ -559,9 +558,7 @@ export async function registerRoutes(
           utm_content: rest.utm_content ?? null,
           preferred_language: rest.preferred_language ?? null,
           status: "new",
-        })
-        .select()
-        .single();
+        });
       if (error) {
         console.error("[concierge] insert failed:", error.message);
         return res.status(500).json({ message: "Could not save submission" });
@@ -677,7 +674,7 @@ export async function registerRoutes(
         .filter(Boolean)
         .join("\n\n");
 
-      // lead_source encodes placement so LEAD_SOURCE_LABELS in mailer.ts
+      // lead_source encodes placement so lead-labels.ts
       // can render it distinctly ('Developer survey popup' vs '... inline').
       const leadSource = isChecklist
         ? "office_checklist_guide"
@@ -685,9 +682,7 @@ export async function registerRoutes(
           ? "developer_survey_inline"
           : "developer_survey_popup";
 
-      const { data: inserted, error } = await supabaseAdmin
-        .from("leads")
-        .insert({
+      const { data: inserted, error } = await insertLead({
           name: rest.name,
           email: rest.email,
           phone: rest.phone,
@@ -703,9 +698,7 @@ export async function registerRoutes(
           utm_content: rest.utm_content ?? null,
           preferred_language: rest.preferred_language ?? null,
           status: "new",
-        })
-        .select()
-        .single();
+        });
       if (error) {
         console.error("[developer-survey] insert failed:", error.message);
         return res.status(500).json({ message: "Could not save submission" });
@@ -1372,6 +1365,76 @@ export async function registerRoutes(
       res.json(data ?? []);
     },
   );
+
+  // "Add lead": a lead that reached the team outside the website. No e-mail is
+  // sent to anyone, now or later (nurture.ts skips these).
+  app.post(
+    "/api/admin/leads",
+    adminLimiter,
+    requireAdmin,
+    async (req: Request, res: Response) => {
+      if (!supabaseAdmin) {
+        return res.status(503).json({ message: "Supabase not configured" });
+      }
+      const parsed = manualLeadSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: parsed.error.issues[0]?.message ?? "Invalid lead" });
+      }
+      const { name, phone, email, source, office_number, message } = parsed.data;
+
+      // Hotdesk's e-mails carry Hotdesk's own office number: look there first.
+      let listingId: number | null = null;
+      if (office_number) {
+        const columns = source === "hotdesk" ? ["hotdesk_listing_id", "id"] : ["id", "hotdesk_listing_id"];
+        for (const column of columns) {
+          const { data } = await supabaseAdmin.from("listings").select("id").eq(column, office_number).limit(1);
+          if (data?.length) {
+            listingId = data[0].id as number;
+            break;
+          }
+        }
+        if (listingId === null) {
+          return res.status(400).json({ message: `No office has the number ${office_number}. Check it, or leave it empty.` });
+        }
+      }
+
+      const { data, error } = await insertLead({
+        name,
+        phone: phone || null,
+        email: email ?? "",
+        message: message || null,
+        locations: [],
+        lead_source: MANUAL_LEAD_FORM,
+        utm_source: source,
+        listing_id: listingId,
+        status: "new",
+      });
+      if (error) return res.status(400).json({ message: error.message });
+      res.json(data);
+    },
+  );
+
+  // WhatsApp and phone clicks (client/src/lib/contact-clicks.ts). Nothing about
+  // the visitor is stored; the page never waits for the answer.
+  app.post("/api/contact-clicks", clickLimiter, async (req: Request, res: Response) => {
+    const parsed = contactClickSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid click" });
+    if (!supabaseAdmin) return res.status(503).json({ message: "Backend not configured" });
+    const { error } = await supabaseAdmin.from("contact_clicks").insert(parsed.data);
+    if (error) console.error("[contact-clicks] insert failed:", error.message);
+    res.status(error ? 500 : 204).end();
+  });
+
+  app.get("/api/admin/contact-clicks", adminLimiter, requireAdmin, async (_req: Request, res: Response) => {
+    if (!supabaseAdmin) return res.status(503).json({ message: "Supabase not configured" });
+    const { data, error } = await supabaseAdmin
+      .from("contact_clicks")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) return res.status(400).json({ message: error.message });
+    res.json(data ?? []);
+  });
 
   // Update lead status or notes (e.g. mark contacted, add follow-up notes).
   app.patch(

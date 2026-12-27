@@ -181,6 +181,7 @@ export default function DealHubPage() {
                 </Button>
               </a>
               <RequirementsTrigger
+                button="page_top"
                 config={{ intent: dealSlug === "rent" ? "rent" : dealSlug === "buy" ? "buy" : "invest", pageName: heading }}
                 fallbackHref={L("/contact")}
               >

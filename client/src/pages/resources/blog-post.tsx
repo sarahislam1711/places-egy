@@ -528,7 +528,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
               <div className="mt-12 rounded-2xl bg-surface p-6 md:p-8">
                 <h2 className={`text-xl md:text-2xl font-bold text-primary ${serif}`}>{t.inlineHeading}</h2>
                 <p className="mt-2 text-muted-foreground leading-relaxed">{t.inlineBody}</p>
-                <div className="mt-5 flex flex-col sm:flex-row gap-3">
+                <div data-contact-from="blog_post" className="mt-5 flex flex-col sm:flex-row gap-3">
                   <a
                     href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.waMessage(post.title))}`}
                     target="_blank"

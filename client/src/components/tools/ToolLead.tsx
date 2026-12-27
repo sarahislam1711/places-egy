@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
-import { submitLead, readUtmFromLocation, type LocationSlug } from "@/lib/leads";
+import { submitLead, type LocationSlug } from "@/lib/leads";
+import { visitSource } from "@/lib/visit-source";
 import { pageLanguage } from "@/lib/detect-language";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
@@ -52,7 +53,7 @@ export function ToolLead({ toolId, title, text, cta, summary, whatsappText, loca
         preferred_language: pageLanguage(),
         page_url: window.location.pathname,
         ...(f.website ? { website: f.website } : {}),
-        ...readUtmFromLocation(),
+        ...visitSource(),
       });
       trackEvent("contact_form_submit", { source: toolId, page: window.location.pathname });
       setStatus("sent");
@@ -97,7 +98,7 @@ export function ToolLead({ toolId, title, text, cta, summary, whatsappText, loca
               {/* Honeypot: hidden from people, bots fill it. */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden value={f.website} onChange={set("website")} className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip-path:inset(50%)]" />
               {error && <p role="alert" className="text-sm font-medium text-accent">{error}</p>}
-              <div data-cta-row className="flex flex-wrap items-center gap-3">
+              <div data-cta-row data-contact-from="tool_form" className="flex flex-wrap items-center gap-3">
                 <button type="submit" disabled={status === "sending"} className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-7 text-base font-semibold text-white transition-colors hover:bg-accent/90 disabled:opacity-60 sm:w-auto">
                   {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                   {status === "sending" ? t.sending : cta}

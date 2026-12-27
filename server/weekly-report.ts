@@ -5,6 +5,7 @@ import { fetchGa4WeeklyTraffic, type GA4WeeklyTraffic, type WebsiteResults } fro
 import { contactsOf } from "./visit-origins";
 import { workBetween, type WorkEntry } from "./work-log";
 import { listingIssues, type CheckableListing } from "../client/src/lib/listing-checks";
+import { formLabel, sourceLabel } from "../client/src/lib/lead-labels";
 import { checkCrawlerView, MIN_CRAWLER_WORDS, type CrawlerViewResult } from "./crawler-check";
 
 // Monday-morning email report. Weekly to admin@, and every second Monday, over
@@ -62,6 +63,10 @@ export interface WeeklyMetrics {
   work: WorkEntry[];
 }
 
+type LeadOrigin = { utm_source: string | null; utm_medium: string | null; lead_source: string };
+/** "ChatGPT", or the form's name when the source is unknown. */
+const leadOrigin = (l: LeadOrigin) => (l.utm_source ? sourceLabel(l.utm_source, l.utm_medium) : formLabel(l.lead_source));
+
 type SiteChecks = Pick<WeeklyMetrics, "listingIssues" | "crawlerView">;
 
 async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<WeeklyMetrics> {
@@ -78,7 +83,7 @@ async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<Weekl
   // ── Leads this week + previous week ─────────────────────────────────────
   const { data: leadsThisWeek } = await supabaseAdmin
     .from("leads")
-    .select("id,name,email,phone,lead_source,utm_source,page_url,listing_id,created_at,magnet")
+    .select("id,name,email,phone,lead_source,utm_source,utm_medium,page_url,listing_id,created_at,magnet")
     .gte("created_at", weekStart.toISOString())
     .lt("created_at", weekEnd.toISOString())
     .order("created_at", { ascending: false });
@@ -93,10 +98,10 @@ async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<Weekl
   const prevCount = leadsPrevWeek?.length ?? 0;
   const deltaPct = prevCount === 0 ? null : Math.round(((thisCount - prevCount) / prevCount) * 100);
 
-  // ── Top source (by utm_source if set, else lead_source) ─────────────────
+  // ── Top source (where they came from if known, else which form) ─────────────────
   const sourceCounts = new Map<string, number>();
   for (const l of leadsThisWeek ?? []) {
-    const key = (l.utm_source as string | null) ?? (l.lead_source as string) ?? "direct";
+    const key = leadOrigin(l as unknown as LeadOrigin);
     sourceCounts.set(key, (sourceCounts.get(key) ?? 0) + 1);
   }
   const sortedSources = [...sourceCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -152,6 +157,7 @@ async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<Weekl
     phone: string | null;
     lead_source: string;
     utm_source: string | null;
+    utm_medium: string | null;
     listing_id: number | null;
     created_at: string;
     magnet: string | null;
@@ -170,7 +176,7 @@ async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<Weekl
       name: l.name,
       email: l.email,
       phone: l.phone,
-      source: l.utm_source ?? l.lead_source,
+      source: leadOrigin(l),
       listing_id: l.listing_id,
       created_at: l.created_at,
     }));
@@ -249,36 +255,6 @@ function fmtDate(iso: string): string {
     month: "short",
     day: "numeric",
   });
-}
-
-// Lead sources: the DB stores slugs (corner_popup, etc.);
-// the email should show what a human would recognize.
-const LEAD_SOURCE_LABELS: Record<string, string> = {
-  corner_popup: "Homepage popup",
-  blog_slide_up: "Blog popup",
-  footer: "Footer button",
-  market_report_page: "Market report page",
-  market_report_landing: "Market report page",
-  concierge_widget: "Concierge chat widget",
-  contact_page: "Contact page",
-  contact_form: "Contact page",
-  listing_inquiry: "Listing inquiry",
-  exit_intent: "Exit-intent popup",
-  favorites_email_me_now: "'Email my saved list' button",
-  developer_survey_popup: "Developer survey popup",
-  developer_survey_inline: "Developer survey inline",
-  viewing_request: "Viewing request (listing page)",
-  price_unlock: "Price unlock (old)",
-};
-
-function friendlyLeadSource(slug: string): string {
-  return (
-    LEAD_SOURCE_LABELS[slug] ??
-    slug
-      .replace(/[-_]+/g, " ")
-      .trim()
-      .replace(/\b\w/g, (c) => c.toUpperCase())
-  );
 }
 
 // Charts are rendered as HTML tables + colored <div>s, NOT inline SVG.
@@ -531,7 +507,7 @@ export function renderReport(m: WeeklyMetrics): string {
             </div>
           </td>
           <td style="padding:12px 16px; border-bottom:1px solid #EAE4DA; font-size:12px; color:#64748B; white-space:nowrap;">
-            <span style="background:#E11D48; color:#ffffff; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">${escapeHtml(friendlyLeadSource(l.source))}</span>
+            <span style="background:#E11D48; color:#ffffff; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">${escapeHtml(l.source)}</span>
             <div style="margin-top:4px; color:#94A3B8;">${fmtDate(l.created_at)}</div>
           </td>
         </tr>`,
@@ -574,7 +550,7 @@ export function renderReport(m: WeeklyMetrics): string {
             Where new leads came from ${period(m).current}
           </p>
           ${renderHorizontalBars(
-            m.leadsBySource.map((s) => ({ name: friendlyLeadSource(s.name), value: s.value })),
+            m.leadsBySource.map((s) => ({ name: s.name, value: s.value })),
             { color: "#171717" },
           )}
         </div>`

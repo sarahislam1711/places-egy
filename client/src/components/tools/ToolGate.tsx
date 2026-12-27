@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Loader2, Lock, X } from "lucide-react";
-import { submitLead, readUtmFromLocation } from "@/lib/leads";
+import { submitLead } from "@/lib/leads";
+import { visitSource } from "@/lib/visit-source";
 import { pageLanguage } from "@/lib/detect-language";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
@@ -100,7 +101,7 @@ export function ToolGate({ toolId, toolName, armed, children }: { toolId: string
         preferred_language: pageLanguage(),
         page_url: window.location.pathname,
         ...(f.website ? { website: f.website } : {}),
-        ...readUtmFromLocation(),
+        ...visitSource(),
       });
       trackEvent("contact_form_submit", { source: `${toolId}_result`, page: window.location.pathname });
       try {

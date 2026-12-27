@@ -183,7 +183,7 @@ export default function Home() {
                     {T ? T.ctaFind : "Find an office"} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
                   </Button>
                 </Link>
-                <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: hero` }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger button="page_top" config={{ intent: "rent", pageName: `Home${formTag}: hero` }} fallbackHref={L("/contact")}>
                   <span className="group inline-flex items-center gap-1.5 text-base xl:text-lg font-medium text-white/90 underline decoration-white/35 underline-offset-[6px] transition-colors hover:text-white hover:decoration-accent">
                     {T ? T.heroTalkLink : "or talk to an advisor"}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
@@ -335,7 +335,7 @@ export default function Home() {
               </ol>
 
               <div className="mt-7 md:mt-10 text-center">
-                <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: how it works` }} fallbackHref={L("/contact")}>
+                <RequirementsTrigger button="how_it_works" config={{ intent: "rent", pageName: `Home${formTag}: how it works` }} fallbackHref={L("/contact")}>
                   <span className="inline-flex items-center font-semibold text-primary underline decoration-accent decoration-2 underline-offset-[6px] hover:text-accent transition-colors">
                     {T ? T.howCta : "Tell us what you need — we'll handle the rest"} <ArrowRight className="ms-2 w-4 h-4 text-accent rtl:rotate-180" />
                   </span>
@@ -468,8 +468,8 @@ export default function Home() {
                   </div>
                   <span className="text-sm font-medium text-primary/70">{T ? T.finalTeam : "PLACES advisors"}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <RequirementsTrigger config={{ intent: "rent", pageName: `Home${formTag}: final call to action` }} fallbackHref={L("/contact")}>
+                <div data-contact-from="page_bottom" className="flex flex-wrap items-center gap-3">
+                  <RequirementsTrigger button="page_bottom" config={{ intent: "rent", pageName: `Home${formTag}: final call to action` }} fallbackHref={L("/contact")}>
                     <Button size="lg" className="bg-accent hover:bg-accent/90 text-white px-7 h-13 text-base font-semibold transition-transform">
                       {T ? T.finalCta : "Talk to an advisor"} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
                     </Button>

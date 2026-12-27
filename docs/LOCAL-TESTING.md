@@ -11,6 +11,10 @@ request is merged. Test locally first with the steps below.
 > For a fully separate copy, create a Supabase branch or second project, then
 > put its URL and keys in `.env` instead.
 
+> **Only want to look around the dashboard?** Run `npm ci`, then `npm run demo`, and
+> open http://localhost:3001/dashboard (password `demo`). It uses made-up data kept in
+> memory and needs no `.env`; nothing reaches the live site and no emails are sent.
+
 ## 1. Get the branch
 
 ```bash

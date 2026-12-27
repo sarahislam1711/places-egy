@@ -3,7 +3,8 @@ import { textLang } from "@/lib/i18n";
 import { X, Loader2, Check, CalendarCheck, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { submitLead, readUtmFromLocation } from "@/lib/leads";
+import { submitLead } from "@/lib/leads";
+import { visitSource } from "@/lib/visit-source";
 import { trackEvent } from "@/lib/analytics";
 import type { Listing } from "@/lib/supabase";
 import { useLang } from "@/lib/ui-text";
@@ -77,10 +78,12 @@ interface Props {
   listing: Listing | null; // The listing they clicked from — for context in the lead
   summary?: ViewingSummary;
   open: boolean;
+  /** Which button opened the form, saved with the lead (labels in lib/lead-labels.ts). */
+  button?: string;
   onClose: () => void;
 }
 
-export function ViewingRequestModal({ listing, summary, open, onClose }: Props) {
+export function ViewingRequestModal({ listing, summary, open, button, onClose }: Props) {
   const { lang, isAr } = useLang();
   const T = VR[textLang(lang)];
   const [name, setName] = useState("");
@@ -129,11 +132,12 @@ export function ViewingRequestModal({ listing, summary, open, onClose }: Props) 
         message: timing ? `Preferred viewing time: ${TIMING_FOR_TEAM[timing]}` : undefined,
         locations: [],
         lead_source: "viewing_request",
+        form_button: button,
         preferred_language: textLang(lang),
         listing_id: listing?.id,
         page_url: typeof window !== "undefined" ? window.location.href : undefined,
         website, // honeypot
-        ...readUtmFromLocation(),
+        ...visitSource(),
       });
       trackEvent("viewing_request_submit", {
         listing_id: listing?.id ?? null,
@@ -366,6 +370,7 @@ export function ViewingRequestModal({ listing, summary, open, onClose }: Props) 
                   {T.orWhatsapp}{" "}
                   <a
                     href={summary.whatsappHref}
+                    data-contact-from="viewing_form"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() =>

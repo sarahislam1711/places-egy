@@ -7,11 +7,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import {
   submitLead,
-  readUtmFromLocation,
   LOCATION_CHOICES,
   type LeadSubmitInput,
   type LocationSlug,
 } from "@/lib/leads";
+import { visitSource } from "@/lib/visit-source";
 import { detectPreferredLanguage } from "@/lib/detect-language";
 import { trackEvent } from "@/lib/analytics";
 import { useLang } from "@/lib/ui-text";
@@ -65,7 +65,7 @@ const LF = {
 // Behavior:
 //   - Honeypot field ("website") is hidden with CSS; bots that fill it are
 //     silently accepted by the server without persisting (bot doesn't retry)
-//   - UTM params auto-pulled from the current URL
+//   - Where the visit came from is added (lib/visit-source.ts)
 //   - On success, fires GA4 event `contact_form_submit` with source + magnet
 
 type Props = {
@@ -153,7 +153,7 @@ export function LeadForm({
         ...(magnet ? { magnet } : {}),
         ...(listingId ? { listing_id: listingId } : {}),
         ...(honeypot ? { website: honeypot } : {}),
-        ...readUtmFromLocation(),
+        ...visitSource(),
       };
       await submitLead(payload);
       trackEvent("contact_form_submit", {

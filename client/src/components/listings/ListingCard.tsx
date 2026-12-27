@@ -312,7 +312,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 {listing.delivery_date && <DetailBlock icon={Calendar} label="Delivery date" value={listing.delivery_date} />}
                 {listing.parking != null && Number(listing.parking) !== 0 && <DetailBlock icon={CarFront} label="Parking" value={listing.parking} />}
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div data-contact-from="listing_popup" className="grid grid-cols-2 gap-3 pt-1">
                 <a href={`tel:${PHONE}`} onClick={handleCallClick}><Button className="w-full bg-primary hover:bg-primary/90 text-white"><Phone className="w-4 h-4 mr-2" /> Call Us</Button></a>
                 <a href={`https://wa.me/2${PHONE}?text=${whatsappMessage}`} target="_blank" rel="noopener noreferrer" onClick={handleWhatsappClick}><Button className="w-full bg-whatsapp hover:bg-whatsapp-hover text-primary"><MessageCircle className="w-4 h-4 mr-2" /> WhatsApp</Button></a>
               </div>
@@ -691,7 +691,7 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
             </div>
 
             {/* CTA buttons */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div data-contact-from="listing_popup" className="grid grid-cols-2 gap-3 pt-1">
               <a href={`tel:${PHONE}`} onClick={handleCallClick}>
                 <Button className="w-full bg-primary hover:bg-primary/90 text-white">
                   <Phone className="w-4 h-4 mr-2" /> Call Us
