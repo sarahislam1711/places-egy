@@ -38,3 +38,11 @@ test("published writers' notes become the links they asked for", () => {
   assert.match(ar, /href="\/ar\/blog\/تكلفة-المكتب-الحقيقية"/);
   assert.doesNotMatch(ar, /Permalink/);
 });
+
+test("posts on buying link to the rent, buy or resale FAQ, once", () => {
+  const post = "<p>New Cairo offers both primary sale and resale opportunities. Each has a different risk profile.</p>";
+  const once = fixBlogHtml(post);
+  assert.equal(once.split('href="/faqs/rent-buy-resale"').length - 1, 1);
+  // Already linked (in WordPress, or by an earlier pass): nothing is added.
+  assert.equal(fixBlogHtml(once), once);
+});

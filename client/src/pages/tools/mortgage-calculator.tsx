@@ -61,7 +61,7 @@ export default function MortgageCalculatorPage() {
         {isAr ? (
           <p>نستخدم طريقة القسط المتساوي. تُحسب الفائدة كل شهر على المبلغ المتبقي، فيذهب أغلب القسط في البداية إلى الفوائد. راجع عرض البنك لمعرفة الرسوم وما إذا كان سعر الفائدة ثابتًا. ولمقارنة القرض بالإيجار، اقرأ <Link href={L("/guides/buy-vs-rent-office-cairo")}>دليل شراء المكتب أو إيجاره</Link>.</p>
         ) : (
-          <p>We use equal monthly payments. Interest is charged each month on what you still owe, so most of the first payments go to interest. Check your bank's offer for fees and whether the rate is fixed. To weigh a loan against renting, read our <Link href={L("/guides/buy-vs-rent-office-cairo")}>buy or rent guide</Link>.</p>
+          <p>We use equal monthly payments. Interest is charged each month on what you still owe, so most of the first payments go to interest. Check your bank's offer for fees and whether the rate is fixed. To weigh a loan against renting, read our <Link href={L("/guides/buy-vs-rent-office-cairo")}>buy or rent guide</Link>. To choose between a new office and a resale one, see the <Link href="/faqs/rent-buy-resale">rent, buy or resale FAQ</Link>.</p>
         )}
       </ToolSection>
       <ToolLead

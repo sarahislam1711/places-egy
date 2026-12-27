@@ -90,7 +90,7 @@ export default function BuyOrRentCalculatorPage() {
             return [isAr ? `${v}%` : `${v}% a year`, y ? (isAr ? `السنة ${y}` : `Year ${y}`) : isAr ? `ليس خلال ${BUY_RENT.horizon} سنة` : `Not within ${BUY_RENT.horizon} years`];
           })}
         />
-        {isAr ? <p>التفاصيل كاملة في <Link href={L("/guides/buy-vs-rent-office-cairo")}>دليل شراء المكتب أو إيجاره</Link>.</p> : <p>The <Link href={L("/guides/buy-vs-rent-office-cairo")}>buy or rent guide</Link> has the full working.</p>}
+        {isAr ? <p>التفاصيل كاملة في <Link href={L("/guides/buy-vs-rent-office-cairo")}>دليل شراء المكتب أو إيجاره</Link>.</p> : <p>The <Link href={L("/guides/buy-vs-rent-office-cairo")}>buy or rent guide</Link> has the full working. Not sure between a new office and a resale one? Our <Link href="/faqs/rent-buy-resale">rent, buy or resale FAQ</Link> compares them.</p>}
       </ToolSection>
       <ToolLead
         toolId="tool_buy_rent"
