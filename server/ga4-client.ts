@@ -5,10 +5,12 @@ import {
   groupPages,
   groupVisitOrigins,
   sumContacts,
+  type ContactRow,
   type Contacts,
   type PageGroup,
   type Period,
   type VisitOrigin,
+  ownClicksOver,
 } from "./visit-origins";
 
 // Thin wrapper around Google Analytics Data API for the weekly report.
@@ -118,7 +120,15 @@ export interface GA4WeeklyTraffic {
   results: WebsiteResults | null;
 }
 
+/** Rows of our contact_clicks table, and the periods it covers in full. */
+export interface OwnClicks {
+  rows: ContactRow[];
+  periods: Period[];
+}
+
 export interface WebsiteResults {
+  /** Periods whose WhatsApp and call clicks come from contact_clicks, not GA4. */
+  ownClicks: Period[];
   contacts: Contacts;
   prevContacts: Contacts;
   directContacts: number; // of `contacts`, those with a direct or unknown source
@@ -132,6 +142,7 @@ async function fetchWebsiteResults(
   property: string,
   thisWeek: { startDate: string; endDate: string },
   prevWeek: { startDate: string; endDate: string },
+  own: OwnClicks,
 ): Promise<WebsiteResults | null> {
   const bothWeeks = [
     { ...thisWeek, name: "this" },
@@ -173,10 +184,12 @@ async function fetchWebsiteResults(
     const visits = read(0).map(({ dims: [channel, src, medium, range], value }) => ({
       channel, source: src, medium, period: period(range), sessions: value,
     }));
-    const contacts = read(1).map(({ dims: [channel, src, medium, event, range], value }) => ({
+    const ga4Contacts = read(1).map(({ dims: [channel, src, medium, event, range], value }) => ({
       channel, source: src, medium, event, period: period(range), count: value,
     }));
+    const contacts = ownClicksOver(ga4Contacts, own.rows, own.periods);
     return {
+      ownClicks: own.periods,
       contacts: sumContacts(contacts, "this"),
       prevContacts: sumContacts(contacts, "prev"),
       directContacts: countDirectContacts(contacts),
@@ -195,7 +208,7 @@ async function fetchWebsiteResults(
 // Fetch the snapshot of the last `days` days (7 or 14) from GA4, against the
 // same number of days before. Returns null if the client
 // isn't configured; caller renders the report without the traffic section.
-export async function fetchGa4WeeklyTraffic(days = 7): Promise<GA4WeeklyTraffic | null> {
+export async function fetchGa4WeeklyTraffic(days = 7, own: OwnClicks = { rows: [], periods: [] }): Promise<GA4WeeklyTraffic | null> {
   const client = getClient();
   if (!client) return null;
 
@@ -308,7 +321,7 @@ export async function fetchGa4WeeklyTraffic(days = 7): Promise<GA4WeeklyTraffic 
           },
         ],
       }),
-      fetchWebsiteResults(client, property, thisWeek, prevWeek),
+      fetchWebsiteResults(client, property, thisWeek, prevWeek, own),
     ]);
 
     const reports = [...(batchA[0].reports ?? []), ...(batchB[0].reports ?? [])];

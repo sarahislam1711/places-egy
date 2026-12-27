@@ -95,6 +95,32 @@ function classify(r: SourceKey): { group: string; name: string | null } {
   return { group: "Other", name };
 }
 
+const SOCIAL = /instagram|^ig$|facebook|^fb$|linkedin|lnkd|tiktok|youtu|(^|\.)x\.com$|^t\.co$|twitter/i;
+
+/** A row of the contact_clicks table in the shape GA4 rows have. */
+export function clickToContact(c: { kind: string; utm_source: string | null; utm_medium: string | null }, period: Period): ContactRow {
+  const source = c.utm_source ?? "";
+  const medium = (c.utm_medium ?? "").toLowerCase();
+  const channel = !source
+    ? "Direct"
+    : /^(cpc|ppc|paid|paid_?search|paid_?social)$/.test(medium)
+      ? "Paid Search"
+      : medium === "organic"
+        ? "Organic Search"
+        : medium === "email" || /^mail\./.test(source)
+          ? "Email"
+          : SOCIAL.test(source)
+            ? "Organic Social"
+            : "Referral";
+  return { channel, source, medium, period, event: c.kind === "call" ? "call_click" : "whatsapp_click", count: 1 };
+}
+
+/** Swaps GA4's WhatsApp and call clicks of the given periods for our own count, which covers every link. */
+export function ownClicksOver(ga4: ContactRow[], clicks: ContactRow[], periods: Period[]): ContactRow[] {
+  const replaced = (r: ContactRow) => periods.includes(r.period) && (r.event === "whatsapp_click" || r.event === "call_click");
+  return [...ga4.filter((r) => !replaced(r)), ...clicks.filter((r) => periods.includes(r.period))];
+}
+
 export const contactsOf = (c: Contacts) => c.whatsapp + c.calls + c.forms;
 
 /** Search and AI always come first, even at zero. */
