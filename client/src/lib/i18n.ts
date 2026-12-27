@@ -192,14 +192,14 @@ export const INTL_PAGES: readonly string[] = [
   "/buy/90th-street",
   "/income-property/90th-street",
   "/services",
-  // 27 Dec: the listings hub (and /listings/page/N). Built, noindex until the
-  // user reviews it (INTL_UNREVIEWED). Individual listing pages stay noindex
-  // in Chinese and Turkish even once it is live (see hasTwin).
+  // 27 Dec: the listings hub (and /listings/page/N), reviewed by the user and
+  // live 27 Dec. Individual listing pages stay noindex in Chinese and Turkish
+  // (see hasTwin).
   "/listings",
 ];
 
 /** Built in Chinese and Turkish but not reviewed yet: served noindex, no hreflang, not in the sitemaps. */
-const INTL_UNREVIEWED: readonly string[] = ["/listings"];
+const INTL_UNREVIEWED: readonly string[] = [];
 
 
 /**
@@ -207,7 +207,7 @@ const INTL_UNREVIEWED: readonly string[] = ["/listings"];
  * add a path only when the page is complete in that language and a native
  * speaker has reviewed it. 14 Dec: all 12 pages reviewed by the team and
  * switched on in both languages (indexed, hreflang-paired, in the sitemaps).
- * 27 Dec: batch 4 (9 pages) reviewed and switched on too.
+ * 27 Dec: batch 4 (9 pages) and the listings hub reviewed and switched on too.
  * Separate arrays (tests add to them temporarily).
  */
 export const ZH_LIVE: readonly string[] = INTL_PAGES.filter((p) => !INTL_UNREVIEWED.includes(p));
