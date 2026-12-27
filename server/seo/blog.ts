@@ -13,6 +13,7 @@ import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls, siteImageUrlsInJson } from "../wp-images";
 import { extractBlogFaq } from "../../client/src/lib/blog-faq";
 import { blogAuthorFor, blogAuthorSchema } from "../../client/src/lib/blog-authors";
+import { utcDate } from "../../client/src/lib/utc-date";
 import { breadcrumbSchema, faqSchema } from "../../client/src/lib/schema";
 import { BLOG_HUB_SCRIPT_ID, blogCard, mapWpPost, type BlogPost, type WpPost as ClientWpPost } from "../../client/src/lib/blog";
 import { BLOG_IMG_SIZES, OG_IMG, blogImageAlt, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
@@ -151,8 +152,8 @@ export async function collectBlogPosts(
         slug: p.slug,
         title: override?.title ?? fixBlogText(decodeEntitiesServer(seoTitle)),
         description: override?.description ?? fixBlogText(decodeEntitiesServer(seoDescription)),
-        publishedAt: p.date,
-        modifiedAt: p.modified ?? p.date,
+        publishedAt: utcDate(p.date),
+        modifiedAt: utcDate(p.modified ?? p.date),
         featuredImage: siteImageUrl(p._embedded?.["wp:featuredmedia"]?.[0]?.source_url),
         featuredAlt: blogImageAlt(fixBlogText(decodeEntitiesServer(p._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? "")), "", lang),
         featuredWidth: p._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width ?? null,
