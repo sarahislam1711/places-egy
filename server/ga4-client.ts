@@ -1,4 +1,15 @@
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
+import {
+  CONTACT_EVENTS,
+  countDirectContacts,
+  groupPages,
+  groupVisitOrigins,
+  sumContacts,
+  type Contacts,
+  type PageGroup,
+  type Period,
+  type VisitOrigin,
+} from "./visit-origins";
 
 // Thin wrapper around Google Analytics Data API for the weekly report.
 // Reads the service account JSON from GA4_SERVICE_ACCOUNT_JSON env var
@@ -102,6 +113,83 @@ export interface GA4WeeklyTraffic {
   // (contact_form_submit, developer_survey_submit, price_unlock_submit,
   // whatsapp_click, phone_click, etc.).
   keyEventBreakdown: Array<{ name: string; count: number }>;
+  // Contacts (WhatsApp, calls, forms) and visits by where they came from.
+  // Null if that request failed.
+  results: WebsiteResults | null;
+}
+
+export interface WebsiteResults {
+  contacts: Contacts;
+  prevContacts: Contacts;
+  directContacts: number; // of `contacts`, those with a direct or unknown source
+  origins: VisitOrigin[];
+  pages: PageGroup[];
+}
+
+// Its own request, so a failure here costs these sections and not the traffic block.
+async function fetchWebsiteResults(
+  client: BetaAnalyticsDataClient,
+  property: string,
+  thisWeek: { startDate: string; endDate: string },
+  prevWeek: { startDate: string; endDate: string },
+): Promise<WebsiteResults | null> {
+  const bothWeeks = [
+    { ...thisWeek, name: "this" },
+    { ...prevWeek, name: "prev" },
+  ];
+  const source = [{ name: "sessionDefaultChannelGroup" }, { name: "sessionSource" }, { name: "sessionMedium" }];
+  const contactsOnly = { filter: { fieldName: "eventName", inListFilter: { values: Object.keys(CONTACT_EVENTS) } } };
+  const limit = 10000;
+  try {
+    const [batch] = await client.batchRunReports({
+      property,
+      requests: [
+        { dateRanges: bothWeeks, dimensions: source, metrics: [{ name: "sessions" }], limit },
+        {
+          dateRanges: bothWeeks,
+          dimensions: [...source, { name: "eventName" }],
+          metrics: [{ name: "eventCount" }],
+          dimensionFilter: contactsOnly,
+          limit,
+        },
+        { dateRanges: [thisWeek], dimensions: [{ name: "landingPage" }], metrics: [{ name: "sessions" }], limit },
+        {
+          dateRanges: [thisWeek],
+          dimensions: [{ name: "landingPage" }],
+          metrics: [{ name: "eventCount" }],
+          dimensionFilter: contactsOnly,
+          limit,
+        },
+      ],
+    });
+    // [dimension values, metric]. With two date ranges GA4 adds the range name
+    // as the last dimension.
+    const read = (i: number) =>
+      (batch.reports?.[i]?.rows ?? []).map((row) => ({
+        dims: (row.dimensionValues ?? []).map((d) => d.value ?? ""),
+        value: Number(row.metricValues?.[0]?.value ?? 0),
+      }));
+    const period = (v: string | undefined): Period => (v === "prev" ? "prev" : "this");
+    const visits = read(0).map(({ dims: [channel, src, medium, range], value }) => ({
+      channel, source: src, medium, period: period(range), sessions: value,
+    }));
+    const contacts = read(1).map(({ dims: [channel, src, medium, event, range], value }) => ({
+      channel, source: src, medium, event, period: period(range), count: value,
+    }));
+    return {
+      contacts: sumContacts(contacts, "this"),
+      prevContacts: sumContacts(contacts, "prev"),
+      directContacts: countDirectContacts(contacts),
+      origins: groupVisitOrigins(visits, contacts),
+      pages: groupPages([
+        ...read(2).map(({ dims, value }) => ({ path: dims[0], sessions: value, contacts: 0 })),
+        ...read(3).map(({ dims, value }) => ({ path: dims[0], sessions: 0, contacts: value })),
+      ]),
+    };
+  } catch (err) {
+    console.warn("[ga4] website results failed:", err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 // Fetch the last-7-days snapshot from GA4. Returns null if the client
@@ -122,7 +210,8 @@ export async function fetchGa4WeeklyTraffic(): Promise<GA4WeeklyTraffic | null> 
     // queries across two batches, then concatenate the reports back into
     // one array so the parsing below is unchanged.
     const thisWeek = { startDate: toGa4Date(weekStart), endDate: toGa4Date(weekEnd) };
-    const [batchA, batchB] = await Promise.all([
+    const prevWeek = { startDate: toGa4Date(prevStart), endDate: toGa4Date(prevEnd) };
+    const [batchA, batchB, results] = await Promise.all([
       client.batchRunReports({
         property,
         requests: [
@@ -218,6 +307,7 @@ export async function fetchGa4WeeklyTraffic(): Promise<GA4WeeklyTraffic | null> 
           },
         ],
       }),
+      fetchWebsiteResults(client, property, thisWeek, prevWeek),
     ]);
 
     const reports = [...(batchA[0].reports ?? []), ...(batchB[0].reports ?? [])];
@@ -367,6 +457,7 @@ export async function fetchGa4WeeklyTraffic(): Promise<GA4WeeklyTraffic | null> 
       returningUsers,
       deviceBreakdown,
       keyEventBreakdown,
+      results,
     };
   } catch (err) {
     console.warn(

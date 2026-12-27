@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
 import { supabaseAdmin } from "./supabase";
 import { sendMail } from "./mailer";
-import { fetchGa4WeeklyTraffic, type GA4WeeklyTraffic } from "./ga4-client";
+import { fetchGa4WeeklyTraffic, type GA4WeeklyTraffic, type WebsiteResults } from "./ga4-client";
+import { contactsOf } from "./visit-origins";
+import { workBetween, type WorkEntry } from "./work-log";
 import { listingIssues, type CheckableListing } from "../client/src/lib/listing-checks";
 import { checkCrawlerView, MIN_CRAWLER_WORDS, type CrawlerViewResult } from "./crawler-check";
 
@@ -12,20 +14,16 @@ import { checkCrawlerView, MIN_CRAWLER_WORDS, type CrawlerViewResult } from "./c
 // directly for the last-7-days vs previous-7-days snapshot, formats the
 // numbers into a branded email, and sends to admin@places-egy.com.
 //
-// Deliberately DOES NOT depend on GA4 for traffic numbers — GA4 doesn't
-// have a server-side Node SDK we can drive from cron, and the value of
-// this report is the lead pulse (which we DO own in Supabase) not the
-// traffic pulse (which admin can check in GA4 anytime).
-//
-// Data shown:
-//   - Leads this week vs previous 7-day window (count + delta %)
-//   - Top lead source this week
-//   - Top page / listing that produced leads this week
-//   - Contacted leads this week (leads with status='contacted' in the
-//     admin dashboard, created this week) — the sales-progress signal
-//   - 3 hottest leads (highest-priority sources, last 7 days) with names
+// The email answers one question first: what did the website bring in?
+//   1. WhatsApp clicks, call clicks and forms (GA4), and new leads (Supabase)
+//   2. Where those people came from: Google, AI assistants, social, direct
+//   3. Which kind of page they started on
+//   4. Work done on the website that week (server/work-log.ts)
+//   5. Visits per day, leads by form, hot leads to follow up
+//   6. Website health: listing data, crawler view, language pairs
+// If GA4 is not configured or fails, 1 to 3 shrink to the leads and the rest ships.
 
-interface WeeklyMetrics {
+export interface WeeklyMetrics {
   leadsThisWeek: number;
   leadsPrevWeek: number;
   leadsDeltaPct: number | null; // null if prev = 0 (can't divide)
@@ -55,6 +53,8 @@ interface WeeklyMetrics {
   listingIssues: { mustFix: number; toCheck: number; top: Array<{ id: number; title: string; rule: string; mustFix: boolean }> } | null;
   // Pages that show crawlers (AI bots, Google's first pass) almost no text.
   crawlerView: CrawlerViewResult | null;
+  /** Work that went live this week (server/work-log.ts). */
+  work: WorkEntry[];
 }
 
 async function fetchMetrics(): Promise<WeeklyMetrics> {
@@ -189,6 +189,7 @@ async function fetchMetrics(): Promise<WeeklyMetrics> {
     ga4,
     listingIssues: issues,
     crawlerView,
+    work: workBetween(weekStart.toISOString().split("T")[0], weekEnd.toISOString().split("T")[0]),
   };
 }
 
@@ -248,35 +249,7 @@ function fmtDate(iso: string): string {
   });
 }
 
-// Map raw GA4 event names → plain-English labels the sales team recognizes.
-// Anything not in this map falls through to a titlecased version of the slug
-// (so we never surface "developer_survey_submit" untouched).
-const EVENT_LABELS: Record<string, string> = {
-  contact_form_submit: "Form submits",
-  viewing_request_submit: "Viewing requests",
-  viewing_request_open: "Viewing form opens",
-  price_unlock_submit: "Price unlocks (old)",
-  developer_survey_submit: "Survey submits",
-  concierge_submit: "Concierge chats",
-  whatsapp_click: "WhatsApp clicks",
-  phone_click: "Phone clicks",
-  email_click: "Email clicks",
-  calendly_open: "Booking opens",
-  favorite_add: "Listing saves",
-  account_signup: "Account signups",
-};
-
-function friendlyEventName(slug: string): string {
-  return (
-    EVENT_LABELS[slug] ??
-    slug
-      .replace(/[-_]+/g, " ")
-      .trim()
-      .replace(/\b\w/g, (c) => c.toUpperCase())
-  );
-}
-
-// Same idea for lead sources — the DB stores slugs (corner_popup, etc.);
+// Lead sources: the DB stores slugs (corner_popup, etc.);
 // the email should show what a human would recognize.
 const LEAD_SOURCE_LABELS: Record<string, string> = {
   corner_popup: "Homepage popup",
@@ -413,21 +386,125 @@ function renderHorizontalBars(
   `;
 }
 
-function renderReport(m: WeeklyMetrics): string {
-  const deltaLine =
-    m.leadsDeltaPct === null
-      ? m.leadsThisWeek > 0
-        ? `<span style="color:#059669; font-weight:600;">+${m.leadsThisWeek}</span> new leads vs 0 last week`
-        : `<span style="color:#6b7280;">No leads this week or last week</span>`
-      : m.leadsDeltaPct > 0
-        ? `<span style="color:#059669; font-weight:600;">▲ ${m.leadsDeltaPct}%</span> more leads than last week`
-        : m.leadsDeltaPct < 0
-          ? `<span style="color:#dc2626; font-weight:600;">▼ ${Math.abs(m.leadsDeltaPct)}%</span> fewer leads than last week`
-          : `<span style="color:#6b7280;">Same as last week</span>`;
+const CARD_TITLE =
+  "margin:0 0 12px 0; font-size:10px; font-weight:700; color:#E11D48; text-transform:uppercase; letter-spacing:2px;";
 
+// The day GA4 stopped counting robots and visitors who never touch the page.
+const COUNTING_CHANGED = "2026-12-23";
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+
+function renderSummary(m: WeeklyMetrics): string {
+  const strong = (text: string) => `<strong style="color:#171717;">${text}</strong>`;
+  const r = m.ga4?.results;
+  if (!r) return `The website brought ${strong(plural(m.leadsThisWeek, "new lead"))} this week.`;
+  const c = r.contacts;
+  const total = contactsOf(c);
+  if (total === 0) return `No WhatsApp clicks, call clicks or forms were recorded on the website this week.`;
+  const found = total - r.directContacts;
+  const parts = [
+    c.whatsapp ? plural(c.whatsapp, "WhatsApp click") : "",
+    c.calls ? plural(c.calls, "call click") : "",
+    c.forms ? plural(c.forms, "form or meeting request", "forms or meeting requests") : "",
+  ].filter(Boolean);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+  return (
+    `The website brought ${strong(list)} this week. ` +
+    (found > 0
+      ? `${strong(`${found} of ${total}`)} came through search, AI assistants, social media, ads or links on other sites.`
+      : `The source of all of them is direct or unknown.`)
+  );
+}
+
+function renderResults(m: WeeklyMetrics, kpiCell: (label: string, value: string | number, extra?: string) => string): string {
+  const leads = kpiCell(
+    "New leads",
+    m.leadsThisWeek,
+    `${m.leadsPrevWeek} last week<br/>${m.contactedThisWeek} contacted`,
+  );
+  const r = m.ga4?.results;
+  if (!m.ga4 || !r) {
+    return `<table role="presentation" cellpadding="0" cellspacing="6" width="100%" style="margin-bottom:24px;"><tr>${leads}</tr></table>`;
+  }
+  const row = `<table role="presentation" cellpadding="0" cellspacing="6" width="100%" style="margin-bottom:24px;">
+      <tr>
+        ${kpiCell("WhatsApp clicks", r.contacts.whatsapp, `${r.prevContacts.whatsapp} last week`)}
+        ${kpiCell("Call clicks", r.contacts.calls, `${r.prevContacts.calls} last week`)}
+        ${leads}
+        ${kpiCell("Visits", m.ga4.sessions.toLocaleString(), `${m.ga4.prevSessions.toLocaleString()} last week`)}
+      </tr>
+    </table>`;
+  return row + renderOrigins(r) + renderPages(r);
+}
+
+const th = (text: string, first = false) =>
+  `<th style="padding:0 0 8px ${first ? 0 : 10}px; font-size:11px; font-weight:600; color:#64748B; text-align:${first ? "left" : "right"}; vertical-align:bottom;">${text}</th>`;
+const nameCell = (name: string, detail = "") =>
+  `<td style="padding:10px 0; border-top:1px solid #F1ECE4; font-size:14px; font-weight:600; color:#171717; vertical-align:top;">${escapeHtml(name)}${
+    detail ? `<div style="margin-top:2px; font-size:12px; font-weight:400; color:#64748B;">${detail}</div>` : ""
+  }</td>`;
+const numberCell = (n: number) =>
+  `<td style="padding:10px 0 10px 10px; border-top:1px solid #F1ECE4; font-size:14px; ${n > 0 ? "font-weight:700; color:#171717;" : "color:#64748B;"} text-align:right; vertical-align:top;">${n.toLocaleString()}</td>`;
+const tableCard = (title: string, head: string, rows: string, note: string) =>
+  `<div style="margin-bottom:24px; padding:16px; background:#ffffff; border:1px solid #EAE4DA; border-radius:12px;">
+      <p style="${CARD_TITLE}">${title}</p>
+      <table cellpadding="0" cellspacing="0" width="100%"><tr>${head}</tr>${rows}</table>
+      <p style="margin:12px 0 0 0; font-size:12px; color:#64748B;">${note}</p>
+    </div>`;
+
+// Google, AI assistants, social, direct: visits and contacts side by side.
+function renderOrigins({ origins }: WebsiteResults): string {
+  const rows = origins
+    .filter((o, i) => i < 2 || o.sessions > 0 || contactsOf(o) > 0) // search and AI stay, even at zero
+    .map((o) => {
+      const names = o.detail.slice(0, 5).map((d) => `${escapeHtml(d.name)} ${d.sessions.toLocaleString()}`);
+      const rest = o.detail.slice(5).reduce((t, d) => t + d.sessions, 0);
+      if (rest > 0) names.push(`others ${rest.toLocaleString()}`);
+      return `<tr>${nameCell(o.group, names.join(" · "))}${[o.sessions, o.whatsapp, o.calls, o.forms].map(numberCell).join("")}</tr>`;
+    })
+    .join("");
+  return tableCard(
+    "Where they came from",
+    th("Source", true) + th("Visits") + th("WhatsApp") + th("Calls") + th("Forms"),
+    rows,
+    "Direct means the visitor typed the address, used a saved link, or came from an app that hides where they were. Calls and messages made without the website are not in this table, and clicks on the WhatsApp and phone links in the footer and on service pages are not counted yet.",
+  );
+}
+
+// Which part of the site people landed on first.
+function renderPages({ pages }: WebsiteResults): string {
+  if (pages.length === 0) return "";
+  return tableCard(
+    "Pages that brought them in",
+    th("First page of the visit", true) + th("Visits") + th("Contacts"),
+    pages.map((p) => `<tr>${nameCell(p.group)}${numberCell(p.sessions)}${numberCell(p.contacts)}</tr>`).join(""),
+    "Contacts are WhatsApp clicks, call clicks, forms and meeting requests, English and Arabic pages together.",
+  );
+}
+
+function renderWork(work: WorkEntry[]): string {
+  if (work.length === 0) return "";
+  return `<!-- Work done this week -->
+    <div style="margin-bottom:24px; padding:16px; background:#F8F5F1; border-radius:12px;">
+      <p style="${CARD_TITLE}">Work done on the website this week</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        ${work
+          .map(
+            (w) => `<tr>
+          <td style="padding:5px 12px 5px 0; font-size:12px; color:#64748B; white-space:nowrap; vertical-align:top;">${fmtDate(w.date)}</td>
+          <td width="100%" style="padding:5px 0; font-size:14px; line-height:1.4; color:#171717;">${escapeHtml(w.text)}</td>
+        </tr>`,
+          )
+          .join("")}
+      </table>
+      <p style="margin:10px 0 0 0; font-size:12px; color:#64748B;">Google usually takes weeks to react to new pages and text, so their results show in later emails.</p>
+    </div>`;
+}
+
+export function renderReport(m: WeeklyMetrics): string {
   const kpiCell = (label: string, value: string | number, extra?: string) => `
-    <td valign="top" style="width:25%; padding:16px 12px; background:#F8F5F1; border-radius:12px; text-align:center; vertical-align:top;">
-      <p style="margin:0 0 6px 0; font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:1.5px;">${escapeHtml(label)}</p>
+    <td valign="top" style="width:25%; padding:16px 8px; background:#F8F5F1; border-radius:12px; text-align:center; vertical-align:top;">
+      <p style="margin:0 0 6px 0; font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase; letter-spacing:0.5px;">${escapeHtml(label)}</p>
       <p style="margin:0; font-size:28px; font-weight:700; color:#171717; font-family:Georgia,serif; line-height:1;">${value}</p>
       ${extra ? `<p style="margin:6px 0 0 0; font-size:11px; color:#64748B;">${extra}</p>` : ""}
     </td>
@@ -457,69 +534,30 @@ function renderReport(m: WeeklyMetrics): string {
 
   const body = `
     <p style="margin:0 0 8px 0; font-size:11px; font-weight:700; color:#E11D48; text-transform:uppercase; letter-spacing:3px;">
-      Weekly Report
+      Website results
     </p>
     <h1 style="margin:0 0 4px 0; font-size:24px; font-weight:700; color:#171717; line-height:1.2;">
-      PLACES — ${fmtDate(m.weekStart)} to ${fmtDate(m.weekEnd)}
+      PLACES, ${fmtDate(m.weekStart)} to ${fmtDate(m.weekEnd)}
     </h1>
-    <p style="margin:0 0 24px 0; font-size:14px; color:#64748B;">
-      ${deltaLine}
+    <p style="margin:0 0 24px 0; font-size:16px; line-height:1.5; color:#334155;">
+      ${renderSummary(m)}
     </p>
 
-    <!-- Section 1: New leads + Contacted -->
-    <table role="presentation" cellpadding="0" cellspacing="6" width="100%" style="margin-bottom:24px;">
-      <tr>
-        ${kpiCell("New leads this week", m.leadsThisWeek, m.leadsPrevWeek > 0 ? `${m.leadsPrevWeek} last week` : "—")}
-        ${kpiCell(
-          "Leads already contacted",
-          m.contactedThisWeek,
-          m.leadsThisWeek > 0
-            ? `${Math.round((m.contactedThisWeek / m.leadsThisWeek) * 100)}% of new leads`
-            : "—",
-        )}
-      </tr>
-    </table>
+    ${renderResults(m, kpiCell)}
 
-    <!-- Section 2: Website traffic (plain labels) + section 3 chart -->
+    ${renderWork(m.work)}
+
     ${m.ga4
-      ? (() => {
-          const deltaLine = (pct: number | null, curr: number): string => {
-            if (pct === null) return curr > 0 ? `up from 0` : "—";
-            if (pct > 0) return `<span style="color:#059669;">▲ ${pct}%</span> vs last week`;
-            if (pct < 0) return `<span style="color:#dc2626;">▼ ${Math.abs(pct)}%</span> vs last week`;
-            return "same as last week";
-          };
-          return `<table role="presentation" cellpadding="0" cellspacing="6" width="100%" style="margin-bottom:24px;">
-          <tr>
-            ${kpiCell("Website visits", m.ga4.sessions.toLocaleString(), deltaLine(m.ga4.sessionsDeltaPct, m.ga4.sessions))}
-            ${kpiCell("Website visitors", m.ga4.users.toLocaleString(), "unique people")}
-            ${kpiCell("Actions taken", m.ga4.keyEvents.toLocaleString(), deltaLine(m.ga4.keyEventsDeltaPct, m.ga4.keyEvents))}
-          </tr>
-        </table>
-
-        <!-- Chart: this week vs last week -->
+      ? `<!-- Chart: this week vs last week -->
         <div style="margin-bottom:24px; padding:16px; background:#ffffff; border:1px solid #EAE4DA; border-radius:12px;">
-          <p style="margin:0 0 8px 0; font-size:10px; font-weight:700; color:#E11D48; text-transform:uppercase; letter-spacing:2px;">
-            Website visits — this week vs last week
-          </p>
+          <p style="${CARD_TITLE}">Website visits, this week vs last week</p>
           ${renderSessionsLineChart(m.ga4.dailySessions, m.ga4.prevDailySessions)}
-        </div>
-
-        <!-- Actions breakdown: which specific actions people took -->
-        ${m.ga4.keyEventBreakdown.length > 0
-          ? `<div style="margin-bottom:24px; padding:16px; background:#ffffff; border:1px solid #EAE4DA; border-radius:12px;">
-              <p style="margin:0 0 8px 0; font-size:10px; font-weight:700; color:#E11D48; text-transform:uppercase; letter-spacing:2px;">
-                What actions people took
-              </p>
-              ${renderHorizontalBars(
-                m.ga4.keyEventBreakdown.map((e) => ({ name: friendlyEventName(e.name), value: e.count })),
-                { color: "#171717" },
-              )}
-            </div>`
-          : ""}`;
-        })()
+          ${m.ga4.prevDailySessions[0]?.date <= COUNTING_CHANGED
+            ? `<p style="margin:12px 0 0 0; font-size:12px; color:#64748B;">On 22 and 23 December we stopped counting robots and visitors who never touch the page, so visits before and after those days can't be compared.</p>`
+            : ""}
+        </div>`
       : `<div style="margin-bottom:24px; padding:12px 16px; background:#F8F5F1; border-radius:8px; font-size:12px; color:#64748B;">
-          Website traffic data isn't available this week — Google Analytics connection needs a check.
+          Website traffic data isn't available this week. The Google Analytics connection needs a check.
         </div>`}
 
     <!-- Section 4: Where the leads came from -->
@@ -612,8 +650,8 @@ function renderReport(m: WeeklyMetrics): string {
   return `<!doctype html>
     <html><body style="margin:0; padding:0; background:#F8F5F1; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#F8F5F1;">
-      <tr><td align="center" style="padding:24px 16px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px; background:#ffffff; border-radius:16px; padding:32px;">
+      <tr><td align="center" style="padding:24px 8px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width:100%; max-width:600px; background:#ffffff; border-radius:16px; padding:28px 20px;">
           <tr><td>${body}</td></tr>
         </table>
       </td></tr>
@@ -642,13 +680,12 @@ export async function weeklyReportHandler(
     const metrics = await fetchMetrics();
     const html = renderReport(metrics);
     // Subject line: plain labels the sales team scans instantly.
-    // Example: "PLACES weekly summary · 11 new leads · 1,240 website visits"
+    // Example: "PLACES website results · 8 WhatsApp clicks · 1 call click · 3 new leads"
+    const contacts = metrics.ga4?.results?.contacts;
     const parts: string[] = [
-      `${metrics.leadsThisWeek} new lead${metrics.leadsThisWeek === 1 ? "" : "s"}`,
+      ...(contacts ? [plural(contacts.whatsapp, "WhatsApp click"), plural(contacts.calls, "call click")] : []),
+      plural(metrics.leadsThisWeek, "new lead"),
     ];
-    if (metrics.ga4) {
-      parts.push(`${metrics.ga4.sessions.toLocaleString()} website visits`);
-    }
     // Recipients: admin inbox + Mohamed Safwat. Both receive the same
     // report; sent as separate emails so mailer errors on one don't
     // block the other.
@@ -657,7 +694,7 @@ export async function weeklyReportHandler(
       recipients.map((to) =>
         sendMail({
           to,
-          subject: `PLACES weekly summary · ${parts.join(" · ")}`,
+          subject: `PLACES website results · ${parts.join(" · ")}`,
           html,
         }),
       ),
