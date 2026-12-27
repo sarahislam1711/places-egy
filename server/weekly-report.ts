@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import { supabaseAdmin } from "./supabase";
 import { sendMail } from "./mailer";
-import { fetchGa4WeeklyTraffic, type GA4WeeklyTraffic, type WebsiteResults } from "./ga4-client";
-import { contactsOf } from "./visit-origins";
+import { fetchGa4WeeklyTraffic, type GA4WeeklyTraffic, type OwnClicks, type WebsiteResults } from "./ga4-client";
+import { clickToContact, contactsOf } from "./visit-origins";
 import { workBetween, type WorkEntry } from "./work-log";
 import { listingIssues, type CheckableListing } from "../client/src/lib/listing-checks";
 import { formLabel, sourceLabel } from "../client/src/lib/lead-labels";
@@ -66,6 +66,44 @@ export interface WeeklyMetrics {
 type LeadOrigin = { utm_source: string | null; utm_medium: string | null; lead_source: string };
 /** "ChatGPT", or the form's name when the source is unknown. */
 const leadOrigin = (l: LeadOrigin) => (l.utm_source ? sourceLabel(l.utm_source, l.utm_medium) : formLabel(l.lead_source));
+
+// contact_clicks records every WhatsApp and phone link since 27 Dec 2026, 14:45.
+const CLICKS_FIRST_FULL_DAY = "2026-12-28";
+
+/** Midnight in Cairo at the start of that day (YYYY-MM-DD), winter or summer time. */
+export function cairoMidnight(day: string): Date {
+  const utc = new Date(`${day}T00:00:00Z`);
+  const local = Date.parse(`${utc.toLocaleString("en-US", { timeZone: "Africa/Cairo" })} UTC`);
+  return new Date(utc.getTime() - (local - utc.getTime()));
+}
+
+// Same whole days as the GA4 numbers. Periods the table does not cover in full
+// stay on GA4, and so does everything if the read fails.
+async function fetchOwnClicks(days: ReportDays, now: Date): Promise<OwnClicks> {
+  const none: OwnClicks = { rows: [], periods: [] };
+  const day = (back: number) => new Date(now.getTime() - back * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const [start, prevStart] = [day(days), day(2 * days)];
+  if (!supabaseAdmin || start < CLICKS_FIRST_FULL_DAY) return none;
+  const prevCovered = prevStart >= CLICKS_FIRST_FULL_DAY;
+  const thisFrom = cairoMidnight(start);
+  const rows: OwnClicks["rows"] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseAdmin
+      .from("contact_clicks")
+      .select("kind,utm_source,utm_medium,created_at")
+      .gte("created_at", cairoMidnight(prevCovered ? prevStart : start).toISOString())
+      .lt("created_at", cairoMidnight(day(0)).toISOString())
+      .order("id")
+      .range(from, from + 999);
+    if (error) {
+      console.warn("[weekly-report] contact_clicks failed, using GA4 clicks:", error.message);
+      return none;
+    }
+    rows.push(...(data ?? []).map((c) => clickToContact(c, new Date(c.created_at) >= thisFrom ? "this" : "prev")));
+    if (!data || data.length < 1000) break;
+  }
+  return { rows, periods: prevCovered ? ["this", "prev"] : ["this"] };
+}
 
 type SiteChecks = Pick<WeeklyMetrics, "listingIssues" | "crawlerView">;
 
@@ -181,7 +219,7 @@ async function fetchMetrics(days: ReportDays, checks: SiteChecks): Promise<Weekl
       created_at: l.created_at,
     }));
 
-  const ga4 = await fetchGa4WeeklyTraffic(days); // null on failure
+  const ga4 = await fetchGa4WeeklyTraffic(days, await fetchOwnClicks(days, now)); // null on failure
 
   return {
     days,
@@ -435,7 +473,7 @@ const tableCard = (title: string, head: string, rows: string, note: string) =>
     </div>`;
 
 // Google, AI assistants, social, direct: visits and contacts side by side.
-function renderOrigins({ origins }: WebsiteResults): string {
+function renderOrigins({ origins, ownClicks }: WebsiteResults): string {
   const rows = origins
     .filter((o, i) => i < 2 || o.sessions > 0 || contactsOf(o) > 0) // search and AI stay, even at zero
     .map((o) => {
@@ -449,18 +487,24 @@ function renderOrigins({ origins }: WebsiteResults): string {
     "Where they came from",
     th("Source", true) + th("Visits") + th("WhatsApp") + th("Calls") + th("Forms"),
     rows,
-    "Direct means the visitor typed the address, used a saved link, or came from an app that hides where they were. Calls and messages made without the website are not in this table, and clicks on the WhatsApp and phone links in the footer and on service pages are not counted yet.",
+    "Direct means the visitor typed the address, used a saved link, or came from an app that hides where they were. Calls and messages made without the website are not in this table" +
+      (ownClicks.length === 0
+        ? ", and clicks on the WhatsApp and phone links in the footer and on service pages are not counted yet."
+        : ownClicks.includes("prev")
+          ? "."
+          : ". This is the first email that counts every WhatsApp and phone link on the site, so these clicks can't be compared with the period before."),
   );
 }
 
 // Which part of the site people landed on first.
-function renderPages({ pages }: WebsiteResults): string {
+function renderPages({ pages, ownClicks }: WebsiteResults): string {
   if (pages.length === 0) return "";
   return tableCard(
     "Pages that brought them in",
     th("First page of the visit", true) + th("Visits") + th("Contacts"),
     pages.map((p) => `<tr>${nameCell(p.group)}${numberCell(p.sessions)}${numberCell(p.contacts)}</tr>`).join(""),
-    "Contacts are WhatsApp clicks, call clicks, forms and meeting requests, English and Arabic pages together.",
+    "Contacts are WhatsApp clicks, call clicks, forms and meeting requests, English and Arabic pages together." +
+      (ownClicks.length ? " Google Analytics counts these, and it misses a few links, so they can add up to less than the table above." : ""),
   );
 }
 

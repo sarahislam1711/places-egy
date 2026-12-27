@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countDirectContacts, groupPages, groupVisitOrigins, sumContacts, type ContactRow, type Period, type VisitRow } from "../server/visit-origins";
+import { clickToContact, countDirectContacts, groupPages, groupVisitOrigins, sumContacts, type ContactRow, type Period, type VisitRow, ownClicksOver } from "../server/visit-origins";
 import { WORK_LOG, workBetween } from "../server/work-log";
-import { isTwoWeekMonday, renderReport, type WeeklyMetrics } from "../server/weekly-report";
+import { cairoMidnight, isTwoWeekMonday, renderReport, type WeeklyMetrics } from "../server/weekly-report";
 
 const visit = (channel: string, source: string, sessions: number, period: Period = "this"): VisitRow => ({ channel, source, medium: "", period, sessions });
 const contact = (channel: string, source: string, event: string, count: number, period: Period = "this"): ContactRow => ({ channel, source, medium: "", period, event, count });
@@ -82,4 +82,23 @@ test("the two-week email never calls its numbers one week's", () => {
   const html = renderReport({ ...base, days: 14, work: [{ date: "2027-01-05", text: "x" }] });
   assert.match(html, /in the last 2 weeks/);
   assert.doesNotMatch(html, /this week|last week/i);
+});
+
+test("our own click count replaces GA4's for the periods it covers", () => {
+  const click = (kind: string, utm_source: string | null, utm_medium: string | null = null) => clickToContact({ kind, utm_source, utm_medium }, "this");
+  const own = [click("whatsapp", "google.com", "organic"), click("whatsapp", "chatgpt.com", "referral"), click("call", null), click("whatsapp", "l.instagram.com", "referral"), click("call", "google", "cpc")];
+  const ga4 = [contact("Direct", "(direct)", "whatsapp_click", 2), contact("Direct", "(direct)", "whatsapp_click", 7, "prev"), contact("Direct", "(direct)", "contact_form_submit", 1)];
+  const merged = ownClicksOver(ga4, own, ["this"]);
+  assert.deepEqual(sumContacts(merged, "this"), { whatsapp: 3, calls: 2, forms: 1 });
+  assert.equal(sumContacts(merged, "prev").whatsapp, 7);
+  assert.equal(countDirectContacts(merged), 2);
+  assert.deepEqual(groupVisitOrigins([], merged).map((o) => [o.group, o.whatsapp, o.calls]), [
+    ["Google, other search and direct", 1, 1], ["AI assistants", 1, 0], ["Social media", 1, 0], ["Paid ads", 0, 1],
+  ]);
+  assert.deepEqual(ownClicksOver(ga4, own, []), ga4);
+});
+
+test("days start at midnight in Cairo, winter and summer", () => {
+  assert.equal(cairoMidnight("2026-12-28").toISOString(), "2026-12-27T22:00:00.000Z");
+  assert.equal(cairoMidnight("2027-07-05").toISOString(), "2027-07-04T21:00:00.000Z");
 });
