@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { countDirectContacts, groupPages, groupVisitOrigins, sumContacts, type ContactRow, type Period, type VisitRow } from "../server/visit-origins";
 import { WORK_LOG, workBetween } from "../server/work-log";
-import { renderReport, type WeeklyMetrics } from "../server/weekly-report";
+import { isTwoWeekMonday, renderReport, type WeeklyMetrics } from "../server/weekly-report";
 
 const visit = (channel: string, source: string, sessions: number, period: Period = "this"): VisitRow => ({ channel, source, medium: "", period, sessions });
 const contact = (channel: string, source: string, event: string, count: number, period: Period = "this"): ContactRow => ({ channel, source, medium: "", period, event, count });
@@ -57,6 +57,7 @@ test("the work log is dated, and only the week's entries are picked", () => {
 });
 
 const base: WeeklyMetrics = {
+  days: 7,
   leadsThisWeek: 2, leadsPrevWeek: 1, leadsDeltaPct: 100, topSource: null, topPage: null, contactedThisWeek: 1, hotLeads: [], leadsBySource: [],
   weekStart: "2027-01-04", weekEnd: "2027-01-11", ga4: null, listingIssues: null, crawlerView: null, work: [],
 };
@@ -66,4 +67,19 @@ test("the email still goes out with leads when GA4 is down", () => {
   assert.match(html, /2 new leads/);
   assert.match(html, /Google Analytics connection needs a check/);
   assert.doesNotMatch(html, /undefined|NaN|Where they came from/);
+});
+
+test("the two-week email goes out every second Monday from 28 Dec 2026", () => {
+  const nine = (day: string) => new Date(`${day}T09:00:00+02:00`);
+  assert.deepEqual(
+    ["2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"].map((d) => isTwoWeekMonday(nine(d))),
+    [true, false, true, false, true],
+  );
+  assert.equal(isTwoWeekMonday(new Date("2027-06-28T09:00:00+03:00")), true); // summer time, 26 weeks on
+});
+
+test("the two-week email never calls its numbers one week's", () => {
+  const html = renderReport({ ...base, days: 14, work: [{ date: "2027-01-05", text: "x" }] });
+  assert.match(html, /in the last 2 weeks/);
+  assert.doesNotMatch(html, /this week|last week/i);
 });
