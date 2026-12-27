@@ -162,11 +162,14 @@ export function Navbar({ solid = false }: { solid?: boolean } = {}) {
   const navItemActive = light ? "text-accent font-medium" : "text-accent-bright hover:text-white font-medium";
 
   useEffect(() => {
+    // Always solid: nothing changes with the scroll position, and reading it
+    // here made phones lay out the whole page in the middle of drawing it.
+    if (solid) return;
     const handleScroll = () => setScrolled(window.scrollY > 60);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [solid]);
 
   const closeMobile = () => {
     setIsMobileMenuOpen(false);

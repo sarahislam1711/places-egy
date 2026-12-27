@@ -192,18 +192,19 @@ async function fetchWebsiteResults(
   }
 }
 
-// Fetch the last-7-days snapshot from GA4. Returns null if the client
+// Fetch the snapshot of the last `days` days (7 or 14) from GA4, against the
+// same number of days before. Returns null if the client
 // isn't configured; caller renders the report without the traffic section.
-export async function fetchGa4WeeklyTraffic(): Promise<GA4WeeklyTraffic | null> {
+export async function fetchGa4WeeklyTraffic(days = 7): Promise<GA4WeeklyTraffic | null> {
   const client = getClient();
   if (!client) return null;
 
   const property = `properties/${PROPERTY_ID}`;
   const now = new Date();
-  const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const weekStart = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
   const weekEnd = new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000); // yesterday
-  const prevStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
-  const prevEnd = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000);
+  const prevStart = new Date(now.getTime() - 2 * days * 24 * 60 * 60 * 1000);
+  const prevEnd = new Date(now.getTime() - (days + 1) * 24 * 60 * 60 * 1000);
 
   try {
     // GA4 batchRunReports caps at 5 sub-requests per call. Split the 9
@@ -372,7 +373,7 @@ export async function fetchGa4WeeklyTraffic(): Promise<GA4WeeklyTraffic | null> 
       dayMap.set(iso, Number(row.metricValues?.[0]?.value ?? 0));
     }
     const dailySessions: Array<{ date: string; sessions: number }> = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < days; i++) {
       const d = new Date(weekStart.getTime() + i * 24 * 60 * 60 * 1000);
       const iso = toGa4Date(d);
       dailySessions.push({ date: iso, sessions: dayMap.get(iso) ?? 0 });
@@ -389,7 +390,7 @@ export async function fetchGa4WeeklyTraffic(): Promise<GA4WeeklyTraffic | null> 
       prevDayMap.set(iso, Number(row.metricValues?.[0]?.value ?? 0));
     }
     const prevDailySessions: Array<{ date: string; sessions: number }> = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < days; i++) {
       const d = new Date(prevStart.getTime() + i * 24 * 60 * 60 * 1000);
       const iso = toGa4Date(d);
       prevDailySessions.push({ date: iso, sessions: prevDayMap.get(iso) ?? 0 });
