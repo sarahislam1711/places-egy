@@ -18,6 +18,8 @@ export interface ProjectPageCopy {
   listHeading: string;
   emptyTitle: string;
   emptyText: string;
+  /** Headings for the hand-written notes (project-notes.ts). */
+  notes: { heading: string; suits: string; ask: string; market: string };
   /** English paths; callers localise them (localHref). */
   links: Array<{ href: string; title: string; desc: string }>;
 }
@@ -86,6 +88,7 @@ export function projectPageCopy(
       listHeading: `المكاتب المتاحة في ${name}`,
       emptyTitle: "لا توجد مكاتب معروضة هنا حاليًا",
       emptyText: `أرسل متطلباتك وسنخبرك فور توفر وحدة في ${name}، أو نقترح عليك مشروعات مشابهة قريبة.`,
+      notes: { heading: `هل ${name} مناسب لشركتك؟`, suits: "لمن يناسب", ask: "ما تسأل عنه قبل التوقيع", market: "المساحات والإيجارات" },
       links,
     };
   }
@@ -110,6 +113,7 @@ export function projectPageCopy(
     listHeading: `Offices available in ${project.name}`,
     emptyTitle: "No offices listed here right now",
     emptyText: `Send us your requirements and we'll tell you as soon as a unit in ${project.name} comes up, or suggest similar projects nearby.`,
+    notes: { heading: `Is ${project.name} right for your company?`, suits: "Who it suits", ask: "What to ask before you sign", market: "Sizes and rents" },
     links,
   };
 }

@@ -67,11 +67,13 @@ const LOCATIONS = Object.values(LOCATION_CONTENT);
 import { arabicSkipNav, esc, injectBody, injectJsonLd, injectMeta, prerenderInner, type PageMeta } from "./html";
 import { uniqueListingPageTitles } from "../../client/src/lib/listing-page-title";
 import { arabicListingPath, getInventory, hasArabic, type SeoListing } from "./data";
-import { DEVELOPER_DISPLAY_NAMES, PROJECTS } from "../../client/src/lib/projects";
+import { DEVELOPER_DISPLAY_NAMES, PROJECTS, type Project } from "../../client/src/lib/projects";
 import { developerNameAr } from "../../client/src/lib/developers-ar";
 import { LOCATION_META_DESCRIPTION, STATIC_PAGE_META } from "../../client/src/lib/page-meta";
 import { PROJECT_PAGE_MIN_UNITS, projectOfListing, projectSlug as projectSlugOf, listingsOfProject, perSqmRange, projectBySlug, projectPageCounts, projectPath, relatedProjects } from "../../client/src/lib/project-pages";
-import { projectPageCopy } from "../../client/src/lib/project-page-copy";
+import { projectPageCopy, type ProjectPageCopy } from "../../client/src/lib/project-page-copy";
+import { PROJECT_NOTES, isolateNames } from "../../client/src/lib/project-notes";
+import { projectMarketFacts } from "../../client/src/lib/project-market";
 
 export const SITE = "https://places-egy.com";
 export const PAGE_SIZE = 48;
@@ -1219,6 +1221,20 @@ function projectFactsHtml(rows: SeoListing[], lang: "en" | "ar"): string {
   return items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
 }
 
+/** Hand-written notes and live sizes/rents, same words as project-detail.tsx. */
+function projectNotesHtml(project: Project, inventory: SeoListing[], headings: ProjectPageCopy["notes"], lang: "en" | "ar"): string {
+  const note = PROJECT_NOTES[projectSlugOf(project.name)]?.[lang];
+  if (!note) return "";
+  const text = (s: string) => esc(lang === "ar" ? isolateNames(s) : s);
+  const market = projectMarketFacts(project, inventory, lang);
+  return (
+    `<h2>${esc(headings.heading)}</h2><p>${text(note.about)}</p>` +
+    `<h3>${esc(headings.suits)}</h3><p>${text(note.suits)}</p>` +
+    `<h3>${esc(headings.ask)}</h3><p>${text(note.ask)}</p>` +
+    (market.length ? `<h3>${esc(headings.market)}</h3><ul>${market.map((m) => `<li>${text(m)}</li>`).join("")}</ul>` : "")
+  );
+}
+
 export async function renderProject(slug: string): Promise<string | null> {
   const inventory = await getInventory();
   const data = projectPageData(slug, inventory);
@@ -1242,6 +1258,7 @@ export async function renderProject(slug: string): Promise<string | null> {
       projectFactsHtml(rows, "en") +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinks(rows) +
+      projectNotesHtml(project, inventory, copy.notes, "en") +
       `<h2>Keep exploring</h2><ul>${copy.links.map((l) => `<li><a href="${l.href}">${esc(l.title)}</a>: ${esc(l.desc)}</li>`).join("")}</ul>` +
       (related.length
         ? `<h2>Other projects with offices listed</h2><ul>${related.map((p) => `<li><a href="${projectPath(p)}">${esc(p.name)}</a>, ${esc(p.location)}</li>`).join("")}</ul>`
@@ -1279,6 +1296,7 @@ export async function renderProjectAr(slug: string): Promise<string | null> {
       projectFactsHtml(rows, "ar") +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinksAr(rows) +
+      projectNotesHtml(project, inventory, copy.notes, "ar") +
       `<h2>تابع الاستكشاف</h2><ul>${copy.links.map((l) => `<li><a href="${ar(l.href)}">${esc(l.title)}</a>، ${esc(l.desc)}</li>`).join("")}</ul>` +
       (related.length
         ? `<h2>مشروعات أخرى بها مكاتب متاحة</h2><ul>${related.map((p) => `<li><a href="/ar${projectPath(p)}">${esc(projectNameAr(p.name))}</a>، ${esc(projectLocationAr(p.location))}</li>`).join("")}</ul>`

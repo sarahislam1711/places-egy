@@ -31,6 +31,8 @@ import {
   relatedProjects,
 } from "@/lib/project-pages";
 import { projectPageCopy } from "@/lib/project-page-copy";
+import { PROJECT_NOTES, isolateNames } from "@/lib/project-notes";
+import { projectMarketFacts } from "@/lib/project-market";
 import NotFound from "@/pages/not-found";
 
 const SITE = "https://places-egy.com";
@@ -129,6 +131,11 @@ export default function ProjectDetailPage() {
       ? [{ label: isAr ? "سعر البيع المطلوب عادة" : "Typical asking price", value: isAr ? <span className="font-semibold text-primary"><bdi dir="ltr">{`${fmt(sale[0])}–${fmt(sale[1])}`}</bdi> ج.م للمتر</span> : <span className="font-semibold text-primary">EGP {fmt(sale[0])}–{fmt(sale[1])} / m²</span> }]
       : []),
   ];
+
+  const note = PROJECT_NOTES[projectSlug(project.name)]?.[isAr ? "ar" : "en"];
+  const market = projectMarketFacts(project, all, isAr ? "ar" : "en");
+  // Keeps Latin names and numbers in order inside Arabic sentences.
+  const text = (s: string) => (isAr ? isolateNames(s) : s);
 
   const crumbs = [
     { name: isAr ? "الرئيسية" : "Home", href: href("/") },
@@ -261,6 +268,36 @@ export default function ProjectDetailPage() {
             )}
           </div>
         </section>
+
+        {/* Hand-written notes (27 Dec): what it is, who it suits, what to ask */}
+        {note && (
+          <section className="pb-14 md:pb-20">
+            <div className="container mx-auto px-6 md:px-10 max-w-7xl">
+              <div className="grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-14 items-start">
+                <div>
+                  <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary leading-tight text-balance">{copy.notes.heading}</h2>
+                  <p className="mt-4 text-base md:text-lg text-muted-foreground leading-relaxed">{text(note.about)}</p>
+                  <h3 className="mt-8 text-lg md:text-xl font-serif font-bold text-primary">{copy.notes.suits}</h3>
+                  <p className="mt-2 text-base md:text-lg text-muted-foreground leading-relaxed">{text(note.suits)}</p>
+                </div>
+                <div className="rounded-2xl bg-surface p-6 md:p-8">
+                  <h3 className="text-lg md:text-xl font-serif font-bold text-primary">{copy.notes.ask}</h3>
+                  <p className="mt-2 text-base text-muted-foreground leading-relaxed">{text(note.ask)}</p>
+                  {market.length > 0 && (
+                    <>
+                      <h3 className="mt-8 text-lg md:text-xl font-serif font-bold text-primary">{copy.notes.market}</h3>
+                      <ul className="mt-2 space-y-2 text-base text-muted-foreground leading-relaxed">
+                        {market.map((m) => (
+                          <li key={m}>{text(m)}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Keep exploring: one style of link list, then related projects */}
         <section className="pb-16 md:pb-24">
