@@ -169,8 +169,8 @@ export default function ElSewedyPageAr() {
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               المشروع الأول للسويدي للتطوير، ومشروعها الرئيسي حاليًا، هو{" "}
-              <span className="text-accent font-medium">U-Venues New Cairo</span>، وهو مشروع متكامل متعدد الاستخدامات عند مدخل التجمع الخامس في منطقة District 5، ويمكن الوصول إليه مباشرة من{" "}
-              <strong className="text-primary font-semibold">طريق القاهرة السخنة</strong>. وقد صُمم كأول مشروع عقاري تجاري للشركة، مع خطط معلنة لمزيد من التوسع ("الأول من مشروعات كثيرة قادمة")، ويضم U-Venues مساحة قابلة للتأجير تبلغ{" "}
+              <span className="text-accent font-medium">U-Venues New Cairo</span>، وهو مشروع متكامل متعدد الاستخدامات عند مدخل التجمع الخامس في منطقة الشويفات على{" "}
+              <strong className="text-primary font-semibold">شارع التسعين الجنوبي</strong>، بالقرب من الطريق الدائري. وقد صُمم كأول مشروع عقاري تجاري للشركة، مع خطط معلنة لمزيد من التوسع ("الأول من مشروعات كثيرة قادمة")، ويضم U-Venues مساحة قابلة للتأجير تبلغ{" "}
               <strong className="text-primary font-semibold">20,000 م²</strong>
               {" "}للمحلات التجارية و{" "}
               <strong className="text-primary font-semibold">15,000 م²</strong>

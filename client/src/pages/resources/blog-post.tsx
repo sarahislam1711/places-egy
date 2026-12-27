@@ -28,6 +28,7 @@ import { CtaBand } from "@/components/service-page";
 import { GUIDES } from "@/lib/guides";
 import { arMinutesRead } from "@/lib/guides-ar";
 import { brandTitle } from "@/lib/meta-text";
+import { BLOG_OFFICE_LINKS_HEADING, blogOfficeLinks } from "@/lib/blog-office-links";
 import { BLOG_IMG_SIZES, blogImgSrc, blogImgSrcSet, blogOgImage, isProxiedBlogImage } from "@/lib/blog-images";
 
 const BASE_URL = "https://places-egy.com";
@@ -311,6 +312,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
   const dek = post.seo.description || stripHtml(post.excerpt).replace(/\s*\[?(…|&hellip;|\.\.\.)\]?\s*$/, "…");
   const topic = topicOf(post, lang);
   const guide = !isAr && topic ? GUIDES.find((g) => g.slug === TOPIC_GUIDE[topic.id]) : undefined;
+  const officeLinks = blogOfficeLinks(post.slug, post.content, lang);
   const readNext = related.filter((p) => isListed(p, basePath)).slice(0, 3);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, id: string, close?: boolean) => {
@@ -571,6 +573,29 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
 
               <div className="mt-10 lg:hidden">{share}</div>
             </article>
+          </div>
+        </section>
+
+        {/* Area guides and developer pages for the areas this post talks about */}
+        <section className="pb-12 md:pb-16">
+          <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+            <div className="rounded-2xl bg-surface p-6 md:p-8">
+              <h2 className={`text-2xl md:text-3xl font-bold text-primary ${serif}`}>{BLOG_OFFICE_LINKS_HEADING[lang]}</h2>
+              <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+                {officeLinks.map((l) => (
+                  <li key={l.path}>
+                    <Link
+                      href={l.path}
+                      onClick={() => trackEvent("select_content", { content_type: "blog_post_office_link", item_id: l.path, post_slug: post.slug })}
+                      className="group flex items-center justify-between gap-3 py-3 text-base font-semibold text-primary hover:text-accent transition-colors"
+                    >
+                      <span>{l.label}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
