@@ -20,6 +20,22 @@ const WRITER_NOTES: Array<[RegExp, string]> = [
   ],
 ];
 
+// Links to the rent, buy or resale FAQ, added after the sentence that raises
+// the question (27 Dec 2026). Skipped once a post links to that FAQ itself.
+const RESALE_FAQ = "/faqs/rent-buy-resale";
+const RESALE_FAQ_LINKS: Array<[string, string]> = [
+  // /blog/offices-for-sale-new-cairo
+  [
+    "New Cairo offers both primary sale and resale opportunities. Each has a different risk profile.",
+    ` Our <a href="${RESALE_FAQ}">rent, buy or resale FAQ</a> compares them.`,
+  ],
+  // /blog/office-investment-yield-new-cairo
+  [
+    "If both rental demand and resale logic are weak, the risk is high.",
+    ` Our <a href="${RESALE_FAQ}">rent, buy or resale FAQ</a> compares new and resale units.`,
+  ],
+];
+
 // "Places" as a plain word, kept when it is the ordinary noun
 // ("Best places to…", "Places like…"); everywhere else in these posts it is
 // the brand.
@@ -45,6 +61,9 @@ export function fixBlogHtml(html: string): string {
   if (!html) return html;
   let out = html;
   for (const [note, replacement] of WRITER_NOTES) out = out.replace(note, replacement);
+  if (!out.includes(RESALE_FAQ)) {
+    for (const [sentence, link] of RESALE_FAQ_LINKS) out = out.replace(sentence, sentence + link);
+  }
   // "س:" in front of Arabic FAQ questions (user decision, 4 Dec): drop it at
   // the start of a heading, also when the question sits inside <strong>.
   out = out.replace(/(<h[1-6][^>]*>(?:\s*<(?:strong|b|em|span)[^>]*>)*)\s*س\s*[:：]\s*/g, "$1");
