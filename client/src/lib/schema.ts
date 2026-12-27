@@ -64,6 +64,7 @@ export const organizationSchema = {
       jobTitle: "Co-Founder",
       image: `${BASE_URL}/images/team/ahmed-eslam.jpg`,
       url: `${BASE_URL}/why-places#team`,
+      sameAs: ["https://www.linkedin.com/in/ahmed-eslam-a868412aa"],
       worksFor: { "@id": `${BASE_URL}/#organization` },
     },
     {
@@ -74,6 +75,7 @@ export const organizationSchema = {
       jobTitle: "Co-Founder",
       image: `${BASE_URL}/images/team/mohamed-safwat.jpg`,
       url: `${BASE_URL}/why-places#team`,
+      sameAs: ["https://www.linkedin.com/in/mohamed-safwat-am"],
       worksFor: { "@id": `${BASE_URL}/#organization` },
     },
   ],

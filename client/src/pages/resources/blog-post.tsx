@@ -520,6 +520,9 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                   </p>
                   <p className="text-sm text-muted-foreground">{author.title[lang]}</p>
                   <p className="mt-2 text-base text-muted-foreground leading-relaxed">{author.bio[lang]}</p>
+                  <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
+                    {isAr ? `حساب ${author.name} على LinkedIn` : `${author.name} on LinkedIn`}
+                  </a>
                 </div>
               </div>
 
