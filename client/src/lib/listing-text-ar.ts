@@ -51,6 +51,7 @@ const PLACE_PART_AR: Record<string, string> = {
   "Shofiat": "الشويفات",
   "Smart Village East": "القرية الذكية الشرقية",
   "Suez Road": "طريق السويس",
+  "Tahrir Axis": "محور التحرير",
   // Variants typed in listing districts (29 Nov audit).
   "Fifth Settlement": "التجمع الخامس",
   "5th Settlement": "التجمع الخامس",

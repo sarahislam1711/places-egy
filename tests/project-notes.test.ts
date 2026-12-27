@@ -4,6 +4,8 @@ import { PROJECT_NOTES, isolateNames } from "../client/src/lib/project-notes";
 import { projectMarketFacts, type MarketRow } from "../client/src/lib/project-market";
 import { projectBySlug } from "../client/src/lib/project-pages";
 import { projectPageCopy } from "../client/src/lib/project-page-copy";
+import { PROJECT_SEARCH_TEXT } from "../client/src/lib/project-search-text";
+import { nearbyProjects } from "../client/src/lib/project-nearby";
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
@@ -61,4 +63,36 @@ test("headings have no colons", () => {
 test("names keep their number in Arabic text, and the full stop stays outside", () => {
   assert.equal(isolateNames("قرب District 5، أو Park St. West."), "قرب \u2068District 5\u2069، أو \u2068Park St. West\u2069.");
   assert.equal(isolateNames("مساحته 100 م²"), "مساحته 100 م²");
+});
+
+test("every project page has its own title, heading and search summary, within Google's limits", () => {
+  assert.deepEqual(Object.keys(PROJECT_SEARCH_TEXT).sort(), Object.keys(PROJECT_NOTES).sort());
+  const deals = [[{ transaction_type: "rent" }], [{ transaction_type: "sale" }], [{ transaction_type: "rent" }, { transaction_type: "sale" }]];
+  for (const lang of ["en", "ar"] as const)
+    for (const rows of deals) {
+      const seen = new Set<string>();
+      for (const slug of Object.keys(PROJECT_SEARCH_TEXT)) {
+        const { title, h1, description } = projectPageCopy(projectBySlug(slug)!, rows, lang);
+        assert.ok(title.length <= 60, `${title} is ${title.length} characters`);
+        assert.ok(description.length >= 100 && description.length <= 160, `${slug} ${lang} summary is ${description.length} characters`);
+        assert.match(title, lang === "ar" ? /مكاتب/ : /Offices/);
+        assert.doesNotMatch(title + h1, /:/);
+        assert.doesNotMatch(description, /—|بلاسز|ريسيل|سمسار/);
+        for (const s of [title, h1, description]) {
+          assert.ok(!seen.has(s), `repeated: ${s}`);
+          seen.add(s);
+        }
+      }
+    }
+});
+
+test("nearby projects are the closest ones with offices to rent", () => {
+  const five = projectBySlug("5a")!;
+  const inventory = [row({ project: "U-Venues", area_sqm: 50, price: 60000 }), row({ project: "One Ninety", currency: "USD", price: 4000 }), row({ project: "Top 90", rental_status: "rented" }), row({ project: "5A" })];
+  const near = nearbyProjects(five, inventory, "en");
+  assert.deepEqual(near.map((n) => n.path), ["/projects/u-venues", "/projects/one-ninety"]);
+  assert.match(near[0].facts.join(" "), /About 200 m|About 100 m/);
+  assert.match(near[1].facts.join(" "), /USD 40 per m²/);
+  assert.match(nearbyProjects(five, inventory, "ar")[0].facts.join(" "), /متر في خط مستقيم/);
+  assert.deepEqual(nearbyProjects(projectBySlug("kov")!, inventory, "en"), []);
 });

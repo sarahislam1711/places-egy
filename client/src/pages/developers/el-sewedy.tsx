@@ -164,8 +164,8 @@ export default function ElSewedyPage() {
             </p>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
               El Sewedy Developments' debut project — and current flagship — is{" "}
-              <span className="text-accent font-medium">U-Venues New Cairo</span>, a fully integrated mixed-use development at the gateway to New Cairo, in the District 5 area accessible directly from the{" "}
-              <strong className="text-primary font-semibold">Cairo-Sokhna Highway</strong>. Designed as the company's first commercial real estate venture with explicit plans for further expansion ("the first of many to come"), U-Venues spans{" "}
+              <span className="text-accent font-medium">U-Venues New Cairo</span>, a fully integrated mixed-use development at the gateway to New Cairo, in the Choueifat area on{" "}
+              <strong className="text-primary font-semibold">South 90 Street</strong>, close to the Ring Road. Designed as the company's first commercial real estate venture with explicit plans for further expansion ("the first of many to come"), U-Venues spans{" "}
               <strong className="text-primary font-semibold">20,000 sqm</strong>
               {" "}of retail GLA and{" "}
               <strong className="text-primary font-semibold">15,000 sqm</strong>

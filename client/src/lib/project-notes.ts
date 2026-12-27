@@ -48,7 +48,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
       about:
         "Bavaria Town is a mixed development on the Maadi Ring Road that combines homes, offices and shops. Morshedy Group, its developer, runs its own head office from Tower 5. The Ring Road at the door links Maadi with New Cairo, and Carrefour Maadi is a few minutes away.",
       suits:
-        "It suits a company whose people live in Maadi, Zahraa El Maadi or Mokattam and who would lose an hour a day commuting to 90 Street. The rents we have listed here were well below New Cairo's, which makes it worth a look for back-office teams and engineering firms. If clients expect a well-known business park, look at New Cairo instead.",
+        "It suits a company whose people live in Maadi, Zahraa El Maadi or Mokattam and would rather not drive to 90 Street every day. The rents we have listed here were well below New Cairo's, which makes it worth a look for back-office teams and engineering firms. If clients expect a well-known business park, look at New Cairo instead.",
       ask:
         "Ask what the rent covers. We have listed a semi-finished office here with the service charge included, so the main extra cost was the fit-out. Visit at rush hour too, because the way on and off the Ring Road matters more here than the distance on the map.",
     },
@@ -56,7 +56,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
       about:
         "Bavaria Town مشروع متعدد الاستخدامات على الطريق الدائري بالمعادي، يجمع بين السكن والمكاتب والمحلات. وتدير مجموعة المرشدي، مطورة المشروع، مقرها الرئيسي من البرج رقم 5 فيه. ويربط الطريق الدائري أمام المشروع المعادي بالتجمع الخامس، كما يبعد كارفور المعادي دقائق قليلة.",
       suits:
-        "يناسب الشركات التي يسكن موظفوها في المعادي أو زهراء المعادي أو المقطم، ويضيع منهم وقت طويل يوميًا في الطريق إلى شارع التسعين. والإيجارات التي عرضناها هنا أقل بوضوح من إيجارات التجمع الخامس، لذلك يستحق المعاينة لفرق الدعم الإداري والمكاتب الهندسية. أما إذا كان عملاؤك يتوقعون عنوانًا في بيزنس بارك معروف، فالتجمع الخامس أنسب.",
+        "يناسب الشركات التي يسكن موظفوها في المعادي أو زهراء المعادي أو المقطم، ويفضلون ألا يقودوا إلى شارع التسعين كل يوم. والإيجارات التي عرضناها هنا أقل بوضوح من إيجارات التجمع الخامس، لذلك يستحق المعاينة لفرق الدعم الإداري والمكاتب الهندسية. أما إذا كان عملاؤك يتوقعون عنوانًا في بيزنس بارك معروف، فالتجمع الخامس أنسب.",
       ask:
         "اسأل عمّا يشمله الإيجار. فقد عرضنا هنا مكتبًا نصف تشطيب بإيجار يشمل الصيانة، فكانت التكلفة الإضافية الأساسية هي التشطيب. وعاين المكان في ساعة الذروة أيضًا، لأن سهولة الدخول من الطريق الدائري والخروج إليه أهم هنا من المسافة على الخريطة.",
     },
@@ -174,7 +174,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
   enawalks: {
     en: {
       about:
-        "Enawalks is a mixed-use project by Arabella on South 90 Street, with offices, shops and restaurants. Regus runs a serviced office centre here, which means you can rent meeting rooms or a few extra desks in the same building when you need them. The American University is close by.",
+        "Enawalks is a mixed-use project by Arabella on South 90 Street, with offices, shops and restaurants. Regus runs a serviced office centre here, which means you can rent meeting rooms or a few extra desks in the same building when you need them. The American University is more than 3 km further along the street.",
       suits:
         "It suits a company of 60 people or more that needs to move quickly. The furnished offices we have listed here ran from 800 to 2,200 m², a size that usually takes months to fit out. For a small team, the serviced centre or a finished unit in EDNC is the more practical start.",
       ask:
@@ -182,7 +182,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
     },
     ar: {
       about:
-        "Enawalks مشروع متعدد الاستخدامات من تطوير أرابيلا على شارع التسعين الجنوبي، يضم المكاتب والمحلات والمطاعم. وتدير Regus فيه مركزًا للمكاتب المجهزة بالخدمات، فيمكنك استئجار قاعات اجتماعات أو مكاتب إضافية في المبنى نفسه عند الحاجة. والجامعة الأمريكية قريبة منه.",
+        "Enawalks مشروع متعدد الاستخدامات من تطوير أرابيلا على شارع التسعين الجنوبي، يضم المكاتب والمحلات والمطاعم. وتدير Regus فيه مركزًا للمكاتب المجهزة بالخدمات، فيمكنك استئجار قاعات اجتماعات أو مكاتب إضافية في المبنى نفسه عند الحاجة. وتبعد الجامعة الأمريكية أكثر من 3 كم على امتداد الشارع نفسه.",
       suits:
         "يناسب الشركات التي يبلغ عدد موظفيها 60 أو أكثر وتحتاج إلى الانتقال سريعًا. فالمكاتب المفروشة التي عرضناها هنا تراوحت بين 800 و2,200 م²، وهي مساحات يستغرق تجهيزها عادةً عدة أشهر. أما الفريق الصغير، فالأنسب له أن يبدأ بمركز المكاتب المجهزة أو بوحدة متشطبة في EDNC.",
       ask:
@@ -212,7 +212,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
       about:
         "KOV is a small retail and office destination by Larz in the Golden Square, designed by Hany Saad Innovations. Its three buildings cover about 4,500 m², and one of them is the developer's own head office. Ayadina, Gourmet and Kriss are among the restaurants and shops, and there is a co-working space on site.",
       suits:
-        "It suits a brand, a design firm or a family business that sees its office as part of its image. Large homes and compounds surround it, so senior staff who live nearby have a short drive. It is a premium choice: the 800 m² office we have listed was asking well above a normal New Cairo rent. For the same size at a lower rate, look at Three Towers.",
+        "It suits a brand, a design firm or a family business that sees its office as part of its image. Large homes and compounds surround it, so senior staff who live nearby have a short drive. It is a premium choice: the 800 m² office we have listed was asking well above a normal New Cairo rent. For the same size at a lower rate, look at Enawalks.",
       ask:
         "Ask about noise and parking in the evening, when the restaurants are busiest. Leave room to negotiate as well. The asking rent for the 800 m² office we listed came down from EGP 3,000 to EGP 2,700 per m² a month.",
     },
@@ -220,7 +220,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
       about:
         "KOV وجهة صغيرة للمحلات والمكاتب من تطوير لارز في منطقة المربع الذهبي، ومن تصميم Hany Saad Innovations. يتكون المشروع من ثلاثة مبانٍ على نحو 4,500 م²، أحدها المقر الرئيسي للمطور نفسه. ومن مطاعمه ومحلاته Ayadina وGourmet وKriss، كما يضم مساحة عمل مشتركة.",
       suits:
-        "يناسب العلامات التجارية ومكاتب التصميم والشركات العائلية التي ترى مقرها جزءًا من صورتها. وتحيط به مجمعات سكنية كبيرة، فيصل إليه المديرون المقيمون في المنطقة سريعًا. وهو خيار مرتفع السعر، فالمكتب الذي عرضناه بمساحة 800 م² كان أعلى بوضوح من الإيجار المعتاد في التجمع الخامس. وإذا كنت تريد المساحة نفسها بسعر أقل، فعاين Three Towers.",
+        "يناسب العلامات التجارية ومكاتب التصميم والشركات العائلية التي ترى مقرها جزءًا من صورتها. وتحيط به مجمعات سكنية كبيرة، فيصل إليه المديرون المقيمون في المنطقة سريعًا. وهو خيار مرتفع السعر، فالمكتب الذي عرضناه بمساحة 800 م² كان أعلى بوضوح من الإيجار المعتاد في التجمع الخامس. وإذا كنت تريد المساحة نفسها بسعر أقل، فعاين Enawalks.",
       ask:
         "اسأل عن الضوضاء ومواقف السيارات في المساء، حين تزدحم المطاعم. واترك مجالًا للتفاوض كذلك، فالمكتب الذي عرضناه بمساحة 800 م² انخفض سعره المطلوب من 3,000 إلى 2,700 جنيه للمتر شهريًا.",
     },
@@ -259,24 +259,6 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
         "يناسب الشركات التي يتراوح عدد موظفيها بين 10 و50، وتريد مكانًا هادئًا معتنى به والخدمات قريبة منه. وتبدأ المكاتب عادةً من نحو 90 م²، مع مساحات أكبر للمقرات الرئيسية. وإذا كنت تحتاج إلى مساحة أصغر، فمساحات The Place داخل Mivida تبدأ من أقل من ذلك. وإذا كانت الميزانية محدودة، فقارنه بمشروع District 5.",
       ask:
         "بعض الإيجارات هنا بالجنيه وبعضها بالدولار، فحوّلها بسعر اليوم نفسه قبل المقارنة. وحيثما ذُكرت الصيانة في الوحدات التي عرضناها، كانت مشمولة غالبًا. وتستحق المواقف أن تكون بندًا في التفاوض، فقد كان مع مكتب مساحته 370 م² عشرة مواقف، ومع آخر مساحته 1,570 م² العدد نفسه.",
-    },
-  },
-  "mivida-linea": {
-    en: {
-      about:
-        "Mivida Linea is an office building by Emaar Misr in Mivida, off South 90 Street. It is one of several Emaar office addresses there, alongside Mivida Business Park and The Place. The offices we have listed here were 760 m² each, on the ground and third floors, handed over as semi-finished or core and shell.",
-      suits:
-        "It suits a company of 50 to 80 people that wants one large space and plans to design it. A single space keeps every department together, which split units cannot do. If you want to move in within weeks, look for a finished office in Mivida Business Park or The Place.",
-      ask:
-        "Add the fit-out to your budget before you compare the rent with finished space, and ask for a rent-free period while the work is done. The 760 m² office we listed for rent had a service charge of EGP 120 per m² a month on top of the rent, and seven parking spaces. Ask how many more you can lease.",
-    },
-    ar: {
-      about:
-        "Mivida Linea مبنى إداري من تطوير إعمار مصر في Mivida قرب شارع التسعين الجنوبي. وهو أحد عناوين إعمار الإدارية هناك، إلى جانب Mivida Business Park وThe Place. والمكاتب التي عرضناها هنا كانت مساحة كل منها 760 م²، في الدورين الأرضي والثالث، بتسليم نصف تشطيب أو كور آند شل.",
-      suits:
-        "يناسب شركة يتراوح عدد موظفيها بين 50 و80، وتريد مساحة واحدة كبيرة تصممها بنفسها. فالمساحة الواحدة تجمع الإدارات كلها في مكان واحد، وهو ما لا تحققه الوحدات المتفرقة. أما إذا كنت تريد الانتقال خلال أسابيع، فابحث عن مكتب متشطب في Mivida Business Park أو The Place.",
-      ask:
-        "أضف تكلفة التشطيب إلى ميزانيتك قبل أن تقارن الإيجار بمساحة متشطبة، واطلب فترة سماح معفاة من الإيجار أثناء الأعمال. وكانت مصاريف الصيانة للمكتب الذي عرضناه للإيجار بمساحة 760 م² تبلغ 120 جنيهًا للمتر شهريًا فوق الإيجار، ومعه سبعة مواقف. فاسأل عن عدد المواقف الإضافية التي يمكنك استئجارها.",
     },
   },
   // Innovo, completion and handover of The Place, 3 February 2025.
@@ -358,17 +340,17 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
   revolve: {
     en: {
       about:
-        "Revolve is a 15,000 m² mixed project by Town Writers near North 90 Street, planned with 152 office units, 36 retail units and 62 hotel units. The developer reported construction at 88% in 2025. It is a new building, so you would be among its first tenants.",
+        "Revolve is a 15,000 m² mixed project by Town Writers on the Tahrir Axis, opposite the Bellagio compound. North 90 Street is about two minutes away by car and the American University about five. The plan has 152 office units, 36 retail units and 62 hotel units, and the developer reported construction at 88% in 2025.",
       suits:
-        "It suits a large company that wants to bring several offices into one new address. The space we have listed here is 4,300 m², finished, which is enough for about 350 to 430 people at 10 to 12 m² each. If you need to move in this quarter, compare finished floors in 5A or Three Towers.",
+        "It suits a large company that wants to bring several offices into one new address. The space we have listed here is 4,300 m², finished, which is enough for about 350 to 430 people at 10 to 12 m² each. If you need to move in this quarter, compare finished offices in 5A or furnished ones in Enawalks.",
       ask:
         "Ask for the handover date in the contract, with a penalty if it slips, and visit the site to see what is finished. On a new building, also ask who will manage it, what the first-year service charge is based on, and when the lifts, power and fibre lines go live.",
     },
     ar: {
       about:
-        "Revolve مشروع متعدد الاستخدامات من تطوير تاون رايترز على مساحة 15,000 م² قرب شارع التسعين الشمالي، وتشمل خطته 152 وحدة إدارية و36 وحدة تجارية و62 وحدة فندقية. وأعلن المطور وصول نسبة الإنشاء إلى 88% في 2025. ولأنه مبنى جديد، ستكون من أوائل مستأجريه.",
+        "Revolve مشروع متعدد الاستخدامات من تطوير تاون رايترز على مساحة 15,000 م²، يقع على محور التحرير أمام كمبوند Bellagio. ويبعد شارع التسعين الشمالي نحو دقيقتين بالسيارة، والجامعة الأمريكية نحو خمس دقائق. وتشمل خطته 152 وحدة إدارية و36 وحدة تجارية و62 وحدة فندقية، وأعلن المطور وصول نسبة الإنشاء إلى 88% في 2025.",
       suits:
-        "يناسب شركة كبيرة تريد جمع عدة مكاتب في عنوان جديد واحد. فالمساحة التي عرضناها هنا تبلغ 4,300 م² متشطبة، وتكفي نحو 350 إلى 430 موظفًا بمعدل 10 إلى 12 م² للفرد. وإذا كنت تحتاج إلى الانتقال خلال أسابيع، فقارنه بالمساحات المتشطبة في 5A أو Three Towers.",
+        "يناسب شركة كبيرة تريد جمع عدة مكاتب في عنوان جديد واحد. فالمساحة التي عرضناها هنا تبلغ 4,300 م² متشطبة، وتكفي نحو 350 إلى 430 موظفًا بمعدل 10 إلى 12 م² للفرد. وإذا كنت تحتاج إلى الانتقال خلال أسابيع، فقارنه بالمساحات المتشطبة في 5A أو المفروشة في Enawalks.",
       ask:
         "اطلب كتابة موعد التسليم في العقد مع غرامة تأخير، وزر الموقع لترى ما اكتمل منه. وفي المباني الجديدة، اسأل أيضًا عن الجهة التي ستدير المبنى، وعلى أي أساس حُسبت مصاريف الصيانة في السنة الأولى، ومتى تعمل المصاعد والكهرباء وخطوط الألياف الضوئية.",
     },
@@ -407,24 +389,6 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
         "يناسب الشركات التي تتعامل مع الوزارات أو شركات المقاولات في العاصمة الإدارية، وتريد أن يبقى موظفوها في التجمع الخامس. تبدأ المكاتب من نحو 50 م²، وتتوفر مبانٍ كاملة للمقرات الرئيسية. وإذا كان وجودك على شارع التسعين نفسه ضروريًا، فقارنه بمشروع One Ninety من المطور نفسه.",
       ask:
         "كثير من الوحدات هنا كور آند شل، فالإيجار المعروض لا يشمل التشطيب. وتراوح معظم الإيجارات بالجنيه في الوحدات التي عرضناها بين 1,000 و1,500 جنيه للمتر، وحيثما ذُكرت الصيانة كانت مشمولة. وقد يتساوى إيجار مكتب متشطب هنا مع آخر غير متشطب، فاسأل عن النوعين قبل أن تخطط للتشطيب.",
-    },
-  },
-  "three-towers": {
-    en: {
-      about:
-        "Three Towers is an office building by Emaar Misr in New Cairo. What sets it apart is size. The offices we have listed here started at 400 m² and went up to 2,140 m², most of them finished or furnished, on the lower floors.",
-      suits:
-        "It suits a company of 40 people or more that wants large, ready space without paying in dollars. In our listings the rents were in pounds, at about EGP 1,200 to EGP 1,600 per m². A team under 30 will find better sizes in Mivida Business Park or The Place, also by Emaar.",
-      ask:
-        "Ask about the service charge first, because here it is usually added to the rent. In most units that stated it, it was 10%, and in a 1,000 m² office it was a fixed EGP 70,000 a month. Parking is limited for floors this large. That same office came with six spaces, so plan staff transport early.",
-    },
-    ar: {
-      about:
-        "Three Towers مبنى إداري من تطوير إعمار مصر في التجمع الخامس. وأكثر ما يميزه مساحاته الكبيرة، فالمكاتب التي عرضناها هنا بدأت من 400 م² ووصلت إلى 2,140 م²، ومعظمها متشطب أو مفروش وفي الأدوار الأولى.",
-      suits:
-        "يناسب الشركات التي يبلغ عدد موظفيها 40 أو أكثر، وتريد مساحة كبيرة جاهزة دون أن تدفع بالدولار. فالإيجارات في الوحدات التي عرضناها كانت بالجنيه، بنحو 1,200 إلى 1,600 جنيه للمتر. أما الفريق الذي يقل عن 30 شخصًا فسيجد مساحات أنسب في Mivida Business Park أو The Place، وهما من تطوير إعمار أيضًا.",
-      ask:
-        "ابدأ بالسؤال عن مصاريف الصيانة، لأنها تضاف هنا إلى الإيجار غالبًا. ففي معظم الوحدات التي ذُكرت فيها بلغت 10%، وفي مكتب مساحته 1,000 م² كانت مبلغًا ثابتًا قدره 70,000 جنيه شهريًا. والمواقف محدودة لمساحات بهذا الحجم، فقد كان مع المكتب نفسه ستة مواقف، لذلك خطط لانتقالات الموظفين مبكرًا.",
     },
   },
   "top-90": {
@@ -484,17 +448,17 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
   "u-venues": {
     en: {
       about:
-        "U-Venues is the first project by El Sewedy Developments, a sister company of Elsewedy Electric. It stands at the entrance to New Cairo near District 5, with direct access from the Cairo-Sokhna Highway. It has 20,000 m² of shops and restaurants and 15,000 m² of offices. %Arabica, La Serre and Gourmet are among the tenants.",
+        "U-Venues is the first project by El Sewedy Developments, a sister company of Elsewedy Electric. It stands in the Choueifat area at the entrance to New Cairo, about 150 m from 5A and less than a kilometre from One Ninety. It has 20,000 m² of shops and restaurants and 15,000 m² of offices. %Arabica, La Serre and Gourmet are among the tenants.",
       suits:
-        "It suits a company that wants a newer building, a strong restaurant line-up downstairs and quick access from the highway. Offices start at about 50 m². It is priced as a premium address, so if you like the location but not the rent, compare District 5 next door, where many offices are priced in pounds.",
+        "It suits a company that wants a newer building, a strong restaurant line-up downstairs and quick access from the Ring Road. Offices start at about 50 m². It is priced as a premium address, so if you like the location but not the rent, compare Downtown, about 1.4 km away, where finished offices have been USD 10 to 15 per m² cheaper.",
       ask:
         "Work with the full monthly figure. The offices we have listed asked about USD 45 per m² finished and USD 40 as core and shell, and a service charge of USD 5 per m² came on top. For 100 m² finished, that is USD 5,000 a month, not 4,500. Ask which exchange rate the contract uses.",
     },
     ar: {
       about:
-        "U-Venues أول مشروعات السويدي للتطوير، الشركة الشقيقة لـElsewedy Electric. يقع عند مدخل التجمع الخامس قرب District 5، وله وصول مباشر من طريق القاهرة السخنة. ويضم 20,000 م² من المحلات والمطاعم و15,000 م² من المكاتب. ومن مستأجريه Arabica وLa Serre وGourmet.",
+        "U-Venues أول مشروعات السويدي للتطوير، الشركة الشقيقة لـElsewedy Electric. يقع في منطقة الشويفات عند مدخل التجمع الخامس، على بُعد نحو 150 مترًا من 5A وأقل من كيلومتر من One Ninety. ويضم 20,000 م² من المحلات والمطاعم و15,000 م² من المكاتب. ومن مستأجريه Arabica وLa Serre وGourmet.",
       suits:
-        "يناسب الشركة التي تريد مبنى أحدث ومطاعم معروفة أسفل المكتب ووصولًا سريعًا من الطريق السريع. وتبدأ المكاتب من نحو 50 م². وأسعاره في الفئة المرتفعة، فإذا أعجبك الموقع ولم يناسبك الإيجار، فقارنه بمشروع District 5 المجاور، حيث تُسعَّر مكاتب كثيرة بالجنيه.",
+        "يناسب الشركة التي تريد مبنى أحدث ومطاعم معروفة أسفل المكتب ووصولًا سريعًا من الطريق الدائري. وتبدأ المكاتب من نحو 50 م². وأسعاره في الفئة المرتفعة، فإذا أعجبك الموقع ولم يناسبك الإيجار، فقارنه بمشروع Downtown الذي يبعد نحو 1.4 كم، حيث كانت المكاتب المتشطبة أقل بنحو 10 إلى 15 دولارًا للمتر.",
       ask:
         "احسب التكلفة الشهرية كاملة. فالمكاتب التي عرضناها كانت بنحو 45 دولارًا للمتر متشطبة و40 دولارًا كور آند شل، تضاف إليها صيانة قدرها 5 دولارات للمتر. أي أن مكتبًا متشطبًا مساحته 100 م² يكلف 5,000 دولار شهريًا لا 4,500. واسأل عن سعر الصرف الذي يعتمده العقد.",
     },
@@ -502,7 +466,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
   "waterway-1": {
     en: {
       about:
-        "Waterway 1 is a retail and office strip by The Waterway Developments on the Mohamed Naguib Axis. The developer also built 5A and Waterway 2. The offices we have listed here were large and finished, at 500 and 700 m².",
+        "Waterway 1 is a retail and office strip by The Waterway Developments on the Mohamed Naguib Axis. Trivium Square is on the same junction, about 200 m away, and North 90 Street runs past the corner. The offices we have listed here were large and finished, at 500 and 700 m².",
       suits:
         "It suits a company of 45 to 70 people that wants one finished floor in a low building, with restaurants within reach. Both rent and sale have been on offer. If you need less than 300 m², look at Waterway 2, where smaller offices come up more often.",
       ask:
@@ -510,7 +474,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
     },
     ar: {
       about:
-        "Waterway 1 شريط من المحلات والمكاتب من تطوير ذا ووتر واي على محور محمد نجيب، وللمطور أيضًا مشروعا 5A وWaterway 2. والمكاتب التي عرضناها هنا كانت كبيرة ومتشطبة، بمساحتي 500 و700 م².",
+        "Waterway 1 شريط من المحلات والمكاتب من تطوير ذا ووتر واي على محور محمد نجيب. ويقع Trivium Square على بُعد نحو 200 متر منه، وشارع التسعين الشمالي عند الزاوية نفسها. والمكاتب التي عرضناها هنا كانت كبيرة ومتشطبة، بمساحتي 500 و700 م².",
       suits:
         "يناسب الشركات التي يتراوح عدد موظفيها بين 45 و70، وتريد مساحة واحدة متشطبة في مبنى منخفض والمطاعم قريبة منها. وقد عُرضت فيه مكاتب للإيجار وأخرى للبيع. وإذا كنت تحتاج إلى أقل من 300 م²، فعاين Waterway 2 حيث تتوفر المكاتب الأصغر أكثر.",
       ask:
@@ -538,7 +502,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
   "waterway-the-view": {
     en: {
       about:
-        "The View is a business park by The Waterway Developments on South 90 Street, close to the American University in Cairo. The developer also built 5A and the Waterway strips in New Cairo. The office we have listed here was core and shell on the second floor, 129 m², for sale.",
+        "The View is a business park by The Waterway Developments on South 90 Street, close to the American University in Cairo. It is about 550 m from EDNC, so the restaurants and shops there are within walking distance. The office we have listed here was core and shell on the second floor, 129 m², for sale.",
       suits:
         "It suits a company that plans to stay for years and prefers to own and design its office. It also suits an investor who wants a unit near the university. If you want to rent and move in soon, EDNC is on the same side of the university and has finished offices for rent.",
       ask:
@@ -546,7 +510,7 @@ export const PROJECT_NOTES: Record<string, { en: ProjectNote; ar: ProjectNote }>
     },
     ar: {
       about:
-        "The View مشروع بيزنس بارك من تطوير ذا ووتر واي على شارع التسعين الجنوبي، بالقرب من الجامعة الأمريكية بالقاهرة. وللمطور نفسه 5A ومشروعات Waterway الأخرى في التجمع الخامس. والمكتب الذي عرضناه هنا كان للبيع، كور آند شل في الدور الثاني بمساحة 129 م².",
+        "The View مشروع بيزنس بارك من تطوير ذا ووتر واي على شارع التسعين الجنوبي، بالقرب من الجامعة الأمريكية بالقاهرة. ويبعد نحو 550 مترًا عن EDNC، فمطاعمه ومحلاته على مسافة سير. والمكتب الذي عرضناه هنا كان للبيع، كور آند شل في الدور الثاني بمساحة 129 م².",
       suits:
         "يناسب الشركة التي تخطط للبقاء سنوات، وتفضل أن تتملك مكتبها وتصممه بنفسها. ويناسب كذلك المستثمر الذي يريد وحدة قريبة من الجامعة. أما إذا كنت تريد الاستئجار والانتقال قريبًا، فمشروع EDNC بجوار الجامعة أيضًا وفيه مكاتب متشطبة للإيجار.",
       ask:

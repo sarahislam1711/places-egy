@@ -16,7 +16,7 @@ const FACT_BULLETS = [
   "Founded in 2017 as Eight Developments — affiliate of ARO Holding — and rebranded to Town Writers in 2023 following an alliance with LXIAS",
   "Led by Founder and Chairman Engineer Omar El Saadawy and CEO Mohamed Abdel Fattah",
   "50+ projects across New Cairo, the New Administrative Capital, El Gouna, and Sheikh Zayed",
-  "Two flagship commercial projects on North 90 Street, New Cairo: Revolve Mall (strip mall) and Quadro (business building)",
+  "Two flagship commercial projects in New Cairo: Revolve Mall on the Tahrir Axis (strip mall) and Quadro on North 90 Street (business building)",
   "EGP 1.8 billion in cumulative construction investment allocated for 2025–2026, with Revolve Mall reaching 88% construction completion",
 ];
 
@@ -50,7 +50,7 @@ const townWritersOrganizationSchema = {
     addressLocality: "New Cairo",
   },
   description:
-    "Town Writers Developments — formerly Eight Developments — is the narrative-driven real estate developer behind New Cairo's Revolve Mall and Quadro on North 90 Street, with a portfolio of more than 50 commercial and residential projects across New Cairo and the New Administrative Capital.",
+    "Town Writers Developments — formerly Eight Developments — is the narrative-driven real estate developer behind New Cairo's Revolve Mall on the Tahrir Axis and Quadro on North 90 Street, with a portfolio of more than 50 commercial and residential projects across New Cairo and the New Administrative Capital.",
 };
 
 export default function TownWritersPage() {
@@ -112,7 +112,7 @@ export default function TownWritersPage() {
             Town Writers Developments
           </h1>
           <p className="text-base md:text-lg text-white/90 font-medium mb-8 max-w-4xl">
-            Town Writers Developments — formerly Eight Developments — is the narrative-driven real estate developer behind New Cairo's Revolve Mall and Quadro on North 90 Street, with a portfolio of more than 50 commercial and residential projects across New Cairo and the New Administrative Capital.
+            Town Writers Developments — formerly Eight Developments — is the narrative-driven real estate developer behind New Cairo's Revolve Mall on the Tahrir Axis and Quadro on North 90 Street, with a portfolio of more than 50 commercial and residential projects across New Cairo and the New Administrative Capital.
           </p>
           <a href="#projects">
             <Button
@@ -184,13 +184,11 @@ export default function TownWritersPage() {
               <strong className="text-primary font-semibold">New Cairo</strong>, the{" "}
               <strong className="text-primary font-semibold">New Administrative Capital</strong>,{" "}
               <strong className="text-primary font-semibold">El Gouna</strong>, and{" "}
-              <strong className="text-primary font-semibold">Sheikh Zayed</strong>, with a deliberate focus on commercial and mixed-use destinations alongside select residential developments. In New Cairo, the company's commercial footprint is anchored on{" "}
-              <strong className="text-primary font-semibold">North 90 Street</strong>
-              {" "}with two flagship projects:{" "}
-              <span className="text-accent font-medium">Revolve Mall</span>, a strip mall reaching{" "}
+              <strong className="text-primary font-semibold">Sheikh Zayed</strong>, with a deliberate focus on commercial and mixed-use destinations alongside select residential developments. In New Cairo, the company's commercial footprint rests on two flagship projects:{" "}
+              <span className="text-accent font-medium">Revolve Mall</span> on the Tahrir Axis, a strip mall reaching{" "}
               <strong className="text-primary font-semibold">88% construction completion</strong>
               {" "}in 2025, optimized for high-footfall retail and administrative units near the AUC corridor, and{" "}
-              <span className="text-accent font-medium">Quadro</span>, the company's business building development on the same axis.
+              <span className="text-accent font-medium">Quadro</span>, the company's business building development on North 90 Street.
             </p>
           </div>
         </div>

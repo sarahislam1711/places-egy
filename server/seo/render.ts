@@ -74,6 +74,7 @@ import { PROJECT_PAGE_MIN_UNITS, projectOfListing, projectSlug as projectSlugOf,
 import { projectPageCopy, type ProjectPageCopy } from "../../client/src/lib/project-page-copy";
 import { PROJECT_NOTES, isolateNames } from "../../client/src/lib/project-notes";
 import { projectMarketFacts } from "../../client/src/lib/project-market";
+import { nearbyProjects } from "../../client/src/lib/project-nearby";
 
 export const SITE = "https://places-egy.com";
 export const PAGE_SIZE = 48;
@@ -1227,11 +1228,15 @@ function projectNotesHtml(project: Project, inventory: SeoListing[], headings: P
   if (!note) return "";
   const text = (s: string) => esc(lang === "ar" ? isolateNames(s) : s);
   const market = projectMarketFacts(project, inventory, lang);
+  const nearby = nearbyProjects(project, inventory, lang);
   return (
     `<h2>${esc(headings.heading)}</h2><p>${text(note.about)}</p>` +
     `<h3>${esc(headings.suits)}</h3><p>${text(note.suits)}</p>` +
     `<h3>${esc(headings.ask)}</h3><p>${text(note.ask)}</p>` +
-    (market.length ? `<h3>${esc(headings.market)}</h3><ul>${market.map((m) => `<li>${text(m)}</li>`).join("")}</ul>` : "")
+    (market.length ? `<h3>${esc(headings.market)}</h3><ul>${market.map((m) => `<li>${text(m)}</li>`).join("")}</ul>` : "") +
+    (nearby.length
+      ? `<h3>${esc(headings.nearby)}</h3><ul>${nearby.map((n) => `<li><a href="${lang === "ar" ? localHref(n.path, "ar") : n.path}">${esc(lang === "ar" ? projectNameAr(n.project.name) : n.project.name)}</a>${lang === "ar" ? "، " : ", "}${text(n.facts.join(lang === "ar" ? "، " : ", "))}</li>`).join("")}</ul>`
+      : "")
   );
 }
 
@@ -1292,7 +1297,7 @@ export async function renderProjectAr(slug: string): Promise<string | null> {
   html = injectJsonLd(html, itemListSchema({ name: copy.h1, url: path, items: rows.slice(0, 48).map((l) => ({ name: listingTitleAr(l), url: hasArabic(l) ? arabicListingPath(l) : l.path })) }));
   return injectBody(
     html,
-    `<p>${esc(copy.eyebrow)}</p><h1>${esc(copy.h1)}</h1><p>${esc(copy.intro)}</p>` +
+    `<p>${esc(copy.eyebrow)}</p><h1>${esc(copy.h1)}</h1><p>${esc(isolateNames(copy.intro))}</p>` +
       projectFactsHtml(rows, "ar") +
       `<h2>${esc(copy.listHeading)}</h2>` +
       listingLinksAr(rows) +

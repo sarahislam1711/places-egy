@@ -33,6 +33,7 @@ import {
 import { projectPageCopy } from "@/lib/project-page-copy";
 import { PROJECT_NOTES, isolateNames } from "@/lib/project-notes";
 import { projectMarketFacts } from "@/lib/project-market";
+import { nearbyProjects } from "@/lib/project-nearby";
 import NotFound from "@/pages/not-found";
 
 const SITE = "https://places-egy.com";
@@ -134,6 +135,7 @@ export default function ProjectDetailPage() {
 
   const note = PROJECT_NOTES[projectSlug(project.name)]?.[isAr ? "ar" : "en"];
   const market = projectMarketFacts(project, all, isAr ? "ar" : "en");
+  const nearby = nearbyProjects(project, all, isAr ? "ar" : "en");
   // Keeps Latin names and numbers in order inside Arabic sentences.
   const text = (s: string) => (isAr ? isolateNames(s) : s);
 
@@ -178,8 +180,8 @@ export default function ProjectDetailPage() {
             <div className="grid lg:grid-cols-[1fr_1.1fr] gap-6 lg:gap-14 items-end">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">{copy.eyebrow}</p>
-                <h1 className="mt-3 text-[2.1rem] md:text-5xl font-serif font-bold text-primary leading-[1.05] tracking-[-0.03em] text-balance">{copy.h1}</h1>
-                <p className="mt-4 text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl line-clamp-3 md:line-clamp-none">{copy.intro}</p>
+                <h1 className="mt-3 text-[2.1rem] md:text-5xl font-serif font-bold text-primary leading-[1.05] tracking-[-0.03em] text-balance">{isAr ? text(copy.h1).replace(/ (?=\d)/g, "\u00a0") : copy.h1}</h1>
+                <p className="mt-4 text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">{text(copy.intro)}</p>
                 <div data-cta-row className="mt-6 flex items-center gap-3">
                   <RequirementsTrigger config={{ intent: deals.length === 1 && deals[0] === "sale" ? "buy" : "rent", pageName: `Project page: ${project.name}` }} fallbackHref={href("/contact")}>
                     <Button size="lg" className="bg-accent hover:bg-accent/90 text-white font-semibold px-5 md:px-7 h-12 md:h-13 text-[15px] md:text-base">
@@ -295,6 +297,26 @@ export default function ProjectDetailPage() {
                   )}
                 </div>
               </div>
+              {nearby.length > 0 && (
+                <>
+                  <h3 className="mt-12 text-xl md:text-2xl font-serif font-bold text-primary text-balance">{copy.notes.nearby}</h3>
+                  <ul className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+                    {nearby.map((n) => (
+                      <li key={n.path}>
+                        <Link href={href(n.path)} className="group block h-full rounded-2xl bg-surface p-5 md:p-6">
+                          <span className="flex items-start justify-between gap-3 font-serif text-lg font-bold text-primary group-hover:text-accent transition-colors">
+                            {isAr ? projectNameAr(n.project.name) : n.project.name}
+                            <ArrowRight className="mt-1.5 h-4 w-4 shrink-0 text-accent rtl:rotate-180" aria-hidden />
+                          </span>
+                          {n.facts.map((f) => (
+                            <span key={f} className="mt-1.5 block text-base text-muted-foreground">{text(f)}</span>
+                          ))}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
           </section>
         )}

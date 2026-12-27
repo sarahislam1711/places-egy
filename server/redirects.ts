@@ -226,6 +226,12 @@ export const PERMANENT_REDIRECTS: Record<string, string> = {
   "/ar/glossary": "/ar/guides",
   // Page 1 of the listings index is the index itself.
   "/listings/page/1": "/listings",
+  // Too little is known about these two for a useful page (user, 27 Dec):
+  // their addresses go to the developer. Their listings stay live.
+  "/projects/three-towers": "/developers/emaar",
+  "/ar/projects/three-towers": "/ar/developers/emaar",
+  "/projects/mivida-linea": "/developers/emaar",
+  "/ar/projects/mivida-linea": "/ar/developers/emaar",
   "/ar/listings/page/1": "/ar/listings",
 };
 

@@ -119,8 +119,6 @@ export const PROJECTS: Project[] = [
   { name: "Mivida Business Park", type: "business-park", location: "New Cairo · South 90 Street", developer: "emaar", image: "/images/Mivida-Business-Park.jpg" },
   { name: "Mivida The Place", type: "business-park", location: "New Cairo · South 90 Street", developer: "emaar", image: "/images/Mivida-The-Place.jpg" },
   { name: "Mivida My Park", type: "business-park", location: "New Cairo · South 90 Street", developer: "emaar", image: "/images/Mivida-my-park.jpg" },
-  { name: "Mivida Linea", type: "business-building", location: "New Cairo · South 90 Street", developer: "emaar", image: "/images/Mivida-Linea.webp" },
-  { name: "Three Towers", type: "business-building", location: "New Cairo", developer: "emaar", image: "/images/Three-towers.jpeg" },
 
   // ─── Arabella ────────────────────────────────────────────────────
   { name: "Enawalks", type: "mixed-use", location: "New Cairo · South 90 Street", developer: "arabella", image: "/images/Enawalks.webp" },
@@ -192,7 +190,7 @@ export const PROJECTS: Project[] = [
 
   // ─── Town Writers Developments ───────────────────────────────────
   { name: "Quadro", type: "business-building", location: "New Cairo · North 90 Street", developer: "town-writers", image: "/images/Quadro .jpeg" },
-  { name: "Revolve", type: "strip-mall", location: "New Cairo · North 90 Street", developer: "town-writers", image: "/images/Revolve.jpeg" },
+  { name: "Revolve", type: "strip-mall", location: "New Cairo · Tahrir Axis", developer: "town-writers", image: "/images/Revolve.jpeg" },
 
   // ─── Larz Developments ───────────────────────────────────────────
   { name: "KOV", type: "strip-mall", location: "New Cairo · South 90 Street", developer: "larz", image: "/images/KOV.jpeg" },
