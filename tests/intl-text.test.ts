@@ -69,18 +69,21 @@ test("no listing counts or filler lines", () => {
   }
 });
 
-test("built pages are live and paired in both languages", () => {
-  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES]);
-  assert.deepEqual([...TR_LIVE], [...INTL_PAGES]);
+test("built pages exist in both languages; reviewed ones are live and paired", () => {
   for (const p of INTL_PAGES) {
     for (const lang of LANGS) {
       assert.ok(builtInIntl(p === "/" ? `/${lang}` : `/${lang}${p}`), `${lang}${p} built`);
+    }
+  }
+  for (const p of ZH_LIVE) {
+    for (const lang of LANGS) {
       assert.equal(hasTwin(p, lang), true, `${lang}${p} live`);
     }
     const langs = alternatesFor(p).map((a) => a.hreflang);
     assert.ok(langs.includes("zh-Hans") && langs.includes("tr"), `alternates for ${p}`);
   }
-  assert.equal(builtInIntl("/zh/income-property"), false);
-  assert.equal(builtInIntl("/tr/rent/maadi"), false);
+  assert.equal(builtInIntl("/zh/income-property"), true);
+  assert.equal(hasTwin("/income-property", "zh"), false);
+  assert.equal(builtInIntl("/tr/rent/6th-october"), false);
   assert.equal(builtInIntl("/zh/locations/maadi"), false);
 });
