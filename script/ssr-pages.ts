@@ -103,6 +103,8 @@ export const STATIC_PAGE_COMPONENTS: Record<string, string> = {
   "/zh/guides/foreign-company-office-egypt": "guides/zh/foreign-company-office-egypt",
   "/tr/guides/foreign-company-office-egypt": "guides/tr/foreign-company-office-egypt",
   "/tr/why-places": "why-places",
+  "/zh/services": "services",
+  "/tr/services": "services",
   "/privacy-policy": "privacy-policy",
   "/terms-of-service": "terms-of-service",
 };

@@ -357,6 +357,11 @@ export default function BuyVsRentOfficeCairoGuide() {
           to benchmark the rent side of the equation.
         </li>
         <li>
+          Leaning towards buying? See how a new office from the developer
+          compares with a resale unit in our{" "}
+          <Link href="/faqs/rent-buy-resale">rent, buy or resale FAQ</Link>.
+        </li>
+        <li>
           <Link href="/contact">
             Talk to a PLACES advisor
           </Link>{" "}

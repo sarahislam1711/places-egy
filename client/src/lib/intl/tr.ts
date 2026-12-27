@@ -514,6 +514,47 @@ export const TR: IntlText = {
     learnMore: "Daha fazla bilgi",
   },
 
+  servicesIndex: {
+    h1: "Mısır'da Ofis Gayrimenkul Hizmetleri",
+    intro:
+      "PLACES, Mısır'da idari ofis gayrimenkulünün tüm döngüsünü kapsayan beş uzman hizmet sunar: kiralama ve satın almadan yeniden satışa ve yatırım danışmanlığına kadar. Her hizmet farklı bir karar için tasarlanmıştır: ofis kiralamak, satın almak, satmak ya da kira geliri için yatırım yapmak.",
+    heroAlt: "Mısır'da ofis alanı",
+    promise: { title: "Kiracılar için ücretsiz", text: "Şirketinizi bir ofis kiralamasında temsil ettiğimizde ücretimizi, sözleşme imzalandıktan sonra mülk sahibi öder." },
+    points: ["Kiralama, satın alma ve yeniden satış", "Yatırım ve kira geliri danışmanlığı", "Ücretsiz kiracı temsili"],
+    talk: "Bir danışmanla görüşün",
+    ourServices: "Hizmetlerimiz",
+    ourServicesLead: "Beş hizmet alanı, tek ekip. Yapmak istediğinize uyan hizmetle başlayın. Kiracı temsili sayfası Türkçedir, diğer hizmet sayfaları şimdilik İngilizcedir.",
+    whichTitle: "Hangi hizmete ihtiyacım var?",
+    whichLead: "Durumunuza uygun başlangıç noktasını bulun. Emin değilseniz bir danışmanımız sizi yönlendirir.",
+    guidance: {
+      "tenant-representation": {
+        situation: "Şirketiniz için ofis kiralıyorsunuz",
+        answer: "Kahire genelinde ofisinizi bulur, karşılaştırır, pazarlığını yapar ve imzalamadan önce kira sözleşmesini inceleriz. Ücretimizi mülk sahibi öder.",
+      },
+      "primary-property": {
+        situation: "Geliştiriciden yeni bir birim satın almak istiyorsunuz",
+        answer: "Projeden ve yeni lansmanlı birimler; taahhütte bulunmadan önce birim, geliştirici ve ödeme planı değerlendirilir.",
+      },
+      "property-resale": {
+        situation: "Hemen hazır bir birim istiyorsunuz ya da biriminizi satıyorsunuz",
+        answer: "Benzer işlemlere dayalı dürüst fiyatlandırma, ciddi alıcılar ve teslime kadar takip edilen mülkiyet devri.",
+      },
+      "investment-consultation": {
+        situation: "Nereye yatırım yapacağınızdan emin değilsiniz",
+        answer: "Hedeflerinize, risk iştahınıza ve hedef getirinize göre getiri potansiyeli, boşluk oranları ve değer artışının tarafsız analizi.",
+      },
+      "income-generating-property": {
+        situation: "Kira getiren bir birim istiyorsunuz",
+        answer: "Birimler kiracı talebi, gerçekçi net getiri, bina yönetimi ve gelirinizi koruyan kira şartlarına göre değerlendirilir.",
+      },
+    },
+    guideBefore: "Kiralamak mı satın almak mı, hâlâ karar veremediniz mi? ",
+    guideLink: "Kahire'de ofis satın alma ile kiralama rehberimizi okuyun (İngilizce)",
+    ctaTitle: "Hangi hizmetin uygun olduğundan emin değil misiniz?",
+    ctaText: "Ne yapmak istediğinizi anlatın, size doğru başlangıç noktasını önerelim.",
+    listName: "PLACES Hizmetleri",
+  },
+
   tenantRepCallout: {
     rent: {
       title: "Ofisinizi tek başınıza aramayın",
@@ -1275,6 +1316,10 @@ export const TR: IntlText = {
   },
 
   pageMeta: {
+    "/services": {
+      title: "Mısır'da Ofis Gayrimenkul Hizmetleri | PLACES",
+      description: "Mısır'da ofis gayrimenkul hizmetleri: kiracı temsili (kiracılar için ücretsiz), geliştiriciden satın alma, yeniden satış, yatırım danışmanlığı ve kira getiren mülk.",
+    },
     "/guides/office-rental-prices-cairo-2026": {
       title: "Kahire Ofis Kira Fiyatları 2026, Bölgelere Göre | PLACES",
       description:

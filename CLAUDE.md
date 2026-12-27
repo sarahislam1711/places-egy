@@ -13,7 +13,6 @@ Single source of truth: the `@theme` block in `client/src/index.css`. Use the to
 | `primary` / `foreground` | `#111111` | Body text, headings, dark sections, footer |
 | `background` / `secondary` | `#F8F5F1` | Page background (light warm beige, lightened from `#F5F0EA` on 19 Dec at the user's request). The light navbar uses it too. Do not switch pages to white. |
 | `surface` | `#F1ECE5` | Soft panels and cards on the beige (was `#EEE8E0`) |
-| `tint-rose` / `tint-sand` / `tint-stone` | `#F8E4DF` / `#F4E9D2` / `#EBE7DF` | Card colours, picked with `tint(i, columns)` from `lib/tints.ts`. For cards in a grid (services, steps, areas, guides, FAQs, developers, tools). Not for listing cards, forms or tables of details. Red `accent` text passes on all three (4.5:1); no faded text under `/70` |
 | `muted` | `#E8E3DC` | Skeletons, quiet fills |
 | `muted-foreground` | `#444444` | Secondary text (9.0:1 on beige) |
 | `border` | `#D4CFC8` | Hairlines, input borders |
@@ -63,7 +62,8 @@ Type scale in use:
 
 ## Design rules
 
-- No white boxes or cards on the beige: `tint()` colours for cards in a grid, soft `bg-surface` for single panels.
+- No white boxes or cards on the beige: soft `bg-surface` panels for cards and boxes. The rose/sand/stone card colours (`tint-rose` `#F8E4DF`, `tint-sand` `#F4E9D2`, `tint-stone` `#EBE7DF`, via `toolTint()` in `lib/tints.ts`) are for the tools pages only (user, 27 Dec); do not use them on any other page.
+- Favicon: white P on a black rounded tile (`favicon-48.png`, `favicon-192.png`, `apple-touch-icon.png`), one file for all themes; never a see-through icon.
 - No decorative lines or dividers between sections.
 - A change to one page type goes to every page of that type (rent + buy + income, EN + AR).
 - Arabic is RTL: use logical classes (`ms-`, `pe-`, `start-`, `text-start`) and check both directions. Radix components (dropdowns, menus, tabs) get their direction from `DirectionRoot` (`main.tsx`); don't hard-code `dir="ltr"` on them.

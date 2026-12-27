@@ -1,4 +1,4 @@
-import { tint } from "@/lib/tints";
+import { toolTint } from "@/lib/tints";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, ChevronRight, LayoutGrid } from "lucide-react";
@@ -217,7 +217,7 @@ export function ToolPage({ slug, inputs, result, carry, gated = true, children }
                 const ot = isAr ? findTool(s).ar : findTool(s).en;
                 return (
                   <li key={s}>
-                    <Link href={toolHref(s)} className={`group flex h-full items-start justify-between gap-6 rounded-2xl ${tint(i)} p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}>
+                    <Link href={toolHref(s)} className={`group flex h-full items-start justify-between gap-6 rounded-2xl ${toolTint(i)} p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}>
                       <span>
                         <span className="block font-serif text-lg font-bold text-primary transition-colors group-hover:text-accent md:text-xl">{ot.name}</span>
                         <span className="mt-2 block leading-relaxed text-muted-foreground">{ot.card}</span>

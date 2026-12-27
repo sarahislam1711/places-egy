@@ -466,6 +466,47 @@ export const ZH: IntlText = {
     learnMore: "了解更多",
   },
 
+  servicesIndex: {
+    h1: "埃及写字楼房地产服务",
+    intro:
+      "PLACES 提供五项专业服务，覆盖埃及写字楼房地产的完整周期，从租赁、购买到转售和投资咨询。每项服务对应一个不同的决定：租用写字楼、购买、出售，或为获取租金收益而投资。",
+    heroAlt: "埃及的写字楼空间",
+    promise: { title: "租户免费", text: "当我们代表贵公司租用写字楼时，佣金由业主在租约签署后支付。" },
+    points: ["租赁、购买与转售", "投资与收租咨询", "免费租户代表服务"],
+    talk: "联系顾问",
+    ourServices: "我们的服务",
+    ourServicesLead: "五个服务领域，一个团队。从最符合您需求的服务开始。租户代表页面提供中文，其余服务页面目前为英文。",
+    whichTitle: "我需要哪项服务？",
+    whichLead: "根据您的情况找到合适的起点。如果不确定，顾问会为您指明方向。",
+    guidance: {
+      "tenant-representation": {
+        situation: "为公司租用写字楼",
+        answer: "我们在开罗各地为您寻找、比较写字楼并代表您谈判，并在签约前审核租约。佣金由业主支付。",
+      },
+      "primary-property": {
+        situation: "想从开发商处购买新单位",
+        answer: "期房与新开盘单位，在您做出承诺前评估单位、开发商和付款计划。",
+      },
+      "property-resale": {
+        situation: "想立即购买现房，或出售自己的单位",
+        answer: "依据可比成交如实定价，对接有诚意的买家，并全程跟进产权过户直至交房。",
+      },
+      "investment-consultation": {
+        situation: "不确定该投资哪里",
+        answer: "根据您的目标、风险偏好和目标回报，客观分析收益潜力、空置率和资本增值。",
+      },
+      "income-generating-property": {
+        situation: "想要能收租的单位",
+        answer: "从租户需求、实际净收益、物业管理以及保障收入的租约条款等方面评估单位。",
+      },
+    },
+    guideBefore: "还在考虑租还是买？",
+    guideLink: "阅读开罗写字楼买与租对比指南（英文）",
+    ctaTitle: "不确定哪项服务适合您？",
+    ctaText: "告诉我们您的目标，我们会为您推荐合适的起点。",
+    listName: "PLACES 服务",
+  },
+
   tenantRepCallout: {
     rent: {
       title: "不必独自寻找",
@@ -1151,6 +1192,10 @@ export const ZH: IntlText = {
   },
 
   pageMeta: {
+    "/services": {
+      title: "埃及写字楼房地产服务 | PLACES",
+      description: "埃及写字楼房地产服务：租户代表（租户免费）、从开发商处购买、二手转售、投资咨询与收租型物业。",
+    },
     "/services/tenant-representation": {
       title: "埃及租户代表，开罗企业写字楼租赁 | PLACES",
       description:

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { memo, startTransition, useDeferredValue, useState, useMemo, useEffect, useRef } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/layout/Navbar";
@@ -58,7 +58,56 @@ function readFirstPage(): Listing[] | undefined {
     return undefined;
   }
 }
+const NO_LISTINGS: Listing[] = [];
 const cardPriority = (i: number): "high" | "eager" | undefined => (i === 0 ? "high" : i < 4 ? "eager" : undefined);
+
+// Memoized: when the full list replaces the embedded first page, or a filter
+// panel opens, cards whose listing didn't change aren't drawn again.
+const Card = memo(ListingCard);
+const CardAr = memo(ListingCardAr);
+
+/**
+ * The full download brings the same first listings as new objects. Hand back
+ * the ones already on screen where nothing changed, so their cards stay as is.
+ */
+function keepUnchanged(rows: Listing[], shown: Listing[] | undefined): Listing[] {
+  if (!shown) return rows;
+  const byId = new Map(shown.map((l) => [l.id, l]));
+  return rows.map((row) => {
+    const old = byId.get(row.id);
+    return old && JSON.stringify(old) === JSON.stringify(row) ? old : row;
+  });
+}
+
+/**
+ * Phones draw the first cards only, and the rest of the page's 48 on the first
+ * touch, scroll or key press, or once the end of the short list is near the
+ * screen (27 Dec, PageSpeed "Total Blocking Time": building 48 cards at once
+ * froze a slow phone for about a second). Wide screens show the end of the
+ * first cards straight away, so they get all 48 at once.
+ */
+const FIRST_CARDS = 6;
+const WAKE_EVENTS = ["scroll", "pointerdown", "touchstart", "wheel", "keydown"] as const;
+function useAllCards() {
+  const [all, setAll] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (all) return;
+    const show = () => startTransition(() => setAll(true));
+    WAKE_EVENTS.forEach((e) => window.addEventListener(e, show, { passive: true, once: true }));
+    const end = endRef.current;
+    const io = end && "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && show(), { rootMargin: "600px 0px" })
+      : null;
+    if (io) io.observe(end!);
+    else if (end) show();
+    return () => {
+      io?.disconnect();
+      WAKE_EVENTS.forEach((e) => window.removeEventListener(e, show));
+    };
+  });
+  return { all, endRef };
+}
 
 const SORT_LABELS: Record<SortOption, string> = {
   "newest": "Newest First",
@@ -171,9 +220,13 @@ export default function ListingsPage() {
     !routeParams.page && buildListingsSearch(initial) === "" ? readFirstPage() : undefined,
   );
   useEffect(() => document.getElementById(FIRST_PAGE_ID)?.remove(), []);
-  const { data: listings = [], isLoading, isPlaceholderData, error } = useQuery<Listing[]>({
+  const { all: allCards, endRef } = useAllCards();
+  const { data: latestListings = NO_LISTINGS, isLoading: isFetchingFirst, isPlaceholderData, error } = useQuery<Listing[]>({
     queryKey: ["listings"],
     placeholderData: firstPage,
+    // With the first page already in the HTML, the full list (~350 KB) waits
+    // for the visitor's first move, a filter, or the end of the first cards.
+    enabled: !firstPage || allCards || resultsKey !== "",
     // Serve cached data instantly on revisit; refetch in the background after
     // 60s. gcTime keeps the cache alive for 5 minutes after the page unmounts
     // so navigating away and back is instant.
@@ -188,9 +241,15 @@ export default function ListingsPage() {
         .eq("property_type", "admin")
         .order("updated_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return keepUnchanged(data, firstPage);
     },
   });
+  // Working through the full list happens in the background, in small steps,
+  // so it never blocks a tap or a scroll.
+  const listings = useDeferredValue(latestListings);
+  // Until that work is done the page still shows the previous list.
+  const isPartial = isPlaceholderData || listings === firstPage;
+  const isSettling = isFetchingFirst || (listings !== latestListings && listings.length === 0);
 
   // Live USD→EGP rate (server/fx.ts) so budget filtering and price sorting
   // compare USD and EGP listings at today's rate.
@@ -294,14 +353,23 @@ export default function ListingsPage() {
     }
   }, [filteredListings, sortBy, fxRate]);
 
+  // A filter with no match among the first 48 isn't "no results" yet.
+  const isLoading = isSettling || (isPartial && !error && sortedListings.length === 0);
+
   const page = Math.max(1, Number(routeParams.page) || 1);
   const pageCount = Math.max(1, Math.ceil(sortedListings.length / PAGE_SIZE));
   const pagedListings = sortedListings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const shownListings = allCards ? pagedListings : pagedListings.slice(0, FIRST_CARDS);
   // Filters can shrink the result set below the current page.
   useEffect(() => {
-    if (!isLoading && !isPlaceholderData && page > pageCount) navigate(listingsBase + window.location.search, { replace: true });
-  }, [isLoading, isPlaceholderData, page, pageCount, navigate, listingsBase]);
+    if (!isLoading && !isPartial && page > pageCount) navigate(listingsBase + window.location.search, { replace: true });
+  }, [isLoading, isPartial, page, pageCount, navigate, listingsBase]);
+  // Not on arrival: the page is at the top already (ScrollToTop in App.tsx), and
+  // asking again made phones lay out the whole page before showing it.
+  const scrolledForPage = useRef(page);
   useEffect(() => {
+    if (scrolledForPage.current === page) return;
+    scrolledForPage.current = page;
     window.scrollTo({ top: 0 });
   }, [page]);
 
@@ -367,7 +435,10 @@ export default function ListingsPage() {
   // SafeListingsMap.
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [desktopMapHidden, setDesktopMapHidden] = useState(true);
-  const [mapUnavailable, setMapUnavailable] = useState(() => typeof window !== "undefined" && !canDrawMaps());
+  // Testing for map support starts the graphics system (~60 ms on a slow
+  // phone), so it waits for the visitor's first move, like the later cards.
+  const [mapFailed, setMapUnavailable] = useState(false);
+  const mapUnavailable = mapFailed || ((allCards || viewMode === "map") && !canDrawMaps());
   const mapOpen = !mapUnavailable && (isDesktop ? !desktopMapHidden : viewMode === "map");
   const resultsView = viewMode === "list" ? "list" : "grid";
 
@@ -568,27 +639,28 @@ export default function ListingsPage() {
           <>
             {resultsView === "grid" ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {pagedListings.map((listing, i) =>
-                  isAr ? <ListingCardAr key={listing.id} listing={listing} priority={cardPriority(i)} /> : <ListingCard key={listing.id} listing={listing} variant="feature" priority={cardPriority(i)} />,
+                {shownListings.map((listing, i) =>
+                  isAr ? <CardAr key={listing.id} listing={listing} priority={cardPriority(i)} /> : <Card key={listing.id} listing={listing} variant="feature" priority={cardPriority(i)} />,
                 )}
               </div>
             ) : isAr ? (
               // The Arabic card has no list variant: the list view shows the
               // same cards one per row.
               <div className="space-y-3">
-                {pagedListings.map((listing, i) => (
-                  <ListingCardAr key={listing.id} listing={listing} priority={cardPriority(i)} />
+                {shownListings.map((listing, i) => (
+                  <CardAr key={listing.id} listing={listing} priority={cardPriority(i)} />
                 ))}
               </div>
             ) : (
               <div className="space-y-3">
-                {pagedListings.map((listing, i) => (
-                  <ListingCard key={listing.id} listing={listing} listView priority={cardPriority(i)} />
+                {shownListings.map((listing, i) => (
+                  <Card key={listing.id} listing={listing} listView priority={cardPriority(i)} />
                 ))}
               </div>
             )}
+            {!allCards && <div ref={endRef} aria-hidden />}
             {/* The page count is only known once the full list is in. */}
-            {!isPlaceholderData && <Pagination page={page} pageCount={pageCount} search={search} base={listingsBase} ar={isAr} />}
+            {!isPartial && <Pagination page={page} pageCount={pageCount} search={search} base={listingsBase} ar={isAr} />}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-center">

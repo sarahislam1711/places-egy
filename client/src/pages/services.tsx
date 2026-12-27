@@ -12,6 +12,8 @@ import { useLang } from "@/lib/ui-text";
 import { AR_PAGE_META } from "@/lib/page-meta";
 import { SERVICES_AR } from "@/lib/home-ar";
 import { SERVICE_COMMON_AR, SERVICES_INDEX_AR } from "@/lib/services-ar";
+import { intlText } from "@/lib/intl";
+import { hasTwin, pathIn } from "@/lib/i18n";
 
 // Keep in sync with the "/services" entry in script/prerender.ts (INDEX_ROUTES).
 const META = {
@@ -99,24 +101,46 @@ const GUIDANCE = [
 
 // English /services and its Arabic twin /ar/services (29 Nov): one template.
 export default function Services() {
-  const { isAr, href: L } = useLang();
-  const A = isAr ? SERVICES_INDEX_AR : null;
-  useDocumentMeta(isAr ? AR_PAGE_META["/ar/services"] : META);
-  const nameOf = (slug: string, en: string) => (A ? SERVICES_AR.find((x) => x.href === `/services/${slug}`)?.title ?? en : en);
+  const { isAr, lang, href: L } = useLang();
+  // Chinese and Turkish twins (batch 4, 27 Dec): same template, text from lib/intl.
+  const intl = intlText(lang);
+  const I = intl?.servicesIndex;
+  const A = isAr
+    ? { ...SERVICES_INDEX_AR, home: SERVICE_COMMON_AR.home, servicesLabel: SERVICE_COMMON_AR.services, talk: SERVICE_COMMON_AR.talk }
+    : intl && I
+      ? {
+          ...I,
+          home: intl.dealPages.home,
+          servicesLabel: intl.ui.services,
+          desc: Object.fromEntries(intl.services.map((c) => [c.href.split("/").pop()!, c.desc])) as Record<string, string>,
+          tags: Object.fromEntries(intl.services.map((c) => [c.href.split("/").pop()!, [...c.tags]])) as Record<string, string[]>,
+          imageAlt: Object.fromEntries(intl.services.map((c) => [c.href.split("/").pop()!, c.imageAlt])) as Record<string, string>,
+        }
+      : null;
+  const pagePath = intl ? pathIn("/services", lang) : isAr ? "/ar/services" : "/services";
+  useDocumentMeta(
+    intl
+      ? { ...intl.pageMeta["/services"], url: `https://places-egy.com${pagePath}`, ...(hasTwin("/services", intl.lang) ? {} : { robots: "noindex, follow" }) }
+      : isAr
+        ? AR_PAGE_META["/ar/services"]
+        : META,
+  );
+  const nameOf = (slug: string, en: string) =>
+    intl ? intl.services.find((x) => x.href === `/services/${slug}`)?.title ?? en : A ? SERVICES_AR.find((x) => x.href === `/services/${slug}`)?.title ?? en : en;
   const services = SERVICES.map((sv) =>
     A ? { ...sv, name: nameOf(sv.slug, sv.name), desc: A.desc[sv.slug], tags: A.tags[sv.slug], imageAlt: A.imageAlt[sv.slug] } : sv,
   );
   const guidance = GUIDANCE.map((g) => (A ? { ...g, ...A.guidance[g.slug], service: nameOf(g.slug, g.service) } : g));
-  const form = { intent: "other" as const, pageName: "Services" };
+  const form = { intent: "other" as const, pageName: `Services${intl ? ` (${lang.toUpperCase()})` : ""}` };
 
   return (
-    <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : undefined}>
+    <div className="min-h-screen flex flex-col font-sans bg-background" lang={isAr ? "ar" : intl ? (intl.lang === "zh" ? "zh-Hans" : "tr") : undefined}>
       <SchemaMarkup
         schema={breadcrumbSchema(
           A
             ? [
-                { name: SERVICE_COMMON_AR.home, url: L("/") },
-                { name: SERVICE_COMMON_AR.services, url: "/ar/services" },
+                { name: A.home, url: L("/") },
+                { name: A.servicesLabel, url: pagePath },
               ]
             : [
                 { name: "Home", url: "/" },
@@ -129,7 +153,7 @@ export default function Services() {
           "@context": "https://schema.org",
           "@type": "ItemList",
           name: A ? A.listName : "PLACES Services",
-          url: `https://places-egy.com${L("/services")}`,
+          url: `https://places-egy.com${pagePath}`,
           itemListElement: services.map((s, i) => ({
             "@type": "ListItem",
             position: i + 1,
@@ -147,10 +171,10 @@ export default function Services() {
 
       <main className="flex-1">
         <ServiceHero
-          crumbs={A ? [{ name: SERVICE_COMMON_AR.home, href: L("/") }, { name: SERVICE_COMMON_AR.services }] : [{ name: "Home", href: "/" }, { name: "Services" }]}
+          crumbs={A ? [{ name: A.home, href: L("/") }, { name: A.servicesLabel }] : [{ name: "Home", href: "/" }, { name: "Services" }]}
           title={A ? A.h1 : "Office Real Estate Services in Egypt"}
           intro={A ? A.intro : "PLACES offers five specialized services covering the full lifecycle of administrative office real estate in Egypt, from leasing and acquisition to resale and investment advisory. Each one is built for a different decision: renting an office, buying one, selling one, or investing for income."}
-          primary={{ label: A ? SERVICE_COMMON_AR.talk : "Talk to an advisor", href: L("/contact"), form }}
+          primary={{ label: A ? A.talk : "Talk to an advisor", href: L("/contact"), form }}
           image="/images/general-office.jpg"
           imageAlt={A ? A.heroAlt : "Office space in Egypt"}
           promise={A ? A.promise : { title: "Free for tenants", text: "When we represent your company in an office lease, the landlord pays our fee once the lease is signed." }}
@@ -212,7 +236,7 @@ export default function Services() {
 {!A && (
           <Link
             href={L("/faqs")}
-            className="mt-10 group flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-2xl bg-tint-sand p-7 md:p-10"
+            className="mt-10 group flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-2xl bg-surface p-7 md:p-10"
           >
             <div>
               <h2 className="text-2xl md:text-3xl font-serif font-bold text-primary group-hover:text-accent transition-colors">
@@ -232,7 +256,7 @@ export default function Services() {
         <CtaBand
           title={A ? A.ctaTitle : "Not sure which service fits?"}
           text={A ? A.ctaText : "Tell us what you're trying to accomplish and we'll recommend the right starting point."}
-          primary={{ label: A ? SERVICE_COMMON_AR.talk : "Talk to an advisor", href: L("/contact"), form }}
+          primary={{ label: A ? A.talk : "Talk to an advisor", href: L("/contact"), form }}
         />
       </main>
 

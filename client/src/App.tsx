@@ -543,7 +543,11 @@ function Router() {
       <Route path="/zh" component={Home} />
       <Route path="/zh/rent" component={DealHubPage} />
       <Route path="/zh/rent/:location" component={LandingPage} />
+      <Route path="/zh/income-property" component={DealHubPage} />
+      <Route path="/zh/buy/:location" component={LandingPage} />
+      <Route path="/zh/income-property/:location" component={LandingPage} />
       <Route path="/zh/services/tenant-representation" component={TenantRepresentationPage} />
+      <Route path="/zh/services" component={ServicesIndex} />
       <Route path="/zh/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageZh} />
       <Route path="/zh/contact" component={Contact} />
       <Route path="/zh/buy" component={DealHubPage} />
@@ -557,7 +561,11 @@ function Router() {
       <Route path="/tr" component={Home} />
       <Route path="/tr/rent" component={DealHubPage} />
       <Route path="/tr/rent/:location" component={LandingPage} />
+      <Route path="/tr/income-property" component={DealHubPage} />
+      <Route path="/tr/buy/:location" component={LandingPage} />
+      <Route path="/tr/income-property/:location" component={LandingPage} />
       <Route path="/tr/services/tenant-representation" component={TenantRepresentationPage} />
+      <Route path="/tr/services" component={ServicesIndex} />
       <Route path="/tr/guides/how-to-choose-office-broker-egypt" component={GuideBrokerPageTr} />
       <Route path="/tr/contact" component={Contact} />
       <Route path="/tr/buy" component={DealHubPage} />

@@ -178,7 +178,7 @@ export function IntroSplit({ title, cardTitle, items, children }: { title: strin
       <h2 className="max-w-4xl text-3xl md:text-[2.75rem] font-serif font-bold leading-[1.1] tracking-[-0.02em] text-balance text-primary">{title}</h2>
       <div className="mt-8 md:mt-10 grid lg:grid-cols-2 gap-8 lg:gap-14 items-stretch">
         <div className="space-y-5 text-lg text-muted-foreground leading-relaxed lg:self-center">{children}</div>
-        <div className="flex flex-col justify-center rounded-2xl bg-tint-sand p-7 md:p-9">
+        <div className="flex flex-col justify-center rounded-2xl bg-surface p-7 md:p-9">
           <h3 className="font-serif text-xl md:text-2xl font-bold leading-snug text-primary">{cardTitle}</h3>
           <div className="mt-5">
             <Checklist items={items} />

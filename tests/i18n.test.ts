@@ -43,9 +43,10 @@ function withLive(list: readonly string[], paths: string[], run: () => void) {
   }
 }
 
-test("Chinese and Turkish: the 12 built pages are live, nothing else", () => {
-  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES]);
-  assert.deepEqual([...TR_LIVE], [...INTL_PAGES]);
+test("Chinese and Turkish: the 12 reviewed pages are live, batch 4 built but not live", () => {
+  assert.deepEqual([...ZH_LIVE], [...INTL_PAGES.slice(0, 12)]);
+  assert.deepEqual([...TR_LIVE], [...INTL_PAGES.slice(0, 12)]);
+  for (const p of INTL_PAGES.slice(12)) for (const l of ["zh", "tr"] as const) assert.equal(hasTwin(p, l), false, `${l}${p} not live yet`);
   assert.deepEqual(liveLangs("/rent"), ["ar", "zh", "tr"]);
   assert.equal(pathInLang("/rent", "zh"), "/zh/rent");
   assert.equal(pathInLang("/rent", "tr"), "/tr/rent");
@@ -56,7 +57,7 @@ test("Chinese and Turkish: the 12 built pages are live, nothing else", () => {
 });
 
 test("every live Chinese/Turkish page pairs all its languages, identical on every twin", () => {
-  for (const en of INTL_PAGES) {
+  for (const en of ZH_LIVE) {
     const urls = alternatesFor(en, SITE);
     const langs = urls.map((a) => a.hreflang);
     const want = ["en", ...(AR_LIVE.includes(en) ? ["ar"] : []), "zh-Hans", "tr", "x-default"];

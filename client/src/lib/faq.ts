@@ -603,7 +603,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "How much can I earn from reselling a commercial unit in Egypt?",
-            a: "Pre-launch to delivery resale typically earns 25% to 60% appreciation over 2 to 4 years, depending on project, location, and timing. Resale after full delivery and tenant placement can add another 20% to 40% as the unit becomes income-proven. Total appreciation cycles for well-selected commercial units have reached 90% to 130% over 5 years in nominal EGP terms in current market conditions.",
+            a: "Pre-launch to delivery resale typically earns 25% to 60% appreciation over 2 to 4 years, depending on project, location, and timing. Resale after full delivery and tenant placement can add another 20% to 40% as the unit becomes income-proven. Compare any gain in EGP with inflation over the same period, because part of a price rise can simply reflect a weaker currency. Past growth does not guarantee future prices.",
           },
           {
             q: "When is the best time to resell a commercial unit for maximum profit?",
@@ -647,7 +647,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
         items: [
           {
             q: "Can I combine rental income and resale strategies on the same property?",
-            a: "Yes. The most common approach is to buy off-plan, hold through delivery, lease to a long-term tenant, then resell at year 5 to 7 with proven income that justifies a higher price. This captures both rental yield and capital appreciation, often producing total returns of 120% to 170% over 5 years in current market conditions. The leased unit also commands a premium because end-user buyers pay more for income-producing assets.",
+            a: "Yes. The most common approach is to buy off-plan, hold through delivery, lease to a long-term tenant, then resell at year 5 to 7 with proven income that justifies a higher price. This captures both rental income and any rise in the unit's value. The leased unit also commands a premium because end-user buyers pay more for income-producing assets.",
           },
           {
             q: "Is it better to buy multiple smaller units or one large commercial unit?",
@@ -1364,7 +1364,7 @@ export const FAQ_SECTIONS: FAQSection[] = [
           },
           {
             q: "What is the average ROI for commercial real estate investment in Egypt?",
-            a: "Total annual ROI ranges from 12% to 22% when combining rental yield and capital appreciation. Rental yields run 8% to 14%, with capital appreciation adding 4% to 8% annually in stable markets and 10% to 20% in growing zones. A New Cairo commercial unit purchased in 2021 typically shows 50% total appreciation by 2026 plus rental income — generating combined annual returns near 18%.",
+            a: "Total annual ROI ranges from 12% to 22% when combining rental yield and capital appreciation. Rental yields run 8% to 14%, with capital appreciation adding 4% to 8% annually in stable markets and 10% to 20% in growing zones.",
           },
           {
             q: "Why are commercial properties considered better than other investment options in Egypt?",
