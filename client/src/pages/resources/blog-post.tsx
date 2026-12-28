@@ -44,7 +44,6 @@ const COPY = {
     tags: "Tags",
     writtenBy: "Written by",
     reviewedBy: "Reviewed by",
-    and: " and ",
     updated: "Updated",
     authorBio:
       "Part of the PLACES advisory team — specialists in Egypt's commercial and administrative real estate market.",
@@ -75,7 +74,6 @@ const COPY = {
     tags: "الوسوم",
     writtenBy: "بقلم",
     reviewedBy: "راجعه",
-    and: " و",
     updated: "آخر تحديث",
     authorBio:
       "جزء من فريق PLACES الاستشاري — متخصصون في سوق العقارات التجارية والإدارية في مصر.",
@@ -442,24 +440,16 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                 {post.title}
               </h1>
               {dek && <p className="mt-5 md:mt-6 max-w-3xl text-lg md:text-xl text-muted-foreground leading-relaxed line-clamp-4">{dek}</p>}
+              {/* Short on purpose (user, 28 Dec): title and reviewers sit at the end of the post */}
               <div className="mt-5 md:mt-6 flex items-center gap-3 text-sm text-muted-foreground">
                 <img src={author.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover bg-muted" />
                 <p>
                   {t.by}{" "}
                   <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{author.name}</Link>
-                  {isAr ? "، " : ", "}{author.title[lang]}
                   <br />
-                  {t.reviewedBy}{" "}
-                  {BLOG_REVIEWERS.map((r, i) => (
-                    <span key={r.id}>
-                      {i > 0 && t.and}
-                      <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{r.name}</Link>
-                    </span>
-                  ))}
-                  <br />
-                  <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  <time dateTime={post.date}>{formatPostDate(post.date, lang)}</time>
                   {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
-                    <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified)}</time></>
+                    <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified, lang)}</time></>
                   )}
                 </p>
               </div>

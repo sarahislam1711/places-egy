@@ -89,3 +89,9 @@ test("blog authors: by post, then topic, Person schema with the team page as url
   assert.equal(s["@type"], "Person");
   assert.equal(s.url, "https://places-egy.com/ar/why-places#team");
 });
+
+test("post dates: Arabic month names on Arabic posts, Latin digits in both", async () => {
+  const { formatPostDate } = await import("../client/src/lib/blog");
+  assert.equal(formatPostDate("2026-11-30T10:00:00", "en"), "30 November 2026");
+  assert.equal(formatPostDate("2026-11-30T10:00:00", "ar").replace(/\u200f/g, ""), "30 نوفمبر 2026");
+});

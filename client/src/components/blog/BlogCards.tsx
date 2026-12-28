@@ -22,7 +22,7 @@ function Meta({ post, lang, date = true }: { post: BlogPost; lang: BlogLang; dat
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
       {date && (
         <>
-          <span>{formatPostDate(post.date)}</span>
+          <span>{formatPostDate(post.date, lang)}</span>
           <span aria-hidden>·</span>
         </>
       )}
