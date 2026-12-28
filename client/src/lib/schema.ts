@@ -388,7 +388,7 @@ export function blogPostingSchema(post: {
   featuredImage?: { url: string; width?: number; height?: number };
   categories: { name: string }[];
   tags?: { name: string }[];
-}, basePath: "/blog" | "/ar/blog" = "/blog", author?: object) {
+}, basePath: "/blog" | "/ar/blog" = "/blog", author?: object, page?: object) {
   // Arabic posts live under /ar/blog; /blog/<arabic-slug> only 301s there.
   const url = `${BASE_URL}${basePath}/${post.slug}`;
   // wordCount is required for Article rich-result eligibility on long-form posts.
@@ -406,7 +406,8 @@ export function blogPostingSchema(post: {
     datePublished: utcDate(post.date),
     dateModified: utcDate(post.modified ?? post.date),
     url,
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    // With the reviewers (blogReviewedPageSchema) when given.
+    mainEntityOfPage: page ?? { "@type": "WebPage", "@id": url },
     wordCount,
     // Named advisor (blog-authors.ts) when given, else the company.
     author: author ?? { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },

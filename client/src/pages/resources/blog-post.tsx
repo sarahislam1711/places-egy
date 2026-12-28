@@ -8,7 +8,7 @@ import DOMPurify from "dompurify";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { breadcrumbSchema, blogPostingSchema, faqSchema } from "@/lib/schema";
 import { extractBlogFaq } from "@/lib/blog-faq";
-import { blogAuthorFor, blogAuthorSchema } from "@/lib/blog-authors";
+import { BLOG_REVIEWERS, blogAuthorFor, blogAuthorSchema, blogReviewedPageSchema } from "@/lib/blog-authors";
 import { BlogLangSwitcher } from "@/components/blog/BlogLangSwitcher";
 import {
   fetchPost,
@@ -43,6 +43,8 @@ const COPY = {
     minRead: "min read",
     tags: "Tags",
     writtenBy: "Written by",
+    reviewedBy: "Reviewed by",
+    and: " and ",
     updated: "Updated",
     authorBio:
       "Part of the PLACES advisory team — specialists in Egypt's commercial and administrative real estate market.",
@@ -72,6 +74,8 @@ const COPY = {
     minRead: "دقيقة قراءة",
     tags: "الوسوم",
     writtenBy: "بقلم",
+    reviewedBy: "راجعه",
+    and: " و",
     updated: "آخر تحديث",
     authorBio:
       "جزء من فريق PLACES الاستشاري — متخصصون في سوق العقارات التجارية والإدارية في مصر.",
@@ -402,7 +406,7 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
       {faqs.length > 0 && (
         <SchemaMarkup schema={faqSchema(faqs, `https://places-egy.com${basePath}/${post.slug}#faq`)} />
       )}
-      <SchemaMarkup schema={blogPostingSchema(post, basePath, blogAuthorSchema(author, lang))} />
+      <SchemaMarkup schema={blogPostingSchema(post, basePath, blogAuthorSchema(author, lang), blogReviewedPageSchema(`https://places-egy.com${basePath}/${post.slug}`, lang))} />
       <Navbar />
 
       {/* Reading progress */}
@@ -444,6 +448,14 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                   {t.by}{" "}
                   <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{author.name}</Link>
                   {isAr ? "، " : ", "}{author.title[lang]}
+                  <br />
+                  {t.reviewedBy}{" "}
+                  {BLOG_REVIEWERS.map((r, i) => (
+                    <span key={r.id}>
+                      {i > 0 && t.and}
+                      <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{r.name}</Link>
+                    </span>
+                  ))}
                   <br />
                   <time dateTime={post.date}>{formatPostDate(post.date)}</time>
                   {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
@@ -520,9 +532,34 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                   </p>
                   <p className="text-sm text-muted-foreground">{author.title[lang]}</p>
                   <p className="mt-2 text-base text-muted-foreground leading-relaxed">{author.bio[lang]}</p>
-                  <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
-                    {isAr ? `حساب ${author.name} على LinkedIn` : `${author.name} on LinkedIn`}
-                  </a>
+                  {author.linkedin && (
+                    <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
+                      {isAr ? `حساب ${author.name} على LinkedIn` : `${author.name} on LinkedIn`}
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* The co-founders review every post */}
+              <div className="mt-8">
+                <p className="text-xs font-bold uppercase tracking-widest text-accent">{t.reviewedBy}</p>
+                <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                  {BLOG_REVIEWERS.map((r) => (
+                    <div key={r.id} className="flex items-center gap-3">
+                      <img src={r.image} alt={r.name} width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 rounded-full object-cover bg-muted" />
+                      <div>
+                        <p className={`font-bold text-primary ${serif}`}>
+                          <Link href={teamHref} className="hover:text-accent transition-colors">{r.name}</Link>
+                        </p>
+                        <p className="text-sm text-muted-foreground">{r.title[lang]}</p>
+                        {r.linkedin && (
+                          <a href={r.linkedin} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-semibold text-accent hover:underline">
+                            {isAr ? `حساب ${r.name} على LinkedIn` : `${r.name} on LinkedIn`}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
