@@ -270,7 +270,6 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
       ? `<a href="${attr(person.linkedin)}" rel="noopener noreferrer">${lang === "ar" ? `حساب ${esc(person.name)} على LinkedIn` : `${esc(person.name)} on LinkedIn`}</a>`
       : "";
   const reviewedBy = lang === "ar" ? "راجعه" : "Reviewed by";
-  const reviewerNames = BLOG_REVIEWERS.map((r) => `<a href="${author.url}">${esc(r.name)}</a>`).join(lang === "ar" ? " و" : " and ");
   const other: BlogLang = lang === "en" ? "ar" : "en";
   const twin = p.otherLangSlug ? data[other].find((o) => o.slug === p.otherLangSlug) : undefined;
   const twinLine = twin
@@ -298,8 +297,7 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
   return (
     `<article><h1>${esc(p.heading)}</h1>` +
     `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time>${p.modifiedAt.slice(0, 10) > p.publishedAt.slice(0, 10) ? ` · ${lang === "ar" ? "آخر تحديث" : "Updated"} <time datetime="${attr(p.modifiedAt)}">${esc(p.modifiedAt.slice(0, 10))}</time>` : ""}</p>` +
-    `<p>${lang === "ar" ? "بقلم" : "By"} <a href="${author.url}">${esc(author.name)}</a>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}</p>` +
-    `<p>${reviewedBy} ${reviewerNames}</p>` +
+    `<p>${lang === "ar" ? "بقلم" : "By"} <a href="${author.url}">${esc(author.name)}</a></p>` +
     twinLine +
     (p.featuredImage ? `<figure>${featuredImgTag(p, BLOG_IMG_SIZES.postHero, { width: 1024, eager: true })}</figure>` : "") +
     `<div class="blog-content">${p.bodyHtml}</div>` +
