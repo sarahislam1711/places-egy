@@ -1,3 +1,5 @@
+import { TEAM, teamId } from "./team";
+import { utcDate } from "./utc-date";
 import { listingSnippet } from "./listing-text";
 import { totalPrice } from "./listing-pricing";
 import { OG_IMG, blogOgImage, isProxiedBlogImage } from "./blog-images";
@@ -369,7 +371,7 @@ export function blogIndexSchema(opts: {
       "@type": "BlogPosting",
       headline: p.title,
       url: `${BASE_URL}/blog/${p.slug}`,
-      datePublished: p.date,
+      datePublished: utcDate(p.date),
       ...(p.excerpt && { description: p.excerpt }),
     })),
   };
@@ -386,7 +388,7 @@ export function blogPostingSchema(post: {
   featuredImage?: { url: string; width?: number; height?: number };
   categories: { name: string }[];
   tags?: { name: string }[];
-}, basePath: "/blog" | "/ar/blog" = "/blog", author?: object) {
+}, basePath: "/blog" | "/ar/blog" = "/blog", author?: object, page?: object) {
   // Arabic posts live under /ar/blog; /blog/<arabic-slug> only 301s there.
   const url = `${BASE_URL}${basePath}/${post.slug}`;
   // wordCount is required for Article rich-result eligibility on long-form posts.
@@ -401,10 +403,11 @@ export function blogPostingSchema(post: {
     "@id": `${url}#article`,
     headline: post.title,
     description: post.excerpt,
-    datePublished: post.date,
-    dateModified: post.modified ?? post.date,
+    datePublished: utcDate(post.date),
+    dateModified: utcDate(post.modified ?? post.date),
     url,
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    // With the reviewers (blogReviewedPageSchema) when given.
+    mainEntityOfPage: page ?? { "@type": "WebPage", "@id": url },
     wordCount,
     // Named advisor (blog-authors.ts) when given, else the company.
     author: author ?? { "@type": "Organization", "@id": `${BASE_URL}/#organization`, name: "PLACES" },
@@ -538,7 +541,22 @@ export function aboutPageSchema() {
     url: `${BASE_URL}/why-places`,
     description:
       "Meet the team and mission behind PLACES — Egypt's specialized partner for administrative office real estate across Cairo, New Cairo, Sheikh Zayed, 6th October, Downtown Cairo, Sheraton, and Maadi.",
-    mainEntity: { "@id": `${BASE_URL}/#organization` },
+    // The people on the page. Founders are on the organization block itself (index.html).
+    mainEntity: {
+      "@type": "RealEstateAgent",
+      "@id": `${BASE_URL}/#organization`,
+      name: "PLACES",
+      url: BASE_URL,
+      employee: TEAM.filter((m) => m.title !== "Co-Founder").map((m) => ({
+        "@type": "Person",
+        "@id": `${BASE_URL}/why-places#${teamId(m.name)}`,
+        name: m.name,
+        jobTitle: m.title,
+        image: encodeURI(`${BASE_URL}${m.image}`),
+        url: `${BASE_URL}/why-places#${teamId(m.name)}`,
+        worksFor: { "@id": `${BASE_URL}/#organization` },
+      })),
+    },
     significantLink: [
       `${BASE_URL}/listings`,
       `${BASE_URL}/contact`,

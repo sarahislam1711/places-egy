@@ -12,7 +12,8 @@ import { arabicSkipNav, attr, esc, injectBody, injectJsonLd, injectMeta } from "
 import { isRedirectedPath } from "../redirects";
 import { siteImageUrl, siteImageUrls, siteImageUrlsInJson } from "../wp-images";
 import { extractBlogFaq } from "../../client/src/lib/blog-faq";
-import { blogAuthorFor, blogAuthorSchema } from "../../client/src/lib/blog-authors";
+import { BLOG_REVIEWERS, blogAuthorFor, blogAuthorSchema, blogReviewedPageSchema } from "../../client/src/lib/blog-authors";
+import { utcDate } from "../../client/src/lib/utc-date";
 import { breadcrumbSchema, faqSchema } from "../../client/src/lib/schema";
 import { BLOG_HUB_SCRIPT_ID, blogCard, mapWpPost, type BlogPost, type WpPost as ClientWpPost } from "../../client/src/lib/blog";
 import { BLOG_IMG_SIZES, OG_IMG, blogImageAlt, blogImgSrc, blogImgSrcSet, blogOgImage } from "../../client/src/lib/blog-images";
@@ -151,8 +152,8 @@ export async function collectBlogPosts(
         slug: p.slug,
         title: override?.title ?? fixBlogText(decodeEntitiesServer(seoTitle)),
         description: override?.description ?? fixBlogText(decodeEntitiesServer(seoDescription)),
-        publishedAt: p.date,
-        modifiedAt: p.modified ?? p.date,
+        publishedAt: utcDate(p.date),
+        modifiedAt: utcDate(p.modified ?? p.date),
         featuredImage: siteImageUrl(p._embedded?.["wp:featuredmedia"]?.[0]?.source_url),
         featuredAlt: blogImageAlt(fixBlogText(decodeEntitiesServer(p._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? "")), "", lang),
         featuredWidth: p._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.width ?? null,
@@ -219,7 +220,7 @@ function articleJsonLd(post: BlogPostMeta, url: string, lang: BlogLang) {
     headline: post.heading,
     description: post.description,
     url,
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    mainEntityOfPage: blogReviewedPageSchema(url, lang, SITE),
     datePublished: post.publishedAt,
     dateModified: post.modifiedAt,
     inLanguage: lang,
@@ -264,6 +265,12 @@ function featuredImgTag(p: BlogPostMeta, sizes: string, opts: { width: number; e
 function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
   const a = blogAuthorFor(p.slug, p.heading, lang);
   const author = { ...a, url: `${lang === "ar" ? "/ar" : ""}/why-places#team` };
+  const linkedin = (person: { name: string; linkedin?: string }) =>
+    person.linkedin
+      ? `<a href="${attr(person.linkedin)}" rel="noopener noreferrer">${lang === "ar" ? `حساب ${esc(person.name)} على LinkedIn` : `${esc(person.name)} on LinkedIn`}</a>`
+      : "";
+  const reviewedBy = lang === "ar" ? "راجعه" : "Reviewed by";
+  const reviewerNames = BLOG_REVIEWERS.map((r) => `<a href="${author.url}">${esc(r.name)}</a>`).join(lang === "ar" ? " و" : " and ");
   const other: BlogLang = lang === "en" ? "ar" : "en";
   const twin = p.otherLangSlug ? data[other].find((o) => o.slug === p.otherLangSlug) : undefined;
   const twinLine = twin
@@ -292,12 +299,17 @@ function postBody(p: BlogPostMeta, lang: BlogLang, data: BlogData): string {
     `<article><h1>${esc(p.heading)}</h1>` +
     `<p><time datetime="${attr(p.publishedAt)}">${esc(p.publishedAt.slice(0, 10))}</time>${p.modifiedAt.slice(0, 10) > p.publishedAt.slice(0, 10) ? ` · ${lang === "ar" ? "آخر تحديث" : "Updated"} <time datetime="${attr(p.modifiedAt)}">${esc(p.modifiedAt.slice(0, 10))}</time>` : ""}</p>` +
     `<p>${lang === "ar" ? "بقلم" : "By"} <a href="${author.url}">${esc(author.name)}</a>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}</p>` +
+    `<p>${reviewedBy} ${reviewerNames}</p>` +
     twinLine +
     (p.featuredImage ? `<figure>${featuredImgTag(p, BLOG_IMG_SIZES.postHero, { width: 1024, eager: true })}</figure>` : "") +
     `<div class="blog-content">${p.bodyHtml}</div>` +
     `<section><img src="${attr(author.image)}" width="120" height="120" alt="${attr(author.name)}" loading="lazy" />` +
     `<p><strong>${esc(author.name)}</strong>${lang === "ar" ? "، " : ", "}${esc(author.title[lang])}. ${esc(author.bio[lang])}</p>` +
-    `<p><a href="${attr(author.linkedin)}" rel="noopener noreferrer">${lang === "ar" ? `حساب ${esc(author.name)} على LinkedIn` : `${esc(author.name)} on LinkedIn`}</a></p></section>` +
+    (author.linkedin ? `<p>${linkedin(author)}</p>` : "") +
+    `</section>` +
+    `<section><p>${reviewedBy}</p><ul>` +
+    BLOG_REVIEWERS.map((r) => `<li><strong>${esc(r.name)}</strong>${lang === "ar" ? "، " : ", "}${esc(r.title[lang])}. ${linkedin(r)}</li>`).join("") +
+    `</ul></section>` +
     cta +
     `</article>` +
     officeLinks +

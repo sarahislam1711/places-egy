@@ -7,6 +7,7 @@ import { ClientsStrip } from "@/components/ClientsStrip";
 import { ShieldCheck, TrendingUp, Users, Award, Building2, HeartHandshake, Download, MapPin, Handshake, FileCheck2, LineChart } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { aboutPageSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
+import { TEAM, teamId } from "@/lib/team";
 import { useDocumentMeta } from "@/lib/use-document-meta";
 import { useLang } from "@/lib/ui-text";
 import { intlText } from "@/lib/intl";
@@ -369,34 +370,8 @@ export default function WhyPlaces() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-            {[
-              // Founders
-              { name: "Ahmed Eslam", title: "Co-Founder", image: "/images/optimized/why-places/Ahmed Eslam.JPG" },
-              { name: "Mohamed Safwat", title: "Co-Founder", image: "/images/optimized/why-places/Mohamed Safwat .JPG", objectPosition: "center 25%" },
-              // Senior leadership
-              { name: "Omar Gamal", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Omar Gamal.JPG", objectPosition: "center 25%" },
-              // Senior consultants
-              { name: "Abdelrhman Younis", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Abdelrahman Younes.JPG" },
-              { name: "Ahmed Ali", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Ahmed Ali.JPG" },
-              { name: "Ibrahim Samir", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Ebrahim Samir .jpeg" },
-              { name: "Mohamed Mohsen", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Mohamed Mohsen .JPG" },
-              { name: "Mostafa Ezzat", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Mostafa Ezzat.JPG" },
-              { name: "Abdallah Sleem", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Abdallah Sleem - senior corporate consultant _ 4  transactions - Celebrating exceptional performance and commitment throughout 2025..JPG" },
-              { name: "Youssef Safwat", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Youssef Safwa.JPG" },
-              { name: "Mohamed Eid", title: "Senior Corporate Consultant", image: "/images/optimized/why-places/Mohamed Eid.JPG" },
-              // Consultants
-              { name: "Ahmed Khaled", title: "Senior Sales Consultant", image: "/images/optimized/why-places/Ahmed Khaled .JPG" },
-              { name: "Dalia Ramadan", title: "Real Estate & Corporate Leasing Consultant", image: "/images/optimized/why-places/Dalia Ramadan.jpeg" },
-              { name: "Youssef Hosny", title: "Corporate Consultant", image: "/images/optimized/why-places/Youssef Hussni.JPG" },
-              { name: "Mohamed Sami", title: "Corporate Consultant", image: "/images/optimized/why-places/Mohamed Sami.JPG" },
-              { name: "Ahmed Amr", title: "Corporate Consultant", image: "/images/optimized/why-places/Ahmed Amr .JPG" },
-              { name: "Anas Harirah", title: "Corporate Consultant", image: "/images/optimized/why-places/Anas Harira.JPG" },
-              { name: "Abdelrhman Salah", title: "Corporate Consultant", image: "/images/optimized/why-places/Abdelrahman Salah .JPG" },
-              { name: "Ahmed Medhat", title: "Corporate Consultant", image: "/images/optimized/why-places/Ahmed Medhat.JPG" },
-              { name: "Zeyad Medhat", title: "Senior Sales", image: "/images/optimized/why-places/Zeyad Medhat .JPG" },
-              { name: "Mohamed Khaled", title: "Real Estate Advisor", image: "/images/optimized/why-places/Mohamed Khaled.JPG" },
-            ].map((member, i) => (
-              <div key={i} className="flex flex-col items-center text-center">
+            {TEAM.map((member, i) => (
+              <div key={i} id={teamId(member.name)} className="flex flex-col items-center text-center scroll-mt-24">
                 <div className="w-full aspect-square rounded-2xl overflow-hidden bg-primary/5 mb-4">
                   <img
                     src={member.image}

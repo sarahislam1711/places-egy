@@ -77,11 +77,14 @@ test("blog FAQ: questions and answers from the FAQ section only", async () => {
   assert.deepEqual(extractBlogFaq(`<h2>FAQ</h2><h3>Only one?</h3><p>yes</p>`), []);
 });
 
-test("blog authors: by topic, Person schema with the team page as url", async () => {
+test("blog authors: by post, then topic, Person schema with the team page as url", async () => {
   const { blogAuthorFor, blogAuthorSchema } = await import("../client/src/lib/blog-authors");
-  assert.equal(blogAuthorFor("office-lease-early-termination", "", "en").name, "Ahmed Eslam");
-  assert.equal(blogAuthorFor("north-90-street-offices", "", "en").name, "Mohamed Safwat");
-  assert.equal(blogAuthorFor("x", "أسئلة عن التسعين الشمالي", "ar").name, "Mohamed Safwat");
+  assert.equal(blogAuthorFor("office-lease-early-termination", "", "en").name, "Dalia Ramadan");
+  assert.equal(blogAuthorFor("north-90-street-offices", "", "en").name, "Mohamed Khaled");
+  assert.equal(blogAuthorFor("x", "أسئلة عن التسعين الشمالي", "ar").name, "Mohamed Khaled");
+  // A post's own entry wins over its topic, also when the slug arrives encoded.
+  assert.equal(blogAuthorFor("offices-for-sale-new-cairo", "", "en").name, "Ahmed Khaled");
+  assert.equal(blogAuthorFor(encodeURIComponent("شراء-ام-ايجار-مكتب"), "تكلفة الإيجار", "ar").name, "Ahmed Khaled");
   const s = blogAuthorSchema(blogAuthorFor("x", "y", "ar"), "ar") as Record<string, unknown>;
   assert.equal(s["@type"], "Person");
   assert.equal(s.url, "https://places-egy.com/ar/why-places#team");
