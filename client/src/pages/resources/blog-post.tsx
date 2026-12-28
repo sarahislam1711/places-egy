@@ -447,9 +447,9 @@ export default function BlogPostPage({ lang = "en" }: { lang?: BlogLang }) {
                   {t.by}{" "}
                   <Link href={teamHref} className="font-medium text-primary hover:text-accent transition-colors">{author.name}</Link>
                   <br />
-                  <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  <time dateTime={post.date}>{formatPostDate(post.date, lang)}</time>
                   {post.modified.slice(0, 10) > post.date.slice(0, 10) && (
-                    <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified)}</time></>
+                    <> · {t.updated} <time dateTime={post.modified}>{formatPostDate(post.modified, lang)}</time></>
                   )}
                 </p>
               </div>
