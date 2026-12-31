@@ -22,7 +22,7 @@ import { ViewingRequestModal } from "@/components/ViewingRequestModal";
 import { rankSimilar } from "@/lib/similar-listings";
 import { DEALS, eligibleLandingPages } from "@/lib/landing-pages";
 import { eligibleTypePages } from "@/lib/type-landings";
-import { cleanListingDescription, cleanListingTitle, districtName, listingMetaDescription, listingSnippet, placeName, rentedLabel, wholeSentenceSnippet } from "@/lib/listing-text";
+import { cleanListingDescription, cleanListingTitle, districtName, listingMetaDescription, listingSnippet, placeName, wholeSentenceSnippet } from "@/lib/listing-text";
 import { listingPageTitleFor } from "@/lib/listing-page-title";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
@@ -31,7 +31,7 @@ import { useLang } from "@/lib/ui-text";
 import { arabicPath, localHref } from "@/lib/i18n";
 import { projectOfListing, projectPath } from "@/lib/project-pages";
 import { RequirementsTrigger } from "@/components/RequirementsForm";
-import { arabicBidi, arabicBidiMarkdown, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, rentedLabelAr, subtypeAr, txAr } from "@/lib/listing-text-ar";
+import { arabicBidi, arabicBidiMarkdown, areaAr, currencyAr, furnishingAr, projectLocationAr, projectNameAr, subtypeAr, txAr } from "@/lib/listing-text-ar";
 import { developerNameAr } from "@/lib/developers-ar";
 import { dealHeadingAr } from "@/lib/landing-pages-ar";
 import {
@@ -48,7 +48,7 @@ import {
   rateDateAr,
 } from "@/lib/listing-detail-ar";
 import { DETAIL_EN } from "@/lib/listing-detail-intl";
-import { currencyIntl, furnishingIntl, intlText, isIntl, listingTitleIntl, money as moneyIntl, num, placeName as placeNameIntl, rentedLabelIntl, subtypeIntl, txLabelIntl } from "@/lib/intl";
+import { currencyIntl, furnishingIntl, intlText, isIntl, listingTitleIntl, money as moneyIntl, num, placeName as placeNameIntl, subtypeIntl, txLabelIntl } from "@/lib/intl";
 import { useListingTranslation, useTranslatedListingIds } from "@/lib/listing-translations";
 import {
   ArrowRight,
@@ -476,11 +476,6 @@ function DetailView({ id, idSlug }: { id: number; idSlug: string }) {
               >
                 {A ? txAr(listing.transaction_type) : txLabel(listing.transaction_type)}
               </Badge>
-              {listing.rental_status === "rented" && (
-                <span className="inline-block mb-3 rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold tracking-wide text-white">
-                  {A ? rentedLabelAr(listing) : iLang ? rentedLabelIntl(iLang, listing) : rentedLabel(listing)}
-                </span>
-              )}
               <h1 className="text-2xl md:text-4xl font-serif font-bold text-primary leading-tight">
                 {A ? arabicBidi(pageTitle) : pageTitle}
               </h1>

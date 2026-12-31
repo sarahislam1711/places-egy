@@ -19,7 +19,7 @@ import { extraAreaWord, outdoorAmount } from "@/lib/listing-pricing";
 import { supabaseImage, supabaseImageOnError } from "@/lib/image-url";
 import { trackEvent, listingEventParams as listingEventParamsFor } from "@/lib/analytics";
 import { Lock } from "lucide-react";
-import { areaLabel, cleanListingTitle, districtName, placeName, rentedLabel } from "@/lib/listing-text";
+import { areaLabel, cleanListingTitle, districtName, placeName } from "@/lib/listing-text";
 
 const PHONE = "01063618217";
 
@@ -163,11 +163,6 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 `}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
-              {listing.rental_status === "rented" && (
-                <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
-                  {rentedLabel(listing)}
-                </Badge>
-              )}
             </div>
             <FavoriteButton listingId={listing.id} overlay />
           </div>
@@ -266,11 +261,6 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
                 <Badge className={`${listing.transaction_type?.toLowerCase() === 'sale' ? 'bg-primary' : listing.transaction_type?.toLowerCase() === 'rent' ? 'bg-accent text-accent-foreground' : listing.transaction_type?.toLowerCase() === 'income-property' ? 'bg-primary' : 'bg-primary'} uppercase tracking-wider text-[10px] font-bold shadow-sm border-0`}>
                   {formatLabel(listing.transaction_type)}
                 </Badge>
-                {listing.rental_status === "rented" && (
-                  <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
-                    {rentedLabel(listing)}
-                  </Badge>
-                )}
               </div>
             </div>
             <div className="px-6 pb-6 pt-4 space-y-4">
@@ -346,9 +336,6 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
           <span className={`${listing.transaction_type?.toLowerCase() ==="sale" ? "bg-primary" : isRent ? "bg-accent" : "bg-primary"} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
             {isRent ? "For Rent" : listing.transaction_type?.toLowerCase() === "sale" ? "For Sale" : formatLabel(listing.transaction_type)}
           </span>
-          {listing.rental_status === "rented" && (
-            <span className="bg-primary/90 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">{rentedLabel(listing)}</span>
-          )}
         </div>
         <div className="absolute top-0 right-0 z-20"><FavoriteButton listingId={listing.id} overlay /></div>
         {hasMultiple && (
@@ -487,11 +474,6 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 `}>
               {formatLabel(listing.transaction_type)}
             </Badge>
-            {listing.rental_status === "rented" && (
-              <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
-                {rentedLabel(listing)}
-              </Badge>
-            )}
           </div>
         </div>
 
@@ -637,11 +619,6 @@ export function ListingCard({ listing, compact = false, hideSubtype = false, lis
 `}>
                 {formatLabel(listing.transaction_type)}
               </Badge>
-              {listing.rental_status === "rented" && (
-                <Badge className="bg-primary/90 text-white tracking-wide text-[10px] font-semibold shadow-sm border-0">
-                  {rentedLabel(listing)}
-                </Badge>
-              )}
             </div>
           </div>
 

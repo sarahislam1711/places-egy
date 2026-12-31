@@ -15,7 +15,6 @@ import {
   listingTitleIntl,
   num,
   placeName,
-  rentedLabelIntl,
   subtypeIntl,
   txLabelIntl,
   type IntlLang,
@@ -68,9 +67,6 @@ export function ListingCardIntl({ listing, lang, titleTag = "h3" }: { listing: L
           >
             {txLabelIntl(lang, tx)}
           </Badge>
-          {listing.rental_status === "rented" && (
-            <Badge className="bg-primary/90 text-white text-[11px] font-semibold shadow-sm border-0">{rentedLabelIntl(lang, listing)}</Badge>
-          )}
         </div>
       </div>
 
