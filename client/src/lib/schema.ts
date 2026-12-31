@@ -183,7 +183,6 @@ export function listingSchema(listing: {
   outdoor_area_sqm?: number | null;
   outdoor_price_per_meter?: number | null;
   price_is_lump_sum?: boolean | null;
-  rental_status?: string | null;
 }) {
   // Unit specs (area, transaction type, subtype) ride along as
   // additionalProperty entries.
@@ -239,8 +238,7 @@ export function listingSchema(listing: {
       priceCurrency: listing.currency === "USD" ? "USD" : "EGP",
       // Total incl. outdoor space (charged separately; see listing-pricing.ts).
       ...(listing.price && { price: totalPrice(listing) || listing.price }),
-      // A rented office keeps its page, so it must not be offered as available.
-      availability: `https://schema.org/${listing.rental_status === "rented" ? "OutOfStock" : "InStock"}`,
+      availability: "https://schema.org/InStock",
       url,
       seller: { "@id": `${BASE_URL}/#organization` },
     },
