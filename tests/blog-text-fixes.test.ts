@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fixBlogHtml, fixBlogText } from "../client/src/lib/blog-text-fixes";
+import { cleanLinkTags, fixBlogHtml, fixBlogText } from "../client/src/lib/blog-text-fixes";
 
 test("brand: بليسيز and Places become PLACES", () => {
   assert.equal(fixBlogText("كيف تساعد بليسيز الشركات"), "كيف تساعد PLACES الشركات");
@@ -45,4 +45,18 @@ test("posts on buying link to the rent, buy or resale FAQ, once", () => {
   assert.equal(once.split('href="/faqs/rent-buy-resale"').length - 1, 1);
   // Already linked (in WordPress, or by an earlier pass): nothing is added.
   assert.equal(fixBlogHtml(once), once);
+});
+
+test("links: AI tags are removed, real parameters stay", () => {
+  assert.equal(cleanLinkTags("https://places-egy.com/blog/x?utm_source=chatgpt.com"), "https://places-egy.com/blog/x");
+  assert.equal(cleanLinkTags("/ar/blog/x?utm_source=chatgpt.com#faq"), "/ar/blog/x#faq");
+  assert.equal(cleanLinkTags("https://a.edu/f.pdf?utm_source=chatgpt.com"), "https://a.edu/f.pdf");
+  assert.equal(cleanLinkTags("https://a.edu/?id=2&amp;utm_source=chatgpt.com&amp;b=1"), "https://a.edu/?id=2&amp;b=1");
+  assert.equal(cleanLinkTags("https://a.edu/?utm_source=newsletter"), "https://a.edu/?utm_source=newsletter");
+  assert.equal(cleanLinkTags("/tools?utm_source=blog&utm_medium=post"), "/tools");
+  assert.equal(cleanLinkTags("https://places-egy.com.evil.com/?utm_medium=x"), "https://places-egy.com.evil.com/?utm_medium=x");
+  assert.equal(
+    fixBlogHtml('<p><a class="b" href="https://places-egy.com/blog/x?a=1&#038;utm_source=chatgpt.com">x</a></p>'),
+    '<p><a class="b" href="https://places-egy.com/blog/x?a=1">x</a></p>',
+  );
 });
