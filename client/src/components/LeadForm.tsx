@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { textLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,9 +106,12 @@ export function LeadForm({
   const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [locationError, setLocationError] = useState(false);
+  const firstLocationRef = useRef<HTMLButtonElement>(null);
   const [success, setSuccess] = useState(false);
 
   const toggleLocation = (slug: LocationSlug) => {
+    setLocationError(false);
     setLocations((prev) => {
       const next = new Set(prev);
       if (next.has(slug)) next.delete(slug);
@@ -117,15 +120,10 @@ export function LeadForm({
     });
   };
 
-  const canSubmit =
-    name.trim().length > 0 &&
-    email.trim().length > 0 &&
-    phone.trim().length >= 4 &&
-    locations.size > 0;
-
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setLocationError(false);
     if (!name.trim() || !email.trim()) {
       setError(f.errNameEmail);
       return;
@@ -135,7 +133,10 @@ export function LeadForm({
       return;
     }
     if (locations.size === 0) {
-      setError(f.errLocation);
+      setLocationError(true);
+      // On a phone the choices can sit above the screen once the button is reached.
+      firstLocationRef.current?.focus({ preventScroll: true });
+      firstLocationRef.current?.scrollIntoView({ block: "center" });
       return;
     }
     setSubmitting(true);
@@ -249,21 +250,27 @@ export function LeadForm({
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm text-primary">
+        <Label id="lf-locations-label" className="text-sm text-primary">
           {f.locations} <span className="text-accent">*</span>
         </Label>
-        <div className="flex flex-wrap gap-2">
-          {LOCATION_CHOICES.map(({ slug, label }) => {
+        <div
+          role="group"
+          aria-labelledby="lf-locations-label"
+          aria-describedby={locationError ? "lf-locations-error" : undefined}
+          className="flex flex-wrap gap-2"
+        >
+          {LOCATION_CHOICES.map(({ slug, label }, i) => {
             const active = locations.has(slug);
             return (
               <button
                 key={slug}
+                ref={i === 0 ? firstLocationRef : undefined}
                 type="button"
                 onClick={() => toggleLocation(slug)}
                 className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
                   active
                     ? "bg-primary text-white border-primary"
-                    : "bg-white text-primary/70 border-border/60 hover:border-primary hover:text-primary"
+                    : `bg-white text-primary/70 hover:border-primary hover:text-primary ${locationError ? "border-accent" : "border-border/60"}`
                 }`}
                 aria-pressed={active}
               >
@@ -272,6 +279,11 @@ export function LeadForm({
             );
           })}
         </div>
+        {locationError && (
+          <p id="lf-locations-error" role="alert" className="text-sm text-accent">
+            {f.errLocation}
+          </p>
+        )}
       </div>
 
       <div className="space-y-1.5">
@@ -290,11 +302,11 @@ export function LeadForm({
         />
       </div>
 
-      {error && <p className="text-sm text-accent">{error}</p>}
+      {error && <p role="alert" className="text-sm text-accent">{error}</p>}
 
       <Button
         type="submit"
-        disabled={submitting || !canSubmit}
+        disabled={submitting}
         className="w-full h-11 bg-primary hover:bg-primary/90 text-white"
       >
         {submitting ? (

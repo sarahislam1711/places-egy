@@ -56,6 +56,25 @@ export function fixBlogText(text: string): string {
   return out.replace(/PLACES[ \u00a0]{2,}/g, "PLACES ").replace(/PLACES[ \u00a0]+([،,.;])/g, "PLACES$1");
 }
 
+// Links pasted from an AI assistant carry a tag such as "?utm_source=chatgpt.com".
+// On a link to our own pages it makes GA4 and the Leads tab count a reader who
+// was already on the site as a visitor sent by ChatGPT (31 Dec 2026).
+const AI_SOURCE = /^utm_source=(?:[a-z0-9-]+\.)*(?:chatgpt|openai|perplexity|claude|gemini|copilot)(?:\.[a-z.]+)?$/i;
+const OWN_LINK = /^(?:https?:\/\/(?:www\.)?places-egy\.com(?=[/?#]|$)|\/(?!\/))/i;
+
+/** One link address: AI tags go everywhere, every utm tag goes on our own pages. */
+export function cleanLinkTags(href: string): string {
+  const [beforeHash, ...hash] = href.split("#");
+  const q = beforeHash.indexOf("?");
+  if (q < 0) return href;
+  const own = OWN_LINK.test(href);
+  const query = beforeHash.slice(q + 1);
+  const params = query.split(/&(?:amp;)?/);
+  const kept = params.filter((p) => !(AI_SOURCE.test(p) || (own && /^utm_/i.test(p))));
+  if (kept.length === params.length) return href;
+  return beforeHash.slice(0, q) + (kept.length ? `?${kept.join("&amp;")}` : "") + (hash.length ? `#${hash.join("#")}` : "");
+}
+
 /** All fixes for a post body (WordPress-rendered HTML). */
 export function fixBlogHtml(html: string): string {
   if (!html) return html;
@@ -67,6 +86,10 @@ export function fixBlogHtml(html: string): string {
   // "س:" in front of Arabic FAQ questions (user decision, 4 Dec): drop it at
   // the start of a heading, also when the question sits inside <strong>.
   out = out.replace(/(<h[1-6][^>]*>(?:\s*<(?:strong|b|em|span)[^>]*>)*)\s*س\s*[:：]\s*/g, "$1");
+  out = out.replace(
+    /(<a\b[^>]*?\shref=)(["'])(.*?)\2/gi,
+    (_m, start: string, quote: string, href: string) => start + quote + cleanLinkTags(href.replace(/&#0?38;/g, "&amp;")) + quote,
+  );
   // Brand fixes in text only, never inside tags (URLs, classes, attributes).
   return out
     .split(/(<[^>]+>)/)
