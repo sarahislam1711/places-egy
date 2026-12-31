@@ -59,6 +59,7 @@ import { cleanListingDescription } from "../client/src/lib/listing-text";
 import { getUsdEgpRate, setManualUsdEgpRate } from "./fx";
 import { nurtureFollowupsHandler } from "./nurture";
 import { registerProjectCoordsRoutes } from "./project-coords-routes";
+import { alertBulkRented, recordRentalChange, rentedProblem, type SaveSource } from "./rental-guard";
 import {
   handleMilestoneOnFavorite,
   handleManualEmailRequest,
@@ -135,6 +136,12 @@ function withoutNewColumns<T extends Record<string, unknown>>(row: T): T {
   for (const c of NEW_LISTING_COLUMNS) delete (copy as Record<string, unknown>)[c];
   return copy;
 }
+
+// Which computer saved a listing (Cloudflare passes the visitor's address on).
+const saveSource = (req: Request): SaveSource => ({
+  ip: req.header("cf-connecting-ip") ?? req.ip ?? null,
+  userAgent: req.header("user-agent") ?? null,
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -1013,6 +1020,12 @@ export async function registerRoutes(
       if (problems.length) {
         return res.status(422).json({ message: `Listing not saved. ${problems.join(" | ")}` });
       }
+      // Marking offices Rented in bulk is stopped (server/rental-guard.ts).
+      const rented = rentedProblem(null, parsed.data);
+      if (rented) {
+        if (rented.bulk) alertBulkRented(null, saveSource(req));
+        return res.status(422).json({ message: rented.message });
+      }
       // Same unit listed twice: 2+ photos already on another listing (server/photo-fingerprint.ts).
       const copied = await copiedPhotosProblem(parsed.data as any, []);
       if (copied) return res.status(409).json({ message: copied });
@@ -1029,6 +1042,7 @@ export async function registerRoutes(
         ({ error, data } = await supabaseAdmin.from("listings").insert(withoutNewColumns(parsed.data)).select().single());
       }
       if (error) return res.status(400).json({ message: error.message });
+      void recordRentalChange(data.id, null, data, saveSource(req));
       syncListingToHotdesk(data, data.id, "created");
       invalidateInventory();
       if (!arTyped) queueListingTranslation(data.id, invalidateInventory);
@@ -1097,9 +1111,15 @@ export async function registerRoutes(
       // after the form was opened).
       const { data: before } = await supabaseAdmin
         .from("listings")
-        .select("title,description,title_ar,description_ar,description_ar_source")
+        .select("title,description,title_ar,description_ar,description_ar_source,rental_status")
         .eq("id", id)
         .single();
+      // Marking offices Rented in bulk is stopped (server/rental-guard.ts).
+      const rented = rentedProblem(before, parsed.data);
+      if (rented) {
+        if (rented.bulk) alertBulkRented(id, saveSource(req));
+        return res.status(422).json({ message: rented.message });
+      }
       const { title_ar: bodyTitleAr, description_ar: bodyDescAr, ...englishFields } = parsed.data;
       const arChanges: Record<string, unknown> = {};
       if (bodyTitleAr?.trim() && bodyTitleAr.trim() !== (before?.title_ar ?? "")) arChanges.title_ar = bodyTitleAr.trim();
@@ -1121,6 +1141,7 @@ export async function registerRoutes(
       }
       if (error) return res.status(400).json({ message: error.message });
       forgetListing(id);
+      void recordRentalChange(id, before, data, saveSource(req));
       syncListingToHotdesk(data, id, "updated");
       invalidateInventory();
       if (translateAfter) queueListingTranslation(id, invalidateInventory);
