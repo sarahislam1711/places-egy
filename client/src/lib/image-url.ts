@@ -86,6 +86,8 @@ export const HOME_TILE_SIZES = "(min-width: 1280px) 588px, (min-width: 768px) ca
 export const SERVICES_PANEL_SIZES = "(min-width: 1280px) 700px, (min-width: 1024px) calc(57vw - 73px), calc(88vw - 42px)";
 /** Photo column of the service / area page hero (components/service-page): 470px beside the text from lg, full column width below. */
 export const PAGE_HERO_SIZES = "(min-width: 1024px) 470px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)";
+/** Wide photo under the page heading, inside max-w-6xl (/why-places). */
+export const WIDE_HERO_SIZES = "(min-width: 1152px) 1072px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)";
 
 /** Listing gallery (14 Dec): 800px for phones, 1600px for larger screens. */
 export const GALLERY_SIZES = "(min-width: 768px) 1200px, 100vw";

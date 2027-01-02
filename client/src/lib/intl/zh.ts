@@ -1126,18 +1126,15 @@ export const ZH: IntlText = {
   why: {
     home: "首页",
     crumb: "为什么选择 PLACES",
-    eyebrow: "关于 PLACES",
     h1: "为什么选择 PLACES",
     about: [
       "PLACES 是一家商业地产经纪机构，深耕一个领域，即写字楼，业务涵盖写字楼销售、租赁与咨询。",
       "凭借对市场的深入了解和广泛的行业关系，我们帮助开发商、业主、投资者和租户做出有把握的决定，获得市场上最好的机会。",
     ],
-    focusEyebrow: "我们的专注",
     focusLine: "我们专注于写字楼。",
     whoLabel: "我们的合作对象",
     who: ["开发商", "业主", "投资者", "租户"],
     stepsTitle: "我们如何与您合作",
-    stepsCount: "5 个步骤",
     steps: [
       { label: "选址", desc: "为您的业务确定最理想的区域。" },
       { label: "物业筛选", desc: "寻找合适的楼宇和办公空间。" },
@@ -1145,7 +1142,6 @@ export const ZH: IntlText = {
       { label: "合同审核", desc: "确保合同文件保护您的利益。" },
       { label: "投资咨询", desc: "为资产的长期表现提供策略建议。" },
     ],
-    missionEyebrow: "01 · 我们的使命",
     missionTitle: "让房地产决策更轻松",
     missionBefore:
       "我们提供专注于写字楼的专业房地产服务，覆盖市场各个领域。我们全程协助企业获得合适的办公空间，方式包括",
@@ -1154,7 +1150,6 @@ export const ZH: IntlText = {
       "，或购买，无论是已出租、可带来租金收益的资产，还是具有投资潜力的空置单位。我们的使命是确保您的运营高效，同时实现资产长期表现和价值的最大化。",
     stats: ["满意客户", "年行业经验", "平方米写字楼已出租", "平方米写字楼已售出"],
     download: "下载公司简介",
-    pillarsEyebrow: "02 · 我们的不同之处",
     pillarsTitle: "六大支柱，一个承诺",
     values: [
       { title: "值得信赖的专业经验", desc: "多年深耕埃及最重要的商务区，深入了解市场。" },
@@ -1164,7 +1159,6 @@ export const ZH: IntlText = {
       { title: "精选物业组合", desc: "在开罗及其他地区最具战略意义的位置精心挑选物业。" },
       { title: "全程支持", desc: "从最初的搜索到最终成交，我们每一步都与您同行。" },
     ],
-    teamEyebrow: "03 · 我们的团队",
     teamTitle: "PLACES 背后的团队",
     teamLead: "我们的顾问和经纪人全面了解埃及写字楼市场的每一个环节。",
     titles: {

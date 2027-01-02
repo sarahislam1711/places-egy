@@ -1244,18 +1244,15 @@ export const TR: IntlText = {
   why: {
     home: "Ana sayfa",
     crumb: "Neden PLACES",
-    eyebrow: "PLACES hakkında",
     h1: "Neden PLACES",
     about: [
       "PLACES, tek bir alanda derin uzmanlığa sahip bir ticari gayrimenkul danışmanlık şirketidir. Bu alan, satış, kiralama ve danışmanlık dahil idari ofis gayrimenkulüdür.",
       "Güçlü piyasa bilgimiz ve sektördeki geniş ilişkilerimizle geliştiricilerin, mülk sahiplerinin, yatırımcıların ve kiracıların güvenle karar vermesine ve mevcut en iyi fırsatları değerlendirmesine yardımcı oluyoruz.",
     ],
-    focusEyebrow: "Odak alanımız",
     focusLine: "İdari ofislerde uzmanız.",
     whoLabel: "Birlikte çalıştıklarımız",
     who: ["Geliştiriciler", "Mülk sahipleri", "Yatırımcılar", "Kiracılar"],
     stepsTitle: "Sizinle nasıl çalışıyoruz",
-    stepsCount: "5 adım",
     steps: [
       { label: "Konum seçimi", desc: "İşiniz için ideal konumu belirleriz." },
       { label: "Gayrimenkul tespiti", desc: "Doğru binaları ve ofis alanlarını buluruz." },
@@ -1263,7 +1260,6 @@ export const TR: IntlText = {
       { label: "Sözleşme incelemesi", desc: "Belgelerin çıkarlarınızı koruduğundan emin oluruz." },
       { label: "Yatırım danışmanlığı", desc: "Varlığın uzun vadeli performansı için stratejik yönlendirme sunarız." },
     ],
-    missionEyebrow: "01 · Misyonumuz",
     missionTitle: "Gayrimenkul kararlarını kolaylaştırmak",
     missionBefore:
       "Piyasanın tüm kesimlerinde tamamen idari alanlara odaklanan uzman gayrimenkul hizmetleri sunuyoruz. Uygun ofis alanını güvenceye almanız için ",
@@ -1272,7 +1268,6 @@ export const TR: IntlText = {
       " ya da satın alma süreçlerinde, ister kira getiren kiracılı bir varlık ister yatırım potansiyeli olan boş bir birim olsun, tam destek veriyoruz. Misyonumuz, varlığın uzun vadeli performansını ve değerini en üst düzeye çıkarırken verimli bir işleyiş sağlamaktır.",
     stats: ["Mutlu müşteri", "Yıllık deneyim", "Kiralanan idari alan (m²)", "Satılan idari alan (m²)"],
     download: "Şirket profilini indirin",
-    pillarsEyebrow: "02 · Bizi farklı kılan",
     pillarsTitle: "Altı temel ilke, tek bir söz",
     values: [
       { title: "Güvenilir uzmanlık", desc: "Mısır'ın en prestijli iş bölgelerinde yıllara dayanan derin piyasa bilgisi." },
@@ -1282,7 +1277,6 @@ export const TR: IntlText = {
       { title: "Seçkin portföy", desc: "Kahire'nin ve ötesinin en stratejik konumlarında özenle seçilmiş gayrimenkuller." },
       { title: "Uçtan uca destek", desc: "İlk aramadan işlemin tamamlanmasına kadar her adımda yanınızdayız." },
     ],
-    teamEyebrow: "03 · Ekibimiz",
     teamTitle: "PLACES'in arkasındaki ekip",
     teamLead: "Mısır'ın idari gayrimenkul piyasasını baştan sona bilen danışmanlar ve emlak uzmanları.",
     titles: {

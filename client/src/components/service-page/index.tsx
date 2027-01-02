@@ -380,7 +380,7 @@ function PrimaryAction({ primary, button, children }: { primary: { href: string;
   return <Link href={primary.href}>{children}</Link>;
 }
 
-export function CtaBand({ title, text, primary }: { title: string; text: string; primary: { label: string; href: string; form?: RequirementsFormConfig } }) {
+export function CtaBand({ title, text, primary, whatsappHref = WHATSAPP }: { title: string; text: string; primary: { label: string; href: string; form?: RequirementsFormConfig }; /** WhatsApp link with a page-specific message. */ whatsappHref?: string }) {
   const { isAr, lang } = useLang();
   const S = intlText(lang)?.serviceUi;
   return (
@@ -402,7 +402,7 @@ export function CtaBand({ title, text, primary }: { title: string; text: string;
             variant="outline"
             className="w-full sm:w-auto bg-transparent text-white border-white/30 hover:border-white/70 font-semibold px-7 h-13 text-base"
           >
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="w-4 h-4" /> {S ? S.whatsapp : isAr ? "واتساب" : "WhatsApp"}
             </a>
           </Button>
