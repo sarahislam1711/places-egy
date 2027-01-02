@@ -18,7 +18,6 @@ import {
   currencyAr,
   furnishingAr,
   projectNameAr,
-  rentedLabelAr,
   subtypeAr,
   txAr,
 } from "@/lib/listing-text-ar";
@@ -71,9 +70,6 @@ export function ListingCardAr({ listing, priority }: { listing: Listing; priorit
           >
             {txAr(tx)}
           </Badge>
-          {listing.rental_status === "rented" && (
-            <Badge className="bg-primary/90 text-white text-[11px] font-semibold shadow-sm border-0">{rentedLabelAr(listing)}</Badge>
-          )}
         </div>
       </div>
 
