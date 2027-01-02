@@ -10,7 +10,7 @@ import { FadeInSection } from "@/components/ui/fade-in-section";
 import { ArrowReveal } from "@/components/ui/arrow-reveal";
 import { Button } from "@/components/ui/button";
 import { SERVICE_COMMON_AR } from "@/lib/services-ar";
-import { WIDE_HERO_SIZES, heroSrcSet } from "@/lib/image-url";
+import { PAGE_HERO_SIZES, heroSrcSet } from "@/lib/image-url";
 import { Award, Building2, ChevronRight, Download, HeartHandshake, MessageCircle, ShieldCheck, TrendingUp, Users } from "lucide-react";
 import { SchemaMarkup } from "@/components/SchemaMarkup";
 import { aboutPageSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
@@ -201,8 +201,8 @@ export default function WhyPlaces() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero (2 Jan redesign): same page heading as the service pages, then
-            the team photo across the full width with the four figures below. */}
+        {/* Hero (2 Jan redesign): same page heading as the service pages, with
+            the team photo beside it and the four figures below. */}
         <section className="pt-28 md:pt-36">
           <div className="container mx-auto px-6 md:px-10 max-w-6xl">
             <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground" aria-label="Breadcrumb">
@@ -210,7 +210,7 @@ export default function WhyPlaces() {
               <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
               <span className="font-medium text-primary" aria-current="page">{A ? A.crumb : "Why PLACES"}</span>
             </nav>
-            <div className="grid gap-6 lg:grid-cols-[0.8fr_1fr] lg:gap-10">
+            <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
               <div>
                 <h1 className="text-4xl md:text-[3.6rem] font-serif font-bold text-primary leading-[1.04] tracking-[-0.03em] text-balance">
                   {A ? A.h1 : "Why PLACES"}
@@ -218,9 +218,7 @@ export default function WhyPlaces() {
                 <p className="mt-4 text-xl md:text-2xl font-serif font-bold leading-snug text-accent text-balance">
                   {A ? A.focusLine : "We specialize in administrative offices."}
                 </p>
-              </div>
-              <div>
-                <p className="text-lg text-muted-foreground leading-relaxed">{about[0]}</p>
+                <p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed">{about[0]}</p>
                 {/* data-cta-row: the phone bottom bar hides while these buttons are on screen. */}
                 <div data-cta-row data-contact-from="page_top" className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
                   <Button asChild size="lg" className="group w-full sm:w-auto bg-accent hover:bg-accent/90 text-white font-semibold px-7 h-13 text-base">
@@ -235,21 +233,21 @@ export default function WhyPlaces() {
                   </Button>
                 </div>
               </div>
+              <div className="aspect-[3/2] lg:aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+                <img
+                  src={TEAM_PHOTO}
+                  srcSet={heroSrcSet(TEAM_PHOTO)}
+                  sizes={PAGE_HERO_SIZES}
+                  alt={A ? A.teamTitle : "The PLACES team"}
+                  width={1200}
+                  height={800}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
             </div>
-            <div className="mt-12 md:mt-14 aspect-[3/2] md:aspect-[21/10] overflow-hidden rounded-2xl md:rounded-3xl bg-muted">
-              <img
-                src={TEAM_PHOTO}
-                srcSet={heroSrcSet(TEAM_PHOTO)}
-                sizes={WIDE_HERO_SIZES}
-                alt={A ? A.teamTitle : "The PLACES team"}
-                width={1200}
-                height={800}
-                fetchPriority="high"
-                decoding="async"
-                className="h-full w-full object-cover object-[50%_55%]"
-              />
-            </div>
-            <dl className="mt-10 md:mt-12 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+            <dl className="mt-12 md:mt-16 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
               {STATS.map((n, i) => (
                 <div key={n} className="flex flex-col-reverse justify-end">
                   <dt className="mt-2 text-sm md:text-base text-muted-foreground">{A ? A.stats[i] : STATS_EN[i]}</dt>
