@@ -28,6 +28,7 @@ const HEROES = [
   "/images/leasing.jpg",
   "/images/investment-consultation.jpg",
   "/images/Allegria-Business-Park.jpg",
+  "/images/places-egy-team.jpg", // why-places
 ];
 const WIDTHS = [640, 828, 1080];
 const PUBLIC = path.resolve(import.meta.dirname, "../client/public");

@@ -13,5 +13,6 @@ export const HERO_SRCSETS: Record<string, string> = {
   "/images/sheraton.jpg": "/images/sized/sheraton-640.webp 640w, /images/sheraton.jpg 700w",
   "/images/leasing.jpg": "/images/sized/leasing-640.webp 640w, /images/sized/leasing-828.webp 828w, /images/sized/leasing-1080.webp 1080w, /images/leasing.jpg 1200w",
   "/images/investment-consultation.jpg": "/images/sized/investment-consultation-640.webp 640w, /images/sized/investment-consultation-828.webp 828w, /images/sized/investment-consultation-1080.webp 1080w, /images/investment-consultation.jpg 1200w",
-  "/images/Allegria-Business-Park.jpg": "/images/sized/Allegria-Business-Park-640.webp 640w, /images/sized/Allegria-Business-Park-828.webp 828w, /images/Allegria-Business-Park.jpg 1024w"
+  "/images/Allegria-Business-Park.jpg": "/images/sized/Allegria-Business-Park-640.webp 640w, /images/sized/Allegria-Business-Park-828.webp 828w, /images/Allegria-Business-Park.jpg 1024w",
+  "/images/places-egy-team.jpg": "/images/sized/places-egy-team-640.webp 640w, /images/sized/places-egy-team-828.webp 828w, /images/sized/places-egy-team-1080.webp 1080w, /images/places-egy-team.jpg 1200w"
 };
